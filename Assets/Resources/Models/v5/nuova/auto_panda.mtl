@@ -1,0 +1,34 @@
+newmtl metallo_8e9499
+Kd 0.557 0.580 0.600
+map_Kd texture/metallo.png
+newmtl vetro_1b252b
+Kd 0.106 0.145 0.169
+map_Kd texture/vetro.png
+newmtl liscio_3c4044
+Kd 0.235 0.251 0.267
+newmtl metallo_2a2c2e
+Kd 0.165 0.173 0.180
+map_Kd texture/metallo.png
+newmtl gomma_1c1c1e
+Kd 0.110 0.110 0.118
+map_Kd texture/gomma.png
+newmtl metallo_9ea1a3
+Kd 0.620 0.631 0.639
+map_Kd texture/metallo.png
+newmtl gomma_232426
+Kd 0.137 0.141 0.149
+map_Kd texture/gomma.png
+newmtl vetro_c9c6b4
+Kd 0.788 0.776 0.706
+map_Kd texture/vetro.png
+newmtl vetro_8a2a28
+Kd 0.541 0.165 0.157
+map_Kd texture/vetro.png
+newmtl gomma_3a3c3e
+Kd 0.227 0.235 0.243
+map_Kd texture/gomma.png
+newmtl metallo_26282a
+Kd 0.149 0.157 0.165
+map_Kd texture/metallo.png
+newmtl liscio_d9d6cc
+Kd 0.851 0.839 0.800

@@ -1,0 +1,21 @@
+newmtl cemento_8d8a82
+Kd 0.553 0.541 0.510
+map_Kd texture/cemento.png
+newmtl cemento_85827b
+Kd 0.522 0.510 0.482
+map_Kd texture/cemento.png
+newmtl cemento_6e6b64
+Kd 0.431 0.420 0.392
+map_Kd texture/cemento.png
+newmtl metallo_3a3c3e
+Kd 0.227 0.235 0.243
+map_Kd texture/metallo.png
+newmtl liscio_c9c3b0
+Kd 0.788 0.765 0.690
+newmtl metallo_55595c
+Kd 0.333 0.349 0.361
+map_Kd texture/metallo.png
+newmtl vetro_fff1c4_e
+Kd 1.000 0.945 0.769
+map_Kd texture/vetro.png
+Ke 1.000 0.945 0.769

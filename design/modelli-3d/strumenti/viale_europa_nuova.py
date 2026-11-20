@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""v5: case a schiera e arredo urbano di Viale Europa (Canolo Nuova), un .obj per modello.
+"""v5: case a schiera e arredo urbano di Viale Europa (Canolo Nuova), un .obj per modello (piu' arredo_nuova.py: recinzione, siepe, cassonetti, auto...).
 
 Uso: python3 viale_europa_nuova.py  ->  design/modelli-3d/obj_v5/nuova/{*.obj,*.mtl,texture/}
                                        + copia in Assets/Resources/Models/v5/nuova (senza .meta: li crea l'editor)
@@ -22,6 +22,7 @@ import canolo_v5 as c5
 import edifici_v5 as ed5
 from edifici_v4 import comignolo, finestra, porta, tetto_a_falde
 from edifici_v5 import balcone, scritta, vaso
+from arredo_nuova import MODELLI_ARREDO, barra, cinta
 from geo import REG, Mod, _orienta, caja, conta_tri, esfera, obliquo, prisma, tubo, tutte_le_parti
 
 AQUI = Path(__file__).resolve().parent
@@ -88,19 +89,61 @@ def ringhiera(m, asse, a, b, c, y0, y1, tinta, passo=0.13, asta=0.022, montanti=
         m.add('metallo', tinta, *bx(p - 0.03, p + 0.03, c - 0.03, c + 0.03, y0, y1 + 0.03))
 
 
+
+
 # --------------------------------------------------------------------------- case a schiera
-# colore, persiane, tinta porta, ringhiera, civico, lato porta (-1 sinistra / +1 destra), balcone: lato, tenda, vasi
+# Sequenza verso est dalla bottega (28, rossa): 26 ocra con balcone curvo, 24 gialla, 22 ocra con tenda, 20 salmone; poi 18 e 16 grigie (foto 05 nuova).
+# colore (spento, anni 90), persiane, tinta porta, ringhiera, civico, lato porta (-1 sinistra / +1 destra), balcone: lato, tenda, vasi, curvo
 CASE = [
-    dict(int='#cdae6c', band='#bfa05f', pers='#2f5b3a', porta='#5a3d2b', ferro='#2b2d2f', civico='22', lato=-1, bal=-1, tenda='#b59a6a', vasi=True, com=1.6),
-    dict(int='#d29582', band='#c4857a', pers='#4a3326', porta='#3d2a20', ferro='#2d4a3a', civico='24', lato=1, bal=1, tenda=None, vasi=False, com=-1.5),
-    dict(int='#aaa79b', band='#9a978c', pers='#2f5b3a', porta='#4a3326', ferro='#2b2d2f', civico='26', lato=-1, bal=1, tenda='#c9c0a0', vasi=True, com=1.0),
-    dict(int='#a85a4a', band='#98503f', pers='#4a3326', porta='#2f4a3a', ferro='#2d4a3a', civico='28', lato=1, bal=-1, tenda=None, vasi=False, com=-1.8),
+    dict(int='#c2aa78', band='#b39b6a', pers='#3f5a3f', porta='#5a3d2b', ferro='#3a3f3c', civico='26', lato=-1, bal=-1, tenda='#b59a6a', vasi=True, com=1.6, curvo=True),
+    dict(int='#c9b676', band='#b9a665', pers='#4a3326', porta='#3d2a20', ferro='#3a3f3c', civico='24', lato=1, bal=1, tenda=None, vasi=False, com=-1.5, curvo=False),
+    dict(int='#b9a06f', band='#a99060', pers='#3f5a3f', porta='#4a3326', ferro='#3a3f3c', civico='22', lato=-1, bal=1, tenda='#c9c0a0', vasi=True, com=1.0, curvo=False),
+    dict(int='#c49a8c', band='#b38a7e', pers='#4a3326', porta='#2f4a3a', ferro='#3a403c', civico='20', lato=1, bal=-1, tenda=None, vasi=False, com=-1.8, curvo=False),
+]
+# case grigie a due piani (foto 05 nuova): intonaco grigio macchiato, balcone lungo con balaustra curva in ferro, portone in ferro battuto
+GRIGIE = [
+    dict(int='#a8a59b', band='#908d84', civico='18', lato=1, pers='#6a4a36', avv='#9a6a58', com=-1.4),
+    dict(int='#9c9a92', band='#86847c', civico='16', lato=-1, pers='#5b4030', avv='#8f6552', com=1.5),
 ]
 COPPI = ['#a9553a', '#b8654a', '#94472f']
 LARG, PROF, ALT, RISALITA = 6.0, 9.0, 5.9, 1.8
 
 
+def balcone_ferro(m, x, y, larg, prof, tinta, curvo=False, passo=0.14):
+    """Balcone con soletta in pietra e balaustra in ferro (aste dritte o a pancia, passo 0.14), corrimano e sbarre laterali."""
+    m.add('pietra', '#a8a290', *caja(x - larg / 2, y, 0.0, x + larg / 2, y + 0.12, prof))
+    n = int(larg / passo)
+    for i in range(n + 1):
+        px = x - larg / 2 + 0.05 + i * (larg - 0.1) / n
+        if curvo:
+            s = 1 if i % 2 == 0 else -1
+            ts = [k / 3 for k in range(4)]
+            L = [(px - 0.016 + s * 0.045 * math.sin(math.pi * t), y + 0.12 + 0.88 * t) for t in ts]
+            R = [(px + 0.016 + s * 0.045 * math.sin(math.pi * t), y + 0.12 + 0.88 * t) for t in ts]
+            m.add('metallo', tinta, *cinta(L, R, prof - 0.04, prof - 0.012))
+        else:
+            m.add('metallo', tinta, *caja(px - 0.012, y + 0.12, prof - 0.04, px + 0.012, y + 1.0, prof - 0.016))
+    m.add('metallo', tinta, *caja(x - larg / 2, y + 1.0, prof - 0.05, x + larg / 2, y + 1.05, prof))
+    for sx in (-1, 1):
+        m.add('metallo', tinta, *caja(x + sx * (larg / 2 - 0.025) - 0.0125, y + 0.12, 0.0, x + sx * (larg / 2 - 0.025) + 0.0125, y + 1.0, prof))
+
+
+def _tetto_e_pluviale(m, c_com, px, ALTE, ris, z0, z1, rng, tegole=COPPI):
+    tetto_a_falde(m, -LARG / 2, z0, LARG / 2, z1, ALTE, ALTE + ris, 'x', tegole[0], tegole[2])
+    zm = (z0 + z1) / 2
+    coppi(m, -LARG / 2 + 0.05, LARG / 2 - 0.05, z1, ALTE, zm, ALTE + ris, tegole, rng=rng)
+    coppi(m, -LARG / 2 + 0.05, LARG / 2 - 0.05, z0, ALTE, zm, ALTE + ris, tegole, rng=rng)
+    m.add('legno', '#4a3a30', *caja(-LARG / 2, ALTE - 0.13, z1 - 0.06, LARG / 2, ALTE + 0.02, z1 - 0.01))   # tavola di gronda
+    comignolo(m, c_com, ALTE + ris * 0.5, -3.2, 1.2)
+    m.add('metallo', '#3a2c26', *tubo((px, 0.0, 0.1), (px, ALTE - 0.05, 0.1), 0.04, 0.04, 6))
+    for yy in (0.8, 2.4, 4.0, 5.3):
+        m.add('metallo', '#2a201c', *caja(px - 0.06, yy, 0.0, px + 0.06, yy + 0.05, 0.14))
+    m.add('metallo', '#3a2c26', *tubo((px, 0.0, 0.1), (px, 0.0, 0.5), 0.04, 0.05, 6))
+
+
 def casa_schiera(i):
+    if i >= 4:
+        return casa_grigia(i)
     c = CASE[i]
     rng = random.Random(900 + i)
     m = Mod('casa_schiera_%d' % i)
@@ -114,19 +157,8 @@ def casa_schiera(i):
     m.add('intonaco', c['band'], *caja(-hw, ALT - 0.4, 0, hw, ALT, 0.07))
     # tetto in coppi, colmo parallelo alla strada, gronda sporgente sul fronte (nessuno sporto laterale: si affiancano)
     y0 = ALT
-    z0, z1 = -PROF - 0.3, 0.55
-    tetto_a_falde(m, -hw, z0, hw, z1, y0, ALT + RISALITA, 'x', COPPI[0], COPPI[2])
-    zm = (z0 + z1) / 2
-    coppi(m, -hw + 0.05, hw - 0.05, z1, y0, zm, ALT + RISALITA, COPPI, rng=rng)
-    coppi(m, -hw + 0.05, hw - 0.05, z0, y0, zm, ALT + RISALITA, COPPI, rng=rng)
-    m.add('legno', '#4a3a30', *caja(-hw, y0 - 0.13, z1 - 0.06, hw, y0 + 0.02, z1 - 0.01))   # tavola di gronda
-    comignolo(m, c['com'], ALT + RISALITA * 0.5, -3.2, 1.2)
-    # pluviale scuro sul bordo del fronte (a filo con il vicino) con collare e gomito alla gronda
     px = -hw + 0.12 if c['lato'] > 0 else hw - 0.12
-    m.add('metallo', '#3a2c26', *tubo((px, 0.0, 0.1), (px, y0 - 0.05, 0.1), 0.04, 0.04, 6))
-    for yy in (0.8, 2.4, 4.0, 5.3):
-        m.add('metallo', '#2a201c', *caja(px - 0.06, yy, 0.0, px + 0.06, yy + 0.05, 0.14))
-    m.add('metallo', '#3a2c26', *tubo((px, 0.0, 0.1), (px + 0.0, 0.0, 0.5), 0.04, 0.05, 6))
+    _tetto_e_pluviale(m, c['com'], px, y0, RISALITA, -PROF - 0.3, 0.55, rng)
     # porta, pensilina in coppi con mensole di legno, civico
     dx = c['lato'] * 1.75
     m.ins(porta('%s_porta' % m.nome, 1.0, 2.1, c['porta'], False), dx, 0, 0)
@@ -150,7 +182,7 @@ def casa_schiera(i):
     # primo piano: portafinestra sul balcone e finestra
     bx = c['bal'] * 1.15
     m.ins(finestra('%s_f1' % m.nome, 1.0, 2.0, persiane=c['pers'], telaio='#d9d0b8', tenda=c['tenda'], **buio), bx, 3.22, 0)
-    balcone(m, bx, 3.05, 2.7, 0.9, c['ferro'])
+    balcone_ferro(m, bx, 3.05, 2.7, 0.9, c['ferro'], curvo=c['curvo'])
     ux = -c['bal'] * 1.8
     luce = dict(luce='#e8d2a0', e=1) if i in (1, 3) else buio
     m.ins(finestra('%s_f2' % m.nome, 1.0, 1.3, persiane=c['pers'], telaio='#d9d0b8', **luce), ux, 3.75, 0)
@@ -168,27 +200,108 @@ def casa_schiera(i):
     return m
 
 
+def casa_grigia(i):
+    """Casa a schiera grigia a 2 piani (foto 05 nuova): intonaco grigio macchiato, balcone lungo con balaustra curva, portone in ferro battuto,
+    persiana di legno, avvolgibili, gronda larga, antenna. Stessa larghezza (6 m) e profondita' delle altre; fronte a z = 0."""
+    c = GRIGIE[i - 4]
+    rng = random.Random(950 + i)
+    m = Mod('casa_schiera_%d' % i)
+    hw, tinta, lato = LARG / 2, c['int'], c['lato']
+    m.add('intonaco', tinta, *caja(-hw, 0, -PROF, hw, ALT, 0))
+    m.add('cemento', '#76736c', *caja(-hw, 0, 0, hw, 0.55, 0.04))                  # zoccolo
+    m.add('intonaco', c['band'], *caja(-hw, ALT - 0.4, 0, hw, ALT, 0.07))          # cornicione
+    ris = 1.4
+    px = -hw + 0.12 if lato > 0 else hw - 0.12
+    grigio_tetto = ['#8c5f4a', '#9a6c56', '#7d5242']
+    _tetto_e_pluviale(m, c['com'], px, ALT, ris, -PROF - 0.3, 0.85, rng, tegole=grigio_tetto)
+    m.add('legno', '#4a3a30', *caja(-hw, ALT - 0.3, 0.8, hw, ALT - 0.12, 0.88))   # fascia di gronda larga
+    # piano terra: portone in ferro battuto (a due battenti) e porta a persiana
+    dx = lato * 1.55
+    m.add('pietra', '#8a867c', *caja(dx - 0.88, 0.0, 0.0, dx - 0.76, 2.5, 0.1))
+    m.add('pietra', '#8a867c', *caja(dx + 0.76, 0.0, 0.0, dx + 0.88, 2.5, 0.1))
+    m.add('pietra', '#8a867c', *caja(dx - 0.88, 2.5, 0.0, dx + 0.88, 2.63, 0.1))
+    m.add('metallo', '#2c2a24', *caja(dx - 0.76, 0.0, 0.0, dx + 0.76, 2.5, 0.05))
+    ORO = '#7a6a40'
+    for s in (-1, 1):                                                               # due battenti con grata a losanghe e riquadri
+        cx = dx + s * 0.38
+        m.add('metallo', ORO, *caja(cx - 0.34, 0.28, 0.05, cx + 0.34, 0.31, 0.065))
+        m.add('metallo', ORO, *caja(cx - 0.34, 2.15, 0.05, cx + 0.34, 2.18, 0.065))
+        for p0, p1 in (((cx - 0.33, 0.35), (cx + 0.33, 1.25)), ((cx + 0.33, 0.35), (cx - 0.33, 1.25)),
+                       ((cx - 0.33, 1.25), (cx + 0.33, 2.1)), ((cx + 0.33, 1.25), (cx - 0.33, 2.1))):
+            m.add('metallo', ORO, *barra(p0, p1, 0.028, 0.05, 0.068))
+        m.add('metallo', ORO, *caja(cx - 0.02, 1.0, 0.05, cx + 0.02, 1.5, 0.07))
+    m.add('cemento', '#9a978c', *caja(dx - 1.0, 0.0, 0.0, dx + 1.0, 0.13, 0.5))     # gradino
+    px2 = -dx * 0.82
+    m.add('legno', c['pers'], *caja(px2 - 0.5, 0.0, 0.0, px2 + 0.5, 2.2, 0.045))     # porta a persiana
+    for k in range(8):
+        m.add('legno', '#3e2c20', *caja(px2 - 0.45, 0.25 + k * 0.23, 0.045, px2 + 0.45, 0.29 + k * 0.23, 0.062))
+    nx = dx + lato * 1.1
+    m.add('liscio', '#e6e1d2', *caja(nx - 0.16, 1.55, 0.0, nx + 0.16, 1.77, 0.03))
+    scritta(m, c['civico'], nx, 1.585, 0.03, 0.14, '#2a2a30', spessore=0.02)
+    m.add('metallo', '#9b9a94', *caja(nx - 0.17, 0.95, 0.0, nx + 0.17, 1.3, 0.1))     # contatore
+    # primo piano: balcone lungo con soletta di cemento e balaustra curva, portafinestra con avvolgibile e finestra
+    m.add('cemento', '#9b988f', *caja(-hw, 2.85, 0.0, hw, 3.05, 1.12))
+    m.add('cemento', '#8d8a82', *caja(-hw, 2.78, 0.0, hw, 2.85, 1.08))
+    n = int((LARG - 0.2) / 0.15)
+    for k in range(n + 1):
+        x = -hw + 0.1 + k * (LARG - 0.2) / n
+        s = 1 if k % 2 == 0 else -1
+        ts = [j / 3 for j in range(4)]
+        L = [(x - 0.018 + s * 0.05 * math.sin(math.pi * t), 3.05 + 0.9 * t) for t in ts]
+        R = [(x + 0.018 + s * 0.05 * math.sin(math.pi * t), 3.05 + 0.9 * t) for t in ts]
+        m.add('metallo', '#3a3f3c', *cinta(L, R, 1.06, 1.1))
+    m.add('metallo', '#3a3f3c', *caja(-hw, 3.95, 1.05, hw, 4.01, 1.12))
+    for sx in (-1, 1):                                                              # sbarre laterali del balcone
+        for zz in (0.3, 0.6, 0.9):
+            m.add('metallo', '#3a3f3c', *caja(sx * (hw - 0.02) - 0.012, 3.05, zz - 0.012, sx * (hw - 0.02) + 0.012, 3.95, zz + 0.012))
+    buio = dict(luce='#2a3238', e=0)
+    m.ins(finestra('%s_f1' % m.nome, 1.0, 2.0, persiane=c['avv'], telaio='#cfc8b4', **buio), -lato * 1.5, 3.22, 0)
+    m.ins(finestra('%s_f2' % m.nome, 1.0, 1.3, persiane=c['avv'], telaio='#cfc8b4', **buio), lato * 1.4, 3.7, 0)
+    # usura: macchie scure di umidita', colature dalle ringhiere e dalla gronda, intonaco scrostato
+    scuro = '#%02x%02x%02x' % tuple(int(int(tinta[k:k + 2], 16) * 0.74) for k in (1, 3, 5))
+    for k in range(7):
+        x = rng.uniform(-2.9, 2.0)
+        m.add('intonaco', scuro, *caja(x, 0.55, 0.0, min(hw, x + rng.uniform(0.4, 1.3)), rng.uniform(0.9, 1.5), 0.012))
+    for k in range(5):
+        x = rng.uniform(-2.8, 2.7)
+        m.add('intonaco', scuro, *caja(x, rng.uniform(1.6, 2.2), 0.0, x + rng.uniform(0.1, 0.18), 2.76, 0.012))
+    for k in range(4):
+        x = rng.uniform(-2.8, 2.7)
+        m.add('intonaco', scuro, *caja(x, rng.uniform(4.4, 4.9), 0.0, x + rng.uniform(0.1, 0.2), ALT - 0.4, 0.012))
+    # antenna TV sul colmo
+    ax = hw - 0.9 if lato < 0 else -hw + 0.9
+    ym = ALT + ris * 0.5
+    m.add('metallo', '#8a8d8f', *tubo((ax, ym, -4.2), (ax, ym + 2.0, -4.2), 0.02, 0.016, 4))
+    for k in range(3):
+        m.add('metallo', '#8a8d8f', *tubo((ax - 0.4, ym + 1.0 + 0.35 * k, -4.2), (ax + 0.4, ym + 1.0 + 0.35 * k, -4.2), 0.012, 0.012, 4))
+    return m
+
+
 # --------------------------------------------------------------------------- arredo
 def lampione_verde():
-    """~7 m, palo verde-petrolio con un braccio curvo; Unity: il braccio sporge verso -z (python +z)."""
+    """~7.4 m, palo verde-petrolio con braccio corto (foto 01/02/05) e lampada piatta a 'cobra' lunga 0.5 m; Unity: il braccio sporge verso -z (python +z).
+    La luce va a (0, 7.2, -0.75) in Unity."""
     m = Mod('lampione_verde')
     VERDE, SCURO = '#1f4f4c', '#17383a'
     m.add('metallo', SCURO, *prisma(0, 0, 0, 0.55, 0.15, 0.12, 8))
     m.add('metallo', VERDE, *prisma(0, 0, 0.55, 0.65, 0.16, 0.16, 8))
-    m.add('metallo', VERDE, *prisma(0, 0, 0.65, 6.1, 0.1, 0.055, 8))
+    m.add('metallo', VERDE, *prisma(0, 0, 0.65, 7.4, 0.1, 0.06, 8))
     m.add('metallo', SCURO, *caja(-0.07, 0.8, 0.07, 0.07, 1.4, 0.1))       # sportello della morsettiera
     m.add('metallo', SCURO, *prisma(0, 0, 3.0, 3.1, 0.085, 0.085, 8))      # fascetta
-    # braccio: quarto di cerchio (raggio 0.9) che si piega verso +z python, poi un tratto dritto
-    R, pts = 0.9, []
-    for k in range(7):
-        a = math.radians(90 * k / 6)
-        pts.append((0.0, 6.1 + R * math.sin(a), R - R * math.cos(a)))
-    pts.append((0.0, 7.0, 1.45))
+    # braccio: quarto di cerchio (raggio 0.5) che si piega verso +z python, poi un tratto dritto fino a z 0.7
+    R, pts = 0.5, []
+    for k in range(5):
+        a = math.radians(90 * k / 4)
+        pts.append((0.0, 6.86 + R * math.sin(a), R - R * math.cos(a)))
+    pts.append((0.0, 7.36, 0.7))
     for k in range(len(pts) - 1):
-        m.add('metallo', VERDE, *tubo(pts[k], pts[k + 1], 0.05 - 0.004 * k, 0.05 - 0.004 * (k + 1), 6))
-    m.add('metallo', SCURO, *prisma(0, 1.45, 6.8, 7.0, 0.26, 0.12, 8))     # cappello della lampada
-    m.add('metallo', SCURO, *prisma(0, 1.45, 6.74, 6.8, 0.27, 0.26, 8))
-    m.add('vetro', '#fff1c4', *esfera(0, 6.73, 1.45, 0.2, 0.07, 0.2, 8, 3), e=1)
+        m.add('metallo', VERDE, *tubo(pts[k], pts[k + 1], 0.045 - 0.004 * k, 0.045 - 0.004 * (k + 1), 6))
+    # corpo lampada piatto 0.5 x 0.22 x 0.08, inclinato di 10 gradi verso la punta, vetro sotto
+    za, zb, dy = 0.5, 1.0, 0.088
+    m.add('metallo', SCURO, *hexa([(-0.11, 7.28, za), (0.11, 7.28, za), (0.11, 7.28 - dy, zb), (-0.11, 7.28 - dy, zb),
+                                   (-0.11, 7.36, za), (0.11, 7.36, za), (0.11, 7.36 - dy, zb), (-0.11, 7.36 - dy, zb)]))
+    m.add('vetro', '#fff1c4', *hexa([(-0.09, 7.265, za + 0.03), (0.09, 7.265, za + 0.03), (0.09, 7.265 - dy, zb - 0.03), (-0.09, 7.265 - dy, zb - 0.03),
+                                     (-0.09, 7.28, za + 0.03), (0.09, 7.28, za + 0.03), (0.09, 7.28 - dy, zb - 0.03), (-0.09, 7.28 - dy, zb - 0.03)]), e=1)
     return m
 
 
@@ -212,22 +325,22 @@ def muretto_ringhiera():
     return m
 
 
-def cordolo_marciapiede():
-    """Modulo 2 m su x. Unity: z = 0 filo del cordolo lato strada (quota strada y = 0), il marciapiede si sviluppa verso +z fino a 1.5 m
-    (cordolo 0.18 + piastrelle 1.32), quota del piano 0.15. Python: z in [-1.5, 0] (specchio z)."""
-    m = Mod('cordolo_marciapiede')
-    rng = random.Random(8)
+def _cordolo(nome, prof):
+    """Modulo 2 m su x. Unity: z = 0 filo del cordolo lato strada (quota strada y = 0), il marciapiede si sviluppa verso +z fino a 'prof' m
+    (cordolo 0.18 + piastrelle), quota del piano 0.14. Le piastrelle sono TEXTURE (materiale 'piastrelle', 0.6 m per ripetizione), non geometria. Python: z in [-prof, 0]."""
+    m = Mod(nome)
     for k, (xa, xb) in enumerate(((-1.0, 0.0), (0.0, 1.0))):
         m.add('pietra', '#4a4a4e' if k == 0 else '#424246', *caja(xa + 0.005, -0.2, -0.18, xb - 0.005, 0.15 + 0.01 * k, 0.0))
-    m.add('cemento', '#6e6e6a', *caja(-1.0, -0.2, -1.5, 1.0, 0.13, -0.18))   # massetto: si vede come fuga tra le piastrelle
-    n, righe = 6, 4
-    s = 2.0 / n
-    dz = 1.32 / righe
-    for r in range(righe):
-        for c in range(n):
-            g = rng.randint(120, 150)
-            m.add('piastrelle', '#%02x%02x%02x' % (g, g, g - 3), *caja(-1.0 + c * s + 0.012, 0.13, -0.18 - (r + 1) * dz + 0.012, -1.0 + (c + 1) * s - 0.012, 0.14 + 0.01 * (rng.random() < 0.3), -0.18 - r * dz - 0.012))
+    m.add('piastrelle', '#8a7f78', *caja(-1.0, -0.2, -prof, 1.0, 0.14, -0.18))
     return m
+
+
+def cordolo_marciapiede():
+    return _cordolo('cordolo_marciapiede', 1.5)
+
+
+def cordolo_marciapiede_largo():
+    return _cordolo('cordolo_marciapiede_largo', 2.3)
 
 
 def panchina():
@@ -278,42 +391,48 @@ def _pad(m, tinta, cx, cy, cz, rx, ry, rz, rng, droop):
     m.add('aghi', tinta, out, t)
 
 
-def cedro(nome, seed, alt, raggio, piani, base=3.4, pendenza=0.0):
-    """Cedro del Libano/deodara: tronco massiccio nudo fino a ~3.4 m, poi piani orizzontali di rami che si stringono verso la cima."""
+def cedro(nome, seed, alt, raggio, piani, base=6.0, pendenza=0.0):
+    """Cedro dell'Atlante/Libano (foto 05 nuova): tronco sottile (raggio 0.45) nudo fino a 'base', poi piani di rami radi e spioventi che si
+    stringono verso la cima; chioma di raggio ~'raggio' (3.6) al piano piu' largo."""
     m = Mod(nome)
     rng = random.Random(seed)
     lean = lambda y: (pendenza * y * 0.05, pendenza * y * 0.02)
-    # tronco: leggermente sinuoso
     tr = [(0, 0), (0.1, 0.0), (-0.12, 0.08), (0.06, -0.05), (0.0, 0.0)]
     ys = [0, alt * 0.22, alt * 0.5, alt * 0.78, alt]
-    rr = [0.8, 0.6, 0.4, 0.22, 0.05]
+    rr = [0.45, 0.38, 0.28, 0.16, 0.05]
     cor = '#4a3a2e'
-    m.add('corteccia', cor, *prisma(0, 0, 0, 0.5, 1.0, 0.8, 8))
+    m.add('corteccia', cor, *prisma(0, 0, 0, 0.5, 0.55, 0.45, 8))
     for k in range(4):
         a = tr[k], tr[k + 1]
         m.add('corteccia', cor, *tubo((a[0][0] + lean(ys[k])[0], ys[k], a[0][1] + lean(ys[k])[1]), (a[1][0] + lean(ys[k + 1])[0], ys[k + 1], a[1][1] + lean(ys[k + 1])[1]),
-                                     rr[k] if k else 0.75, rr[k + 1], 8))
+                                     rr[k], rr[k + 1], 8))
     verdi = ['#2d4d3a', '#34584a', '#294535', '#3a5e46']
     n = piani
     for k in range(n):
         f = k / (n - 1)
         y = base + (alt - 2.2 - base) * f
-        R = raggio * (1 - f) ** 0.8 + 1.0
-        npad = max(1, int(round(6 - 5 * f ** 0.9)))
+        R = raggio * (1 - f) ** 0.8 + 0.4
+        npad = max(1, int(round(5 - 4 * f ** 0.9)))
         ox, oz = lean(y)
+        ry = 0.35 + 0.15 * (1 - f)
         if npad > 1:
             for j in range(npad):
                 a = 2 * math.pi * (j + rng.random() * 0.35) / npad + k * 0.7
-                rad = R * rng.uniform(0.5, 0.62)
+                rad = R * rng.uniform(0.45, 0.55)
                 cx, cz = ox + rad * math.cos(a), oz + rad * math.sin(a)
                 s = rng.uniform(0.85, 1.15)
-                _pad(m, rng.choice(verdi), cx, y + rng.uniform(-0.2, 0.2), cz, R * 0.52 * s, 0.7 + 0.25 * (1 - f), R * 0.52 * s, rng, 0.22)
-                m.add('corteccia', cor, *tubo((ox * 0.0, y - 0.9, 0.0), (cx * 0.55, y - 0.15, cz * 0.55), 0.09 * (1 - f) + 0.04, 0.04, 4)) if j < 2 else None
-            _pad(m, rng.choice(verdi), ox, y + 0.35, oz, R * 0.42, 0.75, R * 0.42, rng, 0.0)
+                _pad(m, rng.choice(verdi), cx, y + rng.uniform(-0.2, 0.2), cz, R * 0.45 * s, ry, R * 0.45 * s, rng, 0.45)
+                if j < 3:   # ramo sottile e spiovente dal tronco
+                    m.add('corteccia', cor, *tubo((0.0, y + 0.25, 0.0), (cx * 0.8, y - 0.35, cz * 0.8), 0.04 * (1 - f) + 0.025, 0.02, 4))
+            for j in range(2):   # due cuscini piccoli in piu' sulla punta dei rami
+                a = rng.uniform(0, 2 * math.pi)
+                cx, cz = ox + 0.72 * R * math.cos(a), oz + 0.72 * R * math.sin(a)
+                _pad(m, rng.choice(verdi), cx, y - 0.25, cz, R * 0.4, ry * 0.8, R * 0.4, rng, 0.45)
+            _pad(m, rng.choice(verdi), ox, y + 0.3, oz, R * 0.4, ry + 0.1, R * 0.4, rng, 0.0)
         else:
-            _pad(m, rng.choice(verdi), ox, y, oz, R * 0.8, 0.9, R * 0.8, rng, 0.0)
+            _pad(m, rng.choice(verdi), ox, y, oz, R * 0.7, 0.6, R * 0.7, rng, 0.0)
     ox, oz = lean(alt)
-    m.add('aghi', '#2d4d3a', *prisma(ox, oz, alt - 3.0, alt, 0.9, 0.0, 6))   # cima
+    m.add('aghi', '#2d4d3a', *prisma(ox, oz, alt - 3.0, alt, 0.7, 0.0, 6))   # cima
     return m
 
 
@@ -404,58 +523,12 @@ def tettoia_tegole():
     return m
 
 
-MODELLI = [lambda: casa_schiera(0), lambda: casa_schiera(1), lambda: casa_schiera(2), lambda: casa_schiera(3), lampione_verde,
-           muretto_ringhiera, cordolo_marciapiede, panchina, cartello_precedenza,
-           lambda: cedro('cedro_0', 17, 18.0, 6.2, 8, base=4.0), lambda: cedro('cedro_1', 29, 20.0, 5.6, 9, base=3.8, pendenza=0.9),
-           parco_giochi, tettoia_tegole]
-SCRITTA = 'scritta_viale_europa'
-SCRITTA_DIM = (6.0, 1.5)   # lunghezza (lungo z Unity, verso di lettura +z) x larghezza (x Unity)
-
-
-def scritta_viale_europa():
-    """Decal piatto: quad con texture RGBA (scritta bianca 'Viale Europa' + freccia). Unity: giace sul piano xz a y = 0.01,
-    il testo si legge procedendo verso +z (i tetti delle lettere puntano a -x). Materiale 'scritta_viale_europa_ffffff' ->
-    texture/scritta_viale_europa.png (l'importatore usa il nome). Il materiale va impostato in trasparenza / alpha clip dall'integratore."""
-    from PIL import Image, ImageDraw, ImageFont
-    W, H = 2048, 512
-    img = Image.new('RGBA', (W, H), (255, 255, 255, 0))
-    d = ImageDraw.Draw(img)
-    for f in ('C:/Windows/Fonts/arialbd.ttf', '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 'DejaVuSans-Bold.ttf'):
-        try:
-            font = ImageFont.truetype(f, 300)
-            break
-        except OSError:
-            font = ImageFont.load_default(300)
-    d.text((40, H / 2 - 4), 'Viale Europa', font=font, fill=(255, 255, 255, 255), anchor='lm')
-    # freccia di corsia dipinta davanti al testo (verso +z = destra nell'immagine): corpo + punta
-    x0 = 1700
-    d.rectangle([x0, H / 2 - 30, x0 + 190, H / 2 + 30], fill=(255, 255, 255, 255))
-    d.polygon([(x0 + 160, H / 2 - 120), (x0 + 330, H / 2), (x0 + 160, H / 2 + 120)], fill=(255, 255, 255, 255))
-    # usura: vernice scrostata (buchi nell'alfa) e velatura
-    rng = random.Random(4)
-    for _ in range(900):
-        x, y, r = rng.randrange(W), rng.randrange(H), rng.randint(2, 9)
-        d.ellipse([x - r, y - r, x + r, y + r], fill=(255, 255, 255, 0))
-    px = img.load()
-    for x in range(W):
-        for y in range(H):
-            r_, g_, b_, a_ = px[x, y]
-            if a_:
-                px[x, y] = (r_, g_, b_, int(a_ * rng.uniform(0.72, 1.0)))
-    (USCITA / 'texture').mkdir(parents=True, exist_ok=True)
-    img.save(USCITA / 'texture' / (SCRITTA + '.png'))
-    L, Wd = SCRITTA_DIM
-    # vertici obj: x_obj = -x_unity; testo letto verso +z con tetti verso -x unity (= +x obj): u lungo z, v lungo x_obj
-    y = 0.01
-    q = [(-Wd / 2, y, -L / 2, 0, 0), (Wd / 2, y, -L / 2, 0, 1), (Wd / 2, y, L / 2, 1, 1), (-Wd / 2, y, L / 2, 1, 0)]
-    righe = ['# %s - v5, decal piatto 1 unita = 1 m' % SCRITTA, 'mtllib %s.mtl' % SCRITTA, 'o %s' % SCRITTA]
-    righe += ['v {:g} {:g} {:g}'.format(a, b, c) for a, b, c, _, _ in q] + ['vt {:g} {:g}'.format(u, v) for _, _, _, u, v in q]
-    A, B, C = [q[i][:3] for i in range(3)]
-    n_y = (B[2] - A[2]) * (C[0] - A[0]) - (B[0] - A[0]) * (C[2] - A[2])   # componente y di (B-A)x(C-A)
-    ordine = (1, 2, 3, 4) if n_y > 0 else (1, 4, 3, 2)
-    righe += ['usemtl %s_ffffff' % SCRITTA, 'f {0}/{0} {1}/{1} {2}/{2} {3}/{3}'.format(*ordine)]
-    (USCITA / (SCRITTA + '.obj')).write_text('\n'.join(righe) + '\n')
-    (USCITA / (SCRITTA + '.mtl')).write_text('newmtl %s_ffffff\nKd 1.000 1.000 1.000\nmap_Kd texture/%s.png\nd 1.0\n' % (SCRITTA, SCRITTA))
+MODELLI = ([lambda i=i: casa_schiera(i) for i in range(6)]
+           + [lampione_verde, muretto_ringhiera, cordolo_marciapiede, cordolo_marciapiede_largo, panchina, cartello_precedenza,
+              lambda: cedro('cedro_0', 17, 19.0, 3.6, 10, base=6.0), lambda: cedro('cedro_1', 29, 21.0, 3.4, 11, base=6.5, pendenza=0.9),
+              parco_giochi, tettoia_tegole]
+           + MODELLI_ARREDO)
+RITIRATI = ['scritta_viale_europa']   # tolto (era l'etichetta di Street View, non vernice): si cancella da obj_v5/nuova e da Resources
 
 
 def bbox(nome):
@@ -480,27 +553,37 @@ def controlla_tutto():
 
 def main():
     USCITA.mkdir(parents=True, exist_ok=True)
-    for f in list(USCITA.glob('*.obj')) + list(USCITA.glob('*.mtl')):
-        f.unlink()
-    rapporto = []
+    rapporto, nomi = [], []
     for fn in MODELLI:
         m = fn()
+        for ext in ('.obj', '.mtl'):   # solo i miei: nella cartella ci sono anche bottega e laghetto (altri script)
+            (USCITA / (m.nome + ext)).unlink(missing_ok=True)
         c5.scrivi(m.nome, USCITA, ROT)
+        nomi.append(m.nome)
         rapporto.append((m.nome, conta_tri(m.nome), bbox(m.nome)))
-    scritta_viale_europa()
-    rapporto.append((SCRITTA, 2, [(-SCRITTA_DIM[1] / 2, SCRITTA_DIM[1] / 2), (0.01, 0.01), (-SCRITTA_DIM[0] / 2, SCRITTA_DIM[0] / 2)]))
+    for n in RITIRATI:
+        for d in (USCITA, UNITY):
+            for f in list(d.glob(n + '.*')) + list((d / 'texture').glob(n + '.*')):
+                f.unlink()
     tex = USCITA / 'texture'
+    tex.mkdir(exist_ok=True)
     usate = set()
-    for f in USCITA.glob('*.mtl'):
-        usate |= {r.split('/')[-1] for r in f.read_text().split() if r.startswith('texture/')}
+    for n in nomi:
+        usate |= {r.split('/')[-1] for r in (USCITA / (n + '.mtl')).read_text().split() if r.startswith('texture/')}
     for t in usate:
         if (TEX / t).exists():
             shutil.copy(TEX / t, tex / t)
     if UNITY.parent.exists():   # copia in Unity (i .meta li crea l'editor): sovrascrive, non cancella
         UNITY.mkdir(parents=True, exist_ok=True)
-        shutil.copytree(USCITA, UNITY, dirs_exist_ok=True)
+        (UNITY / 'texture').mkdir(exist_ok=True)
+        for n in nomi:
+            for ext in ('.obj', '.mtl'):
+                shutil.copy(USCITA / (n + ext), UNITY / (n + ext))
+        for t in usate:
+            if (tex / t).exists() and not (UNITY / 'texture' / t).exists():
+                shutil.copy(tex / t, UNITY / 'texture' / t)
     for n, tri, bb in rapporto:
-        print('{:22s} {:5d} tri   Unity x [{:6.2f},{:6.2f}]  y [{:6.2f},{:6.2f}]  z [{:6.2f},{:6.2f}]'.format(n, tri, *[v for r in bb for v in r]))
+        print('{:26s} {:5d} tri   Unity x [{:6.2f},{:6.2f}]  y [{:6.2f},{:6.2f}]  z [{:6.2f},{:6.2f}]'.format(n, tri, *[v for r in bb for v in r]))
     print('texture:', ', '.join(sorted(usate)))
 
 
