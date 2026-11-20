@@ -8,3 +8,9 @@ Builds/
 Assets/Screenshots/
 Assets/Screenshots.meta
 .enola/
+
+# pack dell'Asset Store (licenza: non ridistribuibili in un repo pubblico)
+Assets/Forst/
+Assets/Forst.meta
+Assets/MicroVerse-Extras/
+Assets/MicroVerse-Extras.meta
