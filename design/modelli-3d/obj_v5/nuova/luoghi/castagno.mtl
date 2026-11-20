@@ -1,0 +1,18 @@
+newmtl corteccia_5e4a38
+Kd 0.369 0.290 0.220
+map_Kd ../texture/corteccia.png
+newmtl erba_56842f
+Kd 0.337 0.518 0.184
+map_Kd ../texture/erba.png
+newmtl erba_3a6528
+Kd 0.227 0.396 0.157
+map_Kd ../texture/erba.png
+newmtl erba_6a8f35
+Kd 0.416 0.561 0.208
+map_Kd ../texture/erba.png
+newmtl erba_4a7a2a
+Kd 0.290 0.478 0.165
+map_Kd ../texture/erba.png
+newmtl erba_7a9a3c
+Kd 0.478 0.604 0.235
+map_Kd ../texture/erba.png

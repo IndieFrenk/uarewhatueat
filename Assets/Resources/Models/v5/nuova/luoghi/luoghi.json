@@ -1,0 +1,110 @@
+{
+  "frame": "metrico del LEGGIMI: origine lat 38.332 N, lon 16.159556 E; x = est, z = nord (m). Yaw in gradi: rotazione attorno a Y alla Unity (senso orario dall'alto) del modello come importato (fronte verso -z Unity), assumendo il mondo con z = nord e x = est. Per un mondo specchiato in z vedi il campo fronte/nota.",
+  "modelli_fronte": "-z Unity",
+  "pose": [
+    {
+      "oggetto": "chiesa_madonna_della_neve",
+      "file": "chiesa_madonna_della_neve.obj",
+      "centro": [
+        -27.92,
+        -15.69
+      ],
+      "yaw_deg": 0,
+      "nota": "sagoma vera OSM (place_of_worship): vertici gia' nel frame; il pivot e' il baricentro d'area. Facciata verso SE (0.73,-0.68), campanile all'angolo destro della facciata (lato est)."
+    },
+    {
+      "oggetto": "panificio_pane_amore_fantasia",
+      "file": "panificio_pane_amore_fantasia.obj",
+      "centro": [
+        39.82,
+        49.5
+      ],
+      "yaw_deg": 180,
+      "fronte": [
+        0,
+        1
+      ],
+      "nota": "nessuna sagoma OSM sotto il punto shop=bakery (39.82, 46.00): modulo pianoterra completo 6.4 x 7.0 m. Pivot = centro porta; con yaw 180 il fronte guarda +z (nord, verso Via San Francesco di Paola a ~12 m) e il corpo si estende 7 m a sud: il pivot e' 3.5 m a nord del punto OSM cosi' il corpo e' centrato sul punto."
+    },
+    {
+      "oggetto": "fontanella",
+      "file": "fontanella.obj",
+      "centro": [
+        215.51,
+        -266.37
+      ],
+      "yaw_deg": 0,
+      "nota": "drinking_water #1"
+    },
+    {
+      "oggetto": "fontanella",
+      "file": "fontanella.obj",
+      "centro": [
+        209.49,
+        -270.02
+      ],
+      "yaw_deg": 0,
+      "nota": "drinking_water #2"
+    },
+    {
+      "oggetto": "area_picnic",
+      "file": "area_picnic.obj",
+      "centro": [
+        -246.95,
+        178.13
+      ],
+      "yaw_deg": 0,
+      "nota": "«Pineta Canolo Nuovo» (tourism=picnic_site), ai margini della pineta del Laghetto."
+    },
+    {
+      "oggetto": "prato_bordo",
+      "file": "prato_bordo.obj",
+      "centro": [
+        30.25,
+        4.58
+      ],
+      "yaw_deg": 0,
+      "nota": "i 4 prati landuse=grass, vertici veri; pivot = media dei vertici."
+    },
+    {
+      "oggetto": "castagno",
+      "file": "castagno.obj",
+      "centro": [
+        27.07,
+        -26.1
+      ],
+      "yaw_deg": 20,
+      "nota": "alberi singoli natural=tree mappati vicino alla piazza (proposta di specie)"
+    },
+    {
+      "oggetto": "pino_giovane",
+      "file": "pino_giovane.obj",
+      "centro": [
+        49.51,
+        -41.69
+      ],
+      "yaw_deg": 110,
+      "nota": "alberi singoli natural=tree mappati vicino alla piazza (proposta di specie)"
+    },
+    {
+      "oggetto": "ulivo",
+      "file": "ulivo.obj",
+      "centro": [
+        55.45,
+        -38.26
+      ],
+      "yaw_deg": 250,
+      "nota": "alberi singoli natural=tree mappati vicino alla piazza (proposta di specie)"
+    },
+    {
+      "oggetto": "castagno",
+      "file": "castagno.obj",
+      "centro": [
+        59.99,
+        -31.29
+      ],
+      "yaw_deg": 300,
+      "nota": "alberi singoli natural=tree mappati vicino alla piazza (proposta di specie)"
+    }
+  ]
+}
