@@ -1,0 +1,10 @@
+newmtl metallo_17383a
+Kd 0.090 0.220 0.227
+map_Kd texture/metallo.png
+newmtl metallo_1f4f4c
+Kd 0.122 0.310 0.298
+map_Kd texture/metallo.png
+newmtl vetro_fff1c4_e
+Kd 1.000 0.945 0.769
+map_Kd texture/vetro.png
+Ke 1.000 0.945 0.769

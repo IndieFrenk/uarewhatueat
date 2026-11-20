@@ -1,0 +1,21 @@
+newmtl pietra_a39d90
+Kd 0.639 0.616 0.565
+map_Kd texture/pietra.png
+newmtl pietra_8d8576
+Kd 0.553 0.522 0.463
+map_Kd texture/pietra.png
+newmtl pietra_9a9488
+Kd 0.604 0.580 0.533
+map_Kd texture/pietra.png
+newmtl pietra_8a857a
+Kd 0.541 0.522 0.478
+map_Kd texture/pietra.png
+newmtl pietra_7f7a70
+Kd 0.498 0.478 0.439
+map_Kd texture/pietra.png
+newmtl pietra_7a7468
+Kd 0.478 0.455 0.408
+map_Kd texture/pietra.png
+newmtl metallo_27402f
+Kd 0.153 0.251 0.184
+map_Kd texture/metallo.png
