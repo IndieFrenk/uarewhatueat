@@ -1,0 +1,13 @@
+# scritta_viale_europa - v5, decal piatto 1 unita = 1 m
+mtllib scritta_viale_europa.mtl
+o scritta_viale_europa
+v -0.75 0.01 -3
+v 0.75 0.01 -3
+v 0.75 0.01 3
+v -0.75 0.01 3
+vt 0 0
+vt 0 1
+vt 1 1
+vt 1 0
+usemtl scritta_viale_europa_ffffff
+f 1/1 4/4 3/3 2/2
