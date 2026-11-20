@@ -1,0 +1,28 @@
+{
+"type": "FeatureCollection",
+"name": "r_strade_di_interesse",
+"crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:OGC:1.3:CRS84" } },
+"xy_coordinate_resolution": 1e-06,
+"features": [
+{ "type": "Feature", "properties": { "name": [ "Viale Europa" ], "highway": "residential", "oneway": "False" }, "geometry": { "type": "LineString", "coordinates": [ [ 16.163841, 38.328413 ], [ 16.162051, 38.329606 ] ] } },
+{ "type": "Feature", "properties": { "name": [ "Viale Europa" ], "highway": "residential", "oneway": "False" }, "geometry": { "type": "LineString", "coordinates": [ [ 16.161359, 38.330066 ], [ 16.162051, 38.329606 ] ] } },
+{ "type": "Feature", "properties": { "name": [ "Viale Europa" ], "highway": "residential", "oneway": "False" }, "geometry": { "type": "LineString", "coordinates": [ [ 16.161359, 38.330066 ], [ 16.160883, 38.330399 ] ] } },
+{ "type": "Feature", "properties": { "name": "['Viale Europa' 'Via Quattro Novembre']", "highway": "residential", "oneway": "False" }, "geometry": { "type": "LineString", "coordinates": [ [ 16.157071, 38.332808 ], [ 16.159239, 38.331479 ], [ 16.159464, 38.331329 ] ] } },
+{ "type": "Feature", "properties": { "name": [ "Viale Europa" ], "highway": "residential", "oneway": "False" }, "geometry": { "type": "LineString", "coordinates": [ [ 16.162051, 38.329606 ], [ 16.161359, 38.330066 ] ] } },
+{ "type": "Feature", "properties": { "name": [ "Viale Europa" ], "highway": "residential", "oneway": "False" }, "geometry": { "type": "LineString", "coordinates": [ [ 16.162051, 38.329606 ], [ 16.163841, 38.328413 ] ] } },
+{ "type": "Feature", "properties": { "name": [ "Via Bernardino Telesio" ], "highway": "residential", "oneway": "False" }, "geometry": { "type": "LineString", "coordinates": [ [ 16.157619, 38.33322 ], [ 16.158647, 38.333128 ], [ 16.160695, 38.332966 ] ] } },
+{ "type": "Feature", "properties": { "name": [ "Viale Europa" ], "highway": "residential", "oneway": "False" }, "geometry": { "type": "LineString", "coordinates": [ [ 16.160463, 38.330663 ], [ 16.160051, 38.330938 ] ] } },
+{ "type": "Feature", "properties": { "name": [ "Viale Europa" ], "highway": "residential", "oneway": "False" }, "geometry": { "type": "LineString", "coordinates": [ [ 16.160463, 38.330663 ], [ 16.160883, 38.330399 ] ] } },
+{ "type": "Feature", "properties": { "name": [ "Via Manzoni" ], "highway": "residential", "oneway": "False" }, "geometry": { "type": "LineString", "coordinates": [ [ 16.160051, 38.330938 ], [ 16.160803, 38.331608 ] ] } },
+{ "type": "Feature", "properties": { "name": [ "Viale Europa" ], "highway": "residential", "oneway": "False" }, "geometry": { "type": "LineString", "coordinates": [ [ 16.160051, 38.330938 ], [ 16.15967, 38.331192 ] ] } },
+{ "type": "Feature", "properties": { "name": [ "Viale Europa" ], "highway": "residential", "oneway": "False" }, "geometry": { "type": "LineString", "coordinates": [ [ 16.160051, 38.330938 ], [ 16.160463, 38.330663 ] ] } },
+{ "type": "Feature", "properties": { "name": [ "Viale Europa" ], "highway": "residential", "oneway": "False" }, "geometry": { "type": "LineString", "coordinates": [ [ 16.15967, 38.331192 ], [ 16.159464, 38.331329 ] ] } },
+{ "type": "Feature", "properties": { "name": [ "Viale Europa" ], "highway": "residential", "oneway": "False" }, "geometry": { "type": "LineString", "coordinates": [ [ 16.15967, 38.331192 ], [ 16.160051, 38.330938 ] ] } },
+{ "type": "Feature", "properties": { "name": [ "Viale Europa" ], "highway": "residential", "oneway": "False" }, "geometry": { "type": "LineString", "coordinates": [ [ 16.159464, 38.331329 ], [ 16.15967, 38.331192 ] ] } },
+{ "type": "Feature", "properties": { "name": "['Viale Europa' 'Via Quattro Novembre']", "highway": "residential", "oneway": "False" }, "geometry": { "type": "LineString", "coordinates": [ [ 16.159464, 38.331329 ], [ 16.159239, 38.331479 ], [ 16.157071, 38.332808 ] ] } },
+{ "type": "Feature", "properties": { "name": [ "Via Manzoni" ], "highway": "residential", "oneway": "False" }, "geometry": { "type": "LineString", "coordinates": [ [ 16.160803, 38.331608 ], [ 16.160051, 38.330938 ] ] } },
+{ "type": "Feature", "properties": { "name": [ "Via Bernardino Telesio" ], "highway": "residential", "oneway": "False" }, "geometry": { "type": "LineString", "coordinates": [ [ 16.160695, 38.332966 ], [ 16.158647, 38.333128 ], [ 16.157619, 38.33322 ] ] } },
+{ "type": "Feature", "properties": { "name": [ "Viale Europa" ], "highway": "residential", "oneway": "False" }, "geometry": { "type": "LineString", "coordinates": [ [ 16.160883, 38.330399 ], [ 16.160463, 38.330663 ] ] } },
+{ "type": "Feature", "properties": { "name": [ "Viale Europa" ], "highway": "residential", "oneway": "False" }, "geometry": { "type": "LineString", "coordinates": [ [ 16.160883, 38.330399 ], [ 16.161359, 38.330066 ] ] } }
+]
+}
