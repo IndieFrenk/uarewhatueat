@@ -1,0 +1,67 @@
+newmtl pietra_a39b86
+Kd 0.639 0.608 0.525
+map_Kd texture/pietra.png
+newmtl pietra_8f8872
+Kd 0.561 0.533 0.447
+map_Kd texture/pietra.png
+newmtl terra_4a3a2c
+Kd 0.290 0.227 0.173
+map_Kd texture/terra.png
+newmtl erba_3d6a38
+Kd 0.239 0.416 0.220
+map_Kd texture/erba.png
+newmtl erba_4b7a3a
+Kd 0.294 0.478 0.227
+map_Kd texture/erba.png
+newmtl erba_2f5a30
+Kd 0.184 0.353 0.188
+map_Kd texture/erba.png
+newmtl terra_a8613f
+Kd 0.659 0.380 0.247
+map_Kd texture/terra.png
+newmtl erba_4f8a3a
+Kd 0.310 0.541 0.227
+map_Kd texture/erba.png
+newmtl liscio_f2c21b
+Kd 0.949 0.761 0.106
+newmtl liscio_e9a81a
+Kd 0.914 0.659 0.102
+newmtl liscio_f2d21b
+Kd 0.949 0.824 0.106
+newmtl liscio_a24ab8
+Kd 0.635 0.290 0.722
+newmtl liscio_d94a9a
+Kd 0.851 0.290 0.604
+newmtl liscio_e8e4f0
+Kd 0.910 0.894 0.941
+newmtl liscio_d94a5a
+Kd 0.851 0.290 0.353
+newmtl liscio_d6b320
+Kd 0.839 0.702 0.125
+newmtl liscio_c9a21c
+Kd 0.788 0.635 0.110
+newmtl gomma_2b5ea8
+Kd 0.169 0.369 0.659
+map_Kd texture/gomma.png
+newmtl liscio_e8e8ee
+Kd 0.910 0.910 0.933
+newmtl cartone_b89a6a
+Kd 0.722 0.604 0.416
+map_Kd texture/cartone.png
+newmtl cartone_a98c5e
+Kd 0.663 0.549 0.369
+map_Kd texture/cartone.png
+newmtl cartone_c4a674
+Kd 0.769 0.651 0.455
+map_Kd texture/cartone.png
+newmtl legno_7a5a38
+Kd 0.478 0.353 0.220
+map_Kd texture/legno.png
+newmtl liscio_b02a2a
+Kd 0.690 0.165 0.165
+newmtl liscio_2f5fa8
+Kd 0.184 0.373 0.659
+newmtl liscio_ecebe5
+Kd 0.925 0.922 0.898
+newmtl liscio_ebe9e2
+Kd 0.922 0.914 0.886
