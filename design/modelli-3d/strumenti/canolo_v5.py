@@ -10,8 +10,9 @@ Draw call: si tengono bassi con i LOD (dettaglio alto <170 m dalla piazza, medio
 Convenzioni dell'obj (importatore OBJ di Unity: x_unity = -x_obj, z_unity = z_obj):
   il modello Python ha il fronte a z=0 che guarda +z e sta in z in [-Dd, 0]; qui il pivot e' il centro della sagoma a quota 0.
   coordinate scritte = (-a, y, -(b + Dd/2)) con (a, y, b) il modello Python, cioe' una rotazione di 180 gradi (niente specchio nel file);
-  in Unity il modello risulta (a, y, -b): lo specchio z Python -> Unity del mondo (z_unity = TZ - z_osm) e' gia' incluso.
-  Yaw in Unity = -r, con r = 'r' del json (gradi, convenzione Python). Posizione Unity = (cx + TX, y, TZ - cz).
+  in Unity il modello risulta (a, y, -b): lo specchio z Python -> Unity del mondo (N = -z_osm) e' gia' incluso.
+  Yaw in Unity = -(r + ROT), con r = 'r' del json (gradi, convenzione Python) e ROT = rotazione OSM -> Unity di canolo_nuova.py (rilevata sulla bottega).
+  Posizione Unity = a_unity(cx, cz): x_u = cos(ROT)*E - sin(ROT)*N + TX, z_u = sin(ROT)*E + cos(ROT)*N + TZ, con (E, N) = (cx, -cz).
 """
 import json
 import math
@@ -27,12 +28,36 @@ AQUI = Path(__file__).resolve().parent
 RADICE = AQUI.parent
 USCITA = RADICE / 'obj_v5' / 'canolo'
 
-# stessa traslazione OSM -> Unity e stesse aree escluse di Assets/src/Game/World/Canolo.cs (rettangoli Unity: xmin, zmin, xmax, zmax)
-TX, TZ = 5.0, -1.0
-PIAZZA = (-20, -45, 30, 16)
+# stessa trasformazione OSM -> Unity (rotazione + traslazione, calcolata da canolo_nuova.py sulla bottega) e stesse esclusioni di Assets/src/Game/World/Canolo.cs
+# (rettangolo Unity: xmin, zmin, xmax, zmax). Gli edifici sostituiti da bottega, case, chiosco e pineta ("sostituiti" di Resources/canolo_nuova.json) non si generano.
+import canolo_nuova as cnuova
+
+ROT, TX, TZ = cnuova.calcola()
 STANZE = (90, -15, 215, 20)
-CENTRO_PIAZZA = (0.0, 11.0)   # (5,-12) in Unity, in coordinate OSM
+PORTA_BOTTEGA = (3.0, -0.45)  # la bottega in Unity: centro per le distanze dei LOD
 LOD_DIST = (90, 250)         # LOD 0 / 1 / 2
+_CS, _SN = math.cos(math.radians(ROT)), math.sin(math.radians(ROT))
+
+
+def a_unity(x, z):
+    """Punto OSM (x est, z sud) -> Unity (x, z): x_u = cos*E - sin*N + TX, z_u = sin*E + cos*N + TZ con (E, N) = (x, -z)."""
+    return _CS * x + _SN * z + TX, _SN * x - _CS * z + TZ
+
+
+def da_unity(X, Z):
+    a, b = X - TX, Z - TZ
+    return _CS * a + _SN * b, -(-_SN * a + _CS * b)
+
+
+CENTRO_BOTTEGA = da_unity(*PORTA_BOTTEGA)   # in coordinate OSM
+
+
+def sostituiti():
+    f = RADICE.parent.parent / 'Assets' / 'Resources' / 'canolo_nuova.json'
+    return set(json.loads(f.read_text(encoding='utf-8'))['sostituiti']) if f.exists() else set()
+
+
+SOST = sostituiti()
 
 
 def sovrappone(bb, r):
@@ -40,8 +65,8 @@ def sovrappone(bb, r):
 
 
 def bb_unity(pts):
-    xs = [x + TX for x, z in pts]
-    zs = [TZ - z for x, z in pts]
+    q = [a_unity(x, z) for x, z in pts]
+    xs, zs = [a[0] for a in q], [a[1] for a in q]
     return min(xs), min(zs), max(xs), max(zs)
 
 
@@ -140,7 +165,7 @@ def main():
         if len(pts) < 3 or area(pts) < 6:
             continue
         bb = bb_unity(pts)
-        if sovrappone(bb, PIAZZA) or sovrappone(bb, STANZE):
+        if sovrappone(bb, STANZE) or e['id'] in SOST:
             continue
         rng = random.Random(e['id'])
         (cx, cz), u, v, w, d = cn.obb(e['pts'])
@@ -154,7 +179,7 @@ def main():
         corn = [(ox + (a * c + b * s), oz + (-a * s + b * c)) for a in (-Lf / 2, Lf / 2) for b in (0, -Dd)] + [(cx, cz)]
         hs = [T.quota(x, z) for x, z in corn]
         fond = sum(hs) / len(hs) - min(hs)
-        dd = math.hypot(cx - CENTRO_PIAZZA[0], cz - CENTRO_PIAZZA[1])
+        dd = math.hypot(cx - CENTRO_BOTTEGA[0], cz - CENTRO_BOTTEGA[1])
         lod = 0 if dd < LOD_DIST[0] else (1 if dd < LOD_DIST[1] else 2)
         livelli = int(e['tag'].get('building:levels', rng.choice([1, 2, 2, 3])) or 2)
         bar = bar_p is not None and e['id'] == bar_p['id']

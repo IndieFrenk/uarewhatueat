@@ -4,30 +4,92 @@ using UnityEngine;
 using UnityEngine.Rendering;
 
 /// <summary>
-/// Il "Fuori" della piazza è Canolo Nuovo (RC) vero: rilievo EU-DEM come Terrain, edifici, strade, recinti, bosco, serra e laghetto di OpenStreetMap.
+/// Il mondo fuori dal negozio e' Canolo Nuovo (RC) vero: rilievo EU-DEM come Terrain, edifici, strade, recinti, bosco, serra e laghetto di OpenStreetMap.
 /// Dati in Resources/canolo_osm.json (metri locali: x est, z sud) e canolo_quote.json (griglia 81x81 non uniforme, fitta al centro).
-/// TRASFORMAZIONE OSM -> Unity: sola traslazione, niente rotazione. x_unity = x_osm + TX, z_unity = TZ - z_osm (il nord resta +z), y = quota - quota del centro piazza.
-/// Con TX=5, TZ=-1 la chiesa vera (osm -2,32) cade a (3,-33): dove sta la chiesa della piazza, sul suo lato sud.
-/// Edifici: modelli v5 (stile v4, Resources/Models/v5/canolo/b<id OSM>.obj + edifici.json con la posa, da design/modelli-3d/strumenti/canolo_v5.py), posati sul Terrain
-/// e combinati per (materiale, cella); dove il modello manca resta l'estrusione della sagoma.
-/// Tutto combinato in mesh per (materiale, cella 400 m), senza collider: il giocatore resta dentro i muretti della piazza.
-/// Dati: © OpenStreetMap contributors (ODbL); quote EU-DEM 25 m. Vedi CREDITS.md.
+/// TRASFORMAZIONE OSM -> Unity: rotazione + traslazione, (E, N) = (x_osm, -z_osm); x_unity = cos*E - sin*N + TX, z_unity = sin*E + cos*N + TZ, y = quota - quota di Viale Europa
+/// davanti alla bottega. I tre numeri (rot, TX, TZ) stanno in Resources/canolo_nuova.json, scritti da design/modelli-3d/strumenti/canolo_nuova.py: la sagoma vera della bottega
+/// (Alimentari Stilo, Viale Europa 28) coincide con il negozio di WorldBuilder, fronte a z = -0,45 verso -z, in asse con Via Manzoni; il nord e' ruotato di ~-137 gradi.
+/// Resources/canolo_nuova.json descrive anche l'area giocabile: Viale Europa (raddrizzata, z = -6), cordoli e marciapiedi, un tratto di Via Manzoni, il piazzale con il
+/// chiosco-bar di fronte alla bottega, la fila di case a nord (bottega, casa ocra del protagonista, grigia, schiere), parco giochi, tettoia, cedri e la pineta fitta dietro il chiosco.
+/// Il giocatore cammina solo li' (barriere invisibili sul bordo del poligono "area"); fuori il paese continua come scenografia.
+/// Edifici: modelli v5 (stile v4, Resources/Models/v5/canolo/b<id OSM>.obj + edifici.json con la posa, da canolo_v5.py), posati sul Terrain e combinati per (materiale, cella);
+/// dove il modello manca resta l'estrusione della sagoma. Gli edifici sostituiti dai modelli di Resources/Models/v5/nuova (lista "sostituiti") non si disegnano.
+/// Tutto combinato in mesh per (materiale, cella 400 m). Collider: Terrain, strisce dei marciapiedi, barriere invisibili, scatole semplici su case e chiosco.
+/// Dati: (c) OpenStreetMap contributors (ODbL); quote EU-DEM 25 m. Vedi CREDITS.md.
 /// </summary>
 public static class Canolo
 {
     public const string Credit = "Mappa: © OpenStreetMap contributors (ODbL). Rilievo: EU-DEM.";
 
-    const float TX = 5, TZ = -1;                   // traslazione OSM -> Unity
-    const float Half = 2500, Blend = 70, PlateauY = -.4f, PitY = -3f, Cell = 400;
+    // trasformazione OSM -> Unity: valori di canolo_nuova.py (si rileggono da canolo_nuova.json; questi servono solo se il file manca)
+    static float rotDeg = -137.1203f, TX = 147.93f, TZ = -56.395f, cs = -.7328f, sn = -.6805f;
+    const float Half = 2500, Blend = 30, PlateauY = -.15f, PitY = -3f, Cell = 400, RoadY = -6f;
     const int N = 1025, A = 512;                   // heightmap e alphamap del Terrain (5 km di lato)
-    // area giocabile (piazza, negozio, fila sud fino alla chiesa) e stanze casa/bar: niente edifici veri, terreno piatto o incavato
-    static readonly Rect Plaza = Rect.MinMaxRect(-20, -45, 30, 16), Rooms = Rect.MinMaxRect(90, -15, 215, 20);
+    // terreno piatto lungo la fila di case, Viale Europa, il piazzale e il chiosco (il negozio sta a y = 0; fuori raccordo dolce di 30 m con il rilievo vero); stanze casa/bar: niente edifici veri, terreno incavato; Play = ingombro dell'area giocabile (niente alberi sparsi)
+    static readonly Rect Plateau = Rect.MinMaxRect(-40, -22, 46, 14), Rooms = Rect.MinMaxRect(90, -15, 215, 20), Play = Rect.MinMaxRect(-66, -100, 66, 8);
     static readonly Rect[] Pits = { Rect.MinMaxRect(94, -8, 113, 13), Rect.MinMaxRect(194, -8, 216, 15) };
-    static readonly Vector2 Center = new Vector2(5, -12);
+    static readonly Vector2 Center = new Vector2(3, -5);
 
     static readonly Color[] Pines = { new Color(.1f, .25f, .12f), new Color(.12f, .28f, .14f), new Color(.08f, .22f, .13f) };
     static readonly Color[] Chests = { new Color(.22f, .38f, .12f), new Color(.28f, .42f, .15f), new Color(.3f, .36f, .12f) };
-    static readonly Color Dirt = new Color(.5f, .42f, .3f), Water = new Color(.16f, .28f, .36f);
+    static readonly Color Dirt = new Color(.5f, .42f, .3f), Water = new Color(.16f, .28f, .36f), Litter = new Color(.2f, .16f, .1f);
+
+    // ---------------- LAYOUT (canolo_nuova.json) ----------------
+
+    static Dictionary<string, object> lay;
+    static Vector2 zoneC;
+    static float zoneR;
+    static readonly HashSet<long> replaced = new HashSet<long>();
+
+    static float F(object o) => (float)(double)o;
+    static List<object> L(object o) => (List<object>)o;
+    static Dictionary<string, object> Dc(object o) => (Dictionary<string, object>)o;
+    static Vector2 V2(object o) { var a = L(o); return new Vector2(F(a[0]), F(a[1])); }
+    static float Fd(Dictionary<string, object> d, string k, float def) => d.TryGetValue(k, out var v) ? F(v) : def;
+
+    /// <summary>Il file canolo_nuova.json (cache; vuoto se manca). Imposta anche la trasformazione OSM -> Unity.</summary>
+    internal static Dictionary<string, object> Layout()
+    {
+        if (lay != null) return lay;
+        var a = Resources.Load<TextAsset>("canolo_nuova");
+        lay = a != null ? Dc(Mini.Parse(a.text)) : new Dictionary<string, object>();
+        replaced.Clear();
+        zoneR = 0;
+        if (lay.TryGetValue("trasformazione", out var tr))
+        {
+            var t = Dc(tr);
+            rotDeg = F(t["rot"]); TX = F(t["tx"]); TZ = F(t["tz"]);
+            cs = Mathf.Cos(rotDeg * Mathf.Deg2Rad); sn = Mathf.Sin(rotDeg * Mathf.Deg2Rad);
+            var z = Dc(lay["zona"]);
+            zoneC = new Vector2(F(z["cx"]), F(z["cz"])); zoneR = F(z["r"]);
+            foreach (var id in L(lay["sostituiti"])) replaced.Add((long)(double)id);
+        }
+        return lay;
+    }
+
+    /// <summary>Punto OSM (x est, z sud) -> Unity (x, z).</summary>
+    static Vector2 ToU(float x, float z) { float E = x, Nn = -z; return new Vector2(cs * E - sn * Nn + TX, sn * E + cs * Nn + TZ); }
+
+    /// <summary>Unity (x, z) -> punto OSM (x est, z sud).</summary>
+    static Vector2 ToOsm(float X, float Z)
+    {
+        float a = X - TX, b = Z - TZ;
+        return new Vector2(cs * a + sn * b, -(-sn * a + cs * b));
+    }
+
+    /// <summary>Porta di gioco ("bar" o "casa") e punto d'uscita davanti, in Unity, da canolo_nuova.json. false se il file manca.</summary>
+    internal static bool TryDoor(string which, out Vector3 door, out float yaw, out Vector3 exit, out float exitYaw)
+    {
+        door = exit = default; yaw = exitYaw = 0;
+        if (!Layout().TryGetValue(which, out var o) || !Dc(o).TryGetValue("porta", out var po)) return false;
+        var p = Dc(po); var u = Dc(p["uscita"]);
+        door = new Vector3(F(p["x"]), 0, F(p["z"])); yaw = F(p["yaw"]);
+        exit = new Vector3(F(u["x"]), 0, F(u["z"])); exitYaw = F(u["yaw"]);
+        return true;
+    }
+
+    /// <summary>Quota del terreno a (x, z) Unity dopo Build() (0 se il Terrain non c'e').</summary>
+    internal static float GroundAt(float x, float z) => ht == null ? 0 : Ground(x, z);
 
     class Poly { public long id; public Vector2[] p; public Dictionary<string, object> tag; public Rect bb; }
 
@@ -59,6 +121,8 @@ public static class Canolo
         if (osmA == null || qA == null) { Debug.LogError("Canolo: mancano Resources/canolo_osm.json o canolo_quote.json"); return; }
         rnd = new System.Random(1990);
         meshes.Clear(); placed.Clear(); boxes.Clear(); roadPts.Clear(); nBuild = nTrees = nModels = nTris = 0;
+        lay = null; // si rilegge canolo_nuova.json (e la trasformazione) a ogni costruzione
+        Layout();
         LoadGrid(qA.text);
         var osm = (Dictionary<string, object>)Mini.Parse(osmA.text);
         var water = Polys(osm, "acque", true);
@@ -75,11 +139,12 @@ public static class Canolo
         Recinti(Polys(osm, "recinti", false));
         for (int k = 0; k < water.Count; k++) Acqua(water[k], waterY[k]);
         Alberi();
+        Nuova(g);
         Flush(g);
 
         var cam = Camera.main; // il Terrain arriva a 2,5 km
         if (cam != null) cam.farClipPlane = Mathf.Max(cam.farClipPlane, 6000f);
-        Debug.Log($"Canolo: {nBuild} edifici ({nModels} modelli v5), {nTrees} alberi, {nTris} triangoli di vegetazione v5, {meshes.Count} mesh combinate");
+        Debug.Log($"Canolo: {nBuild} edifici ({nModels} modelli v5), {nTrees} alberi, {nTris} triangoli di modelli v5 (vegetazione, case, arredo, pineta), {meshes.Count} mesh combinate");
     }
 
     // ---------------- DATI ----------------
@@ -97,7 +162,8 @@ public static class Canolo
             gx[i] = 5000f * (.12f * t + .88f * t * Mathf.Abs(t));
             for (int j = 0; j < n; j++) gh[j, i] = (float)(double)q[i + "," + j]; // chiave "i,j": i su x, j su z
         }
-        hRef = Quote(0, TZ - Center.y);
+        var r0 = ToOsm(3, RoadY);
+        hRef = Quote(r0.x, r0.y) - PlateauY;   // Viale Europa davanti alla bottega sta a PlateauY: il marciapiede (+0,15) combacia con il pavimento del negozio (y = 0)
     }
 
     static int Idx(float v)
@@ -123,7 +189,7 @@ public static class Canolo
             var pts = (List<object>)o["pts"];
             int n = pts.Count;
             var p = new Vector2[n];
-            for (int i = 0; i < n; i++) { var a = (List<object>)pts[i]; p[i] = new Vector2((float)(double)a[0] + TX, TZ - (float)(double)a[1]); }
+            for (int i = 0; i < n; i++) { var a = (List<object>)pts[i]; p[i] = ToU((float)(double)a[0], (float)(double)a[1]); }
             if (closed && n > 1 && p[0] == p[n - 1]) System.Array.Resize(ref p, n - 1);
             var bb = Rect.MinMaxRect(p[0].x, p[0].y, p[0].x, p[0].y);
             foreach (var q in p) bb = Rect.MinMaxRect(Mathf.Min(bb.xMin, q.x), Mathf.Min(bb.yMin, q.y), Mathf.Max(bb.xMax, q.x), Mathf.Max(bb.yMax, q.y));
@@ -154,26 +220,29 @@ public static class Canolo
         return Mathf.Sqrt(dx * dx + dz * dz);
     }
 
-    // Vero se (x,z) sta entro m metri dalla piazza giocabile o dalle stanze incavate.
-    static bool InArea(float x, float z, float m)
+    // Vero se (x,z) sta entro m metri dall'area giocabile (ingombro Play).
+    static bool InPlay(float x, float z, float m) => Dist(Play, x, z) < m;
+
+    // Vero se (x,z) sta entro m metri dalle stanze incavate di casa e bar.
+    static bool NearPit(float x, float z, float m)
     {
-        if (Dist(Plaza, x, z) < m) return true;
         foreach (var r in Pits) if (Dist(r, x, z) < m) return true;
         return false;
     }
 
-    // Quota (m) del terreno: rilievo vero, piatto sotto la piazza con raccordo dolce, incavato sotto le stanze di casa e bar.
+    // Quota (m) del terreno: rilievo vero, piatto attorno alla bottega con raccordo dolce, incavato sotto le stanze di casa e bar.
     static float Base(float X, float Z)
     {
-        float h = Quote(X - TX, TZ - Z) - hRef;
-        h = Mathf.Lerp(PlateauY, h, Mathf.SmoothStep(0, 1, Dist(Plaza, X, Z) / Blend));
+        var o = ToOsm(X, Z);
+        float h = Quote(o.x, o.y) - hRef;
+        h = Mathf.Lerp(PlateauY, h, Mathf.SmoothStep(0, 1, Dist(Plateau, X, Z) / Blend));
         foreach (var r in Pits) h = Mathf.Lerp(PitY, h, Mathf.SmoothStep(0, 1, Dist(r, X, Z) / 25f));
         return h;
     }
 
     static void HeightMap(List<Poly> water)
     {
-        x0 = TX - Half; z0 = TZ - Half; step = 2 * Half / (N - 1);
+        x0 = -Half; z0 = -Half; step = 2 * Half / (N - 1);
         waterY = new float[water.Count];
         for (int k = 0; k < water.Count; k++)
         {
@@ -284,7 +353,7 @@ public static class Canolo
         go.name = "Rilievo";
         go.transform.SetParent(p);
         go.transform.position = new Vector3(x0, yMin, z0);
-        Object.DestroyImmediate(go.GetComponent<TerrainCollider>()); // lontano e irraggiungibile
+        // il TerrainCollider resta: e' il suolo dell'area giocabile (strade, piazzale, parco); il giocatore non esce dalle barriere invisibili di Nuova()
         var t = go.GetComponent<Terrain>();
         t.heightmapPixelError = 4;
         t.shadowCastingMode = ShadowCastingMode.Off;
@@ -412,7 +481,7 @@ public static class Canolo
         int n = p.Length;
         float sa = SignedArea(p), area = Mathf.Abs(sa);
         boxes.Add(new Vector4(b.bb.xMin - 3, b.bb.yMin - 3, b.bb.xMax + 3, b.bb.yMax + 3));
-        if (n < 3 || area < 6 || b.bb.Overlaps(Plaza) || b.bb.Overlaps(Rooms)) return;
+        if (n < 3 || area < 6 || b.bb.Overlaps(Rooms) || replaced.Contains(b.id)) return;
         nBuild++;
         if (TryModel(b, serra)) return;
 
@@ -474,7 +543,7 @@ public static class Canolo
         }
     }
 
-    // Modello v5 di questo edificio, se c'e'. Pivot = centro della sagoma a quota 0; yaw Unity = -r (vedi canolo_v5.py); la quota e' la media di angoli e centro
+    // Modello v5 di questo edificio, se c'e'. Pivot = centro della sagoma a quota 0; yaw Unity = -(r + rot) (vedi canolo_v5.py); la quota e' la media di angoli e centro
     // sul Terrain, come fa lo script con le quote EU-DEM (la fondazione del modello e' piu' profonda del necessario). Niente collider.
     static bool TryModel(Poly b, bool serra)
     {
@@ -482,14 +551,16 @@ public static class Canolo
         var prefab = Resources.Load<GameObject>("Models/v5/canolo/" + (serra ? "serra_" : "b") + b.id);
         if (prefab == null) return false;
         float rad = o.r * Mathf.Deg2Rad, c = Mathf.Cos(rad), s = Mathf.Sin(rad);
-        float px = o.cx + TX, pz = TZ - o.cz, y = Ground(px, pz);
+        Vector2 P(float a, float bb) => ToU(o.cx + a * c + bb * s, o.cz + (-a * s + bb * c));   // punto della sagoma (a lungo il fronte, bb in profondita') in Unity
+        var pc = P(0, 0);
+        float px = pc.x, pz = pc.y, y = Ground(px, pz);
         for (int k = 0; k < 4; k++)
         {
-            float a = (k & 1) == 0 ? -o.w / 2 : o.w / 2, bb = (k & 2) == 0 ? -o.d / 2 : o.d / 2;
-            y += Ground(px + a * c + bb * s, pz - (-a * s + bb * c));
+            var q = P((k & 1) == 0 ? -o.w / 2 : o.w / 2, (k & 2) == 0 ? -o.d / 2 : o.d / 2);
+            y += Ground(q.x, q.y);
         }
         var pos = new Vector3(px, y / 5, pz);
-        var rot = Quaternion.Euler(0, -o.r, 0);
+        var rot = Quaternion.Euler(0, -(o.r + rotDeg), 0);   // yaw = -r nel frame OSM, piu' la rotazione OSM -> Unity
         nModels++;
         var mfs = prefab.GetComponentsInChildren<MeshFilter>();
         bool readable = true;
@@ -525,21 +596,38 @@ public static class Canolo
     static readonly Dictionary<string, VegPart[]> vegParts = new Dictionary<string, VegPart[]>();
     static int nTris;   // triangoli dei modelli di vegetazione posati (log)
 
+    // Le scritte a terra (quad RGBA, materiale "scritta_*") vogliono l'alpha clip: copia del materiale con _ALPHATEST_ON (l'asset importato non si tocca).
+    static Material Cutout(Material m0)
+    {
+        if (!m0.name.StartsWith("scritta_")) return m0;
+        var m = new Material(m0);
+        m.EnableKeyword("_ALPHATEST_ON");
+        m.SetFloat("_AlphaClip", 1);
+        m.SetFloat("_Cutoff", .5f);
+        m.renderQueue = (int)RenderQueue.AlphaTest;
+        return m;
+    }
+
     static VegPart[] Veg(string name)
     {
         if (vegParts.TryGetValue(name, out var parts)) return parts;
         var list = new List<VegPart>();
-        var prefab = Resources.Load<GameObject>("Models/v5/vegetazione/" + name);
+        var prefab = Resources.Load<GameObject>("Models/v5/" + (name.Contains("/") ? name : "vegetazione/" + name)); // "nuova/casa_ocra" = Models/v5/nuova/casa_ocra
         if (prefab != null)
             foreach (var mf in prefab.GetComponentsInChildren<MeshFilter>())
             {
                 var mr = mf.GetComponent<MeshRenderer>();
-                if (mf.sharedMesh == null || !mf.sharedMesh.isReadable || mr == null || mr.sharedMaterials.Length == 0) { list.Clear(); break; }
+                if (mf.sharedMesh == null || !mf.sharedMesh.isReadable || mr == null || mr.sharedMaterials.Length == 0)
+                {
+                    Debug.LogWarning("Canolo: modello non posabile (mesh non leggibile? reimporta la cartella Resources/Models/v5): " + name);
+                    list.Clear();
+                    break;
+                }
                 var mats = mr.sharedMaterials;
                 for (int si = 0; si < mf.sharedMesh.subMeshCount; si++)
                 {
                     var m0 = mats[Mathf.Min(si, mats.Length - 1)];
-                    if (!sharedMats.TryGetValue(m0.name, out var m)) sharedMats[m0.name] = m = m0;
+                    if (!sharedMats.TryGetValue(m0.name, out var m)) sharedMats[m0.name] = m = Cutout(m0);
                     list.Add(new VegPart { mesh = mf.sharedMesh, sub = si, mat = m, local = prefab.transform.worldToLocalMatrix * mf.transform.localToWorldMatrix });
                 }
             }
@@ -604,28 +692,57 @@ public static class Canolo
         }
     }
 
-    // Nastri che seguono il terreno; i più larghi sotto (leggero rialzo crescente per non sovrapporsi).
-    static void Strade(List<Poly> roads)
+    // Strada da disegnare: spezzata in Unity, tipo OSM (colore) e larghezza.
+    class Road { public Vector2[] p; public string hw; public float w; }
+
+    // Vero se il segmento (a, b) di una strada OSM e' disegnato da canolo_nuova.json (stessa regola di canolo_nuova.py: punto medio entro il raggio della zona).
+    static bool InZone(Vector2 a, Vector2 b) => zoneR > 0 && ((a + b) / 2 - zoneC).magnitude < zoneR;
+
+    // Nastri che seguono il terreno; i più larghi sotto (leggero rialzo crescente per non sovrapporsi). Dentro la zona di canolo_nuova.json le strade vengono da quel file
+    // (Viale Europa raddrizzata, larghezze vere: 6,6 m Viale Europa, 5,6 Via Manzoni), fuori da canolo_osm.json.
+    static void Strade(List<Poly> osmRoads)
     {
-        roads.Sort((a, b) => RoadWidth(Tag(b, "highway")).CompareTo(RoadWidth(Tag(a, "highway"))));
+        var roads = new List<Road>();
+        foreach (var r in osmRoads)
+        {
+            var run = new List<Vector2>();
+            for (int k = 0; k + 1 < r.p.Length; k++)
+            {
+                if (InZone(r.p[k], r.p[k + 1])) { if (run.Count > 1) roads.Add(new Road { p = run.ToArray(), hw = Tag(r, "highway"), w = RoadWidth(Tag(r, "highway")) }); run.Clear(); continue; }
+                if (run.Count == 0) run.Add(r.p[k]);
+                run.Add(r.p[k + 1]);
+            }
+            if (run.Count > 1) roads.Add(new Road { p = run.ToArray(), hw = Tag(r, "highway"), w = RoadWidth(Tag(r, "highway")) });
+        }
+        if (lay.TryGetValue("strade", out var ns))
+            foreach (Dictionary<string, object> o in L(ns))
+            {
+                var pts = L(o["pts"]);
+                var p = new Vector2[pts.Count];
+                for (int i = 0; i < p.Length; i++) p[i] = V2(pts[i]);
+                string hw = (string)o["hw"];
+                float w = Fd(o, "w", 0);
+                roads.Add(new Road { p = p, hw = hw, w = w > 0 ? w : RoadWidth(hw) });
+            }
+        roads.Sort((a, b) => b.w.CompareTo(a.w));
         for (int rank = 0; rank < roads.Count; rank++)
         {
-            string hw = Tag(roads[rank], "highway");
-            float w = RoadWidth(hw), off = .15f + .012f * rank;
+            string hw = roads[rank].hw;
+            float w = roads[rank].w, off = .03f + .003f * Mathf.Min(rank, 20);
             var s = Resample(roads[rank].p, 4f);
-            var L = new Vector3[s.Count]; var R = new Vector3[s.Count];
+            var lft = new Vector3[s.Count]; var rgt = new Vector3[s.Count];
             for (int k = 0; k < s.Count; k++)
             {
                 var nl = Side(s, k) * w / 2;
                 Vector2 pl = s[k] + nl, pr = s[k] - nl;
-                L[k] = new Vector3(pl.x, Ground(pl.x, pl.y) + off, pl.y);
-                R[k] = new Vector3(pr.x, Ground(pr.x, pr.y) + off, pr.y);
+                lft[k] = new Vector3(pl.x, Ground(pl.x, pl.y) + off, pl.y);
+                rgt[k] = new Vector3(pr.x, Ground(pr.x, pr.y) + off, pr.y);
                 roadPts.Add(new Vector3(s[k].x, s[k].y, w / 2 + 2));
             }
             for (int k = 0; k + 1 < s.Count; k++)
             {
-                if (InArea(s[k].x, s[k].y, 2) || InArea(s[k + 1].x, s[k + 1].y, 2)) continue;
-                M(hw == "track" || hw == "path" || hw == "footway" ? Dirt : VillageDressing.Asphalt, s[k].x, s[k].y, false, false).Quad(L[k], R[k], R[k + 1], L[k + 1], Vector3.up);
+                if (NearPit(s[k].x, s[k].y, 2) || NearPit(s[k + 1].x, s[k + 1].y, 2)) continue;
+                M(hw == "track" || hw == "path" || hw == "footway" ? Dirt : VillageDressing.Asphalt, s[k].x, s[k].y, false, false).Quad(lft[k], rgt[k], rgt[k + 1], lft[k + 1], Vector3.up);
             }
         }
     }
@@ -643,7 +760,7 @@ public static class Canolo
             var s = Resample(f.p, len);
             for (int k = 0; k + 1 < s.Count; k++)
             {
-                if (InArea(s[k].x, s[k].y, 2) || InArea(s[k + 1].x, s[k + 1].y, 2)) continue;
+                if (NearPit(s[k].x, s[k].y, 2) || NearPit(s[k + 1].x, s[k + 1].y, 2) || InPlay(s[k].x, s[k].y, 3)) continue;
                 var a3 = new Vector3(s[k].x, Ground(s[k].x, s[k].y), s[k].y);
                 var b3 = new Vector3(s[k + 1].x, Ground(s[k + 1].x, s[k + 1].y), s[k + 1].y);
                 var d3 = b3 - a3;
@@ -697,11 +814,145 @@ public static class Canolo
 
     static float Sg(Vector2 p, Vector2 a, Vector2 b) => (p.x - b.x) * (a.y - b.y) - (a.x - b.x) * (p.y - b.y);
 
+    // ---------------- AREA GIOCABILE (canolo_nuova.json) ----------------
+    // Costruisce quello che il giocatore vede e tocca davanti alla bottega: piazzale, marciapiedi (collider), barriere invisibili sul bordo dell'area, case, arredo, chiosco, pineta.
+    // I modelli sono di Resources/Models/v5/nuova (posa di Put(): niente collider, mesh fuse per (materiale, cella)); se un modello manca non si posa (silenzioso).
+
+    static void Nuova(Transform g)
+    {
+        if (!lay.ContainsKey("area")) return;
+        var p = WorldBuilder.Group("Area giocabile", g);
+        Piazzale();
+        Marciapiedi(p);
+        Barriere(p);
+        Arredo(p);
+        Pineta();
+    }
+
+    // Griglia di quadrati (lato ~cell) che segue il terreno, a dy sopra: piazzale d'asfalto, lettiera della pineta.
+    static void Grid(Color c, float xa, float xb, float za, float zb, float dy, float cell = 4f)
+    {
+        int nx = Mathf.Max(1, Mathf.CeilToInt(Mathf.Abs(xb - xa) / cell)), nz = Mathf.Max(1, Mathf.CeilToInt(Mathf.Abs(zb - za) / cell));
+        Vector3 P(int i, int j) { float x = Mathf.Lerp(xa, xb, (float)i / nx), z = Mathf.Lerp(za, zb, (float)j / nz); return new Vector3(x, Ground(x, z) + dy, z); }
+        for (int i = 0; i < nx; i++)
+            for (int j = 0; j < nz; j++)
+                M(c, Mathf.Lerp(xa, xb, (i + .5f) / nx), Mathf.Lerp(za, zb, (j + .5f) / nz), false, false).Quad(P(i, j), P(i + 1, j), P(i + 1, j + 1), P(i, j + 1), Vector3.up);
+    }
+
+    // Piazzale d'asfalto tra il bordo sud di Viale Europa e il chiosco (rettangolo "piazzale": 4 angoli, dal bordo strada al fondo).
+    static void Piazzale()
+    {
+        var q = L(lay["piazzale"]);
+        Vector2 a = V2(q[0]), c = V2(q[2]);
+        Grid(VillageDressing.Asphalt, a.x, c.x, a.y, c.y, .03f);
+    }
+
+    // Strisce dei marciapiedi ("marciapiedi": linea del cordolo a e linea interna b, 1,5 m) come MeshCollider a quota cordolo (+0,15): i moduli visibili sono i modelli "cordolo_marciapiede".
+    static void Marciapiedi(Transform p)
+    {
+        var vs = new List<Vector3>();
+        var ts = new List<int>();
+        foreach (Dictionary<string, object> m in L(lay["marciapiedi"]))
+        {
+            Vector2 a0 = V2(L(m["a"])[0]), a1 = V2(L(m["a"])[1]), b0 = V2(L(m["b"])[0]), b1 = V2(L(m["b"])[1]);
+            int n = Mathf.Max(1, Mathf.CeilToInt((a1 - a0).magnitude / 2f)), i0 = vs.Count;
+            for (int i = 0; i <= n; i++)
+            {
+                Vector2 qa = Vector2.Lerp(a0, a1, (float)i / n), qb = Vector2.Lerp(b0, b1, (float)i / n);
+                vs.Add(new Vector3(qa.x, Ground(qa.x, qa.y) + .15f, qa.y));
+                vs.Add(new Vector3(qb.x, Ground(qb.x, qb.y) + .15f, qb.y));
+            }
+            for (int i = 0; i < n; i++)
+            {
+                int k = i0 + 2 * i;
+                ts.AddRange(new[] { k, k + 1, k + 3, k, k + 3, k + 2, k, k + 3, k + 1, k, k + 2, k + 3 }); // doppia faccia: il collider vale da sopra comunque
+            }
+        }
+        var mesh = new Mesh { name = "Marciapiedi" };
+        mesh.SetVertices(vs);
+        mesh.SetTriangles(ts, 0);
+        var go = new GameObject("Marciapiedi");
+        go.transform.SetParent(p, false);
+        go.AddComponent<MeshCollider>().sharedMesh = mesh;
+    }
+
+    // Barriere invisibili (alte oltre il salto) lungo il poligono "area": il giocatore resta su Viale Europa, Via Manzoni e il piazzale.
+    static void Barriere(Transform p)
+    {
+        var a = L(lay["area"]);
+        for (int i = 0; i < a.Count; i++)
+        {
+            Vector2 p0 = V2(a[i]), p1 = V2(a[(i + 1) % a.Count]), d = p1 - p0, mid = (p0 + p1) / 2;
+            var go = new GameObject("Barriera");
+            go.transform.SetParent(p, false);
+            go.transform.SetPositionAndRotation(new Vector3(mid.x, Mathf.Max(Ground(p0.x, p0.y), Ground(p1.x, p1.y)) + 1.5f, mid.y), Quaternion.Euler(0, -Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg, 0));
+            go.AddComponent<BoxCollider>().size = new Vector3(d.magnitude + .5f, 6f, .5f);
+            go.layer = 2; // "Ignore Raycast": ferma il giocatore ma non copre le porte di gioco davanti alle facciate (PlayerInteraction.FindInteractable)
+        }
+    }
+
+    // Modelli di "arredo" (case, chiosco, lampioni, cordoli, muretti, segnaletica, parco giochi, cedri...): posa (x, z, yaw), quota = terreno (zg: dove campionarlo) + dy,
+    // "t" = il modulo si inclina lungo la pendenza (cordoli, muretti), "blocco" = [larghezza, profondita', altezza, dx, dz] scatola collider in coordinate locali (dz di default profondita'/2),
+    // "luce" = lampione con luce calda.
+    static void Arredo(Transform p)
+    {
+        var lamps = WorldBuilder.Group("Lampioni", p);
+        foreach (Dictionary<string, object> it in L(lay["arredo"]))
+        {
+            string m = (string)it["m"];
+            float x = F(it["x"]), z = F(it["z"]), y = Ground(x, Fd(it, "zg", z)) + Fd(it, "dy", 0);
+            var rot = Quaternion.Euler(0, F(it["yaw"]), 0);
+            if (it.ContainsKey("t"))
+            {
+                var dir = rot * Vector3.right;
+                float slope = (Ground(x + dir.x, z + dir.z) - Ground(x - dir.x, z - dir.z)) / 2;
+                rot *= Quaternion.Euler(0, 0, Mathf.Atan(slope) * Mathf.Rad2Deg);
+            }
+            var pos = new Vector3(x, y, z);
+            Put(m, pos, rot, Vector3.one, !(m.Contains("scritt") || m.Contains("cordolo")));
+            if (it.TryGetValue("blocco", out var bo))
+            {
+                var b = L(bo);
+                float sx = F(b[0]), sz = F(b[1]), sh = F(b[2]), ox = b.Count > 3 ? F(b[3]) : 0, oz = b.Count > 4 ? F(b[4]) : sz / 2;
+                var go = new GameObject("Ingombro " + m);
+                go.transform.SetParent(p, false);
+                go.transform.SetPositionAndRotation(pos + rot * new Vector3(ox, sh / 2, oz), rot);
+                go.AddComponent<BoxCollider>().size = new Vector3(sx, sh, sz);
+            }
+            if (it.ContainsKey("luce")) // braccio del lampione verso -z locale
+                WorldBuilder.Lamp(lamps, pos + rot * new Vector3(0, 6.5f, -1.4f), new Color(1f, .9f, .7f), GlobalConfig.Instance.streetLampIntensity, 11f);
+        }
+    }
+
+    // Pineta fitta dietro il chiosco: tronchi ogni ~2,6 m con jitter (posizioni in "alberi": x, z, variante, scala, yaw), chiome che si toccano, nessun sottobosco; il pavimento e' una
+    // lettiera d'aghi scura, con 2,5 m di erba lungo il bordo. Pini laricio da 516 triangoli entro 16 m dal bordo dell'area giocabile, oltre il modello da 52 triangoli.
+    static void Pineta()
+    {
+        foreach (var r in L(lay["pineta"]))
+        {
+            var a = L(r);
+            Grid(Litter, F(a[0]) + 2.5f, F(a[2]) - 2.5f, F(a[1]) + 2.5f, F(a[3]) - 2.5f, .04f);
+        }
+        var area = L(lay["area"]);
+        foreach (var t in L(lay["alberi"]))
+        {
+            var a = L(t);
+            float x = F(a[0]), z = F(a[1]), d = float.MaxValue;
+            for (int i = 0; i < area.Count; i++)
+            {
+                Vector2 p0 = V2(area[i]), p1 = V2(area[(i + 1) % area.Count]), e = p1 - p0, w = new Vector2(x, z) - p0;
+                d = Mathf.Min(d, (w - e * Mathf.Clamp01(Vector2.Dot(w, e) / e.sqrMagnitude)).magnitude);
+            }
+            string name = d < 16 ? "nuova/pino_laricio_" + (int)F(a[2]) : "nuova/pino_laricio_lod";
+            if (Put(name, new Vector3(x, Ground(x, z), z), Quaternion.Euler(0, F(a[4]), 0), Vector3.one * F(a[3]))) nTrees++;
+        }
+    }
+
     // ---------------- ALBERI ----------------
 
     static bool Blocked(float x, float z)
     {
-        if (InArea(x, z, 8)) return true;
+        if (InPlay(x, z, 8) || NearPit(x, z, 8)) return true;
         foreach (var b in boxes) if (x > b.x && x < b.z && z > b.y && z < b.w) return true;
         foreach (var r in roadPts) { float dx = r.x - x, dz = r.y - z; if (dx * dx + dz * dz < r.z * r.z) return true; }
         return false;

@@ -253,7 +253,7 @@ public class PlayerInteraction : MonoBehaviour
     Interactable FindInteractable()
     {
         Ray ray = playerCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
-        return Physics.Raycast(ray, out RaycastHit hit, grabDistance, ~0, QueryTriggerInteraction.Collide)
+        return Physics.Raycast(ray, out RaycastHit hit, grabDistance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Collide) // niente "Ignore Raycast": barriere invisibili dell'area giocabile
             ? hit.collider.GetComponentInParent<Interactable>() : null;
     }
 

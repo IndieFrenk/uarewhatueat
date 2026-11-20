@@ -69,7 +69,7 @@ Comandi in gioco: WASD e mouse, E usa e prende, clic sinistro posa, clic destro 
 
 ## Unity
 - [~] Importare `.obj` e texture (`obj_v3/`): importati in `Assets/Resources/Models/v3` (caricati con Resources.Load) con texture (ObjMaterialFix), da sostituire alle primitive.
-- [x] Rilievo come Terrain da `dati/canolo_quote.json`: il "Fuori" della piazza è Canolo vero (`Assets/src/Game/World/Canolo.cs`: Terrain 5 km, edifici estrusi, strade, recinti, bosco, serra, laghetto; trasformazione e crediti nel file e in `CREDITS.md`). Da verificare nell'editor: tetti, finestre, prestazioni, raccordo del terreno con la piazza.
+- [~] Mappa di gioco = Canolo Nuova vera (`Assets/src/Game/World/Canolo.cs`, dati e layout in `Resources/canolo_nuova.json` da `design/modelli-3d/strumenti/canolo_nuova.py`): niente piazza finta; area compatta con bottega (Alimentari Stilo) sul tratto di Viale Europa all'incrocio con Via Manzoni, casa ocra del protagonista accanto, chiosco-bar di fronte, parco giochi, cedri e pineta fitta dietro il chiosco. Terrain 5 km con collider, barriere invisibili, marciapiedi con collider. Da verificare nell'editor: posa dei modelli v5/nuova, quote, prestazioni (draw call, pineta), poi cuocere il mondo.
 - [ ] Pipeline URP: shader di usura, post-processing (vignetta, grana, nebbia), stile PS1 opzionale.
 - [ ] Sostituire i segnaposto dei personaggi con i modelli scelti.
 

@@ -4,8 +4,9 @@ using System.Text.RegularExpressions;
 using UnityEngine;
 
 /// <summary>
-/// Costruisce da codice negozio, casa, bar e piazza e riempie WorldAnchors. Le primitive restano come collider e punti di gioco; i modelli v4/v5 le ricoprono.
-/// Luoghi separati nello spazio: negozio vicino all'origine, piazza a z negativo, casa a x=100, bar a x=200.
+/// Costruisce da codice negozio, casa, bar e la strada e riempie WorldAnchors. Le primitive restano come collider e punti di gioco; i modelli v4/v5 le ricoprono.
+/// Luoghi separati nello spazio: negozio vicino all'origine con Viale Europa davanti (a z negativo, la costruisce Canolo da canolo_nuova.json), interno della casa a x=100, interno del bar a x=200.
+/// Le porte "Entra in casa" (casa ocra accanto alla bottega) e "Entra al bar" (chiosco di fronte alla bottega) stanno in strada, su coordinate di canolo_nuova.json.
 /// </summary>
 public static class WorldBuilder
 {
@@ -17,7 +18,7 @@ public static class WorldBuilder
     static readonly List<(Material, Color)> emissiveMats = new List<(Material, Color)>();  // materiali ad emissione, colore originale
     static Shader lit;
     internal const float DoorX = 3.03f; // centro del varco d'ingresso del guscio v4 (x 2.5..3.57)
-    static Transform root, plazaCasa, plazaBar;
+    static Transform root, casaExit, barExit;   // punti d'uscita in strada, davanti alla casa ocra e al chiosco
 
     public static void Build()
     {
@@ -26,18 +27,22 @@ public static class WorldBuilder
         root = new GameObject("Mondo").transform;
         var pt = new GameObject("Punti").transform;
         pt.SetParent(root);
-        WorldAnchors.ShopEntrance = Pt("ShopEntrance", pt, DoorX, -1.5f, 180); // anche punto d'uscita in piazza
+        WorldAnchors.ShopEntrance = Pt("ShopEntrance", pt, DoorX, -1.5f, 180); // anche punto d'uscita sul marciapiede (dove compaiono i clienti)
         WorldAnchors.ShopSpawn = Pt("ShopSpawn", pt, DoorX, .8f, 0);
         WorldAnchors.HomeSpawn = Pt("HomeSpawn", pt, 103.5f, 1.2f, 0);
         WorldAnchors.BarSpawn = Pt("BarSpawn", pt, 205f, 1.2f, 0);
-        plazaCasa = Pt("PiazzaCasa", pt, -4f, -10f, 90);
-        plazaBar = Pt("PiazzaBar", pt, 14f, -10f, 270);
+        Canolo.TryDoor("casa", out _, out _, out var ce, out var cy);   // se canolo_nuova.json manca restano questi punti sul marciapiede
+        if (ce == default) { ce = new Vector3(12.2f, 0, -1.5f); cy = 180; }
+        Canolo.TryDoor("bar", out _, out _, out var be, out var by);
+        if (be == default) { be = new Vector3(37.5f, 0, -13f); by = 0; }
+        casaExit = Pt("UscitaCasa", pt, ce.x, ce.z, cy);
+        barExit = Pt("UscitaBar", pt, be.x, be.z, by);
         BuildShop();
         BuildHome();
         BuildBar();
-        BuildPlaza();
         EnsurePlayer();
         VillageDressing.Build();
+        BuildStreet();
         root.gameObject.AddComponent<EmissionController>().Initialize(emissiveMats);
         root.gameObject.AddComponent<WorldAnchorsData>().Save();
     }
@@ -76,7 +81,7 @@ public static class WorldBuilder
         for (int i = 0; i < O.Count && i < ObsH.Length; i++)
             boxes.Add(Box("Ostacolo" + i, p, new Vector3(O[i].center.x, ObsH[i] / 2, O[i].center.y), new Vector3(O[i].width, ObsH[i], O[i].height), cols[ObsKind[i]]));
 
-        // modelli v4: guscio del negozio e del magazzino al posto di pavimento, muri e soffitto (restano solo i collider); l'esterno è di VillageDressing.
+        // modelli v4: guscio del negozio e del magazzino al posto di pavimento, muri e soffitto (restano solo i collider); l'esterno è bottega_esterno (qui sotto).
         // L'import .obj specchia già x: il modello sta a x = ShopW + x_modello, quindi senza rotazione combacia con lo specchio di WorldBuilder.
         var shell = Model("negozio_guscio", p, new Vector3(ShopW, 0, 0));
         var shell2 = Model("magazzino", p, new Vector3(ShopW, 0, 0));
@@ -88,6 +93,11 @@ public static class WorldBuilder
             foreach (var it in JsonUtility.FromJson<Instances>("{\"i\":" + js.Substring(ia, ie - ia + 1) + "}").i) PlaceInstance(p, it, O, sp, slots);
         }
         else foreach (var bx in boxes) bx.GetComponent<Renderer>().enabled = true;
+
+        // esterno e arredo davanti alla bottega (Alimentari Stilo: facciata rossa, insegne, tavolini): stesse coordinate locali del negozio, posa con identità.
+        // Se mancano resta il ripiego di VillageDressing.
+        Model("bottega_esterno", p, Vector3.zero);
+        Model("bottega_arredo", p, Vector3.zero);
 
         // porta del magazzino a battente nel varco del muro divisorio (x 0.05..1.15, z 8)
         // cardine a ovest: aperta ruota di 90 gradi verso il corridoio e sta contro il muro, lasciando libero tutto il varco
@@ -101,7 +111,7 @@ public static class WorldBuilder
         if (shell != null && shell2 != null && p.Find("serranda") != null) serr.GetComponent<Renderer>().enabled = false;
 
         // porte verso la piazza: una per lato del varco
-        MakeDoor(new Vector3(DoorX, 1.1f, -.05f), new Vector3(1, 2.2f, .1f), "Esci in piazza", WorldAnchors.ShopEntrance, Glass, p);
+        MakeDoor(new Vector3(DoorX, 1.1f, -.05f), new Vector3(1, 2.2f, .1f), "Esci in strada", WorldAnchors.ShopEntrance, Glass, p);
         MakeDoor(new Vector3(DoorX, 1.1f, -.15f), new Vector3(1, 2.2f, .1f), "Entra nel negozio", WorldAnchors.ShopSpawn, Glass, p);
         // porta a vetri del modello, chiusa nel varco del guscio (world x 2,5..3,57: il json la mette 50 cm a est del varco 2..3 della facciata esterna;
         // i due box sopra restano come collider e interazione, il giocatore passa teletrasportato dalla dissolvenza)
@@ -194,7 +204,7 @@ public static class WorldBuilder
     {
         var p = Group("Casa");
         Room(p, 100, 0, 107, 5, 2.6f, 103.5f, new Color(.8f, .75f, .6f), new Color(.45f, .35f, .25f));
-        MakeDoor(new Vector3(103.5f, 1.1f, -.05f), new Vector3(1, 2.2f, .1f), "Esci di casa", plazaCasa, Wood, p);
+        MakeDoor(new Vector3(103.5f, 1.1f, -.05f), new Vector3(1, 2.2f, .1f), "Esci di casa", casaExit, Wood, p);
         Box("CucinaPiano", p, new Vector3(102, .45f, 4.65f), new Vector3(3, .9f, .6f), new Color(.8f, .8f, .75f));
         Box("Frigo", p, new Vector3(100.6f, .9f, 4.6f), new Vector3(.8f, 1.8f, .7f), new Color(.9f, .9f, .9f));
         Box("Tavolo", p, new Vector3(104.5f, .4f, 3.2f), new Vector3(1.6f, .8f, 1), Wood);
@@ -231,7 +241,7 @@ public static class WorldBuilder
     {
         var p = Group("Bar");
         Room(p, 200, 0, 210, 7, 3f, 205f, new Color(.35f, .22f, .18f), new Color(.3f, .25f, .2f));
-        MakeDoor(new Vector3(205, 1.1f, -.05f), new Vector3(1, 2.2f, .1f), "Esci dal bar", plazaBar, Wood, p);
+        MakeDoor(new Vector3(205, 1.1f, -.05f), new Vector3(1, 2.2f, .1f), "Esci dal bar", barExit, Wood, p);
         Box("Bancone", p, new Vector3(205, .55f, 5.6f), new Vector3(6, 1.1f, .8f), Wood);
         Box("Mensola", p, new Vector3(205, 1f, 6.85f), new Vector3(6, 2f, .3f), new Color(.25f, .18f, .12f));
         Box("StriscaLuce", p, new Vector3(205, 1.9f, 6.68f), new Vector3(5.5f, .05f, .05f), new Color(1f, .7f, .3f), true);
@@ -270,33 +280,24 @@ public static class WorldBuilder
             if (r.transform != model && !r.transform.IsChildOf(model) && System.Array.IndexOf(keep, r.name) < 0) r.enabled = false;
     }
 
-    // ---------------- PIAZZA ----------------
+    // ---------------- STRADA ----------------
 
-    static void BuildPlaza()
+    // Porte di gioco in strada (box invisibili: la porta vera è nel modello): "Entra in casa" sulla casa ocra accanto alla bottega, "Entra al bar" sul chiosco di fronte.
+    // Posizioni da canolo_nuova.json; la quota viene dal Terrain di Canolo (già costruito), che aggiorna anche i punti d'uscita.
+    static void BuildStreet()
     {
-        var p = Group("Piazza");
-        Box("Suolo", p, new Vector3(5, -.75f, -12), new Vector3(42, 1.5f, 24), new Color(.45f, .43f, .4f));
-        // muretti bassi (0,8 m; il salto è oltre: VillageDressing li alza con collider invisibili; il lato nord è il negozio, con due tratti ai lati)
-        Box("Muretto", p, new Vector3(-16, .4f, -12), new Vector3(.4f, .8f, 24), Grey);
-        Box("Muretto", p, new Vector3(26, .4f, -12), new Vector3(.4f, .8f, 24), Grey);
-        Box("Muretto", p, new Vector3(5, .4f, -24), new Vector3(42, .8f, .4f), Grey);
-        Box("Muretto", p, new Vector3(-8, .4f, 0), new Vector3(16, .8f, .4f), Grey);
-        Box("Muretto", p, new Vector3(16, .4f, 0), new Vector3(20, .8f, .4f), Grey);
-        // edifici: casa e bar (con porta); il resto lo fa VillageDressing
-        Box("EdificioCasa", p, new Vector3(-10, 3, -10), new Vector3(8, 6, 8), new Color(.7f, .6f, .5f));
-        MakeDoor(new Vector3(-5.95f, 1.1f, -10), new Vector3(.1f, 2.2f, 1), "Entra in casa", WorldAnchors.HomeSpawn, Wood, p);
-        Box("EdificioBar", p, new Vector3(20, 3, -10), new Vector3(8, 6, 8), new Color(.5f, .35f, .3f));
-        MakeDoor(new Vector3(15.95f, 1.1f, -10), new Vector3(.1f, 2.2f, 1), "Entra al bar", WorldAnchors.BarSpawn, Wood, p);
-        // lampioni
-        foreach (var c in new[] { new Vector2(-3, -6), new Vector2(9, -6), new Vector2(-3, -18), new Vector2(9, -18) })
-        {
-            if (Model("lampione", p, new Vector3(c.x, 0, c.y), 0, 1, true) == null)
-            {
-                Box("Palo", p, new Vector3(c.x, 2, c.y), new Vector3(.12f, 2, .12f), Grey, false, PrimitiveType.Cylinder);
-                Box("Lampada", p, new Vector3(c.x, 4.1f, c.y), new Vector3(.4f, .4f, .4f), Warm, true, PrimitiveType.Sphere);
-            }
-            Lamp(p, new Vector3(c.x, 4f, c.y), Warm, GlobalConfig.Instance.streetLampIntensity, 9f);
-        }
+        var p = Group("Strada");
+        StreetDoor("casa", "Entra in casa", WorldAnchors.HomeSpawn, casaExit, p);
+        StreetDoor("bar", "Entra al bar", WorldAnchors.BarSpawn, barExit, p);
+    }
+
+    static void StreetDoor(string which, string label, Transform target, Transform exit, Transform p)
+    {
+        if (!Canolo.TryDoor(which, out var door, out _, out var ex, out _)) return;
+        exit.position = new Vector3(ex.x, Canolo.GroundAt(ex.x, ex.z) + .05f, ex.z);
+        float y = which == "casa" ? Canolo.GroundAt(door.x, door.z - 2.2f) + .15f : Canolo.GroundAt(door.x, door.z);   // casa: sul marciapiede (+15 cm); bar: sul terreno
+        MakeDoor(new Vector3(door.x, y + 1.1f, door.z), new Vector3(1, 2.2f, .1f), label, target, Wood, p);
+        p.GetChild(p.childCount - 1).GetComponent<Renderer>().enabled = false;
     }
 
     // ---------------- GIOCATORE ----------------
@@ -366,7 +367,7 @@ public static class WorldBuilder
     // collider: BoxCollider dai bounds. Ritorna null se il modello manca: il chiamante tiene la primitiva.
     internal static GameObject Model(string name, Transform parent, Vector3 pos, float yaw = 0, float scale = 1, bool collider = false, bool center = false)
     {
-        var prefab = Resources.Load<GameObject>("Models/v4/" + name) ?? Resources.Load<GameObject>("Models/v3/" + name) ?? Resources.Load<GameObject>("Models/v5/interni/" + name);
+        var prefab = Resources.Load<GameObject>("Models/v4/" + name) ?? Resources.Load<GameObject>("Models/v3/" + name) ?? Resources.Load<GameObject>("Models/v5/interni/" + name) ?? Resources.Load<GameObject>("Models/v5/nuova/" + name);
         if (prefab == null) return null;
         var g = Object.Instantiate(prefab, parent, false);
         g.name = name;
