@@ -1,0 +1,125 @@
+newmtl intonaco_bdb5a2
+Kd 0.741 0.710 0.635
+map_Kd ../texture/intonaco.png
+newmtl pietra_8a8374
+Kd 0.541 0.514 0.455
+map_Kd ../texture/pietra.png
+newmtl pietra_7c766a
+Kd 0.486 0.463 0.416
+map_Kd ../texture/pietra.png
+newmtl intonaco_a39b89
+Kd 0.639 0.608 0.537
+map_Kd ../texture/intonaco.png
+newmtl pietra_9a9382
+Kd 0.604 0.576 0.510
+map_Kd ../texture/pietra.png
+newmtl liscio_1b1612
+Kd 0.106 0.086 0.071
+newmtl pietra_a79f8d
+Kd 0.655 0.624 0.553
+map_Kd ../texture/pietra.png
+newmtl pietra_b3ab9a
+Kd 0.702 0.671 0.604
+map_Kd ../texture/pietra.png
+newmtl vetro_1d2730
+Kd 0.114 0.153 0.188
+map_Kd ../texture/vetro.png
+newmtl vetro_6a3a1e_e
+Kd 0.416 0.227 0.118
+map_Kd ../texture/vetro.png
+Ke 0.416 0.227 0.118
+newmtl liscio_2a241e
+Kd 0.165 0.141 0.118
+newmtl pietra_d8d3c4
+Kd 0.847 0.827 0.769
+map_Kd ../texture/pietra.png
+newmtl pietra_c4bfb0
+Kd 0.769 0.749 0.690
+map_Kd ../texture/pietra.png
+newmtl pietra_99917f
+Kd 0.600 0.569 0.498
+map_Kd ../texture/pietra.png
+newmtl metallo_2a2a2a
+Kd 0.165 0.165 0.165
+map_Kd ../texture/metallo.png
+newmtl mattone_8a5a48
+Kd 0.541 0.353 0.282
+map_Kd ../texture/mattone.png
+newmtl cemento_8d8a82
+Kd 0.553 0.541 0.510
+map_Kd ../texture/cemento.png
+newmtl metallo_3a3d40
+Kd 0.227 0.239 0.251
+map_Kd ../texture/metallo.png
+newmtl intonaco_b3ab98
+Kd 0.702 0.671 0.596
+map_Kd ../texture/intonaco.png
+newmtl liscio_14110e
+Kd 0.078 0.067 0.055
+newmtl liscio_d9d5c6
+Kd 0.851 0.835 0.776
+newmtl liscio_2a2a2a
+Kd 0.165 0.165 0.165
+newmtl metallo_1c1c1c
+Kd 0.110 0.110 0.110
+map_Kd ../texture/metallo.png
+newmtl tegole_7d4535
+Kd 0.490 0.271 0.208
+map_Kd ../texture/tegole.png
+newmtl metallo_7a6a3a
+Kd 0.478 0.416 0.227
+map_Kd ../texture/metallo.png
+newmtl legno_33221a
+Kd 0.200 0.133 0.102
+map_Kd ../texture/legno.png
+newmtl pietra_a8a290
+Kd 0.659 0.635 0.565
+map_Kd ../texture/pietra.png
+newmtl legno_5b4030
+Kd 0.357 0.251 0.188
+map_Kd ../texture/legno.png
+newmtl metallo_c9a227
+Kd 0.788 0.635 0.153
+map_Kd ../texture/metallo.png
+newmtl pietra_a39b8a
+Kd 0.639 0.608 0.541
+map_Kd ../texture/pietra.png
+newmtl tegole_8c4c3a
+Kd 0.549 0.298 0.227
+map_Kd ../texture/tegole.png
+newmtl tegole_6d392c
+Kd 0.427 0.224 0.173
+map_Kd ../texture/tegole.png
+newmtl legno_4a3a30
+Kd 0.290 0.227 0.188
+map_Kd ../texture/legno.png
+newmtl metallo_5a5a58
+Kd 0.353 0.353 0.345
+map_Kd ../texture/metallo.png
+newmtl tegole_9a5640
+Kd 0.604 0.337 0.251
+map_Kd ../texture/tegole.png
+newmtl tegole_904c36
+Kd 0.565 0.298 0.212
+map_Kd ../texture/tegole.png
+newmtl tegole_a4604a
+Kd 0.643 0.376 0.290
+map_Kd ../texture/tegole.png
+newmtl tegole_85473a
+Kd 0.522 0.278 0.227
+map_Kd ../texture/tegole.png
+newmtl tegole_673428
+Kd 0.404 0.204 0.157
+map_Kd ../texture/tegole.png
+newmtl tegole_955240
+Kd 0.584 0.322 0.251
+map_Kd ../texture/tegole.png
+newmtl tegole_8b4836
+Kd 0.545 0.282 0.212
+map_Kd ../texture/tegole.png
+newmtl tegole_9f5c4a
+Kd 0.624 0.361 0.290
+map_Kd ../texture/tegole.png
+newmtl vetro_0e0c0b
+Kd 0.055 0.047 0.043
+map_Kd ../texture/vetro.png
