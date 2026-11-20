@@ -1,0 +1,15 @@
+newmtl selciato_b2ada0
+Kd 0.698 0.678 0.627
+map_Kd texture/selciato.png
+newmtl pietra_8a857a
+Kd 0.541 0.522 0.478
+map_Kd texture/pietra.png
+newmtl terra_7a6648
+Kd 0.478 0.400 0.282
+map_Kd texture/terra.png
+newmtl legno_7a5a38
+Kd 0.478 0.353 0.220
+map_Kd texture/legno.png
+newmtl legno_8a6a44
+Kd 0.541 0.416 0.267
+map_Kd texture/legno.png
