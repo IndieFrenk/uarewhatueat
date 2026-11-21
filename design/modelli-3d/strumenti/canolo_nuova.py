@@ -510,7 +510,7 @@ def main():
     metti('auto_uno', 41.2, -12.6, 300)
     metti('cartello_precedenza', gap[0] - 0.7, Z_CS - 0.8, 0, dy=0.15)
     # parco giochi APERTO (senza recinto ne' tettuccio blu, foto 01/04/05; ripiego sul vecchio parco_giochi), cedri, pini laricio sul lato ovest di Via Manzoni (dietro il muretto)
-    metti('parco_giochi_aperto|parco_giochi', -10.5, -21.0, 0, blocco=[8.06, 6.06, 2.34, 0, 0], foot=(8.1, 6.1, 0, 0))
+    metti('parco_giochi_aperto|parco_giochi', -10.5, -21.0, 0, blocco=[6.8, 4.5, 2.34, 0.24, -0.08], foot=(7.0, 4.7, 0.24, -0.08))   # stessa posa del vecchio parco; ingombro dell'obj aperto (6,7 x 4,4 m)
     metti('cedro_0', -5.8, -14.2, 20, foot=(7.0, 7.0, 0, 0))
     metti('cedro_1', -8.0, -35.0, 140, foot=(7.0, 7.0, 0, 0))
     metti('pino_laricio_0', -9.5, -13.4, 20, scala=.95)
@@ -526,8 +526,8 @@ def main():
     metti('scalinata_steccato', CHIOSCO_X - SCALINATA_DX, CHIOSCO_Z - 1.2, 180, foot=(3.6, 4.9, 0, 1.4))
     # steccato a croce (modulo 2,5 m) senza 'foot': la pineta lo tiene solo a 1,5 m (steccati), cosi' i pini arrivano a z ~ -24 dietro lo steccato e il chiosco (R1 N9)
     steccati = []                                       # (centro x, z, yaw) dei moduli per il test della pineta
-    def steccato(x, z, yaw):
-        metti('steccato_croce', x, z, yaw, t=1)
+    def steccato(x, z, yaw, **k):
+        metti('steccato_croce', x, z, yaw, t=1, **k)
         steccati.append((x, z, yaw))
     for xs in (40.0, 42.5, 45.0):                       # davanti alla pineta e sul ciglio della scarpata (foto 06)
         steccato(xs, Z_PIAZZALE - 1.3, 0)
@@ -649,23 +649,23 @@ def main():
         for sg in (1, -1):
             u = (n4[0] * sg, n4[1] * sg)
             x_, z_ = p4(s, WIDTH['Via Quattro Novembre'] / 2, sg)
-            metti('cordolo_marciapiede', x_, z_, math.degrees(math.atan2(u[0], u[1])), t=1)   # marciapiede verso l'esterno (+z locale)
+            metti('cordolo_marciapiede', x_, z_, math.degrees(math.atan2(u[0], u[1])), t=1, v4=1)   # marciapiede verso l'esterno (+z locale)
         x_, z_ = p4(s, 4.85, sg_is)
-        metti('muretto_secco_basso', x_, z_, yaw_t, t=1)
+        metti('muretto_secco_basso', x_, z_, yaw_t, t=1, v4=1)
     for k in range(int(LUNGO4 / 3)):
         x_, z_ = p4(1.5 + 3 * k, 4.85, sg_is)
-        metti('siepe_tuia', x_, z_, yaw_t, dy=0.6, t=1)    # siepe alta 2 m sul muretto di 0,84 m
+        metti('siepe_tuia', x_, z_, yaw_t, dy=0.6, t=1, v4=1)    # siepe alta 2 m sul muretto di 0,84 m
     for k in range(int(LUNGO4 / 2.5)):
         x_, z_ = p4(1.25 + 2.5 * k, 5.0, sg_tr)
-        steccato(x_, z_, yaw_t)
+        steccato(x_, z_, yaw_t, v4=1)
     rng4 = random.Random(44)
     for k in range(int(LUNGO4 / 9)):
         x_, z_ = p4(4.5 + 9 * k + rng4.uniform(-2, 2), 6.6 + rng4.uniform(-.4, .4), sg_tr)
-        metti('siepe_tuia', x_, z_, yaw_t + rng4.choice((0, 180)), scala=.5, t=1)               # tuia isolata
+        metti('siepe_tuia', x_, z_, yaw_t + rng4.choice((0, 180)), scala=.5, t=1, v4=1)               # tuia isolata
     for k in range(int(LUNGO4 / 35) + 1):
         x_, z_ = p4(12.0 + 35 * k, 5.3, sg_tr)
         u = (n4[0] * sg_tr, n4[1] * sg_tr)
-        metti('palo_luce_cemento', x_, z_, math.degrees(math.atan2(u[0], u[1])), t=1)          # braccio (-z locale) verso la strada
+        metti('palo_luce_cemento', x_, z_, math.degrees(math.atan2(u[0], u[1])), t=1, v4=1)          # braccio (-z locale) verso la strada
     s = 0.0
     while s < LUNGO4 + 30:                                # pineta di laricio rada: 5 file da 9 a 28 m dall'asse sul lato Traversa
         for off in (9.0, 13.6, 18.2, 22.8, 27.4):
@@ -697,15 +697,20 @@ def main():
                 ux, uz = cx_ + vx / n_ * (hw + 2.0), cz_ + vz / n_ * (hw + 2.0)
         k = {}
         fp = {'chiesa_madonna_della_neve': (30.0, 26.6, 0.27, -0.7), 'panificio_pane_amore_fantasia': (7.0, 8.6, -1.0, 3.0)}.get(nome)
-        if nome == 'piazzale_chiesa':              # piazzale pavimentato davanti alla chiesa (G2): impronta letta dall'obj; se il modello non c'e' ancora, Canolo.Put non posa nulla
-            fp = limiti_obj(nome)
+        if nome in ('piazzale_chiesa', 'chiesa_madonna_della_neve'):   # impronta letta dall'obj (campanile, pronao e piazzale cambiano con i modelli di G2); se manca resta quella a mano / nessuna posa
+            fp = limiti_obj(nome) or fp
         if fp:
-            k = {'fp': list(fp)}                   # quota al punto piu' basso dell'impronta (ripiano interrato, niente vuoto a valle)
+            # chiesa e panificio: quota al punto piu' basso dell'impronta (ripiano interrato, niente vuoto a valle); piazzale: quota MEDIA del terreno sotto la sagoma (superficie +0,05, gonna fino a -0,8)
+            k = {('fpm' if nome == 'piazzale_chiesa' else 'fp'): list(fp)}
             if nome == 'chiesa_madonna_della_neve':
                 k['dy'] = -0.3
         metti('luoghi/' + nome, ux, uz, yaw, **k)
         if fp:
             poly = impronta(ux, uz, yaw, *fp)
+            if nome == 'piazzale_chiesa':          # niente dressing di Viale 4 Novembre (cordoli, muretti, siepi, pali, pini) dentro la piazza: ha il suo cordolo e i suoi paracarri
+                arredo[:] = [a for a in arredo if not (a.get('v4') and _dentro((a['x'], a['z']), poly))]
+                alberi[:] = [t for t in alberi if not _dentro((t[0], t[1]), poly)]
+                esclusi.append(poly)
             ingombri.append([round(min(q[0] for q in poly) - 2, 1), round(min(q[1] for q in poly) - 2, 1), round(max(q[0] for q in poly) + 2, 1), round(max(q[1] for q in poly) + 2, 1)])
 
     por_bar = {'x': CHIOSCO_X, 'z': CHIOSCO_Z, 'yaw': 180.0, 'uscita': {'x': CHIOSCO_X, 'z': CHIOSCO_Z + 1.9, 'yaw': 0.0}}

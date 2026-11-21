@@ -1051,6 +1051,18 @@ public static class Canolo
                     y = Mathf.Min(y, Ground(q.x, q.z));
                 }
             }
+            if (it.TryGetValue("fpm", out var fm))   // "fpm" = impronta come "fp", ma quota MEDIA del terreno (griglia 7x7): piazzali pavimentati con la gonna sotto la superficie (piazzale_chiesa)
+            {
+                var f = L(fm);
+                float w = F(f[0]) / 2, d = F(f[1]) / 2, ox = F(f[2]), oz = F(f[3]), sum = 0;
+                for (int i = 0; i < 7; i++)
+                    for (int j = 0; j < 7; j++)
+                    {
+                        var q = new Vector3(x, 0, z) + rot * new Vector3(ox + (i / 3f - 1) * w, 0, oz + (j / 3f - 1) * d);
+                        sum += Ground(q.x, q.z);
+                    }
+                y = sum / 49f;
+            }
             y += Fd(it, "dy", 0);
             if (it.ContainsKey("t"))
             {
