@@ -37,8 +37,7 @@ import bpy
 import numpy as np
 
 # modelli che un altro agent sta rifacendo: saltati finche' non c'e' --tutto
-IN_LAVORAZIONE = ['bottega_*', 'casa_ocra', 'casa_grigia', 'chiosco_bar', 'fontana_tettoia', 'tettoia_legno',
-                  'scalinata_steccato', 'pino_laricio*', 'steccato_croce']
+IN_LAVORAZIONE = []  # modelli in rifacimento da saltare (vuota: tutto stabile)
 # prefissi di materiale con shading smooth per angolo (organico/curvo: chiome, tronchi, coppi, ringhiere, pali).
 # Tutto il resto (intonaco, pietra, mattone, cemento, liscio, vetro...) e' flat.
 SMOOTH = {'aghi', 'corteccia', 'crosta', 'gomma', 'tessuto', 'erba', 'terra', 'metallo', 'tegole', 'legno', 'cartone'}
