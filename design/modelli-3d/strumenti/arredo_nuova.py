@@ -156,10 +156,10 @@ def _cassonetto(nome, corpo, scuro):
     m.add('metallo', corpo, *tronco(0, 0, 0.14, 1.0, 1.28, 0.9, 1.36, 0.98))
     for y in (0.4, 0.75):   # nervature
         m.add('liscio', scuro, *caja(-0.69, y, -0.5, 0.69, y + 0.04, 0.5))
-    m.add('liscio', scuro, *caja(-0.69, 0.14, -0.5, 0.69, 0.22, 0.5))
+    m.add('liscio', scuro, *caja(-0.69, 0.12, -0.5, 0.69, 0.22, 0.5))   # zoccolo: 2 cm sotto il fondo del corpo
     m.add('liscio', scuro, *obliquo(-0.7, 1.0, -0.5, 0.7, 1.2, 0.5, 0, -0.34))    # coperchio spiovente verso il dietro
     m.add('liscio', scuro, *caja(-0.7, 1.0, 0.49, 0.7, 1.12, 0.53))              # fascia frontale
-    m.add('gomma', NERO, *caja(-0.4, 0.86, 0.48, 0.4, 1.0, 0.52))                # bocca di conferimento
+    m.add('gomma', NERO, *caja(-0.4, 0.86, 0.48, 0.4, 1.012, 0.52))                # bocca di conferimento
     m.add('liscio', scuro, *caja(-0.3, 1.0, 0.53, 0.3, 1.04, 0.62))               # maniglia
     for sx in (-1, 1):
         for z in (-0.33, 0.33):
@@ -235,15 +235,15 @@ def _auto(nome, hb, corpo, stazioni, cabina, tetto_z, ruote_z, lung, fari, plate
         m.add('metallo', corpo, *tubo((s * (wbf + 0.003), yf + 0.05, zb), (s * wt, ytop, zb), 0.03, 0.03, 4))
         m.add('metallo', corpo, *tubo((s * wbr, yr, z0 + 0.02), (s * wt, ytop, z0 + 0.02), 0.04, 0.036, 4))
         for zs in (zb, zf - 0.6, z0 + 0.3):   # fessure delle portiere
-            m.add('liscio', '#3c4044', *caja(s * hb - 0.004, 0.4, zs - 0.006, s * hb + 0.004, 0.88, zs + 0.006))
+            m.add('liscio', '#3c4044', *caja(s * hb - 0.004, 0.4, zs - 0.006, s * hb + 0.007, 0.88, zs + 0.006))
         m.add('metallo', '#2a2c2e', *caja(s * (hb + 0.015) - 0.015, 0.78, zb + 0.12, s * (hb + 0.015) + 0.015, 0.83, zb + 0.3))   # maniglia
         m.add('metallo', '#2a2c2e', *caja(s * (wbf + 0.02), 0.93, zf - 0.12, s * (wbf + 0.1), 0.97, zf - 0.04))   # braccio
         m.add('metallo', '#2a2c2e', *caja(s * (wbf + 0.1) - 0.02, 0.9, zf - 0.2, s * (wbf + 0.1) + 0.04, 1.04, zf - 0.02))   # specchietto
     L2 = lung / 2
     for s in (-1, 1):   # ruote con passaruota scuro, fari, fanali
         for z in ruote_z:
-            ruota(m, s * (hb - 0.1), 0.29, z, lato=s)
-            m.add('gomma', '#232426', *tubo((s * (hb + 0.004), 0.3, z), (s * (hb + 0.012), 0.3, z), 0.34, 0.34, 10))
+            ruota(m, s * (hb - 0.07), 0.29, z, lato=s)
+            m.add('gomma', '#232426', *tubo((s * (hb + 0.008), 0.3, z), (s * (hb + 0.016), 0.3, z), 0.34, 0.34, 10))
         m.add('vetro', fari[0], *caja(s * fari[1] - 0.14, fari[2], L2 - 0.02, s * fari[1] + 0.14, fari[2] + fari[3], L2 + 0.015))
         m.add('vetro', '#8a2a28', *caja(s * fari[4] - 0.08, 0.66, -L2 - 0.015, s * fari[4] + 0.08, 0.92, -L2 + 0.02))
     m.add('gomma', '#3a3c3e', *caja(-hb - 0.02, 0.27, L2 - 0.16, hb + 0.02, 0.5, L2 + 0.04))      # paraurti anteriore
@@ -259,7 +259,7 @@ def auto_panda():
     hb = 0.79
     st = [(-1.72, 0.97, 0.30, 0.62, 0.98), (-1.4, 1.0, 0.26, 0.62, 0.95), (-0.6, 1.0, 0.22, 0.62, 0.90), (0.6, 1.0, 0.22, 0.62, 0.88),
           (1.4, 1.0, 0.24, 0.62, 0.82), (1.72, 0.97, 0.32, 0.58, 0.70)]
-    cab = [(0.66, 0.89, 0.92, 0.73, 0.66), (0.05, 0.9, 1.5, 0.73, 0.62), (-1.42, 0.94, 1.52, 0.73, 0.62), (-1.64, 0.98, 1.1, 0.72, 0.62)]
+    cab = [(0.66, 0.85, 0.92, 0.73, 0.66), (0.05, 0.87, 1.5, 0.73, 0.62), (-1.42, 0.91, 1.52, 0.73, 0.62), (-1.64, 0.94, 1.1, 0.72, 0.62)]
     return _auto('auto_panda', hb, '#8e9499', st, cab, (-1.45, 0.08), (1.08, -1.0), 3.45, ('#c9c6b4', 0.52, 0.62, 0.14, 0.6))
 
 
@@ -268,7 +268,7 @@ def auto_uno():
     hb = 0.775
     st = [(-1.85, 0.96, 0.30, 0.58, 0.95), (-1.5, 1.0, 0.27, 0.58, 0.93), (-0.6, 1.0, 0.23, 0.6, 0.88), (0.7, 1.0, 0.23, 0.6, 0.86),
           (1.45, 1.0, 0.26, 0.6, 0.78), (1.85, 0.96, 0.32, 0.56, 0.64)]
-    cab = [(0.78, 0.87, 0.9, 0.72, 0.64), (0.2, 0.88, 1.4, 0.72, 0.62), (-1.2, 0.93, 1.42, 0.72, 0.62), (-1.7, 0.98, 1.02, 0.7, 0.6)]
+    cab = [(0.78, 0.82, 0.9, 0.72, 0.64), (0.2, 0.84, 1.4, 0.72, 0.62), (-1.2, 0.88, 1.42, 0.72, 0.62), (-1.7, 0.91, 1.02, 0.7, 0.6)]   # y0 3 cm sotto la linea del corpo
     return _auto('auto_uno', hb, '#7d4640', st, cab, (-1.25, 0.2), (1.12, -1.1), 3.69, ('#c9c6b4', 0.5, 0.6, 0.12, 0.58))
 
 

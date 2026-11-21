@@ -24,7 +24,7 @@ import edifici_v5 as ed5
 from edifici_v4 import comignolo, finestra, porta, tetto_a_falde
 from edifici_v5 import balcone, scritta, vaso
 from arredo_nuova import MODELLI_ARREDO, barra, cinta
-from geo import REG, Mod, _orienta, caja, conta_tri, esfera, obliquo, prisma, tubo, tutte_le_parti
+from geo import REG, Mod, _orienta, caja, conta_tri, cross, esfera, obliquo, prisma, sub, tubo, tutte_le_parti
 
 AQUI = Path(__file__).resolve().parent
 RADICE = AQUI.parent
@@ -89,7 +89,16 @@ def ringhiera(m, asse, a, b, c, y0, y1, tinta, passo=0.13, asta=0.022, montanti=
     for p in montanti:
         m.add('metallo', tinta, *bx(p - 0.03, p + 0.03, c - 0.03, c + 0.03, y0, y1 + 0.03))
 
-
+def senza_retri(m):
+    """Toglie le facce che guardano verso -z (dentro il muro) e stanno sul piano z = 0 del muro o fino a 5 cm dentro: porta, toppe, zoccolo,
+    cornici e gli elementi inseriti (finestre, porta) hanno il retro li', invisibile ma coplanare fra parti diverse (z-fighting nei controlli)."""
+    for v, t in m.parti.values():
+        t[:] = [f for f in t if not (-0.05 < v[f[0]][2] < 1e-9 and all(abs(v[i][2] - v[f[0]][2]) < 1e-9 for i in f)
+                                     and cross(sub(v[f[1]], v[f[0]]), sub(v[f[2]], v[f[0]]))[2] < 0)]
+    for f in m.figli:
+        if f[3] == 0 and f[4] == 0:
+            senza_retri(REG[f[0]])
+    return m
 
 
 # --------------------------------------------------------------------------- case a schiera
@@ -196,11 +205,11 @@ def casa_schiera(i, civico_override=None, nome_override=None):
     scuro = '#%02x%02x%02x' % tuple(int(int(tinta[k:k + 2], 16) * 0.72) for k in (1, 3, 5))
     for k in range(5):
         x = rng.uniform(-2.7, 2.2)
-        m.add('intonaco', scuro, *caja(x, 0.66, 0.0, min(hw, x + rng.uniform(0.4, 1.1)), rng.uniform(0.8, 0.9), 0.012))
+        m.add('intonaco', scuro, *caja(x, 0.66, 0.0, min(hw, x + rng.uniform(0.4, 1.1)), rng.uniform(0.8, 0.9), 0.007))
     for sx in (-1.3, 1.3):
-        m.add('intonaco', scuro, *caja(bx + sx - 0.07, 2.55, 0.0, bx + sx + 0.07, 2.9, 0.012))
-    m.add('intonaco', scuro, *caja(-hw, ALT - 0.55, 0.0, hw, ALT - 0.4, 0.012))
-    return m
+        m.add('intonaco', scuro, *caja(bx + sx - 0.07, 2.55, 0.0, bx + sx + 0.07, 2.9, 0.007))
+    m.add('intonaco', scuro, *caja(-hw, ALT - 0.55, 0.0, hw, ALT - 0.4, 0.007))
+    return senza_retri(m)
 
 
 def casa_grigia(i, civico_override=None, nome_override=None):
@@ -266,20 +275,20 @@ def casa_grigia(i, civico_override=None, nome_override=None):
     scuro = '#%02x%02x%02x' % tuple(int(int(tinta[k:k + 2], 16) * 0.74) for k in (1, 3, 5))
     for k in range(7):
         x = rng.uniform(-2.9, 2.0)
-        m.add('intonaco', scuro, *caja(x, 0.55, 0.0, min(hw, x + rng.uniform(0.4, 1.3)), rng.uniform(0.9, 1.5), 0.012))
+        m.add('intonaco', scuro, *caja(x, 0.55, 0.0, min(hw, x + rng.uniform(0.4, 1.3)), rng.uniform(0.9, 1.5), 0.007))
     for k in range(5):
         x = rng.uniform(-2.8, 2.7)
-        m.add('intonaco', scuro, *caja(x, rng.uniform(1.6, 2.2), 0.0, x + rng.uniform(0.1, 0.18), 2.76, 0.012))
+        m.add('intonaco', scuro, *caja(x, rng.uniform(1.6, 2.2), 0.0, x + rng.uniform(0.1, 0.18), 2.76, 0.007))
     for k in range(4):
         x = rng.uniform(-2.8, 2.7)
-        m.add('intonaco', scuro, *caja(x, rng.uniform(4.4, 4.9), 0.0, x + rng.uniform(0.1, 0.2), ALT - 0.4, 0.012))
+        m.add('intonaco', scuro, *caja(x, rng.uniform(4.4, 4.9), 0.0, x + rng.uniform(0.1, 0.2), ALT - 0.4, 0.007))
     # antenna TV sul colmo
     ax = hw - 0.9 if lato < 0 else -hw + 0.9
     ym = ALT + ris * 0.5
     m.add('metallo', '#8a8d8f', *tubo((ax, ym, -4.2), (ax, ym + 2.0, -4.2), 0.02, 0.016, 4))
     for k in range(3):
         m.add('metallo', '#8a8d8f', *tubo((ax - 0.4, ym + 1.0 + 0.35 * k, -4.2), (ax + 0.4, ym + 1.0 + 0.35 * k, -4.2), 0.012, 0.012, 4))
-    return m
+    return senza_retri(m)
 
 
 # --------------------------------------------------------------------------- arredo
@@ -383,23 +392,26 @@ def cartello_precedenza():
     return m
 
 
-def _pad(m, tinta, cx, cy, cz, rx, ry, rz, rng, droop):
-    """Massa di rami piatta (esafoglio) con la punta esterna che cala: il piano di un cedro."""
+def _pad(m, tinta, cx, cy, cz, rx, ry, rz, rng, droop, rot=0.0, sl=(0.0, 0.0)):
+    """Massa di rami piatta (esafoglio) con la punta esterna che cala: il piano di un cedro. rot = rotazione attorno a y (l'ellisse non guarda sempre
+    nella stessa direzione), sl = pendenza (x, z) del palco: un lato sta piu' alto dell'altro."""
     v, t = esfera(cx, cy, cz, rx, ry, rz, 6, 3)
     ln = math.hypot(cx, cz) or 1.0
     ux, uz = cx / ln, cz / ln
+    cr, sr = math.cos(rot), math.sin(rot)
     out = []
     for x, y, z in v:
         k = 1 + rng.uniform(-0.1, 0.1)
         dx, dz = (x - cx) * k, (z - cz) * k
-        out.append((cx + dx, y - droop * (dx * ux + dz * uz) + rng.uniform(-0.05, 0.05), cz + dz))
+        dx, dz = dx * cr - dz * sr, dx * sr + dz * cr
+        out.append((cx + dx, y - droop * (dx * ux + dz * uz) + sl[0] * dx + sl[1] * dz + rng.uniform(-0.05, 0.05), cz + dz))
     m.add('aghi', tinta, out, t)
 
 
 def cedro(nome, seed, alt, raggio, piani, base=4.5, pendenza=0.0):
     """Cedro dell'Atlante (foto 05 nuova e 02): tronco robusto e dritto, palchi PIATTI e orizzontali con il cielo fra l'uno e l'altro, larghi quasi quanto alti
-    in basso (raggio nominale 'raggio', con i cuscini fino a ~1,15 R), asimmetrici (2-3 direzioni preferite per palco), cima arrotondata a due cuscini. Una sola tinta
-    per gli aghi (la variazione la da' la texture)."""
+    in basso (raggio nominale 'raggio', con i cuscini fino a ~1,15 R), asimmetrici (2-4 direzioni preferite per palco), cima arrotondata a due cuscini. Una sola tinta
+    per gli aghi (la variazione la da' la texture). Palchi irregolari: distanza verticale, raggio, numero e rotazione dei cuscini e inclinazione variano da un palco all'altro."""
     m = Mod(nome)
     rng = random.Random(seed)
     lean = lambda y: (pendenza * y * 0.05, pendenza * y * 0.02)
@@ -413,22 +425,28 @@ def cedro(nome, seed, alt, raggio, piani, base=4.5, pendenza=0.0):
         m.add('corteccia', cor, *tubo((a[0] + lean(ys[k])[0], ys[k], a[1] + lean(ys[k])[1]), (b[0] + lean(ys[k + 1])[0], ys[k + 1], b[1] + lean(ys[k + 1])[1]),
                                      rr[k], rr[k + 1], 8))
     n = piani
-    for k in range(n):
-        f = k / (n - 1)
-        y = base + (alt - 3.4 - base) * f + rng.uniform(-0.25, 0.25)
-        R = raggio * (1 - 0.72 * f ** 1.1)
+    fs = sorted(min(1.0, max(0.0, (k + rng.uniform(-0.3, 0.3)) / (n - 1))) for k in range(n))   # quote dei palchi: spaziatura irregolare
+    for k, f in enumerate(fs):
+        y = base + (alt - 3.4 - base) * f + rng.uniform(-0.3, 0.3)
+        R = raggio * (1 - 0.72 * f ** 1.1) * rng.uniform(0.86, 1.1)
         ox, oz = lean(y)
-        _pad(m, verde, ox, y + 0.15, oz, R * 0.5, 0.45, R * 0.5, rng, 0.0)                       # centro: copre il tronco
-        nd = 3 if f < 0.6 else 2
+        ox, oz = ox + rng.uniform(-0.1, 0.1) * R, oz + rng.uniform(-0.1, 0.1) * R
+        ta, ps = rng.uniform(0, 2 * math.pi), rng.uniform(-0.09, 0.09)           # inclinazione del palco: direzione e pendenza
+        sl = (ps * math.cos(ta), ps * math.sin(ta))
+        _pad(m, verde, ox, y + 0.15, oz, R * 0.5, 0.45, R * 0.5, rng, 0.0, rot=rng.uniform(0, math.pi), sl=sl)   # centro: copre il tronco
+        nd = rng.choice((2, 3, 3, 4)) if f < 0.6 else rng.choice((2, 2, 3))
         a0 = rng.uniform(0, 2 * math.pi)
         for j in range(nd):
-            a = a0 + j * 2 * math.pi / nd + rng.uniform(-0.45, 0.45)
-            cx, cz = ox + 0.55 * R * math.cos(a), oz + 0.55 * R * math.sin(a)
-            _pad(m, verde, cx, y + rng.uniform(-0.15, 0.15), cz, R * 0.6, 0.4, R * 0.6, rng, 0.3)   # cuscino piatto, punta che cala
+            a = a0 + j * 2 * math.pi / nd + rng.uniform(-0.6, 0.6)
+            r = R * rng.uniform(0.45, 0.65)
+            cx, cz = ox + r * math.cos(a), oz + r * math.sin(a)
+            rot = a + rng.uniform(-0.7, 0.7)                                       # cuscino piu' lungo lungo il ramo, ma non sempre
+            _pad(m, verde, cx, y + rng.uniform(-0.2, 0.2) + sl[0] * (cx - ox) + sl[1] * (cz - oz), cz, R * rng.uniform(0.5, 0.72), 0.4, R * rng.uniform(0.38, 0.62),
+                 rng, 0.3, rot=rot)       # cuscino piatto, punta che cala
             if j < 2:   # ramo grosso dal tronco al cuscino
                 m.add('corteccia', cor, *tubo((ox, y - 0.2, oz), (cx * 0.85 + ox * 0.15, y - 0.45, cz * 0.85 + oz * 0.15), 0.12 * (1 - f) + 0.05, 0.05, 5))
             if j == 0:  # prolungamento sfrangiato della punta
-                _pad(m, verde, ox + 0.95 * R * math.cos(a), y - 0.3, oz + 0.95 * R * math.sin(a), R * 0.32, 0.3, R * 0.32, rng, 0.3)
+                _pad(m, verde, ox + 0.95 * R * math.cos(a), y - 0.3, oz + 0.95 * R * math.sin(a), R * 0.32, 0.3, R * 0.32, rng, 0.3, rot=rot)
     ox, oz = lean(alt - 2.2)
     _pad(m, verde, ox, alt - 1.8, oz, 1.5, 0.55, 1.5, rng, 0.0)     # cima: due cuscini arrotondati
     _pad(m, verde, ox, alt - 0.75, oz, 0.9, 0.5, 0.9, rng, 0.0)
@@ -476,7 +494,7 @@ def parco_giochi():
         m.add('liscio', GIALLO, *falda(cx + sx - 0.025, cx + sx + 0.025, cz0 + 0.5, cz0 + 2.7, 1.45, 0.34, 0.05))
     # sabbiera 1.6 x 1.6
     bx, bz = 2.8, 1.5
-    m.add('terra', '#cdb27c', *caja(bx - 0.75, 0.04, bz - 0.75, bx + 0.75, 0.16, bz + 0.75))
+    m.add('terra', '#cdb27c', *caja(bx - 0.75, 0.06, bz - 0.75, bx + 0.75, 0.16, bz + 0.75))
     for (x0, z0, x1, z1) in ((-0.8, -0.8, 0.8, -0.72), (-0.8, 0.72, 0.8, 0.8), (-0.8, -0.72, -0.72, 0.72), (0.72, -0.72, 0.8, 0.72)):
         m.add('legno', '#7a5230', *caja(bx + x0, 0.04, bz + z0, bx + x1, 0.28, bz + z1))
     return m
@@ -492,8 +510,8 @@ def tettoia_tegole():
     m.add('cemento', '#8d8a82', *caja(-3.4, 0, -2.4, 3.4, 0.1, 2.4))
     # muro di fondo e fianco sinistro (a falda)
     m.add('intonaco', SALMONE, *caja(-3.3, 0.1, -2.4, 3.3, 3.4, -2.2))
-    m.add('legno', '#5a3d2b', *caja(1.2, 0.1, -2.2, 2.3, 2.15, -2.18))
-    m.add('legno', '#4a3326', *caja(-2.5, 1.2, -2.2, -1.2, 2.3, -2.17))
+    m.add('legno', '#5a3d2b', *caja(1.2, 0.1, -2.21, 2.3, 2.15, -2.18))
+    m.add('legno', '#4a3326', *caja(-2.5, 1.2, -2.21, -1.2, 2.3, -2.17))
     m.add('vetro', '#9fb0a8', *caja(-2.4, 1.3, -2.17, -1.3, 2.2, -2.16))
     u = lambda z: ya - t + (yb - ya) * (z - zb) / (zf - zb) - 0.03
     m.add('intonaco', SALMONE, *hexa([(-3.3, 0.1, -2.2), (-3.1, 0.1, -2.2), (-3.1, 0.1, 2.4), (-3.3, 0.1, 2.4),
@@ -507,9 +525,9 @@ def tettoia_tegole():
         m.add('legno', '#4a3326', *caja(x0 + 0.02, 1.06, 1.98, x0 + 0.08, 2.5, 2.06))
         m.add('legno', '#4a3326', *caja(x0 + 0.02, 2.44, 1.98, x0 + 1.1, 2.5, 2.06))
     # pilastri
-    for x in (-3.0, -0.9, 1.2, 3.1):
-        m.add('legno', LEGNO, *caja(x - 0.1, 0.1, 2.1, x + 0.1, u(2.15) + 0.0, 2.3))
-        m.add('legno', '#5a3d2b', *caja(x - 0.14, 0.1, 2.06, x + 0.14, 0.25, 2.34))   # zoccolo
+    for x in (-2.95, -0.9, 1.2, 3.1):
+        m.add('legno', LEGNO, *caja(x - 0.1, 0.12, 2.1, x + 0.1, u(2.15) + 0.0, 2.3))
+        m.add('legno', '#5a3d2b', *caja(x - 0.14, 0.11, 2.06, x + 0.14, 0.25, 2.34))   # zoccolo
     # copertura: travetti sotto, lastra in coppi, fascia, gronda
     for x in [-3.5 + k * 0.7 for k in range(11)]:
         m.add('legno', '#6a4426', *falda(x - 0.05, x + 0.05, zb, zf, ya - t, yb - t, 0.13))
