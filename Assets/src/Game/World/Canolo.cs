@@ -111,7 +111,7 @@ public static class Canolo
     static Material asphalt, dirt, litter;   // materiali del suolo (texture del pack MicroVerse-Extras se c'e', altrimenti procedurale/colore), ricreati a ogni costruzione
     static Transform root;
     static Dictionary<long, Pose> poses;                                   // posa dei modelli v5 per id OSM
-    static readonly Dictionary<string, Material> sharedMats = new Dictionary<string, Material>(); // un solo Material per nome: i modelli ne portano uno a testa
+    static readonly Dictionary<string, Material> sharedMats = new Dictionary<string, Material>(); // un solo Material per MatKey (texture + colore quantizzato): i modelli ne portano uno a testa per ogni tinta
     static readonly Dictionary<(Material, int, int, bool), List<CombineInstance>> placed = new Dictionary<(Material, int, int, bool), List<CombineInstance>>();
 
     class Pose { public float cx, cz, r, w, d; public int lod; }
@@ -145,11 +145,11 @@ public static class Canolo
         for (int k = 0; k < water.Count; k++) Acqua(water[k], waterY[k]);
         Alberi();
         Nuova(g);
-        Flush(g);
+        var (nRend, cells) = Flush(g);
 
         var cam = Camera.main; // il Terrain arriva a 2,5 km
         if (cam != null) cam.farClipPlane = Mathf.Max(cam.farClipPlane, 6000f);
-        Debug.Log($"Canolo: {nBuild} edifici ({nModels} modelli v5, {nNuovi} nuovi), {nTrees} alberi, {nTris} triangoli di modelli v5 (vegetazione, case, arredo, pineta), {meshes.Count} mesh combinate");
+        Debug.Log($"Canolo: {nBuild} edifici ({nModels} modelli v5, {nNuovi} nuovi), {nTrees} alberi, {nTris} triangoli di modelli v5 (vegetazione, case, arredo, pineta), {nRend} mesh combinate (= renderer; {sharedMats.Count} materiali fusi). Celle piu' pesanti: {cells}");
     }
 
     // ---------------- DATI ----------------
@@ -237,11 +237,11 @@ public static class Canolo
         return h + Scarpata(X, Z);
     }
 
-    // Scarpata di +1,2 m dietro il piazzale: sale subito dietro la scalinata (x < 13,6, a partire da z = -15,5) e dietro chiosco, fontana e tettoie (da z = -20,5). Si raccorda in x
+    // Scarpata di +1,2 m dietro il piazzale: sale subito dietro la scalinata (x < 13,3, a partire da z = -15,5) e dietro chiosco, fontana e tettoie (da z = -20,5). Si raccorda in x
     // sul lato di Via Manzoni (7..10) e a est (44..52), e a sud oltre z = -110.
     static float Scarpata(float X, float Z)
     {
-        float start = Mathf.Lerp(-15.5f, -20.5f, Mathf.SmoothStep(0, 1, (X - 13.6f) / 1.5f));
+        float start = Mathf.Lerp(-15.5f, -20.5f, Mathf.SmoothStep(0, 1, (X - 13.3f) / 1.5f));
         float up = Mathf.SmoothStep(0, 1, (start - Z) / 2.6f);
         float wx = Mathf.SmoothStep(0, 1, (X - 7f) / 3f) * (1 - Mathf.SmoothStep(0, 1, (X - 44f) / 8f));
         float wz = 1 - Mathf.SmoothStep(0, 1, (-110f - Z) / 20f);
@@ -363,8 +363,8 @@ public static class Canolo
         return m;
     }
 
-    // Asfalto grigio chiaro e consumato (circa 0,4) con crepe e rattoppi (Asphalt 01 del pack, o texture procedurale 8 m).
-    static Material Asphalt() => asphalt != null ? asphalt : asphalt = GroundMat("Asphalt 01", VillageDressing.Asphalt, new Color(.62f, .62f, .6f), 8, AsphaltTex());
+    // Asfalto grigio scuro e consumato con crepe e rattoppi (Asphalt 01 del pack, o texture procedurale). Tinta 0,46 e tile di 4 m (era 0,62 e 8 m: la grana da vicino sembrava ghiaia grossa e chiara).
+    static Material Asphalt() => asphalt != null ? asphalt : asphalt = GroundMat("Asphalt 01", VillageDressing.Asphalt, new Color(.46f, .46f, .45f), 4, AsphaltTex());
 
     // Terra battuta (Soil 01) per track, path e footway.
     static Material DirtMat() => dirt != null ? dirt : dirt = GroundMat("Soil 01", Dirt, new Color(.7f, .66f, .6f), 4, null);
@@ -479,8 +479,12 @@ public static class Canolo
 
     static MB M(Color c, float x, float z, bool emit = false, bool shadow = true) => M(WorldBuilder.Mat(c, emit), x, z, shadow);
 
-    static void Flush(Transform g)
+    // Crea i renderer delle mesh combinate. Ritorna quanti sono (uno per materiale, cella e ombra) e le 3 celle piu' pesanti (triangoli / renderer): serve a vedere dove si concentra il carico.
+    // Il conteggio va preso qui: placed e meshes si svuotano a fine funzione.
+    static (int, string) Flush(Transform g)
     {
+        int n = 0;
+        var cellLoad = new Dictionary<(int, int), Vector2Int>();   // (tri, renderer) per cella
         foreach (var kv in placed)
         {
             var mesh = new Mesh { indexFormat = IndexFormat.UInt32 };
@@ -493,6 +497,10 @@ public static class Canolo
             var r = go.AddComponent<MeshRenderer>();
             r.sharedMaterial = kv.Key.Item1;
             r.shadowCastingMode = kv.Key.Item4 ? ShadowCastingMode.On : ShadowCastingMode.Off;
+            var ck = (kv.Key.Item2, kv.Key.Item3);
+            cellLoad.TryGetValue(ck, out var load);
+            cellLoad[ck] = new Vector2Int(load.x + (int)(mesh.GetIndexCount(0) / 3), load.y + 1);
+            n++;
         }
         placed.Clear();
         foreach (var kv in meshes)
@@ -513,8 +521,14 @@ public static class Canolo
             var r = go.AddComponent<MeshRenderer>();
             r.sharedMaterial = kv.Key.Item1;
             r.shadowCastingMode = kv.Key.Item4 ? ShadowCastingMode.On : ShadowCastingMode.Off;
+            n++;
         }
         meshes.Clear();
+        var top = new List<KeyValuePair<(int, int), Vector2Int>>(cellLoad);
+        top.Sort((a, b) => b.Value.x.CompareTo(a.Value.x));
+        string heavy = "";
+        for (int i = 0; i < Mathf.Min(3, top.Count); i++) heavy += $"{(i > 0 ? "; " : "")}({top[i].Key.Item1},{top[i].Key.Item2}) {top[i].Value.x / 1000}k tri/{top[i].Value.y} rend";
+        return (n, heavy);
     }
 
     static float Hash(long a, int b)
@@ -668,12 +682,12 @@ public static class Canolo
             bool shadow = o.lod < 2;
             for (int si = 0; si < mf.sharedMesh.subMeshCount && mats.Length > 0; si++)
             {
-                var m0 = mats[Mathf.Min(si, mats.Length - 1)];
-                if (!sharedMats.TryGetValue(m0.name, out var m)) sharedMats[m0.name] = m = m0;
-                var (cx0, cz0) = CellOf(px, pz);
+                var m = Shared(mats[Mathf.Min(si, mats.Length - 1)]);
+                var wp = world * mf.transform.localToWorldMatrix;
+                var (cx0, cz0) = CellOf(wp.MultiplyPoint3x4(mf.sharedMesh.bounds.center));   // cella del centro del pezzo, non del pivot (le case hanno il pivot sul filo della strada)
                 var k = (m, cx0, cz0, shadow);
                 if (!placed.TryGetValue(k, out var list)) placed[k] = list = new List<CombineInstance>();
-                list.Add(new CombineInstance { mesh = mf.sharedMesh, subMeshIndex = si, transform = world * mf.transform.localToWorldMatrix });
+                list.Add(new CombineInstance { mesh = mf.sharedMesh, subMeshIndex = si, transform = wp });
             }
         }
         return true;
@@ -705,9 +719,7 @@ public static class Canolo
                 var mats = mr.sharedMaterials;
                 for (int si = 0; si < mf.sharedMesh.subMeshCount; si++)
                 {
-                    var m0 = mats[Mathf.Min(si, mats.Length - 1)];
-                    if (!sharedMats.TryGetValue(m0.name, out var m)) sharedMats[m0.name] = m = m0;
-                    list.Add(new VegPart { mesh = mf.sharedMesh, sub = si, mat = m, local = prefab.transform.worldToLocalMatrix * mf.transform.localToWorldMatrix });
+                    list.Add(new VegPart { mesh = mf.sharedMesh, sub = si, mat = Shared(mats[Mathf.Min(si, mats.Length - 1)]), local = prefab.transform.worldToLocalMatrix * mf.transform.localToWorldMatrix });
                 }
             }
         if (list.Count == 0) { missing.Add(name); return null; }   // niente null nel dizionario: solo l'elenco dei mancanti di questa costruzione
@@ -719,12 +731,13 @@ public static class Canolo
         var parts = Veg(name);
         if (parts == null) return false;
         var world = Matrix4x4.TRS(pos, rot, scale);
-        var (cx, cz) = CellOf(pos.x, pos.z);
         foreach (var p in parts)
         {
+            var wp = world * p.local;
+            var (cx, cz) = CellOf(wp.MultiplyPoint3x4(p.mesh.bounds.center));   // cella del centro del pezzo, non del pivot
             var k = (p.mat, cx, cz, shadow);
             if (!placed.TryGetValue(k, out var list)) placed[k] = list = new List<CombineInstance>();
-            list.Add(new CombineInstance { mesh = p.mesh, subMeshIndex = p.sub, transform = world * p.local });
+            list.Add(new CombineInstance { mesh = p.mesh, subMeshIndex = p.sub, transform = wp });
             nTris += (int)(p.mesh.GetIndexCount(p.sub) / 3);
         }
         return true;
@@ -739,7 +752,36 @@ public static class Canolo
 
     // Cella di fusione dei modelli (edifici, vegetazione, arredo): 50 m vicino all'area giocabile (frustum culling), 400 m lontano; gli indici lontani partono da 100000 per non
     // mischiarsi con quelli vicini.
-    static (int, int) CellOf(float x, float z) => Dist(Play, x, z) < NearDist ? (Mathf.FloorToInt(x / CellNear), Mathf.FloorToInt(z / CellNear)) : (100000 + Mathf.FloorToInt(x / Cell), 100000 + Mathf.FloorToInt(z / Cell));
+    static (int, int) CellOf(Vector3 p) => CellOf(p.x, p.z);
+
+    // Materiale condiviso: i modelli portano un materiale per tinta (354 solo in v5/nuova): si fondono per texture + colore quantizzato (MatKey), cosi' i 5 verdi degli aghi
+    // o i 10 "metallo" scuri diventano uno o due e i renderer per cella scendono di 3-4 volte. I materiali ad emissione (finestre, lampade: nome "_e") sono copie a runtime, registrate
+    // in EmissionController: accese solo dalla sera (non si tocca mai l'asset importato).
+    static Material Shared(Material m0)
+    {
+        string key = MatKey(m0);
+        if (!sharedMats.TryGetValue(key, out var m))
+        {
+            m = m0;
+            if (m0.IsKeywordEnabled("_EMISSION"))
+            {
+                m = new Material(m0) { name = m0.name };
+                WorldBuilder.RegisterEmissive(m, m0.GetColor("_EmissionColor"));
+            }
+            sharedMats[key] = m;
+        }
+        return m;
+    }
+
+    const float MatSteps = 12f;   // livelli per canale del colore nella chiave: 13^3 tinte al massimo per texture
+
+    static string MatKey(Material m)
+    {
+        var t = m.mainTexture; var c = m.color;
+        return (t ? t.name : "-") + "_" + Mathf.RoundToInt(c.r * MatSteps) + "." + Mathf.RoundToInt(c.g * MatSteps) + "." + Mathf.RoundToInt(c.b * MatSteps) + (m.IsKeywordEnabled("_EMISSION") ? "_e" : "");
+    }
+
+    static (int, int) CellOf(float x, float z) =>Dist(Play, x, z) < NearDist ? (Mathf.FloorToInt(x / CellNear), Mathf.FloorToInt(z / CellNear)) : (100000 + Mathf.FloorToInt(x / Cell), 100000 + Mathf.FloorToInt(z / Cell));
 
     // Modelli assenti o non leggibili in questa costruzione (un solo avviso, una sola Resources.Load). Si svuota a inizio Build().
     static readonly HashSet<string> missing = new HashSet<string>();
@@ -932,12 +974,13 @@ public static class Canolo
                 M(c, Mathf.Lerp(xa, xb, (i + .5f) / nx), Mathf.Lerp(za, zb, (j + .5f) / nz), false).Quad(P(i, j), P(i + 1, j), P(i + 1, j + 1), P(i, j + 1), Vector3.up);
     }
 
-    // Piazzale d'asfalto tra il bordo sud di Viale Europa e il chiosco (rettangolo "piazzale": 4 angoli, dal bordo strada al fondo).
+    // Piazzale d'asfalto tra il bordo sud di Viale Europa e il chiosco (rettangolo "piazzale": 4 angoli, dal bordo strada al fondo). Il layout lo fa partire 0,5 m sotto il nastro di Viale Europa
+    // e la griglia sta 1 cm piu' in basso del nastro (+0,05): niente fessura da cui affiora il prato e niente z-fighting nella fascia sovrapposta (R2 N1).
     static void Piazzale()
     {
         var q = L(lay["piazzale"]);
         Vector2 a = V2(q[0]), c = V2(q[2]);
-        Grid(Asphalt(), a.x, c.x, a.y, c.y, .05f);
+        Grid(Asphalt(), a.x, c.x, a.y, c.y, .04f);
     }
 
     // Strisce dei marciapiedi ("marciapiedi": linea del cordolo a e linea interna b, 1,5 m) come MeshCollider a quota cordolo (+0,15): i moduli visibili sono i modelli "cordolo_marciapiede".
@@ -991,6 +1034,7 @@ public static class Canolo
     static void Arredo(Transform p)
     {
         var lamps = WorldBuilder.Group("Lampioni", p);
+        int nLamps = 0;
         foreach (Dictionary<string, object> it in L(lay["arredo"]))
         {
             string m = (string)it["m"];
@@ -1026,8 +1070,18 @@ public static class Canolo
                 go.AddComponent<BoxCollider>().size = new Vector3(sx, sh, sz);
             }
             if (it.ContainsKey("luce")) // lampione verde: il braccio corto va verso -z locale, lampada a (0; 7,2; -0,75)
-                WorldBuilder.Lamp(lamps, pos + rot * new Vector3(0, 7.2f, -0.75f), new Color(1f, .9f, .7f), GlobalConfig.Instance.streetLampIntensity, 11f);
+                PlaceLamp(lamps, pos + rot * new Vector3(0, 7.2f, -0.75f), nLamps++ == 1);   // il secondo (x -26) sfarfalla
         }
+    }
+
+    // Spot verso il basso (sodio anni 90): la point light a 7 m dava ~0,05 a terra. Si accende dalla sera (componente StreetLamp).
+    static void PlaceLamp(Transform parent, Vector3 pos, bool flicker)
+    {
+        var l = WorldBuilder.Lamp(parent, pos, new Color(1f, .82f, .55f), GlobalConfig.Instance.streetLampIntensity, 15f);
+        l.type = LightType.Spot;
+        l.spotAngle = 110f; l.innerSpotAngle = 60f;
+        l.transform.rotation = Quaternion.Euler(90, 0, 0);
+        l.gameObject.AddComponent<StreetLamp>().flicker = flicker;
     }
 
     // Pineta fitta dietro il chiosco: tronchi ogni ~2,9 m con jitter (posizioni in "alberi": x, z, variante, scala, yaw, bordo), chiome che si toccano; il pavimento e' una lettiera d'aghi
@@ -1038,7 +1092,7 @@ public static class Canolo
         foreach (var r in L(lay["pineta"]))
         {
             var a = L(r);
-            Grid(LitterMat(), F(a[0]) + 2.5f, F(a[2]) - 2.5f, F(a[1]) + 2.5f, F(a[3]) - 2.5f, .04f);
+            Grid(LitterMat(), F(a[0]) + 2.5f, F(a[2]) - 2.5f, F(a[1]) + 2.5f, F(a[3]) - 2.5f, .1f, 2.5f);   // celle fitte e +10 cm: sulla scarpata curva il Terrain non affiora (R1 N8)
         }
         var area = L(lay["area"]);
         foreach (var t in L(lay["alberi"]))
@@ -1051,14 +1105,15 @@ public static class Canolo
                 d = Mathf.Min(d, (w - e * Mathf.Clamp01(Vector2.Dot(w, e) / e.sqrMagnitude)).magnitude);
             }
             int v = (int)F(a[2]);
-            bool edge = a.Count > 5 && F(a[5]) > 0, near = d < 30f;
+            // R1 N1: i pini interni stanno dietro il muro dei pini di bordo (si vedono poco): LOD0 solo a meno di 12 m; quelli di bordo fino a 30 m. Ombre solo entro 20 m.
+            bool edge = a.Count > 5 && F(a[5]) > 0, near = d < (edge ? 30f : 12f), shadow = d < 20f;
             var pos = new Vector3(x, Ground(x, z), z);
             var rot = Quaternion.Euler(0, F(a[4]), 0);
             var scl = Vector3.one * F(a[3]);
             bool ok;
             if (!near) ok = edge && Put("nuova/pino_laricio_bordo_lod", pos, rot, scl) || Put("nuova/pino_laricio_lod", pos, rot, scl);
-            else if (edge) ok = Put("nuova/pino_laricio_bordo_" + (v % 2), pos, rot, scl, true) || Put("nuova/pino_laricio_2", pos, rot, scl, true);
-            else ok = Put("nuova/pino_laricio_" + v, pos, rot, scl, true);
+            else if (edge) ok = Put("nuova/pino_laricio_bordo_" + (v % 2), pos, rot, scl, shadow) || Put("nuova/pino_laricio_2", pos, rot, scl, shadow);
+            else ok = Put("nuova/pino_laricio_" + v, pos, rot, scl, shadow);
             if (ok) nTrees++;
         }
     }

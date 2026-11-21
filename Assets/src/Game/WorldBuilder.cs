@@ -358,6 +358,9 @@ public static class WorldBuilder
         return m;
     }
 
+    // Materiale ad emissione dei modelli (finestre accese, vetro dei lampioni): EmissionController lo accende solo dalla sera. 'c' = colore di emissione da accesi.
+    internal static void RegisterEmissive(Material m, Color c) => emissiveMats.Add((m, c));
+
     internal static GameObject Box(string name, Transform p, Vector3 center, Vector3 size, Color c, bool emit = false, PrimitiveType type = PrimitiveType.Cube)
     {
         var g = GameObject.CreatePrimitive(type);

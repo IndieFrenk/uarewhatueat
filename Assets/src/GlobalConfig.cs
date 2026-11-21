@@ -188,8 +188,8 @@ public class GlobalConfig : MonoBehaviour
     [Tooltip("Raggio delle luci a soffitto")]
     public float shopLightRange = 7f;
 
-    [Tooltip("Intensità dei lampioni della piazza")]
-    public float streetLampIntensity = 3f;
+    [Tooltip("Intensità dei lampioni di Viale Europa (spot verso il basso, range ~15 m, accesi dalla sera)")]
+    public float streetLampIntensity = 28f;
     [Header("=== ATMOSFERA ===")]
     [Tooltip("Densità minima nebbia (di giorno: velo lieve come nelle foto)")]
     public float fogDensityMin = 0.004f;

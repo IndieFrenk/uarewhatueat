@@ -6289,7 +6289,7 @@ MonoBehaviour:
   doorFadeSeconds: 0.35
   shopLightIntensity: 2
   shopLightRange: 7
-  streetLampIntensity: 3
+  streetLampIntensity: 28
   fogDensityMin: 0.004
   fogDensityMax: 0.05
   nightFogExtra: 0.04

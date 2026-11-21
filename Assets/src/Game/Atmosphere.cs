@@ -25,13 +25,17 @@ public class Atmosphere : MonoBehaviour
         // il sole proietta ombre morbide (balconi, pensiline, pini): la distanza e' quella dell'asset URP (70 m)
         var sun = RenderSettings.sun;
         if (sun == null) foreach (var l in FindObjectsByType<Light>(FindObjectsSortMode.None)) if (l.type == LightType.Directional) { sun = l; break; }
-        if (sun != null) { sun.shadows = LightShadows.Soft; sun.shadowStrength = .75f; }
+        if (sun != null) { sun.shadows = LightShadows.Soft; sun.shadowStrength = .6f; }   // luce diffusa come nelle foto (aprile, cielo velato)
         // copia in memoria: così di notte si scurisce il cielo senza toccare l'asset
         if (RenderSettings.skybox != null && RenderSettings.skybox.HasProperty("_Exposure"))
         {
             skyMat = new Material(RenderSettings.skybox);
             RenderSettings.skybox = skyMat;
-            dayExposure = skyMat.GetFloat("_Exposure");
+            // cielo meno saturo (nelle foto e' velato): nello shader Procedural un tinta piu' calda sul rosso e piu' bassa sul blu riduce lo scattering del blu rispetto al rosso
+            // (con (.5,.5,.5) il blu domina 3,4 a 1: con questa tinta circa 1,7 a 1) e un'esposizione piu' bassa spegne il colore
+            if (skyMat.HasProperty("_SkyTint")) skyMat.SetColor("_SkyTint", new Color(.68f, .52f, .34f));
+            dayExposure = skyMat.GetFloat("_Exposure") * .8f;
+            skyMat.SetFloat("_Exposure", dayExposure);
         }
 
         // Iscriviti agli eventi
