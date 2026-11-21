@@ -46,19 +46,26 @@ Z_FRONTE = PORTA_U[1]           # piano delle facciate sulla fila nord
 WIDTH = {'Viale Europa': W_EUROPA, 'Via Manzoni': 5.6, 'Via Bernardino Telesio': 5.2, 'Via Quattro Novembre': 5.2}   # asfalto; le altre: RoadWidth in Canolo.cs
 X_MANZONI = (-1.8, 9.8)         # corridoio giocabile su Via Manzoni
 Z_MANZONI_FINE = -42.0
-Z_PIAZZALE = -13.9              # il piazzale davanti al chiosco arriva fin qui (fronte dei sedili del chiosco)
+Z_PIAZZALE = -15.3              # il piazzale arriva sotto il fronte del chiosco (la porta sta a -15,0)
 X_PIAZZALE = (9.8, 46.2)
-CHIOSCO_X, CHIOSCO_Z = 37.5, -15.0   # centro della porta del chiosco (spostato di ~3 m a sud rispetto al punto OSM: spazio per il piazzale)
+CHIOSCO_X, CHIOSCO_Z = 23.5, -15.0   # centro della porta del chiosco: di fronte alla bottega (decisione di Francesco), ordine come foto 06: chiosco, fontana, scalinata, Via Manzoni
 BAR_OSM_LEGGIMI = (26.2, -91.9)
 LEGGIMI_LAT0, LEGGIMI_LON0 = 38.332, 16.159556
 
 # case a schiera: (x centro, larghezza) lungo la fila nord; 0 = ocra (7 m), 1 = grigia (7 m) sono modelli a parte
 GRIGIA_X, OCRA_X = -3.9, 9.9
-SCHIERE_X = [-10.4, -16.4, -22.4, -30.4, -36.4, 16.4, 22.4, 28.4, 34.4, 40.4, 52.6]
+SCHIERE_X = [-10.4, -16.4, -22.4, -30.4, -36.4, 16.4, 22.4, 28.4, 34.4, 40.4, 52.6, 58.6, 64.6]
+SCHIERE_I = [4, 5, 1, 2, 3, 1, 2, 3, 4, 5, 2, 3, 1]     # variante casa_schiera_<i> (F2: 0=26 ocra, 1=24, 2=22, 3=20, 4=18 grigia, 5=16 grigia; la 0 e' la casa_ocra): verso est 24,22,20,18,16
+GAP_N = [(-47.5, -40.5), (-58.5, -52.5)]   # innesti a nord: Via Volta (x ~ -44) e la stradina (x ~ -55,5)
+GAP_S = [(44.0, 49.5)]                      # innesto a sud: Via Carducci (x ~ 46,5)
+LAMPIONI_X = [-51, -26, -1, 24, 49]         # tutti sul lato case, passo 25 m (foto 01-02)
+EXT = 40.0                                  # cordoli prolungati oltre la finestra giocabile (solo visivi)
 PORTA_OCRA_DX = 2.3             # la porta della casa ocra sta a x locale 2,3 (bottega_nuova.py: cx = 2.3)
 
-# pineta: rettangoli (xmin, zmin, xmax, zmax) in Unity
-PINETA = [(11.0, -96.0, 19.0, -16.0), (19.0, -96.0, 40.0, -23.0)]
+FASCE = [((-13.0, -98.0, -1.0, -38.0), 2.9, 1.0), ((47.0, -52.0, 60.0, -12.0), 2.9, 1.0)]   # altre fasce di pineta lungo il lato sud: (rettangolo, passo, densita')
+
+# pineta: rettangoli (xmin, zmin, xmax, zmax) in Unity. A: il blocco dietro chiosco e scalinata (fra Via Manzoni e Via Carducci, fino alla strada a sud)
+PINETA = [(12.0, -98.0, 44.0, -21.5)]
 
 
 # ---------------- geometria piana (x, z) ----------------
@@ -139,6 +146,16 @@ def leggi():
         if f['geometry']['type'] == 'Point' and prop(f, 'amenity') == 'bar':
             bar = xz(*f['geometry']['coordinates'])
     return edifici, strade, bar
+
+
+def leggi_luoghi():
+    """Pose di luoghi.json (frame LEGGIMI). Il file e' scritto in cp1252 (non UTF-8): lo si legge come tale."""
+    raw = (RADICE / 'Assets' / 'Resources' / 'Models' / 'v5' / 'nuova' / 'luoghi' / 'luoghi.json').read_bytes()
+    try:
+        txt = raw.decode('utf-8')
+    except UnicodeDecodeError:
+        txt = raw.decode('cp1252')
+    return json.loads(txt)['pose']
 
 
 def trova_bottega(edifici, strade):
@@ -317,87 +334,241 @@ def main():
             (X_PIAZZALE[0], Z_PIAZZALE), (X_MANZONI[1], Z_MANZONI_FINE), (X_MANZONI[0], Z_MANZONI_FINE), (X_MANZONI[0], Z_CS - 1.35), (X_WIN[0], Z_CS - 1.35)]
     piazzale = [(X_PIAZZALE[0], Z_CS), (X_PIAZZALE[1], Z_CS), (X_PIAZZALE[1], Z_PIAZZALE), (X_PIAZZALE[0], Z_PIAZZALE)]
 
-    arredo = []
-    def metti(m, x, z, yaw=0.0, **k):
-        d = {'m': 'nuova/' + m, 'x': round(x, 2), 'z': round(z, 2), 'yaw': round(yaw, 1)}
-        d.update(k)
-        arredo.append(d)
-        return d
-
-    gap = (0.2, 6.6)                                    # varco di Via Manzoni nella sponda sud
-    manzoni_x_mid = manz_x(Z_CS)
-    # cordolo + marciapiede: lato nord (case) e lato sud (parco / piazzale / est), moduli da 2 m che seguono il terreno
-    x = X_WIN[0] + 1
-    while x < X_WIN[1]:
-        metti('cordolo_marciapiede', x, Z_CN, 0, t=1)
-        if not (gap[0] < x < gap[1]) and not (X_PIAZZALE[0] < x < X_PIAZZALE[1]):
-            metti('cordolo_marciapiede', x, Z_CS, 180, t=1)
-        x += 2
-    marciapiedi = [{'a': [[X_WIN[0], Z_CN], [X_WIN[1], Z_CN]], 'b': [[X_WIN[0], Z_FRONTE], [X_WIN[1], Z_FRONTE]]},
-                   {'a': [[X_WIN[0], Z_CS], [gap[0], Z_CS]], 'b': [[X_WIN[0], Z_CS - 1.5], [gap[0], Z_CS - 1.5]]},
-                   {'a': [[gap[1], Z_CS], [X_PIAZZALE[0], Z_CS]], 'b': [[gap[1], Z_CS - 1.5], [X_PIAZZALE[0], Z_CS - 1.5]]},
-                   {'a': [[X_PIAZZALE[1], Z_CS], [X_WIN[1], Z_CS]], 'b': [[X_PIAZZALE[1], Z_CS - 1.5], [X_WIN[1], Z_CS - 1.5]]}]
-    # muretto a secco con ringhiera verde: lato sud (parco giochi) e lungo il lato ovest di Via Manzoni (foto 04)
-    x = X_WIN[0] + 1
-    while x < gap[0] - 1:
-        metti('muretto_ringhiera', x, Z_CS - 1.65, 0, t=1)
-        x += 2
-    z = Z_CS - 3.0
-    while z > Z_MANZONI_FINE + 1:
-        metti('muretto_ringhiera', X_MANZONI[0] - 0.15, z, 90, t=1)
-        z -= 2
-    # case: fila nord. Grigia a sinistra e ocra a destra della bottega (S2); le schiere dove OSM ha edifici sul viale
-    for nome, cx in (('casa_grigia', GRIGIA_X), ('casa_ocra', OCRA_X)):
-        metti(nome, cx, Z_FRONTE, 0, zg=Z_CN, dy=0.15, blocco=[7.0, 9.5, 8.0])
-    for i, cx in enumerate(SCHIERE_X):
-        metti('casa_schiera_%d' % (i % 4), cx, Z_FRONTE, 0, zg=Z_CN, dy=0.15, blocco=[6.0, 9.3, 8.0])
-    # lampioni verdi ogni ~26 m, alternati (nord: braccio verso la strada = -z; sud: ruotati di 180)
-    lampioni = [(-52, 'N'), (-27, 'S'), (-2, 'N'), (24, 'N'), (50, 'S')]
-    for lx, lato in lampioni:
-        metti('lampione_verde', lx, Z_CN + 0.4 if lato == 'N' else Z_CS - 0.4, 0 if lato == 'N' else 180, dy=0.15, luce=1)
-    # segnaletica: cartello di dare precedenza al varco di Via Manzoni, scritte a terra (un filo sopra l'asfalto, lungo la strada)
-    metti('cartello_precedenza', gap[0] - 0.7, Z_CS - 0.8, 0, dy=0.15)
-    metti('scritta_viale_europa', -34, Z_EUROPA + 1.65, 90, dy=0.12)
-    metti('scritta_viale_europa', 33, Z_EUROPA - 1.65, 270, dy=0.12)
-    metti('scritte_incrocio', manz_x(-17), -17, 90, dy=0.12)
-    metti('piazzale_scritte', 28, (Z_CS + Z_PIAZZALE) / 2 - 0.2, 0, dy=0.12)
-    # parco giochi, tettoia in tegole e cedri sul lato ovest di Via Manzoni, dietro il muretto
-    metti('parco_giochi', -9.0, -18.0, 0, blocco=[8.0, 6.0, 2.3])
-    metti('tettoia_tegole', -8.0, -33.0, 180, blocco=[7.4, 5.6, 3.7])
-    metti('cedro_0', -3.6, -13.0, 20)
-    metti('cedro_1', -13.5, -27.0, 140)
-    metti('cedro_0', -12.5, -38.0, 260)
-    metti('cedro_1', -28.0, -12.2, 70)
-    metti('panchina', -2.9, Z_CS - 0.9, 180, dy=0.15)
-    metti('panchina', 20.0, Z_CS - 0.9, 180)
-    # laghetto ai posti veri attorno al chiosco (S3): chiosco, fontana e tettoia in fila (fronte verso la strada), scalinata della pineta
-    metti('chiosco_bar', CHIOSCO_X, CHIOSCO_Z, 180, blocco=[10.5, 4.9, 3.6, -0.15, 2.45])
-    metti('fontana_tettoia', CHIOSCO_X - 8.0, CHIOSCO_Z - 0.6, 180, blocco=[3.2, 2.1, 2.9])
-    metti('tettoia_legno', CHIOSCO_X - 13.2, CHIOSCO_Z - 1.0, 180, blocco=[5.2, 3.2, 4.0])
-    metti('scalinata_steccato', 14.5, Z_PIAZZALE - 0.6, 180)
-
-    # ---- pineta fitta: tronchi ogni 2-3 m con jitter, chiome che si toccano, niente sottobosco
-    rng = random.Random(1990)
-    alberi = []
-    for (x0, z0, x1, z1) in PINETA:
-        gx = x0 + 1.2
-        while gx < x1 - 0.8:
-            gz = z0 + 1.2
-            while gz < z1 - 0.8:
-                alberi.append([round(gx + rng.uniform(-.8, .8), 2), round(gz + rng.uniform(-.8, .8), 2), rng.randrange(3), round(rng.uniform(.85, 1.2), 2), rng.randrange(360)])
-                gz += 2.6
-            gx += 2.6
-
     # ---- edifici OSM sostituiti dai modelli nuovi (bottega, case, chiosco) o coperti dalla pineta
     def in_rect(c, r):
         return r[0] <= c[0] <= r[2] and r[1] <= c[1] <= r[3]
     rect_sost = [(-45, 0, 60, 16), (19, -26, 45, -8)] + [(r[0] - 2, r[1], r[2] + 2, r[3]) for r in PINETA]
     sostituiti = []
+    edifici_u = []                    # sagome (Unity) degli edifici OSM che restano: la pineta ci sta a 3,5 m
     for e in osm['edifici']:
         pts = [U(p) for p in e['pts'][:-1]]
         c, _, _, _, _ = obb(pts)
         if any(in_rect(c, r) for r in rect_sost):
             sostituiti.append(e['id'])
+        else:
+            edifici_u.append(pts)
+
+    # ---- arredo
+    arredo, esclusi, ingombri = [], [], []     # esclusi: poligoni dove la pineta non pianta alberi; ingombri: rettangoli senza alberi sparsi (luoghi grandi)
+
+    def rotloc(x, z, yaw, lx, lz):
+        a = math.radians(yaw)
+        return (x + lx * math.cos(a) + lz * math.sin(a), z - lx * math.sin(a) + lz * math.cos(a))
+
+    def impronta(x, z, yaw, w, d, ox=0.0, oz=0.0):
+        """Poligono (4 angoli) dell'impronta di un modello: w x d nel frame locale, centro a (ox, oz) dal pivot."""
+        return [rotloc(x, z, yaw, ox + sx * w / 2, oz + sz * d / 2) for sx, sz in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+
+    def metti(m, x, z, yaw=0.0, foot=None, **k):
+        """m puo' essere 'a|b': si posa il primo modello che esiste (i modelli nuovi di F1/F2 possono mancare). foot = (w, d, ox, oz): impronta da tenere libera dalla pineta."""
+        d = {'m': '|'.join(n if n.startswith('nuova/') else 'nuova/' + n for n in m.split('|')), 'x': round(x, 2), 'z': round(z, 2), 'yaw': round(yaw % 360, 1)}
+        d.update(k)
+        arredo.append(d)
+        if foot:
+            esclusi.append(impronta(x, z, yaw, *foot))
+        return d
+
+    # asse di Viale Europa (spezzata disegnata da questo file): serve per prolungare i cordoli oltre la finestra giocabile
+    asse = sorted((tuple(p) for s in strade_out if s['nome'] == 'Viale Europa' for p in s['pts']), key=lambda p: p[0])
+
+    def asse_a(x):
+        for a, b in zip(asse, asse[1:]):
+            if a[0] <= x <= b[0] and b[0] > a[0]:
+                t = (x - a[0]) / (b[0] - a[0])
+                return a[1] + (b[1] - a[1]) * t, math.atan2(b[1] - a[1], b[0] - a[0])
+        return Z_EUROPA, 0.0
+
+    def in_gap(x, gaps):
+        return any(a < x < b for a, b in gaps)
+
+    def senza_gap(a, b, gaps):
+        """Intervalli (a, b) meno i varchi."""
+        segs = [(a, b)]
+        for g0, g1 in gaps:
+            nuovi = []
+            for s0, s1 in segs:
+                if g1 <= s0 or g0 >= s1:
+                    nuovi.append((s0, s1))
+                    continue
+                if s0 < g0:
+                    nuovi.append((s0, g0))
+                if g1 < s1:
+                    nuovi.append((g1, s1))
+            segs = nuovi
+        return segs
+
+    gap = (0.2, 6.6)                                    # varco di Via Manzoni nella sponda sud
+    # cordolo + marciapiede: lato nord (case, 2,3 m fino al muro) e lato sud (parco / piazzale / est), moduli da 2 m che seguono il terreno. Gli innesti di Via Volta, della stradina
+    # e di Via Carducci restano aperti.
+    x = X_WIN[0] + 1
+    while x < X_WIN[1]:
+        if not in_gap(x, GAP_N):
+            metti('cordolo_marciapiede_largo|cordolo_marciapiede', x, Z_CN, 0, t=1)
+        if not (gap[0] < x < gap[1]) and not (X_PIAZZALE[0] < x < X_PIAZZALE[1]) and not in_gap(x, GAP_S):
+            metti('cordolo_marciapiede', x, Z_CS, 180, t=1)
+        x += 2
+    # prolungamento visivo (niente collider) di ~40 m oltre la finestra, sulla tangente di Viale Europa
+    for x_da, sg in ((X_WIN[1] + 1, 1), (X_WIN[0] - 1, -1)):
+        for k in range(int(EXT / 2)):
+            xe = x_da + sg * 2 * k
+            ze, ang = asse_a(xe)
+            nx_, nz_ = -math.sin(ang), math.cos(ang)
+            yaw = -math.degrees(ang)
+            metti('cordolo_marciapiede_largo|cordolo_marciapiede', xe + nx_ * W_EUROPA / 2, ze + nz_ * W_EUROPA / 2, yaw, t=1)
+            metti('cordolo_marciapiede', xe - nx_ * W_EUROPA / 2, ze - nz_ * W_EUROPA / 2, yaw + 180, t=1)
+    marciapiedi = []
+    for a, b in senza_gap(X_WIN[0], X_WIN[1], GAP_N):
+        marciapiedi.append({'a': [[a, Z_CN], [b, Z_CN]], 'b': [[a, Z_FRONTE], [b, Z_FRONTE]]})
+    for a, b in ((X_WIN[0], gap[0]), (gap[1], X_PIAZZALE[0])) + tuple(senza_gap(X_PIAZZALE[1], X_WIN[1], GAP_S)):
+        marciapiedi.append({'a': [[a, Z_CS], [b, Z_CS]], 'b': [[a, Z_CS - 1.5], [b, Z_CS - 1.5]]})
+    # transenne bianco-rosse sulle barriere invisibili (a x = -58 e 62), su Via Manzoni in fondo al corridoio (z = -42)
+    for xt in (X_WIN[0] - 0.7, X_WIN[1] + 0.7):
+        for zt in (-1.5, -3.3, -5.1, -6.9, -8.7, -10.3):
+            metti('transenna', xt, zt, 90)
+    for xt in (1.3, 3.1, 4.9, 6.7):
+        metti('transenna', xt, Z_MANZONI_FINE - 0.7, 0)
+
+    # muretto a secco con ringhiera verde: lato sud (parco giochi) e lungo il lato ovest di Via Manzoni (foto 04); recinzione a nido d'ape a lato giardino (foto 05).
+    # La tettoia in legno sul lato ovest di Via Manzoni (foto 06) apre un varco nel muretto
+    nido = (-27.5, -12.5)
+    x = X_WIN[0] + 1
+    while x < gap[0] - 1:
+        if not (nido[0] - 0.75 < x < nido[1] + 0.75):
+            metti('muretto_ringhiera', x, Z_CS - 1.65, 0, t=1)
+        x += 2
+    xn = nido[0] + 1.25
+    while xn < nido[1]:
+        metti('recinzione_nido_ape|muretto_ringhiera', xn, Z_CS - 1.65, 0, t=1)
+        xn += 2.5
+    TETT_L = (-4.2, -28.5)                              # tettoia in legno: pivot al centro, fronte verso est (Via Manzoni)
+    z = Z_CS - 3.0
+    while z > Z_MANZONI_FINE + 1:
+        if not (TETT_L[1] - 3.3 < z < TETT_L[1] + 3.3):
+            metti('muretto_ringhiera', X_MANZONI[0] - 0.15, z, 90, t=1)
+        z -= 2
+    for zs in (-13.5, -16.5, -19.5, -22.5, -34.5, -37.5, -40.5):       # siepe di tuie dietro il muretto (foto 03)
+        metti('siepe_tuia', X_MANZONI[0] - 1.3, zs, 90, t=1)
+    z = Z_PIAZZALE - 9.0
+    while z > Z_MANZONI_FINE:                           # muretto a secco basso sul ciglio est di Via Manzoni, davanti alla pineta (foto 03)
+        metti('muretto_secco_basso', 7.4, z, 90, t=1)
+        z -= 2
+
+    # case: fila nord. Grigia a sinistra e ocra a destra della bottega (S2); le schiere dove OSM ha edifici sul viale (varianti di F2, ripiego i % 4)
+    for nome, cx in (('casa_grigia', GRIGIA_X), ('casa_ocra', OCRA_X)):
+        metti(nome, cx, Z_FRONTE, 0, zg=Z_CN, dy=0.15, blocco=[7.0, 9.5, 8.0])
+    for cx, i in zip(SCHIERE_X, SCHIERE_I):
+        metti('casa_schiera_%d' % i, cx, Z_FRONTE, 0, zg=Z_CN, dy=0.15, blocco=[6.0, 9.3, 8.0])
+    # lampioni verdi tutti sul lato case, ogni 25 m, sul filo del cordolo (foto 01-02): braccio verso la strada (-z)
+    for lx in LAMPIONI_X:
+        metti('lampione_verde', lx, Z_CN + 0.35, 0, dy=0.15, luce=1)
+    # cassonetti vicino agli incroci (foto 05), utilitarie anni 90 sul lato di sosta (foto 02/05/06), segnaletica
+    metti('cassonetto_verde', 8.4, Z_CS - 1.0, 180, dy=0.15)
+    metti('cassonetto_grigio', 9.8, Z_CS - 1.0, 180, dy=0.15)
+    metti('cassonetto_verde', -40.2, Z_CN + 1.2, 0, dy=0.15)
+    metti('cassonetto_grigio', -51.8, Z_CN + 1.2, 0, dy=0.15)
+    metti('auto_panda', -22.0, -3.95, 90)
+    metti('auto_uno', 30.0, -3.95, 90)
+    metti('auto_panda', 13.0, -12.3, 80)
+    metti('auto_uno', 41.2, -12.6, 300)
+    metti('cartello_precedenza', gap[0] - 0.7, Z_CS - 0.8, 0, dy=0.15)
+    # parco giochi, cedri, pini laricio sul lato ovest di Via Manzoni (dietro il muretto); tettoia in legno sul lato ovest di Via Manzoni (foto 06)
+    metti('parco_giochi', -10.5, -21.0, 0, blocco=[8.06, 6.06, 2.34, 0, 0], foot=(8.1, 6.1, 0, 0))
+    metti('tettoia_legno', TETT_L[0], TETT_L[1], 270, blocco=[5.24, 3.28, 4.0, 0, 0], foot=(5.3, 3.3, 0, 0))
+    metti('cedro_0', -5.8, -14.2, 20, foot=(7.0, 7.0, 0, 0))
+    metti('cedro_1', -8.0, -35.0, 140, foot=(7.0, 7.0, 0, 0))
+    metti('pino_laricio_0', -9.5, -13.4, 20, scala=.95)
+    metti('pino_laricio_1', -13.6, -13.5, 140, scala=.9)
+    metti('pino_laricio_2', -3.8, -20.6, 260, scala=1.0)
+    metti('panchina', -2.9, Z_CS - 0.9, 180, dy=0.15)
+    metti('panchina', 20.0, Z_CS - 0.9, 180)
+    # tettoia in tegole a filo strada (foto 02 / R2), sul piazzale a est del chiosco
+    metti('tettoia_tegole', 34.0, -13.3, 180, blocco=[7.44, 5.63, 3.7, 0, -0.195], foot=(7.5, 5.7, 0, -0.2))
+    # laghetto (foto 06, da est a ovest guardando a sud): chiosco, fontana, scalinata della pineta, poi Via Manzoni e la tettoia in legno oltre la strada.
+    # Chiosco di fronte alla bottega (decisione di Francesco); la scarpata (+1,2 m, Canolo.Base) comincia dietro la scalinata e dietro chiosco e fontana
+    metti('chiosco_bar', CHIOSCO_X, CHIOSCO_Z, 180, blocco=[10.5, 4.9, 3.6, -0.15, 2.45], foot=(10.6, 6.1, -0.16, 1.9))
+    metti('fontana_tettoia', CHIOSCO_X - 7.1, CHIOSCO_Z - 1.4, 180, blocco=[3.14, 2.1, 2.9, 0, 0], foot=(3.2, 2.2, 0, 0))
+    metti('scalinata_steccato', CHIOSCO_X - 11.6, CHIOSCO_Z - 1.2, 180, foot=(3.5, 4.7, 0, 1.35))
+    for xs in range(39, 47, 2):                         # steccato a croce: davanti alla pineta e sul ciglio della scarpata (foto 06)
+        metti('steccato_croce', xs, Z_PIAZZALE - 1.3, 0, t=1)
+    for xs in range(16, 44, 2):
+        metti('steccato_croce', xs + .5, -22.2, 0, t=1)
+
+    # ---- pineta fitta: tronchi ogni ~3 m con jitter, chiome che si toccano, niente sottobosco. Alberi [x, z, variante, scala, yaw, bordo]: bordo = a meno di 6,5 m da strade, edifici,
+    # arredo o dal margine del bosco (pini di bordo con la chioma bassa e fitta, foto 06); alberi che non stanno dentro a edifici, strade o arredo (3,5 m di margine)
+    def dist_seg(p, a, b):
+        return pt_seg(p, a, b)[0]
+
+    def dist_poly_chiuso(p, pts):
+        if _dentro(p, pts):
+            return 0.0
+        return min(dist_seg(p, pts[i], pts[(i + 1) % len(pts)]) for i in range(len(pts)))
+
+    strade_larg = [(s['pts'], (s['w'] or {'tertiary': 6.0, 'residential': 4.6, 'service': 3.2}.get(s['hw'], 4.6)) / 2) for s in strade_out]
+
+    def libero(p, rect):
+        """Distanza (m) dal piu' vicino ostacolo (arredo, edificio, strada)."""
+        d = 99.0
+        for poly in esclusi:
+            d = min(d, dist_poly_chiuso(p, poly))
+        for poly in edifici_u:
+            d = min(d, dist_poly_chiuso(p, poly))
+        for pts, hw in strade_larg:
+            d = min(d, dist_poly(p, pts) - hw)
+        return d
+
+    rng = random.Random(1990)
+    alberi = []
+
+    def riempi(rect, passo, densita=1.0):
+        gx = rect[0] + 1.2
+        while gx < rect[2] - 0.8:
+            gz = rect[1] + 1.2
+            while gz < rect[3] - 0.8:
+                p = (gx + rng.uniform(-.9, .9), gz + rng.uniform(-.9, .9))
+                gz += passo
+                v, s_, yw = rng.randrange(3), rng.uniform(.9, 1.05), rng.randrange(360)
+                if rng.random() > densita:
+                    continue
+                d = libero(p, rect)
+                if d < 3.5:
+                    continue
+                margine = min(rect[2] - p[0], p[0] - rect[0], rect[3] - p[1], p[1] - rect[1])   # sul margine del bosco: pino di bordo
+                alberi.append([round(p[0], 2), round(p[1], 2), v, round(s_, 2), yw, 1 if min(d, margine) < 6.5 else 0])
+            gx += passo
+
+    for r in PINETA:
+        riempi(r, 2.9)
+    for r, passo, dens in FASCE:
+        riempi(r, passo, dens)
+
+    # ---- luoghi di S6 (Assets/Resources/Models/v5/nuova/luoghi/luoghi.json, frame LEGGIMI, scritto in cp1252): chiesa, panificio, fontanelle, prato, alberi singoli
+    for pz in leggi_luoghi():
+        xg = pz['centro'][0] + (16.159556 - geo.LON0) * geo.KX
+        zg_ = -(pz['centro'][1] + (38.332 - geo.LAT0) * geo.KZ)
+        ux, uz = U((xg, zg_))
+        yaw = pz['yaw_deg'] - rot                  # yaw Unity = yaw del json - rot (rot = -137,12)
+        nome = pz['oggetto']
+        if nome == 'fontanella':                   # mai in carreggiata: almeno 1,5 m dal bordo della strada
+            for _ in range(8):
+                pts, hw = min(strade_larg, key=lambda t: dist_poly((ux, uz), t[0]) - t[1])
+                if dist_poly((ux, uz), pts) - hw >= 1.5:
+                    break
+                i = min(range(len(pts) - 1), key=lambda k: pt_seg((ux, uz), pts[k], pts[k + 1])[0])
+                d_, t_ = pt_seg((ux, uz), pts[i], pts[i + 1])
+                cx_, cz_ = pts[i][0] + (pts[i + 1][0] - pts[i][0]) * t_, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * t_
+                vx, vz = ux - cx_, uz - cz_
+                n_ = math.hypot(vx, vz) or 1.0
+                ux, uz = cx_ + vx / n_ * (hw + 2.0), cz_ + vz / n_ * (hw + 2.0)
+        k = {}
+        fp = {'chiesa_madonna_della_neve': (30.0, 26.6, 0.27, -0.7), 'panificio_pane_amore_fantasia': (7.0, 8.6, -1.0, 3.0)}.get(nome)
+        if fp:
+            k = {'fp': list(fp)}                   # quota al punto piu' basso dell'impronta (ripiano interrato, niente vuoto a valle)
+            if nome == 'chiesa_madonna_della_neve':
+                k['dy'] = -0.3
+        metti('luoghi/' + nome, ux, uz, yaw, **k)
+        if fp:
+            poly = impronta(ux, uz, yaw, *fp)
+            ingombri.append([round(min(q[0] for q in poly) - 2, 1), round(min(q[1] for q in poly) - 2, 1), round(max(q[0] for q in poly) + 2, 1), round(max(q[1] for q in poly) + 2, 1)])
 
     por_bar = {'x': CHIOSCO_X, 'z': CHIOSCO_Z, 'yaw': 180.0, 'uscita': {'x': CHIOSCO_X, 'z': CHIOSCO_Z + 1.9, 'yaw': 0.0}}
     por_casa = {'x': round(OCRA_X + PORTA_OCRA_DX, 2), 'z': Z_FRONTE - 0.05, 'yaw': 0.0, 'uscita': {'x': round(OCRA_X + PORTA_OCRA_DX, 2), 'z': -1.5, 'yaw': 180.0}}
@@ -415,6 +586,7 @@ def main():
         'strade': strade_out,
         'arredo': arredo,
         'alberi': alberi,
+        'ingombri': ingombri,
         'sostituiti': sostituiti,
     }
     USCITA.write_text(json.dumps(out, separators=(',', ':')), encoding='utf-8')
