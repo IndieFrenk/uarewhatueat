@@ -108,6 +108,7 @@ public static class Canolo
     static readonly List<Vector4> boxes = new List<Vector4>();   // ingombri edifici (minx, minz, maxx, maxz): niente alberi
     static readonly List<Vector3> roadPts = new List<Vector3>(); // x, z, raggio: niente alberi sulle strade
     static int nBuild, nTrees, nModels, nNuovi;
+    static bool litterOnTerrain;   // lettiera della pineta dipinta nell'alphamap (pack presente): Pineta() non posa la griglia
     static Material asphalt, dirt, litter;   // materiali del suolo (texture del pack MicroVerse-Extras se c'e', altrimenti procedurale/colore), ricreati a ogni costruzione
     static Transform root;
     static Dictionary<long, Pose> poses;                                   // posa dei modelli v5 per id OSM
@@ -338,6 +339,8 @@ public static class Canolo
 #endif
     }
 
+    static bool PackHas(string name) { var l = Pack(name); return l != null && l.diffuseTexture != null; }
+
     // Strato del Terrain: le texture del pack (copia, con la dimensione di tile scelta qui) oppure la texture di ripiego.
     static TerrainLayer Layer(string pack, Texture2D fallback, float tile)
     {
@@ -422,6 +425,13 @@ public static class Canolo
             Layer("Gravel 02", Noise(new Color(.38f, .35f, .3f), new Color(.5f, .46f, .4f)), 10),
             Layer("Wood Chips 02", Noise(new Color(.12f, .22f, .1f), new Color(.18f, .3f, .14f)), 6),
         };
+        // lettiera della pineta (R1 N8): con il pack MicroVerse (solo editor) si dipinge lo strato "Wood Chips 02" nell'alphamap sotto i rettangoli "pineta" (margine di 2,5 m e sfumatura di 8 m;
+        // l'alphamap ha un texel ogni ~10 m, quindi il bordo e' morbido); senza pack resta la griglia a +12 cm di Pineta()
+        litterOnTerrain = PackHas("Wood Chips 02") && lay.ContainsKey("pineta");
+        var litRects = new List<Rect>();
+        if (litterOnTerrain)
+            foreach (var r in L(lay["pineta"])) { var a = L(r); litRects.Add(Rect.MinMaxRect(F(a[0]) + 2.5f, F(a[1]) + 2.5f, F(a[2]) - 2.5f, F(a[3]) - 2.5f)); }
+        float texel = 2 * Half / A;
         var am = new float[A, A, 3];
         for (int zi = 0; zi < A; zi++)
             for (int xi = 0; xi < A; xi++)
@@ -430,9 +440,11 @@ public static class Canolo
                 float sx = (ht[j, i + 1] - ht[j, i - 1]) / (2 * step), sz = (ht[j + 1, i] - ht[j - 1, i]) / (2 * step);
                 float rock = Mathf.SmoothStep(0, 1, (Mathf.Sqrt(sx * sx + sz * sz) - .45f) / .5f);
                 float f = forest[zi * 2 + 1, xi * 2 + 1] ? 1 - rock : 0;
-                am[zi, xi, 0] = 1 - rock - f;
-                am[zi, xi, 1] = rock;
-                am[zi, xi, 2] = f;
+                float lit = 0;
+                foreach (var r in litRects) lit = Mathf.Max(lit, 1 - Mathf.SmoothStep(0, 1, Dist(r, x0 + (xi + .5f) * texel, z0 + (zi + .5f) * texel) / 8f));
+                am[zi, xi, 0] = (1 - rock - f) * (1 - lit);
+                am[zi, xi, 1] = rock * (1 - lit);
+                am[zi, xi, 2] = 1 - am[zi, xi, 0] - am[zi, xi, 1];
             }
         td.SetAlphamaps(0, 0, am);
         var go = Terrain.CreateTerrainGameObject(td);
@@ -1035,6 +1047,7 @@ public static class Canolo
     {
         var lamps = WorldBuilder.Group("Lampioni", p);
         int nLamps = 0;
+        var poles = new List<Vector3>();   // attacco dei cavi aerei: sul fusto dei lampioni, a 6,6 m
         foreach (Dictionary<string, object> it in L(lay["arredo"]))
         {
             string m = (string)it["m"];
@@ -1082,7 +1095,51 @@ public static class Canolo
                 go.AddComponent<BoxCollider>().size = new Vector3(sx, sh, sz);
             }
             if (it.ContainsKey("luce")) // lampione verde: il braccio corto va verso -z locale, lampada a (0; 7,2; -0,75)
+            {
                 PlaceLamp(lamps, pos + rot * new Vector3(0, 7.2f, -0.75f), nLamps++ == 1);   // il secondo (x -26) sfarfalla
+                poles.Add(pos + rot * new Vector3(0, 6.6f, 0));
+            }
+        }
+        Cavi(poles);
+    }
+
+    // Cavi aerei lungo Viale Europa (foto 02/05): due fili da palo a palo (anche oltre i pali estremi, verso la finestra e il prolungamento) e un cavo di discesa da ogni palo alla facciata
+    // della casa dietro. Tubi a 4 lati di 2 cm di raggio su parabola (catenaria approssimata), un solo materiale nero opaco, fusi per cella dentro M() come il resto dell'arredo.
+    static void Cavi(List<Vector3> poles)
+    {
+        if (poles.Count < 2) return;
+        poles.Sort((a, b) => a.x.CompareTo(b.x));
+        float span = (poles[poles.Count - 1].x - poles[0].x) / (poles.Count - 1), zf = zoneC.y - .05f;   // zoneC.y = piano delle facciate della fila nord
+        var chain = new List<Vector3>(poles);
+        chain.Insert(0, poles[0] + Vector3.left * span);
+        chain.Add(poles[poles.Count - 1] + Vector3.right * span);   // campata finale verso un palo fuori scena: i fili non finiscono nel vuoto a due passi dal giocatore
+        for (int i = 0; i + 1 < chain.Count; i++)
+        {
+            var a = chain[i]; var b = chain[i + 1];
+            Cavo(a, b, .55f);                                                    // filo alto
+            Cavo(a + new Vector3(0, -.32f, .14f), b + new Vector3(0, -.32f, .14f), .5f);   // filo basso, un po' verso la casa
+        }
+        foreach (var q in poles) Cavo(q + Vector3.down * .15f, new Vector3(q.x + 2.2f, q.y - 1.3f, zf), .15f, segs: 6);   // discesa alla facciata
+    }
+
+    // Un cavo da a a b: tubo a 4 lati lungo una parabola con freccia 'sag' (m) a meta' campata. Niente ombre, normali piatte come il resto di M().
+    static void Cavo(Vector3 a, Vector3 b, float sag, float r = .02f, int segs = 10)
+    {
+        var mb = M(new Color(.07f, .07f, .07f), (a.x + b.x) / 2, (a.z + b.z) / 2, false, false);
+        Vector3 P(int i) { float t = (float)i / segs; return Vector3.Lerp(a, b, t) + Vector3.down * (sag * 4 * t * (1 - t)); }
+        var ring = new Vector3[4];
+        for (int i = 0; i < segs; i++)
+        {
+            Vector3 p0 = P(i), p1 = P(i + 1), d = (p1 - p0).normalized;
+            Vector3 n1 = Vector3.Cross(d, Vector3.up);
+            n1 = n1.sqrMagnitude < 1e-6f ? Vector3.right : n1.normalized;
+            Vector3 n2 = Vector3.Cross(n1, d);
+            ring[0] = n1; ring[1] = n2; ring[2] = -n1; ring[3] = -n2;
+            for (int k = 0; k < 4; k++)
+            {
+                Vector3 u = ring[k], w = ring[(k + 1) % 4];
+                mb.Quad(p0 + u * r, p1 + u * r, p1 + w * r, p0 + w * r, u + w);
+            }
         }
     }
 
@@ -1101,11 +1158,12 @@ public static class Canolo
     // bassa e fitta, foto 06), oltre il modello a basso LOD. Se i modelli di bordo mancano si ripiega su pino_laricio_2.
     static void Pineta()
     {
-        foreach (var r in L(lay["pineta"]))
-        {
-            var a = L(r);
-            Grid(LitterMat(), F(a[0]) + 2.5f, F(a[2]) - 2.5f, F(a[1]) + 2.5f, F(a[3]) - 2.5f, .1f, 2.5f);   // celle fitte e +10 cm: sulla scarpata curva il Terrain non affiora (R1 N8)
-        }
+        if (!litterOnTerrain)   // ripiego senza pack: griglia fitta (1,5 m) a +12 cm, cosi' sulla scarpata curva il Terrain (triangoli da 4,9 m) non affiora (R1 N8)
+            foreach (var r in L(lay["pineta"]))
+            {
+                var a = L(r);
+                Grid(LitterMat(), F(a[0]) + 2.5f, F(a[2]) - 2.5f, F(a[1]) + 2.5f, F(a[3]) - 2.5f, .12f, 1.5f);
+            }
         var area = L(lay["area"]);
         foreach (var t in L(lay["alberi"]))
         {
