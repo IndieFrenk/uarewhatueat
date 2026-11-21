@@ -1,24 +1,34 @@
-newmtl pietra_7a766c
-Kd 0.478 0.463 0.424
-map_Kd texture/pietra.png
-newmtl pietra_8d8a82
-Kd 0.553 0.541 0.510
-map_Kd texture/pietra.png
-newmtl pietra_9a968a
-Kd 0.604 0.588 0.541
-map_Kd texture/pietra.png
-newmtl acqua_4f7f8f
-Kd 0.310 0.498 0.561
-map_Kd texture/vetro.png
+newmtl cemento_8f8b80
+Kd 0.561 0.545 0.502
+map_Kd texture/cemento.png
+newmtl cemento_a8a49a
+Kd 0.659 0.643 0.604
+map_Kd texture/cemento.png
+newmtl cemento_9a968c
+Kd 0.604 0.588 0.549
+map_Kd texture/cemento.png
+newmtl liscio_3a3834
+Kd 0.227 0.220 0.204
 newmtl metallo_8a7a58
 Kd 0.541 0.478 0.345
 map_Kd texture/metallo.png
-newmtl tegole_7d7769
-Kd 0.490 0.467 0.412
-map_Kd texture/tegole.png
-newmtl tegole_6a655a
-Kd 0.416 0.396 0.353
-map_Kd texture/tegole.png
-newmtl metallo_6a6e72
-Kd 0.416 0.431 0.447
-map_Kd texture/metallo.png
+newmtl cemento_b4b0a4
+Kd 0.706 0.690 0.643
+map_Kd texture/cemento.png
+newmtl acqua_4f7f8f
+Kd 0.310 0.498 0.561
+map_Kd texture/vetro.png
+newmtl cemento_8c887c
+Kd 0.549 0.533 0.486
+map_Kd texture/cemento.png
+newmtl crosta_7a766c
+Kd 0.478 0.463 0.424
+map_Kd texture/crosta.png
+newmtl cemento_d8d4c8
+Kd 0.847 0.831 0.784
+map_Kd texture/cemento.png
+newmtl cemento_c8c4b8
+Kd 0.784 0.769 0.722
+map_Kd texture/cemento.png
+newmtl liscio_b03a2a
+Kd 0.690 0.227 0.165
