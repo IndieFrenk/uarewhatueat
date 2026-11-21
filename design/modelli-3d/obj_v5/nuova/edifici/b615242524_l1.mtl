@@ -1,11 +1,11 @@
-newmtl intonaco_c99a8e
+newmtl intonaco_edif_c99a8e
 Kd 0.788 0.604 0.557
-map_Kd texture/intonaco.png
-newmtl pietra_8d867a
-Kd 0.553 0.525 0.478
+map_Kd texture/intonaco_edif.png
+newmtl pietra_85807a
+Kd 0.522 0.502 0.478
 map_Kd texture/pietra.png
-newmtl pietra_9b9386
-Kd 0.608 0.576 0.525
+newmtl pietra_9a9484
+Kd 0.604 0.580 0.518
 map_Kd texture/pietra.png
 newmtl cemento_6f6e69
 Kd 0.435 0.431 0.412
@@ -16,9 +16,15 @@ map_Kd texture/tegole.png
 newmtl metallo_3a2c26
 Kd 0.227 0.173 0.149
 map_Kd texture/metallo.png
-newmtl vetro_2a3238
-Kd 0.165 0.196 0.220
-map_Kd texture/vetro.png
 newmtl legno_2f5b3a
 Kd 0.184 0.357 0.227
 map_Kd texture/legno.png
+newmtl legno_2a1d16
+Kd 0.165 0.114 0.086
+map_Kd texture/legno.png
+newmtl legno_d9d0b8
+Kd 0.851 0.816 0.722
+map_Kd texture/legno.png
+newmtl vetro_2a3238
+Kd 0.165 0.196 0.220
+map_Kd texture/vetro.png

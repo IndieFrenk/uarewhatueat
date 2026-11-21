@@ -1,0 +1,14 @@
+newmtl selciato_b9b6ae
+Kd 0.725 0.714 0.682
+map_Kd ../texture/selciato.png
+newmtl cemento_a9a69d
+Kd 0.663 0.651 0.616
+map_Kd ../texture/cemento.png
+newmtl liscio_a8322c
+Kd 0.659 0.196 0.173
+newmtl cemento_8d8a82
+Kd 0.553 0.541 0.510
+map_Kd ../texture/cemento.png
+newmtl metallo_3a3c3e
+Kd 0.227 0.235 0.243
+map_Kd ../texture/metallo.png

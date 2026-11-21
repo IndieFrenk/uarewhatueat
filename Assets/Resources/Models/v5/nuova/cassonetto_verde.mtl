@@ -1,15 +1,8 @@
 newmtl metallo_3f6b3b
 Kd 0.247 0.420 0.231
 map_Kd texture/metallo.png
-newmtl metallo_355d33
-Kd 0.208 0.365 0.200
-map_Kd texture/metallo.png
-newmtl gomma_2c4d2b
+newmtl liscio_2c4d2b
 Kd 0.173 0.302 0.169
-map_Kd texture/gomma.png
-newmtl gomma_1c1d1e
-Kd 0.110 0.114 0.118
-map_Kd texture/gomma.png
 newmtl gomma_1c1c1e
 Kd 0.110 0.110 0.118
 map_Kd texture/gomma.png
