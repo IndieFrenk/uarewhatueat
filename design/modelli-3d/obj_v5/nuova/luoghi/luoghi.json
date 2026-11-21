@@ -10,7 +10,17 @@
         -15.69
       ],
       "yaw_deg": 0,
-      "nota": "sagoma vera OSM (place_of_worship): vertici gia' nel frame; il pivot e' il baricentro d'area. Facciata verso SE (0.73,-0.68), campanile all'angolo destro della facciata (lato est)."
+      "nota": "sagoma vera OSM (place_of_worship): vertici gia' nel frame; il pivot e' il baricentro d'area. Facciata a fasce pietra/mattone verso SE (0.73,-0.68) con pronao ad arco, campanile snello (14.8 m) all'angolo SINISTRO della facciata guardandola (lato SO)."
+    },
+    {
+      "oggetto": "piazzale_chiesa",
+      "file": "piazzale_chiesa.obj",
+      "centro": [
+        -13.23,
+        -18.36
+      ],
+      "yaw_deg": 0,
+      "nota": "piazzale pavimentato di Piazza XXV Aprile meno l'impronta della chiesa (sagoma da OSM + satellite). Pivot = media dei vertici; vertici gia' nel frame, yaw 0. Superficie a +0.05 m, gonna fino a -0.8 m, cordolo a +0.17: posare alla quota media del terreno sotto la sagoma. 15 paracarri con catena lungo il lato su Viale 4 Novembre."
     },
     {
       "oggetto": "panificio_pane_amore_fantasia",
@@ -54,7 +64,7 @@
         178.13
       ],
       "yaw_deg": 0,
-      "nota": "«Pineta Canolo Nuovo» (tourism=picnic_site), ai margini della pineta del Laghetto."
+      "nota": "Â«Pineta Canolo NuovoÂ» (tourism=picnic_site), ai margini della pineta del Laghetto."
     },
     {
       "oggetto": "prato_bordo",

@@ -147,31 +147,33 @@ def muretto_secco_basso():
 
 
 # --------------------------------------------------------------------------- cassonetti (foto 05)
-def _cassonetto(nome, corpo, coperchio, bordo):
-    """Cassonetto da 1100 l a 4 ruote (1.35 x 0.95 x 1.3): fronte verso +z python, bocca di conferimento sul fronte."""
+def _cassonetto(nome, corpo, scuro):
+    """Cassonetto da 1100 l a 4 ruote (1.35 x 0.95 x 1.3): fronte verso +z python, bocca di conferimento sul fronte.
+    Solo 4 materiali (corpo in metallo, plastica scura 'scuro' per nervature/coperchio, gomma nera, adesivo): i due cassonetti condividono gomma e adesivo."""
     m = Mod(nome)
     from geo import tronco
+    NERO = '#1c1c1e'
     m.add('metallo', corpo, *tronco(0, 0, 0.14, 1.0, 1.28, 0.9, 1.36, 0.98))
     for y in (0.4, 0.75):   # nervature
-        m.add('metallo', bordo, *caja(-0.69, y, -0.5, 0.69, y + 0.04, 0.5))
-    m.add('metallo', bordo, *caja(-0.69, 0.14, -0.5, 0.69, 0.22, 0.5))
-    m.add('gomma', coperchio, *obliquo(-0.7, 1.0, -0.5, 0.7, 1.2, 0.5, 0, -0.34))    # coperchio spiovente verso il dietro
-    m.add('gomma', coperchio, *caja(-0.7, 1.0, 0.49, 0.7, 1.12, 0.53))              # fascia frontale
-    m.add('gomma', '#1c1d1e', *caja(-0.4, 0.86, 0.48, 0.4, 1.0, 0.52))              # bocca di conferimento
-    m.add('gomma', coperchio, *caja(-0.3, 1.0, 0.53, 0.3, 1.04, 0.62))               # maniglia
+        m.add('liscio', scuro, *caja(-0.69, y, -0.5, 0.69, y + 0.04, 0.5))
+    m.add('liscio', scuro, *caja(-0.69, 0.14, -0.5, 0.69, 0.22, 0.5))
+    m.add('liscio', scuro, *obliquo(-0.7, 1.0, -0.5, 0.7, 1.2, 0.5, 0, -0.34))    # coperchio spiovente verso il dietro
+    m.add('liscio', scuro, *caja(-0.7, 1.0, 0.49, 0.7, 1.12, 0.53))              # fascia frontale
+    m.add('gomma', NERO, *caja(-0.4, 0.86, 0.48, 0.4, 1.0, 0.52))                # bocca di conferimento
+    m.add('liscio', scuro, *caja(-0.3, 1.0, 0.53, 0.3, 1.04, 0.62))               # maniglia
     for sx in (-1, 1):
         for z in (-0.33, 0.33):
-            m.add('gomma', '#1c1c1e', *tubo((sx * 0.55 - 0.03, 0.1, z), (sx * 0.55 + 0.03, 0.1, z), 0.1, 0.1, 8))
+            m.add('gomma', NERO, *tubo((sx * 0.55 - 0.03, 0.1, z), (sx * 0.55 + 0.03, 0.1, z), 0.1, 0.1, 8))
     m.add('liscio', '#d8d4c4', *caja(-0.25, 0.5, 0.485, 0.25, 0.7, 0.495))           # adesivo bianco (nessuna scritta)
     return m
 
 
 def cassonetto_verde():
-    return _cassonetto('cassonetto_verde', '#3f6b3b', '#2c4d2b', '#355d33')
+    return _cassonetto('cassonetto_verde', '#3f6b3b', '#2c4d2b')
 
 
 def cassonetto_grigio():
-    return _cassonetto('cassonetto_grigio', '#858889', '#6c7072', '#767a7c')
+    return _cassonetto('cassonetto_grigio', '#858889', '#6c7072')
 
 
 # --------------------------------------------------------------------------- transenna stradale anni 90
@@ -288,5 +290,55 @@ def palo_luce_cemento():
     return m
 
 
+# --------------------------------------------------------------------------- parco giochi aperto (foto 01: niente recinto proprio)
+def parco_giochi_aperto():
+    """Come parco_giochi di viale_europa_nuova.py ma SENZA recinto ne' tappeto di gomma: nelle foto il parco e' aperto sul prato, chiuso solo dal muretto e dalla
+    ringhiera del marciapiede. Altalena a 2 posti, scivolo giallo con scaletta e tettuccio blu, sabbiera. Ingombro 8 x 6 m, pivot al centro (stesse posizioni
+    dei giochi del vecchio modello, quindi la stessa posa di parco_giochi va bene). Fronte (lato della scivolata) verso +z python = -z Unity."""
+    m = Mod('parco_giochi_aperto')
+    GRIGIO, BLU, ROSSO, GIALLO = '#5b6770', '#2b5d9b', '#b3262c', '#d9a516'
+    sx0, sz = 0.5, -1.2                                  # altalena: telaio ad A, trave a 2.3 m, due seggiolini con catene
+    for dx in (0.0, 3.0):
+        for dz in (-0.9, 0.9):
+            m.add('metallo', GRIGIO, *tubo((sx0 + dx, 2.3, sz), (sx0 + dx, 0.0, sz + dz), 0.045, 0.045, 6))
+    m.add('metallo', GRIGIO, *tubo((sx0 - 0.1, 2.3, sz), (sx0 + 3.1, 2.3, sz), 0.05, 0.05, 6))
+    for xc in (sx0 + 1.0, sx0 + 2.0):
+        for dx in (-0.2, 0.2):
+            m.add('metallo', GRIGIO, *tubo((xc + dx, 2.3, sz), (xc + dx, 0.55, sz), 0.02, 0.02, 4))
+        m.add('gomma', '#1c1c1e', *caja(xc - 0.24, 0.48, sz - 0.11, xc + 0.24, 0.54, sz + 0.11))
+    cx, cz0 = -2.6, -0.9                                 # scivolo: piattaforma a 1.3 m su 4 montanti, scaletta, tettuccio blu, scivolata verso +z
+    for sx in (-0.42, 0.42):
+        for sz2 in (-0.42, 0.42):
+            m.add('metallo', BLU, *caja(cx + sx - 0.05, 0.0, cz0 + sz2 - 0.05, cx + sx + 0.05, 2.0 if sz2 < 0 else 1.9, cz0 + sz2 + 0.05))
+    m.add('legno', '#7a5230', *caja(cx - 0.5, 1.25, cz0 - 0.5, cx + 0.5, 1.3, cz0 + 0.5))
+    for sx in (-0.5, 0.5):
+        m.add('metallo', BLU, *caja(cx + sx - 0.02, 1.3, cz0 - 0.5, cx + sx + 0.02, 1.85, cz0 + 0.0))
+    m.add('metallo', BLU, *caja(cx - 0.5, 1.3, cz0 - 0.52, cx + 0.5, 1.85, cz0 - 0.48))
+    m.add('metallo', BLU, *caja(cx - 0.5, 1.82, cz0 - 0.5, cx + 0.5, 1.88, cz0 + 0.5))
+    for sx in (-0.3, 0.3):
+        m.add('metallo', ROSSO, *tubo((cx + sx, 1.25, cz0 - 0.5), (cx + sx, 0.0, cz0 - 1.1), 0.03, 0.03, 4))
+    for k in range(1, 6):
+        t = k / 6
+        m.add('metallo', ROSSO, *tubo((cx - 0.3, 1.25 - t * 1.25, cz0 - 0.5 - t * 0.6), (cx + 0.3, 1.25 - t * 1.25, cz0 - 0.5 - t * 0.6), 0.02, 0.02, 4))
+    m.add('liscio', GIALLO, *_lastra(cx - 0.3, cx + 0.3, cz0 + 0.5, cz0 + 2.7, 1.3, 0.16, 0.05))
+    for sx in (-0.3, 0.3):
+        m.add('liscio', GIALLO, *_lastra(cx + sx - 0.025, cx + sx + 0.025, cz0 + 0.5, cz0 + 2.7, 1.45, 0.3, 0.05))
+    bx, bz = 2.8, 1.5                                    # sabbiera 1.6 x 1.6 con bordo di legno
+    m.add('terra', '#cdb27c', *caja(bx - 0.75, 0.0, bz - 0.75, bx + 0.75, 0.14, bz + 0.75))
+    for (x0, z0, x1, z1) in ((-0.8, -0.8, 0.8, -0.72), (-0.8, 0.72, 0.8, 0.8), (-0.8, -0.72, -0.72, 0.72), (0.72, -0.72, 0.8, 0.72)):
+        m.add('legno', '#7a5230', *caja(bx + x0, 0.0, bz + z0, bx + x1, 0.26, bz + z1))
+    return m
+
+
+def _lastra(x0, x1, z0, z1, ya, yb, t):
+    """Lastra inclinata (spessore t) da quota superiore ya a z0 a yb a z1: scivolata dello scivolo."""
+    v = [(x0, ya - t, z0), (x1, ya - t, z0), (x1, yb - t, z1), (x0, yb - t, z1), (x0, ya, z0), (x1, ya, z0), (x1, yb, z1), (x0, yb, z1)]
+    q = [(0, 1, 2, 3), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]
+    tri = []
+    for a in q:
+        tri += [(a[0], a[1], a[2]), (a[0], a[2], a[3])]
+    return v, _orienta(v, tri)
+
+
 MODELLI_ARREDO = [recinzione_nido_ape, siepe_tuia, muretto_secco_basso, cassonetto_verde, cassonetto_grigio, transenna, auto_panda, auto_uno,
-                  palo_luce_cemento]
+                  palo_luce_cemento, parco_giochi_aperto]
