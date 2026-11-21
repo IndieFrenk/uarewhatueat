@@ -19,6 +19,8 @@ public static class GameSceneMenu
         sun.transform.rotation = Quaternion.Euler(50, -30, 0);
         var l = sun.AddComponent<Light>();
         l.type = LightType.Directional;
+        l.shadows = LightShadows.Soft;
+        l.shadowStrength = .75f;
         RenderSettings.sun = l;
         EditorSceneManager.SaveScene(scene, Path);
 

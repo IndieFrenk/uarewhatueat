@@ -191,8 +191,8 @@ public class GlobalConfig : MonoBehaviour
     [Tooltip("Intensità dei lampioni della piazza")]
     public float streetLampIntensity = 3f;
     [Header("=== ATMOSFERA ===")]
-    [Tooltip("Densità minima nebbia (sera/notte)")]
-    public float fogDensityMin = 0.01f;
+    [Tooltip("Densità minima nebbia (di giorno: velo lieve come nelle foto)")]
+    public float fogDensityMin = 0.004f;
 
     [Tooltip("Densità massima nebbia (notte profonda)")]
     public float fogDensityMax = 0.05f;

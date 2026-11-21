@@ -22,6 +22,10 @@ public class Atmosphere : MonoBehaviour
         cfg = GlobalConfig.Instance;
         RenderSettings.fog = true;
         dayFogColor = RenderSettings.fogColor;
+        // il sole proietta ombre morbide (balconi, pensiline, pini): la distanza e' quella dell'asset URP (70 m)
+        var sun = RenderSettings.sun;
+        if (sun == null) foreach (var l in FindObjectsByType<Light>(FindObjectsSortMode.None)) if (l.type == LightType.Directional) { sun = l; break; }
+        if (sun != null) { sun.shadows = LightShadows.Soft; sun.shadowStrength = .75f; }
         // copia in memoria: così di notte si scurisce il cielo senza toccare l'asset
         if (RenderSettings.skybox != null && RenderSettings.skybox.HasProperty("_Exposure"))
         {

@@ -2085,7 +2085,7 @@ MonoBehaviour:
   shopLightIntensity: 2
   shopLightRange: 7
   streetLampIntensity: 3
-  fogDensityMin: 0.01
+  fogDensityMin: 0.004
   fogDensityMax: 0.05
   nightFogExtra: 0.04
   nightFogColor: {r: 0.03, g: 0.04, b: 0.07, a: 1}
@@ -71668,10 +71668,10 @@ Light:
   m_InnerSpotAngle: 21.80208
   m_CookieSize: 10
   m_Shadows:
-    m_Type: 0
+    m_Type: 2
     m_Resolution: -1
     m_CustomResolution: -1
-    m_Strength: 1
+    m_Strength: 0.75
     m_Bias: 0.05
     m_NormalBias: 0.4
     m_NearPlane: 0.2
