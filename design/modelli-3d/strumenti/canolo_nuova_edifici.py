@@ -32,8 +32,12 @@ import canolo_geo as cg
 import edifici_v5 as ed5  # noqa: F401
 from edifici_v4 import comignolo
 from edifici_v5 import FONT
-from geo import MATERIALI, REG, Mod, _orienta, caja, conta_tri, cross, dot, piano, sub, tubo, prisma
+from geo import MATERIALI, MI, REG, Mod, _orienta, caja, conta_tri, cross, dot, piano, sub, tubo, prisma
 from viale_europa_nuova import falda, hexa
+
+# intonaco degli edifici: texture quasi uniforme (macchie localizzate, tiling 4.5 m) al posto di 'intonaco' (nuvole che si ripetono ogni 1.4 m)
+MATERIALI.append(('intonaco_edif', 'intonaco_edif', 4.5, 0.04, 0.3))
+MI['intonaco_edif'] = len(MATERIALI) - 1
 
 AQUI = Path(__file__).resolve().parent
 RADICE = AQUI.parent
@@ -54,6 +58,97 @@ PORTE = ['#5a3d2b', '#3d2a20', '#2f4a3a', '#4a3326']
 FERRI = ['#2b2d2f', '#2d4a3a', '#1c1c1e']
 COPPI = ['#a9553a', '#b8654a', '#94472f', '#9c5c44']
 ZOCCOLI = ['#85807a', '#8d867a', '#7a766e']
+
+# Palette condivisa: ogni tinta distinta = un materiale = un renderer in Unity (R1 N1). Prima del salvataggio ogni tinta va alla piu' vicina.
+PALETTE = {
+    'intonaco_edif': [c for _, c in INTONACI] + ['#76746c'],          # 7 intonaci + 'sporco' (colate, umidita'): 8
+    'intonaco': [c for _, c in INTONACI] + ['#76746c'],
+    'metallo': ['#1c1c1e', '#2d4a3a', '#3a2c26', '#5a5e62', '#8a8d8f', '#c9a227'],
+    'legno': ['#2a1d16', '#4a3326', '#5a3d2b', '#704c35', '#2f5b3a', '#d9d0b8'],
+    'tegole': ['#94472f', '#a9553a', '#b8654a', '#7a5a4a'],
+    'pietra': ['#85807a', '#9a9484', '#b8b2a0'],
+    'cemento': ['#6f6e69', '#8d8a82'],
+    'vetro': ['#14181b', '#2a3238', '#e8d2a0'],
+    'tessuto': ['#b59a6a'],
+    'mattone': ['#a35d46'],
+}
+SPORCO = '#76746c'
+_SNAPPATI = set()
+
+
+def _vicino(tinta, pal):
+    c = [int(tinta[i:i + 2], 16) for i in (1, 3, 5)]
+    return min(pal, key=lambda q: sum((a - int(q[i:i + 2], 16)) ** 2 for a, i in zip(c, (1, 3, 5))))
+
+
+def snap_palette():
+    """Riporta alla palette le tinte dei modelli registrati e non ancora trattati (accorpa le parti con la stessa chiave)."""
+    inv = {i: n for n, i in MI.items()}
+    for nm, m in list(REG.items()):
+        if nm in _SNAPPATI:
+            continue
+        _SNAPPATI.add(nm)
+        nuove = {}
+        for (mat, tinta, e, tag), (v, t) in m.parti.items():
+            if inv.get(mat) == 'intonaco':
+                mat = MI['intonaco_edif']
+            pal = PALETTE.get(inv.get(mat))
+            if pal and not e:
+                tinta = _vicino(tinta, pal)
+            d = nuove.setdefault((mat, tinta, e, tag), [[], []])
+            off = len(d[0])
+            d[0].extend(v)
+            d[1].extend((a + off, b + off, c + off) for a, b, c in t)
+        m.parti = nuove
+
+
+def texture_intonaco_edif():
+    """512 px senza giunture: base chiara quasi uniforme, grana fine, 3 aloni larghi appena visibili, 5 colature verticali (niente nuvole che si ripetono)."""
+    from PIL import Image, ImageChops, ImageDraw, ImageFilter
+    N = 512
+    rng = random.Random(1990)
+
+    def blur_wrap(im, r):
+        big = Image.new('L', (3 * N, 3 * N))
+        for a in range(3):
+            for b in range(3):
+                big.paste(im, (a * N, b * N))
+        return big.filter(ImageFilter.GaussianBlur(r)).crop((N, N, 2 * N, 2 * N))
+
+    grana = Image.effect_noise((N, N), 18).point(lambda v: 128 + (v - 128) // 6)
+    nube = blur_wrap(Image.effect_noise((N, N), 60), 22).point(lambda v: 128 + (v - 128) * 2)
+    base = ImageChops.add(Image.new('L', (N, N), 244), grana, 1.0, -128)
+    base = ImageChops.add(base, nube, 1.0, -128)
+    mac = Image.new('L', (N, N), 0)
+    d = ImageDraw.Draw(mac)
+    for _ in range(3):                                      # aloni larghi (umidita')
+        x, y, r = rng.randrange(N), rng.randrange(N), rng.randrange(70, 120)
+        for dx in (-N, 0, N):
+            for dy in (-N, 0, N):
+                d.ellipse((x + dx - r, y + dy - r * 0.8, x + dx + r, y + dy + r * 0.8), fill=26)
+    mac = blur_wrap(mac, 28)
+    col = Image.new('L', (N, N), 0)
+    d = ImageDraw.Draw(col)
+    for _ in range(5):                                      # colature
+        x, y, w, h = rng.randrange(N), rng.randrange(N), rng.randrange(5, 12), rng.randrange(120, 260)
+        for dy in (-N, 0):
+            d.rectangle((x, y + dy, x + w, y + dy + h), fill=22)
+    mac = ImageChops.add(mac, blur_wrap(col, 6))
+    base = ImageChops.subtract(base, mac)
+    TEX_SRC.mkdir(parents=True, exist_ok=True)
+    Image.merge('RGB', (base, base.point(lambda v: v - 1), base.point(lambda v: v - 4))).save(TEX_SRC / 'intonaco_edif.png')
+
+
+def sposta_uv(path, seed):
+    """Sfasa tutte le UV di un .obj di (ox, oy) in [0, 1) dal seed: due edifici con la stessa parete non mostrano la stessa texture."""
+    r = random.Random(seed)
+    ox, oy = r.random(), r.random()
+    righe = path.read_text().split('\n')
+    for i, l in enumerate(righe):
+        if l.startswith('vt '):
+            _, u, v = l.split()
+            righe[i] = 'vt {:g} {:g}'.format(round(float(u) + ox, 3), round(float(v) + oy, 3))
+    path.write_text('\n'.join(righe))
 
 
 KX_L, KZ_L = 111320 * math.cos(math.radians(LAT0)), 110574
@@ -214,8 +309,17 @@ def sm_finestra(w, h, pers, telaio, luce, e, chiusa, det, tenda=None):
         return REG[n]
     m = Mod(n)
     if det >= 3:
-        m.add('vetro', luce, *piano((-w / 2, 0, 0.03), (w / 2, 0, 0.03), (w / 2, h, 0.03), (-w / 2, h, 0.03), (0, h / 2, 1)), e=e)
-        m.add('legno', pers or telaio, *piano((-w / 2 - 0.1, -0.05, 0.015), (w / 2 + 0.1, -0.05, 0.015), (w / 2 + 0.1, h + 0.05, 0.015), (-w / 2 - 0.1, h + 0.05, 0.015), (0, h / 2, 1)))
+        # LOD1: niente piani. Cassa in rilievo (telaio o persiane chiuse), vetro rientrato nella cassa, montante; da lontano legge come finestra vera
+        if chiusa and pers:
+            m.add('legno', pers, *caja(-w / 2 - 0.1, -0.05, 0.0, w / 2 + 0.1, h + 0.05, 0.07))
+            m.add('legno', '#2a1d16', *caja(-0.015, 0.0, 0.07, 0.015, h, 0.08))
+        else:
+            m.add('legno', telaio, *caja(-w / 2 - 0.1, -0.05, 0.0, w / 2 + 0.1, h + 0.05, 0.06))
+            m.add('vetro', luce, *piano((-w / 2 + 0.02, 0.02, 0.062), (w / 2 - 0.02, 0.02, 0.062), (w / 2 - 0.02, h - 0.02, 0.062), (-w / 2 + 0.02, h - 0.02, 0.062), (0, h / 2, 1)), e=e)
+            m.add('legno', telaio, *caja(-0.02, 0.02, 0.058, 0.02, h - 0.02, 0.07))
+            if pers:   # persiane aperte ai lati
+                for sx in (-1, 1):
+                    m.add('legno', pers, *caja(min(sx * (w / 2 + 0.1), sx * (w / 2 + 0.1 + w / 4)), -0.03, 0.0, max(sx * (w / 2 + 0.1), sx * (w / 2 + 0.1 + w / 4)), h + 0.03, 0.04))
         return m
     t = 0.06
     m.add('vetro', luce, *caja(-w / 2, 0.0, 0.004, w / 2, h, 0.012), e=e)
@@ -598,7 +702,7 @@ def costruisci(P, pezzo, det, dati):
     for r in runs:
         un = P.unita_g(r['g'])
         col = '#8d8a82' if incompiuto else un['col']
-        mat = 'cemento' if incompiuto else 'intonaco'
+        mat = 'cemento' if incompiuto else 'intonaco_edif'
         quad_muro(r, r['s0'], r['s1'], FONDO, H, 0.0, mat, col)
         if r['edge'] not in done_edge:   # zoccolo e cornicione sono continui sul lato intero
             done_edge.add(r['edge'])
@@ -823,7 +927,7 @@ def costruisci(P, pezzo, det, dati):
                     m.add('metallo', '#2a201c', *tubo((pp[0], yy, pp[1]), (pp[0], yy + 0.05, pp[1]), 0.06, 0.06, 5))
         # usura: macchie di umidita' alla base, colate, intonaco scrostato
         if det <= 1:
-            sc_ = scuro(un['col'] if not incompiuto else '#8d8a82', 0.7)
+            sc_ = SPORCO
             for _ in range(int(Lr / 2.2) + 1):
                 sa = rng.uniform(r['s0'], max(r['s0'], r['s1'] - 1.0))
                 sb2 = min(r['s1'], sa + rng.uniform(0.5, 1.6))
@@ -835,7 +939,7 @@ def costruisci(P, pezzo, det, dati):
                 yb = rng.uniform(H - 0.5, H - 0.1)
                 sb3, ya3 = min(r['s1'], sa + rng.uniform(0.08, 0.2)), yb - rng.uniform(1.2, 2.8)
                 if libero_st(sa, sb3, ya3, yb):
-                    quad_muro(r, sa, sb3, ya3, yb, 0.02, 'intonaco', sc_)
+                    quad_muro(r, sa, sb3, ya3, yb, 0.02, 'intonaco_edif', sc_)
             if rng.random() < 0.55 and not incompiuto:
                 sa = rng.uniform(r['s0'] + 0.2, max(r['s0'] + 0.21, r['s1'] - 1.0))
                 ya = rng.uniform(1.0, H - 1.5)
@@ -884,6 +988,7 @@ def main():
     if '--solo' in sys.argv:
         solo = [a for a in sys.argv[sys.argv.index('--solo') + 1:] if not a.startswith('--')]
     USCITA.mkdir(parents=True, exist_ok=True)
+    texture_intonaco_edif()
     if not solo:
         for f in list(USCITA.glob('b*.obj')) + list(USCITA.glob('b*.mtl')):
             f.unlink()
@@ -917,15 +1022,19 @@ def main():
                 from controlla_mesh import controlla
                 nt_, cc_ = controlla(mod.nome)
                 print('   controlla %s: %d tri, %d coppie sovrapposte %s' % (pz['id'], nt_, len(cc_), [(a, b, round(r, 3)) for (a, b), r in cc_[:3]]))
+            snap_palette()
             c5.scrivi(mod.nome, USCITA, ROT, dec=3)
             if mod.nome != pz['id']:
                 (USCITA / (mod.nome + '.obj')).replace(USCITA / (pz['id'] + '.obj'))
                 (USCITA / (mod.nome + '.mtl')).replace(USCITA / (pz['id'] + '.mtl'))
                 p_ = USCITA / (pz['id'] + '.obj')
                 p_.write_text(p_.read_text().replace('mtllib ' + mod.nome + '.mtl', 'mtllib ' + pz['id'] + '.mtl', 1).replace('o ' + mod.nome + '\n', 'o ' + pz['id'] + '\n', 1))
+            sposta_uv(USCITA / (pz['id'] + '.obj'), pz['id'])
             m1, h1, _ = costruisci(P, pz, 3, dati)
             tri1 = conta_tri(m1.nome)
+            snap_palette()
             c5.scrivi(m1.nome, USCITA, ROT, dec=3)
+            sposta_uv(USCITA / (m1.nome + '.obj'), pz['id'])
             tri_tot += tri
             cx, cz, th = info['cx'], info['cz'], info['th']        # frame Python (z sud)
             # posa Unity e verifica della convenzione: modello locale (a, y, b) -> Unity (a, y, -b) ruotato di yaw, posato su a_unity_P(centro)
