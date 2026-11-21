@@ -106,8 +106,8 @@ def fin_cache(w, h, persiane, tenda=None, cassetta=False, lamelle=True, luce='#d
 cn.fin_cache = fin_cache   # crea_edificio la cerca tra i globali del suo modulo
 
 
-def scrivi(nome, cartella, tr):
-    """.obj compatto: vertici a 1 cm unificati, UV (proiezione sull'asse dominante, come geo.scrivi_obj) senza duplicati."""
+def scrivi(nome, cartella, tr, dec=2):
+    """.obj compatto: vertici unificati a 10^-dec m (dec=2: 1 cm; i generatori *_nuova usano dec=3 perche' a 1 cm i dettagli da pochi mm collassano: facce degeneri e z-fighting), UV (proiezione sull'asse dominante, come geo.scrivi_obj) senza duplicati."""
     mtl, usati, facce = [], set(), {}   # un solo oggetto con un submesh per materiale: Unity crea un MeshFilter solo
     vi, vv, vts, vtv = {}, [], {}, []
     for k, (key, v, t) in enumerate(tutte_le_parti(nome, tr)):
@@ -129,7 +129,7 @@ def scrivi(nome, cartella, tr):
             ax = max(range(3), key=lambda i: abs(n[i]))
             f = []
             for p in (A, B, C):
-                q = tuple(round(x, 2) for x in p)
+                q = tuple(round(x, dec) for x in p)
                 if q not in vi:
                     vi[q] = len(vv) + 1
                     vv.append(q)

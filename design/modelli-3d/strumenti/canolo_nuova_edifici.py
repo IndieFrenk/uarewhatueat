@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """v5: gli EDIFICI del resto di Canolo Nuova: un .obj per edificio (estruso sulla sagoma OSM vera) + edifici.json con la posa.
 
+Dopo la generazione: blender_rifinitura.py (pulizia, normali, controlli, copia in Assets) e blender_render.py (contact sheet); vedi i loro docstring.
 Uso: python3 canolo_nuova_edifici.py [--solo b05 b36a] [--controlla]
   -> design/modelli-3d/obj_v5/nuova/edifici/{b<id>.obj,.mtl, b<id>_l1.obj (LOD 1), texture/, edifici.json}
   -> copia in Assets/Resources/Models/v5/nuova/edifici (senza .meta: li crea l'editor) e le texture mancanti in .../nuova/texture
@@ -213,7 +214,7 @@ def sm_finestra(w, h, pers, telaio, luce, e, chiusa, det, tenda=None):
         return REG[n]
     m = Mod(n)
     if det >= 3:
-        m.add('vetro', luce, *piano((-w / 2, 0, 0.02), (w / 2, 0, 0.02), (w / 2, h, 0.02), (-w / 2, h, 0.02), (0, h / 2, 1)), e=e)
+        m.add('vetro', luce, *piano((-w / 2, 0, 0.03), (w / 2, 0, 0.03), (w / 2, h, 0.03), (-w / 2, h, 0.03), (0, h / 2, 1)), e=e)
         m.add('legno', pers or telaio, *piano((-w / 2 - 0.1, -0.05, 0.015), (w / 2 + 0.1, -0.05, 0.015), (w / 2 + 0.1, h + 0.05, 0.015), (-w / 2 - 0.1, h + 0.05, 0.015), (0, h / 2, 1)))
         return m
     t = 0.06
@@ -916,7 +917,7 @@ def main():
                 from controlla_mesh import controlla
                 nt_, cc_ = controlla(mod.nome)
                 print('   controlla %s: %d tri, %d coppie sovrapposte %s' % (pz['id'], nt_, len(cc_), [(a, b, round(r, 3)) for (a, b), r in cc_[:3]]))
-            c5.scrivi(mod.nome, USCITA, ROT)
+            c5.scrivi(mod.nome, USCITA, ROT, dec=3)
             if mod.nome != pz['id']:
                 (USCITA / (mod.nome + '.obj')).replace(USCITA / (pz['id'] + '.obj'))
                 (USCITA / (mod.nome + '.mtl')).replace(USCITA / (pz['id'] + '.mtl'))
@@ -924,7 +925,7 @@ def main():
                 p_.write_text(p_.read_text().replace('mtllib ' + mod.nome + '.mtl', 'mtllib ' + pz['id'] + '.mtl', 1).replace('o ' + mod.nome + '\n', 'o ' + pz['id'] + '\n', 1))
             m1, h1, _ = costruisci(P, pz, 3, dati)
             tri1 = conta_tri(m1.nome)
-            c5.scrivi(m1.nome, USCITA, ROT)
+            c5.scrivi(m1.nome, USCITA, ROT, dec=3)
             tri_tot += tri
             cx, cz, th = info['cx'], info['cz'], info['th']        # frame Python (z sud)
             # posa Unity e verifica della convenzione: modello locale (a, y, b) -> Unity (a, y, -b) ruotato di yaw, posato su a_unity_P(centro)
