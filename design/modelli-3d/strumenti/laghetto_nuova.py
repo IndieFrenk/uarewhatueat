@@ -120,18 +120,18 @@ def chiosco_bar():
     CAV = 0.6                         # profondita' del vano del banco e della porta rientrata
     WIN = (-4.0, -0.9, 1.05, 2.2)     # x0, x1, davanzale, architrave
     PORTA = (-0.55, 0.55, 2.15)       # vano porta (x0, x1, h)
-    MURO, GRIGIO = '#d9d5c7', '#8a867a'
+    MURO, GRIGIO = '#e6e3da', '#8a867a'   # bianco sporco (foto 06)
     COPPI, COLMO = '#a8523a', '#7a3a2c'
     VERDE = '#3f6a46'
     ZF, ZB = -0.85, D + 0.85          # gronde
     YE, YR, SP = H + 0.02, H + 0.6, 0.15
 
     # ---- muri: fronte con il vano del banco e il vano della porta, volume pieno dietro
-    bn.muro_z(m, 'muffa', MURO, X0, X1, 0, H, 0, CAV, [(WIN[0], WIN[1], WIN[2], WIN[3]), (PORTA[0], PORTA[1], 0, PORTA[2])])
-    m.add('muffa', MURO, *caja(X0, 0, CAV, X1, H, D))
+    bn.muro_z(m, 'intonaco', MURO, X0, X1, 0, H, 0, CAV, [(WIN[0], WIN[1], WIN[2], WIN[3]), (PORTA[0], PORTA[1], 0, PORTA[2])])
+    m.add('intonaco', MURO, *caja(X0, 0, CAV, X1, H, D))
     zm = bn.tetto_v(m, X0 - 0.8, X1 + 0.8, ZF, ZB, YE, YR, COPPI, COLMO, SP, fascia='#5a4636', grondaia='#6a5a50')
     for xa, xb in ((X0, X0 + 0.15), (X1 - 0.15, X1)):
-        bn.timpano(m, 'muffa', MURO, xa, xb, [(0, H), (D, H), (zm, YR - 0.2)])
+        bn.timpano(m, 'intonaco', MURO, xa, xb, [(0, H), (D, H), (zm, YR - 0.2)])
     # travetti sotto la gronda anteriore e posteriore
     for k in range(11):
         x = X0 - 0.6 + k * 0.9
@@ -219,8 +219,8 @@ def chiosco_bar():
     # ---- insegna BAR anni 90 (cassonetto spento) con i marchi sbiaditi di gelati e caffe'
     bx0, bx1, by0, by1, bz = 0.95, 2.9, 2.03, 2.83, -0.17
     m.add('metallo', '#3a3d40', *caja(bx0 - 0.05, by0 - 0.05, bz, bx1 + 0.05, by1 + 0.05, 0.0))
-    m.add('insegna', '#cfc6aa', *caja(bx0, by0, bz - 0.015, bx1, by1, bz))
-    testo(m, 'BAR', 1.45, by0 + 0.3, bz - 0.015, 0.38, '#a8645a')
+    m.add('liscio', '#cfc6aa', *caja(bx0, by0, bz - 0.015, bx1, by1, bz))   # tavola liscia: la texture 'insegna' (macchie) copriva la B
+    testo(m, 'BAR', 1.45, by0 + 0.3, bz - 0.015, 0.38, '#8a3f38')
     testo(m, 'GELATI  CAFFE', 1.45, by0 + 0.1, bz - 0.015, 0.09, '#6d5a44')
     m.add('liscio', '#b9ad8c', *caja(bx0 + 0.05, by0 + 0.22, bz - 0.02, bx1 - 0.05, by0 + 0.235, bz - 0.015))
     cono_gelato(m, 2.28, by0 + 0.12, bz - 0.02, 0.95)
@@ -288,7 +288,7 @@ def chiosco_bar():
     m.ins(bn.fin(0.8, 1.1, persiane=VERDE, luce='#1d2a26', e=0, lamelle=False), -4.0, 1.25, D, rot=0)
     m.ins(bn.fin(0.8, 1.1, persiane=VERDE, luce='#1d2a26', e=0, lamelle=False), 1.4, 1.25, D, rot=0)
     # retro: ripostiglio con tetto a una falda e porta
-    m.add('muffa', MURO, *caja(-3.5, 0, D, -0.5, 2.5, D + 1.6))
+    m.add('intonaco', MURO, *caja(-3.5, 0, D, -0.5, 2.5, D + 1.6))
     bn.falda(m, 'tegole', COPPI, -3.65, -0.35, D - 0.02, 2.68, D + 1.8, 2.4, 0.08)
     m.add('legno', '#5a4636', *caja(-3.65, 2.28, D + 1.8, -0.35, 2.4, D + 1.84))
     m.add('metallo', '#6a5a50', *tubo((-3.6, 2.28, D + 1.88), (-0.4, 2.28, D + 1.88), 0.04, 0.04, 6))
@@ -451,10 +451,10 @@ def scalinata_steccato():
 
 
 # --------------------------------------------------------------------------- pino laricio
-FOGLIA = ['#26422a', '#2c4a2a', '#233c25', '#31502d', '#294629']   # verde bottiglia scuro e fitto (come in foto 03/04/06)
+FOGLIA = '#2a4a2c'   # UNA sola tinta (verde bottiglia scuro): la variazione la da' la texture 'aghi', non 5 materiali diversi
 
 
-def ciuffo(m, cx, cy, cz, R, droop, rise, punte, rng, tinta, tilt=0.0):
+def ciuffo(m, cx, cy, cz, R, droop, rise, punte, rng, tinta, tilt=0.0, corte=(0.35, 0.5)):
     """Ciuffo di aghi: stella a ombrello a due facce (sopra e sotto), 4*punte triangoli. Punte alternate lunghe/corte per un profilo sfrangiato."""
     ring = []
     for i in range(2 * punte):
@@ -462,7 +462,7 @@ def ciuffo(m, cx, cy, cz, R, droop, rise, punte, rng, tinta, tilt=0.0):
         if i % 2 == 0:
             r, y = R * rng.uniform(0.85, 1.1), -droop * rng.uniform(0.9, 1.2)
         else:
-            r, y = R * rng.uniform(0.35, 0.5), -droop * 0.35
+            r, y = R * rng.uniform(*corte), -droop * 0.35
         ring.append((r * math.cos(a), y + tilt * r * math.cos(a), r * math.sin(a)))
     v = [(0, rise, 0), (0, -droop * 0.1, 0)] + ring
     t = []
@@ -513,28 +513,30 @@ def pino_laricio(nome, H, seed, base=0.45, bordo=False):
     kR = 1.45 if bordo else 1.12
     livelli = max(6, int(round((cima - y0) / 1.4)))
     for k in range(livelli):
-        y = y0 + (cima - y0) * k / (livelli - 1) * 0.94
+        y = y0 + (cima - y0) * k / (livelli - 1) * 0.94 + rng.uniform(-0.5, 0.5)     # palchi sfalsati
         f = 1.0 - k / livelli                       # 1 in basso, ~0.15 in cima
         n = 4 if (bordo and f > 0.55) else 3
         a0 = rng.uniform(0, 6.28)
-        L, R = (0.55 + 0.45 * f) * kR, (0.9 + 0.7 * f) * kR
-        ciuffo(m, 0, y + 0.5, 0, R * 0.85, 0.6, 0.5, 5, rng, rng.choice(FOGLIA))     # ciuffo centrale: copre il fusto
+        L, R = (0.55 + 0.45 * f) * kR, (1.25 + 0.25 * f) * kR        # raggio quasi costante: chioma colonnare, non un cono
+        ciuffo(m, 0, y + 0.5, 0, R * 0.85, 0.6, 0.5, 5, rng, FOGLIA, corte=(0.7, 0.9))     # ciuffo centrale: copre il fusto
         for i in range(n):
+            if rng.random() < 0.2:                  # qualche vuoto fra i ciuffi
+                continue
             a = a0 + i * 2 * math.pi / n + rng.uniform(-0.3, 0.3)
-            ciuffo(m, L * math.cos(a), y + 0.25, L * math.sin(a), R, 0.9 * (0.6 + 0.4 * f), 0.5, 4, rng, rng.choice(FOGLIA), tilt=0.12)
-    ciuffo(m, 0, cima + 0.1, 0, 0.8, 0.5, 1.5, 5, rng, '#31502d')
+            ciuffo(m, L * math.cos(a), y + 0.25, L * math.sin(a), R * rng.uniform(0.7, 1.3) * 0.9, 0.9 * (0.6 + 0.4 * f), 0.5, 4, rng, FOGLIA, tilt=0.12, corte=(0.7, 0.9))
+    ciuffo(m, 0, cima - 0.2, 0, 1.1, 0.5, 0.4, 5, rng, FOGLIA, corte=(0.7, 0.9))        # cima arrotondata, niente spillo
     return m
 
 
 def pino_lod(nome, base, kR):
-    """< 90 triangoli: fusto a 6 lati e tre coni a 6 lati; chioma da `base`*H (H = 20)."""
+    """< 90 triangoli: fusto a 6 lati e due prismi quasi cilindrici a 6 lati (chioma colonnare); chioma da `base`*H (H = 20)."""
     m = Mod(nome)
     H = 20.0
     y0 = base * H
     m.add('corteccia', FUSTO, *prisma(0, 0, 0, H - 1.0, 0.2, 0.05, 6))
     sp = H - y0
-    for i, (a, b, r, t) in enumerate([(0.0, 0.62, 2.1 * kR, '#26422a'), (0.2, 0.82, 1.6 * kR, '#2c4a2a'), (0.5, 1.0, 1.0 * kR, '#294629')]):
-        m.add('aghi', t, *prisma(0, 0, y0 + a * sp, y0 + b * sp, r, 0, 6, i * 0.5))
+    for i, (a, b, r, t) in enumerate([(0.0, 0.6, 2.0 * kR, 1.9 * kR), (0.45, 1.0, 1.7 * kR, 0.9 * kR)]):
+        m.add('aghi', FOGLIA, *prisma(0, 0, y0 + a * sp, y0 + b * sp, r, t, 6, i * 0.5))
     return m
 
 
@@ -592,6 +594,9 @@ def main():
         for n in RITIRATI:
             for ext in ('.obj', '.mtl', '.obj.meta', '.mtl.meta'):
                 (UNITY / (n + ext)).unlink(missing_ok=True)
+    for n, tetto in (('chiosco_bar', 24), ('fontana_tettoia', 12)):
+        prima, dopo = bn.riduci_tinte(n, tetto, proteggi=('#8a3f38',))
+        print('{:22s} tinte {} -> {}'.format(n, prima, dopo))
     for m in mods:
         if m.nome in UNITY_DIRETTI:
             bn.scrivi_specchiato(m.nome, USCITA)

@@ -1,18 +1,6 @@
 newmtl corteccia_6b5f52
 Kd 0.420 0.373 0.322
 map_Kd texture/corteccia.png
-newmtl aghi_26422a
-Kd 0.149 0.259 0.165
-map_Kd texture/aghi.png
-newmtl aghi_233c25
-Kd 0.137 0.235 0.145
-map_Kd texture/aghi.png
-newmtl aghi_2c4a2a
-Kd 0.173 0.290 0.165
-map_Kd texture/aghi.png
-newmtl aghi_294629
-Kd 0.161 0.275 0.161
-map_Kd texture/aghi.png
-newmtl aghi_31502d
-Kd 0.192 0.314 0.176
+newmtl aghi_2a4a2c
+Kd 0.165 0.290 0.173
 map_Kd texture/aghi.png

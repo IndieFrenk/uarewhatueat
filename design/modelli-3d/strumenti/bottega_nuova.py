@@ -60,6 +60,62 @@ def fin(w, h, **k):
     return REG[nome] if nome in REG else ed5.finestra(nome, w, h, **k)
 
 
+def riduci_tinte(nome, tetto, proteggi=()):
+    """Accorpa le tinte quasi uguali dentro lo stesso materiale (stessa texture, stessa emissione) finche' il modello flattened non ha al piu'
+    `tetto` materiali Unity: ogni tinta distinta = un materiale = un renderer. Fonde sempre la coppia piu' economica (distanza RGB pesata x radice
+    dell'area minore: prima i dettagli piccoli e simili, le superfici grandi tengono il loro colore); la tinta del gruppo e' la media pesata per area.
+    `proteggi` = tinte da non toccare (restano e contano nel tetto). Riscrive anche le istanze figlie. Restituisce (prima, dopo)."""
+    from geo import REG
+    mods, pila = {}, [nome]
+    while pila:
+        n = pila.pop()
+        if n not in mods:
+            mods[n] = REG[n]
+            pila += [f[0] for f in REG[n].figli]
+    rgb = lambda h: tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))
+    area = {}
+    for (mat, tinta, e, _), v, t in tutte_le_parti(nome):
+        a = sum(math.sqrt(sum(c * c for c in cross(sub(v[j], v[i]), sub(v[k], v[i])))) / 2 for i, j, k in t)
+        area[(mat, tinta, e)] = area.get((mat, tinta, e), 0.0) + a
+    gruppi = {}   # (mat, e) -> lista di [rgb medio, peso, tinte, fisso]
+    for (mat, tinta, e), a in area.items():
+        gruppi.setdefault((mat, e), []).append([rgb(tinta), a + 1e-9, {tinta}, tinta in proteggi])
+    prima = sum(len(g) for g in gruppi.values())
+    dist = lambda p, q: 2 * (p[0] - q[0]) ** 2 + 4 * (p[1] - q[1]) ** 2 + 3 * (p[2] - q[2]) ** 2
+    while sum(len(g) for g in gruppi.values()) > tetto:
+        best = None
+        for k, g in gruppi.items():
+            for i in range(len(g)):
+                for j in range(i + 1, len(g)):
+                    if g[i][3] or g[j][3]:
+                        continue
+                    d = dist(g[i][0], g[j][0]) * math.sqrt(min(g[i][1], g[j][1]))   # i dettagli piccoli confluiscono per primi
+                    if best is None or d < best[0]:
+                        best = (d, k, i, j)
+        if best is None:
+            break
+        _, k, i, j = best
+        a, b = gruppi[k][i], gruppi[k].pop(j)
+        w = a[1] + b[1]
+        a[0] = tuple((a[0][c] * a[1] + b[0][c] * b[1]) / w for c in range(3))
+        a[1], a[2] = w, a[2] | b[2]
+    mappa = {}
+    for (mat, e), g in gruppi.items():
+        for c in g:
+            nuova = '#%02x%02x%02x' % tuple(int(round(x)) for x in c[0])
+            for t in c[2]:
+                mappa[(mat, t, e)] = nuova
+    for m in mods.values():
+        nuovi = {}
+        for (mat, tinta, e, tag), (v, t) in m.parti.items():
+            p = nuovi.setdefault((mat, mappa.get((mat, tinta, e), tinta), e, tag), [[], []])
+            off = len(p[0])
+            p[0].extend(v)
+            p[1].extend((a + off, b + off, c + off) for a, b, c in t)
+        m.parti = nuovi
+    return prima, sum(len(g) for g in gruppi.values())
+
+
 def muro_z(m, mat, tinta, x0, x1, y0, y1, z0, z1, buchi=()):
     """Parete piena (spessore z0..z1) con buchi rettangolari (hx0, hx1, hy0, hy1): scatole per fasce orizzontali, senza sovrapposizioni."""
     ys = sorted({y0, y1} | {y for b in buchi for y in (b[2], b[3]) if y0 < y < y1})
@@ -301,6 +357,8 @@ def bottega_esterno():
     for a, b, c, d in ((3.94, 0.84, 4.0, 2.36), (5.6, 0.84, 5.66, 2.36), (3.94, 2.3, 5.66, 2.36), (4.78, 0.9, 4.82, 2.3)):
         m.add('legno', MARRONE, *caja(a, b, ZF - 0.05, c, d, ZF + 0.01))
     m.add('pietra', '#a8a290', *caja(3.9, 0.78, ZF - 0.16, 5.7, 0.9, -0.02))
+    # vetro scuro opaco (come la porta del chiosco) appena dietro il telaio: copre le chiazze bianco-azzurre della finestra interna (texture 'vetro' di interni_v5)
+    m.add('liscio', '#1d2528', *caja(4.0, 0.9, ZF + 0.02, 5.6, 2.3, ZF + 0.04))
     for k, (x, y, w, h, t) in enumerate(((4.15, 1.5, 0.21, 0.3, 'stampa_a'), (4.45, 1.2, 0.3, 0.21, 'stampa_b'), (5.1, 1.45, 0.21, 0.3, 'stampa_a'), (5.3, 1.1, 0.18, 0.25, 'stampa_b'))):
         m.add(t, '#efe8d0' if k % 2 == 0 else '#d6c8a0', *caja(x, y, -0.045, x + w, y + h, -0.03))
     # ---- insegne
@@ -626,7 +684,10 @@ def main():
         f()
     tex = USCITA / 'texture'
     tex.mkdir(exist_ok=True)
+    TETTO = {'bottega_esterno': 19, 'bottega_arredo': 19, 'casa_ocra': 19, 'casa_grigia': 19}   # materiali Unity (= renderer) per modello
     for n in nomi:
+        prima, dopo = riduci_tinte(n, TETTO[n], proteggi=(VERDE, MARRONE))
+        print('{:18s} tinte {} -> {}'.format(n, prima, dopo))
         scrivi_specchiato(n, USCITA)
     usate = set()
     for n in nomi:

@@ -5,17 +5,17 @@
    "vertici": 1851,
    "triangoli": 3248,
    "vertici_isolati_file": 0,
-   "materiali": 28,
-   "zfighting_area_m2": 0.0615,
-   "zfighting_coppie": 6
+   "materiali": 19,
+   "zfighting_area_m2": 0.0335,
+   "zfighting_coppie": 5
   },
   "dopo": {
    "vertici": 1851,
    "uv": 3263,
    "normali": 1807,
    "triangoli": 3214,
-   "zfighting_area_m2": 0.0589,
-   "zfighting_coppie": 5
+   "zfighting_area_m2": 0.0309,
+   "zfighting_coppie": 4
   },
   "pulizia": {
    "vertici_fusi": 0,
@@ -45,41 +45,7 @@
   "zfighting": [
    {
     "materiali": [
-     "gomma_2b5ea8",
-     "liscio_e8e8ee"
-    ],
-    "area_m2": 0.028,
-    "n_coppie_tri": 8,
-    "dove": [
-     {
-      "area_m2": 0.0056,
-      "xyz": [
-       -2.17,
-       0.27,
-       -1.13
-      ]
-     },
-     {
-      "area_m2": 0.0056,
-      "xyz": [
-       -2.13,
-       0.27,
-       -1.57
-      ]
-     },
-     {
-      "area_m2": 0.0056,
-      "xyz": [
-       -2.13,
-       0.23,
-       -1.13
-      ]
-     }
-    ]
-   },
-   {
-    "materiali": [
-     "liscio_d6b320",
+     "liscio_d5ad1e",
      "terra_a8613f"
     ],
     "area_m2": 0.016,
@@ -114,7 +80,7 @@
    {
     "materiali": [
      "erba_2f5a30",
-     "erba_4b7a3a"
+     "erba_4d833a"
     ],
     "area_m2": 0.0101,
     "n_coppie_tri": 5,
@@ -148,7 +114,7 @@
    {
     "materiali": [
      "erba_3d6a38",
-     "erba_4b7a3a"
+     "erba_4d833a"
     ],
     "area_m2": 0.0029,
     "n_coppie_tri": 4,
@@ -182,7 +148,7 @@
    {
     "materiali": [
      "liscio_4a4843",
-     "liscio_ebe9e2"
+     "liscio_ebeae4"
     ],
     "area_m2": 0.0019,
     "n_coppie_tri": 4,
@@ -220,20 +186,20 @@
  {
   "file": "design/modelli-3d/obj_v5/nuova/bottega_esterno.obj",
   "prima": {
-   "vertici": 4606,
-   "triangoli": 9568,
+   "vertici": 4614,
+   "triangoli": 9580,
    "vertici_isolati_file": 0,
-   "materiali": 41,
-   "zfighting_area_m2": 4.9649,
-   "zfighting_coppie": 21
+   "materiali": 19,
+   "zfighting_area_m2": 4.9389,
+   "zfighting_coppie": 17
   },
   "dopo": {
-   "vertici": 4625,
-   "uv": 4356,
+   "vertici": 4633,
+   "uv": 4367,
    "normali": 355,
-   "triangoli": 8992,
-   "zfighting_area_m2": 4.9649,
-   "zfighting_coppie": 21
+   "triangoli": 9004,
+   "zfighting_area_m2": 4.9389,
+   "zfighting_coppie": 17
   },
   "pulizia": {
    "vertici_fusi": 0,
@@ -244,7 +210,7 @@
    "triangoli_girati_aperti": 0
   },
   "shading": {
-   "flat_tri": 6846,
+   "flat_tri": 6858,
    "smooth_tri": 2146
   },
   "bbox_min": [
@@ -258,8 +224,8 @@
    12.82
   ],
   "bbox_err_m": 0.0,
-  "area_superficie_prima": 1158.74,
-  "area_superficie_dopo": 1156.2,
+  "area_superficie_prima": 1163.34,
+  "area_superficie_dopo": 1160.8,
   "zfighting": [
    {
     "materiali": [
@@ -298,10 +264,10 @@
    {
     "materiali": [
      "intonaco_b3382d",
-     "pietra_a8a290"
+     "pietra_a09a8a"
     ],
-    "area_m2": 0.9,
-    "n_coppie_tri": 7,
+    "area_m2": 1.0925,
+    "n_coppie_tri": 12,
     "dove": [
      {
       "area_m2": 0.3601,
@@ -331,11 +297,11 @@
    },
    {
     "materiali": [
-     "legno_2f1d14",
-     "pietra_6f6b64"
+     "legno_7a5b3a",
+     "pietra_a09a8a"
     ],
-    "area_m2": 0.5,
-    "n_coppie_tri": 8,
+    "area_m2": 0.5356,
+    "n_coppie_tri": 32,
     "dove": [
      {
       "area_m2": 0.1416,
@@ -365,45 +331,11 @@
    },
    {
     "materiali": [
-     "intonaco_b3382d",
-     "pietra_6f6b64"
-    ],
-    "area_m2": 0.1925,
-    "n_coppie_tri": 5,
-    "dove": [
-     {
-      "area_m2": 0.0925,
-      "xyz": [
-       -5.91,
-       0.08,
-       -0.4
-      ]
-     },
-     {
-      "area_m2": 0.0638,
-      "xyz": [
-       -6.15,
-       0.17,
-       -0.4
-      ]
-     },
-     {
-      "area_m2": 0.0287,
-      "xyz": [
-       -6.15,
-       0.17,
-       -0.4
-      ]
-     }
-    ]
-   },
-   {
-    "materiali": [
      "piastrelle_c58b82",
-     "pietra_9a9484"
+     "pietra_a09a8a"
     ],
-    "area_m2": 0.0628,
-    "n_coppie_tri": 4,
+    "area_m2": 0.112,
+    "n_coppie_tri": 12,
     "dove": [
      {
       "area_m2": 0.0353,
@@ -414,32 +346,6 @@
       ]
      },
      {
-      "area_m2": 0.015,
-      "xyz": [
-       -2.77,
-       0.03,
-       -0.4
-      ]
-     },
-     {
-      "area_m2": 0.0101,
-      "xyz": [
-       -3.3,
-       0.07,
-       -0.4
-      ]
-     }
-    ]
-   },
-   {
-    "materiali": [
-     "piastrelle_c58b82",
-     "pietra_6f6b64"
-    ],
-    "area_m2": 0.0492,
-    "n_coppie_tri": 8,
-    "dove": [
-     {
       "area_m2": 0.0287,
       "xyz": [
        -2.77,
@@ -448,18 +354,10 @@
       ]
      },
      {
-      "area_m2": 0.0058,
+      "area_m2": 0.015,
       "xyz": [
        -2.77,
-       0.01,
-       -0.4
-      ]
-     },
-     {
-      "area_m2": 0.0052,
-      "xyz": [
-       -3.77,
-       0.08,
+       0.03,
        -0.4
       ]
      }
@@ -502,7 +400,7 @@
    {
     "materiali": [
      "intonaco_e6dfd0",
-     "pietra_6f6b64"
+     "pietra_a09a8a"
     ],
     "area_m2": 0.04,
     "n_coppie_tri": 8,
@@ -532,10 +430,78 @@
       ]
      }
     ]
+   },
+   {
+    "materiali": [
+     "intonaco_b3382d",
+     "intonaco_e6dfd0"
+    ],
+    "area_m2": 0.0345,
+    "n_coppie_tri": 3,
+    "dove": [
+     {
+      "area_m2": 0.0324,
+      "xyz": [
+       -4.81,
+       3.83,
+       -0.4
+      ]
+     },
+     {
+      "area_m2": 0.0019,
+      "xyz": [
+       -3.64,
+       3.81,
+       -0.4
+      ]
+     },
+     {
+      "area_m2": 0.0002,
+      "xyz": [
+       -4.81,
+       3.83,
+       -0.4
+      ]
+     }
+    ]
+   },
+   {
+    "materiali": [
+     "legno_3a261c",
+     "pietra_a09a8a"
+    ],
+    "area_m2": 0.024,
+    "n_coppie_tri": 8,
+    "dove": [
+     {
+      "area_m2": 0.0104,
+      "xyz": [
+       -2.77,
+       0.03,
+       -0.4
+      ]
+     },
+     {
+      "area_m2": 0.0103,
+      "xyz": [
+       -3.3,
+       0.07,
+       -0.4
+      ]
+     },
+     {
+      "area_m2": 0.0015,
+      "xyz": [
+       -2.77,
+       0.03,
+       -0.4
+      ]
+     }
+    ]
    }
   ],
   "avvisi": [],
-  "secondi": 4.9
+  "secondi": 5.0
  },
  {
   "file": "design/modelli-3d/obj_v5/nuova/casa_grigia.obj",
@@ -543,9 +509,9 @@
    "vertici": 1363,
    "triangoli": 2080,
    "vertici_isolati_file": 0,
-   "materiali": 25,
+   "materiali": 19,
    "zfighting_area_m2": 4.1016,
-   "zfighting_coppie": 12
+   "zfighting_coppie": 9
   },
   "dopo": {
    "vertici": 1366,
@@ -553,7 +519,7 @@
    "normali": 27,
    "triangoli": 2078,
    "zfighting_area_m2": 4.1016,
-   "zfighting_coppie": 12
+   "zfighting_coppie": 9
   },
   "pulizia": {
    "vertici_fusi": 0,
@@ -652,11 +618,19 @@
    {
     "materiali": [
      "cemento_8d8a82",
-     "liscio_241e1b"
+     "liscio_1f1a18"
     ],
-    "area_m2": 0.425,
-    "n_coppie_tri": 4,
+    "area_m2": 0.825,
+    "n_coppie_tri": 8,
     "dove": [
+     {
+      "area_m2": 0.2457,
+      "xyz": [
+       1.23,
+       0.72,
+       0.0
+      ]
+     },
      {
       "area_m2": 0.2017,
       "xyz": [
@@ -670,48 +644,6 @@
       "xyz": [
        -0.38,
        0.72,
-       0.0
-      ]
-     },
-     {
-      "area_m2": 0.0427,
-      "xyz": [
-       -0.67,
-       1.43,
-       0.0
-      ]
-     }
-    ]
-   },
-   {
-    "materiali": [
-     "cemento_8d8a82",
-     "liscio_1a1614"
-    ],
-    "area_m2": 0.4,
-    "n_coppie_tri": 4,
-    "dove": [
-     {
-      "area_m2": 0.2457,
-      "xyz": [
-       1.23,
-       0.72,
-       0.0
-      ]
-     },
-     {
-      "area_m2": 0.1078,
-      "xyz": [
-       1.23,
-       0.72,
-       0.0
-      ]
-     },
-     {
-      "area_m2": 0.0293,
-      "xyz": [
-       0.97,
-       1.43,
        0.0
       ]
      }
@@ -754,7 +686,7 @@
    {
     "materiali": [
      "cemento_8d8a82",
-     "pietra_a4a29a"
+     "pietra_aca89c"
     ],
     "area_m2": 0.159,
     "n_coppie_tri": 2,
@@ -779,11 +711,45 @@
    },
    {
     "materiali": [
-     "legno_d8d2bf",
-     "vetro_242d31"
+     "liscio_1f1a18",
+     "pietra_aca89c"
     ],
-    "area_m2": 0.0716,
-    "n_coppie_tri": 12,
+    "area_m2": 0.099,
+    "n_coppie_tri": 8,
+    "dove": [
+     {
+      "area_m2": 0.0402,
+      "xyz": [
+       -0.17,
+       0.04,
+       0.0
+      ]
+     },
+     {
+      "area_m2": 0.0386,
+      "xyz": [
+       0.72,
+       0.02,
+       0.0
+      ]
+     },
+     {
+      "area_m2": 0.0101,
+      "xyz": [
+       0.72,
+       0.02,
+       0.0
+      ]
+     }
+    ]
+   },
+   {
+    "materiali": [
+     "legno_d8d2bf",
+     "vetro_232b2f"
+    ],
+    "area_m2": 0.0756,
+    "n_coppie_tri": 40,
     "dove": [
      {
       "area_m2": 0.0271,
@@ -813,33 +779,25 @@
    },
    {
     "materiali": [
-     "liscio_241e1b",
-     "pietra_a4a29a"
+     "cemento_a4a29a",
+     "pietra_aca89c"
     ],
-    "area_m2": 0.051,
-    "n_coppie_tri": 4,
+    "area_m2": 0.0285,
+    "n_coppie_tri": 2,
     "dove": [
      {
-      "area_m2": 0.0402,
+      "area_m2": 0.0232,
       "xyz": [
-       -0.17,
-       0.04,
+       1.98,
+       3.1,
        0.0
       ]
      },
      {
-      "area_m2": 0.0101,
+      "area_m2": 0.0053,
       "xyz": [
-       0.72,
-       0.02,
-       0.0
-      ]
-     },
-     {
-      "area_m2": 0.0007,
-      "xyz": [
-       -0.17,
-       0.04,
+       1.67,
+       3.12,
        0.0
       ]
      }
@@ -847,7 +805,7 @@
    }
   ],
   "avvisi": [],
-  "secondi": 0.8
+  "secondi": 1.1
  },
  {
   "file": "design/modelli-3d/obj_v5/nuova/casa_ocra.obj",
@@ -855,17 +813,17 @@
    "vertici": 1991,
    "triangoli": 3492,
    "vertici_isolati_file": 0,
-   "materiali": 28,
+   "materiali": 19,
    "zfighting_area_m2": 5.2409,
-   "zfighting_coppie": 8
+   "zfighting_coppie": 7
   },
   "dopo": {
-   "vertici": 2059,
+   "vertici": 2015,
    "uv": 2338,
    "normali": 684,
    "triangoli": 3357,
    "zfighting_area_m2": 5.2409,
-   "zfighting_coppie": 8
+   "zfighting_coppie": 7
   },
   "pulizia": {
    "vertici_fusi": 0,
@@ -929,8 +887,42 @@
    },
    {
     "materiali": [
-     "intonaco_c99458",
-     "pietra_b8b2a0"
+     "legno_c9a85a",
+     "liscio_d7d1c2"
+    ],
+    "area_m2": 0.95,
+    "n_coppie_tri": 6,
+    "dove": [
+     {
+      "area_m2": 0.2735,
+      "xyz": [
+       -2.14,
+       0.63,
+       0.0
+      ]
+     },
+     {
+      "area_m2": 0.237,
+      "xyz": [
+       -2.53,
+       0.32,
+       0.0
+      ]
+     },
+     {
+      "area_m2": 0.23,
+      "xyz": [
+       -1.94,
+       0.32,
+       0.0
+      ]
+     }
+    ]
+   },
+   {
+    "materiali": [
+     "intonaco_d6a066",
+     "pietra_b4ae9c"
     ],
     "area_m2": 0.7416,
     "n_coppie_tri": 16,
@@ -964,67 +956,7 @@
    {
     "materiali": [
      "legno_c9a85a",
-     "liscio_d8d2c2"
-    ],
-    "area_m2": 0.5035,
-    "n_coppie_tri": 2,
-    "dove": [
-     {
-      "area_m2": 0.2735,
-      "xyz": [
-       -2.14,
-       0.63,
-       0.0
-      ]
-     },
-     {
-      "area_m2": 0.23,
-      "xyz": [
-       -1.94,
-       0.32,
-       0.0
-      ]
-     }
-    ]
-   },
-   {
-    "materiali": [
-     "legno_c9a85a",
-     "liscio_d1cbbb"
-    ],
-    "area_m2": 0.4465,
-    "n_coppie_tri": 4,
-    "dove": [
-     {
-      "area_m2": 0.237,
-      "xyz": [
-       -2.53,
-       0.32,
-       0.0
-      ]
-     },
-     {
-      "area_m2": 0.1735,
-      "xyz": [
-       -2.72,
-       0.63,
-       0.0
-      ]
-     },
-     {
-      "area_m2": 0.0316,
-      "xyz": [
-       -2.53,
-       0.32,
-       0.0
-      ]
-     }
-    ]
-   },
-   {
-    "materiali": [
-     "legno_c9a85a",
-     "liscio_bdb7a5"
+     "liscio_bcb6a4"
     ],
     "area_m2": 0.06,
     "n_coppie_tri": 4,
@@ -1058,7 +990,7 @@
    {
     "materiali": [
      "legno_e8e2d0",
-     "pietra_b8b2a0"
+     "pietra_b4ae9c"
     ],
     "area_m2": 0.0132,
     "n_coppie_tri": 8,
@@ -1092,7 +1024,7 @@
    {
     "materiali": [
      "intonaco_d6a066",
-     "tegole_8c4a3b"
+     "tegole_8d4a3b"
     ],
     "area_m2": 0.0041,
     "n_coppie_tri": 5,
@@ -1159,835 +1091,6 @@
    }
   ],
   "avvisi": [],
-  "secondi": 1.2
- },
- {
-  "file": "design/modelli-3d/obj_v5/nuova/chiosco_bar.obj",
-  "prima": {
-   "vertici": 5788,
-   "triangoli": 10996,
-   "vertici_isolati_file": 0,
-   "materiali": 101,
-   "zfighting_area_m2": 10.5329,
-   "zfighting_coppie": 37
-  },
-  "dopo": {
-   "vertici": 5879,
-   "uv": 6741,
-   "normali": 981,
-   "triangoli": 10178,
-   "zfighting_area_m2": 10.533,
-   "zfighting_coppie": 37
-  },
-  "pulizia": {
-   "vertici_fusi": 0,
-   "vertici_isolati": 0,
-   "facce_degeneri": 396,
-   "facce_doppie": 422,
-   "triangoli_girati_chiusi": 0,
-   "triangoli_girati_aperti": 0
-  },
-  "shading": {
-   "flat_tri": 6596,
-   "smooth_tri": 3582
-  },
-  "bbox_min": [
-   -5.1,
-   -0.01,
-   -2.75
-  ],
-  "bbox_max": [
-   5.42,
-   5.46,
-   6.12
-  ],
-  "bbox_err_m": 0.0,
-  "area_superficie_prima": 653.21,
-  "area_superficie_dopo": 649.39,
-  "zfighting": [
-   {
-    "materiali": [
-     "crosta_8d8a78",
-     "muffa_d9d5c7"
-    ],
-    "area_m2": 2.608,
-    "n_coppie_tri": 12,
-    "dove": [
-     {
-      "area_m2": 0.9572,
-      "xyz": [
-       2.07,
-       0.77,
-       0.0
-      ]
-     },
-     {
-      "area_m2": 0.499,
-      "xyz": [
-       -1.37,
-       0.7,
-       0.0
-      ]
-     },
-     {
-      "area_m2": 0.323,
-      "xyz": [
-       -2.18,
-       0.35,
-       0.0
-      ]
-     }
-    ]
-   },
-   {
-    "materiali": [
-     "cemento_8a867a",
-     "muffa_d9d5c7"
-    ],
-    "area_m2": 2.55,
-    "n_coppie_tri": 8,
-    "dove": [
-     {
-      "area_m2": 0.7678,
-      "xyz": [
-       2.08,
-       0.3,
-       4.2
-      ]
-     },
-     {
-      "area_m2": 0.6,
-      "xyz": [
-       1.49,
-       0.13,
-       4.2
-      ]
-     },
-     {
-      "area_m2": 0.504,
-      "xyz": [
-       2.51,
-       0.27,
-       4.2
-      ]
-     }
-    ]
-   },
-   {
-    "materiali": [
-     "muffa_d9d5c7",
-     "vetro_1d2a26"
-    ],
-    "area_m2": 1.76,
-    "n_coppie_tri": 4,
-    "dove": [
-     {
-      "area_m2": 0.44,
-      "xyz": [
-       4.13,
-       1.62,
-       4.2
-      ]
-     },
-     {
-      "area_m2": 0.44,
-      "xyz": [
-       3.87,
-       1.98,
-       4.2
-      ]
-     },
-     {
-      "area_m2": 0.44,
-      "xyz": [
-       -1.27,
-       1.62,
-       4.2
-      ]
-     }
-    ]
-   },
-   {
-    "materiali": [
-     "crosta_a8a28c",
-     "muffa_d9d5c7"
-    ],
-    "area_m2": 1.303,
-    "n_coppie_tri": 72,
-    "dove": [
-     {
-      "area_m2": 0.1523,
-      "xyz": [
-       4.35,
-       2.55,
-       0.0
-      ]
-     },
-     {
-      "area_m2": 0.0957,
-      "xyz": [
-       4.25,
-       2.15,
-       0.0
-      ]
-     },
-     {
-      "area_m2": 0.0943,
-      "xyz": [
-       -0.83,
-       2.02,
-       0.0
-      ]
-     }
-    ]
-   },
-   {
-    "materiali": [
-     "legno_3f6a46",
-     "muffa_d9d5c7"
-    ],
-    "area_m2": 0.4176,
-    "n_coppie_tri": 2,
-    "dove": [
-     {
-      "area_m2": 0.2297,
-      "xyz": [
-       3.27,
-       1.61,
-       4.2
-      ]
-     },
-     {
-      "area_m2": 0.1879,
-      "xyz": [
-       3.41,
-       1.99,
-       4.2
-      ]
-     }
-    ]
-   },
-   {
-    "materiali": [
-     "crosta_9a9482",
-     "muffa_d9d5c7"
-    ],
-    "area_m2": 0.2284,
-    "n_coppie_tri": 34,
-    "dove": [
-     {
-      "area_m2": 0.0174,
-      "xyz": [
-       -0.98,
-       0.89,
-       0.0
-      ]
-     },
-     {
-      "area_m2": 0.0163,
-      "xyz": [
-       3.31,
-       0.89,
-       0.0
-      ]
-     },
-     {
-      "area_m2": 0.0155,
-      "xyz": [
-       -2.53,
-       0.76,
-       0.0
-      ]
-     }
-    ]
-   },
-   {
-    "materiali": [
-     "liscio_6b5a45",
-     "stampa_a_efe8d0"
-    ],
-    "area_m2": 0.2264,
-    "n_coppie_tri": 11,
-    "dove": [
-     {
-      "area_m2": 0.0286,
-      "xyz": [
-       -1.44,
-       1.69,
-       -0.08
-      ]
-     },
-     {
-      "area_m2": 0.0286,
-      "xyz": [
-       -1.44,
-       1.61,
-       -0.07
-      ]
-     },
-     {
-      "area_m2": 0.0286,
-      "xyz": [
-       -1.52,
-       1.69,
-       -0.07
-      ]
-     }
-    ]
-   },
-   {
-    "materiali": [
-     "crosta_8d8a78",
-     "crosta_9a9482"
-    ],
-    "area_m2": 0.2042,
-    "n_coppie_tri": 46,
-    "dove": [
-     {
-      "area_m2": 0.0179,
-      "xyz": [
-       -2.21,
-       0.73,
-       0.0
-      ]
-     },
-     {
-      "area_m2": 0.0171,
-      "xyz": [
-       -2.51,
-       0.76,
-       0.01
-      ]
-     },
-     {
-      "area_m2": 0.0169,
-      "xyz": [
-       -2.18,
-       0.73,
-       0.01
-      ]
-     }
-    ]
-   }
-  ],
-  "avvisi": [],
-  "secondi": 5.5
- },
- {
-  "file": "design/modelli-3d/obj_v5/nuova/fontana_tettoia.obj",
-  "prima": {
-   "vertici": 184,
-   "triangoli": 292,
-   "vertici_isolati_file": 0,
-   "materiali": 12,
-   "zfighting_area_m2": 0,
-   "zfighting_coppie": 0
-  },
-  "dopo": {
-   "vertici": 184,
-   "uv": 221,
-   "normali": 66,
-   "triangoli": 292,
-   "zfighting_area_m2": 0,
-   "zfighting_coppie": 0
-  },
-  "pulizia": {
-   "vertici_fusi": 0,
-   "vertici_isolati": 0,
-   "facce_degeneri": 0,
-   "facce_doppie": 0,
-   "triangoli_girati_chiusi": 0,
-   "triangoli_girati_aperti": 0
-  },
-  "shading": {
-   "flat_tri": 240,
-   "smooth_tri": 52
-  },
-  "bbox_min": [
-   -1.06,
-   0.0,
-   -1.36
-  ],
-  "bbox_max": [
-   0.97,
-   1.85,
-   0.57
-  ],
-  "bbox_err_m": 0.0,
-  "area_superficie_prima": 30.32,
-  "area_superficie_dopo": 30.32,
-  "zfighting": [],
-  "avvisi": [],
-  "secondi": 0.1
- },
- {
-  "file": "design/modelli-3d/obj_v5/nuova/pino_laricio_0.obj",
-  "prima": {
-   "vertici": 288,
-   "triangoli": 464,
-   "vertici_isolati_file": 0,
-   "materiali": 6,
-   "zfighting_area_m2": 0,
-   "zfighting_coppie": 0
-  },
-  "dopo": {
-   "vertici": 288,
-   "uv": 492,
-   "normali": 857,
-   "triangoli": 464,
-   "zfighting_area_m2": 0,
-   "zfighting_coppie": 0
-  },
-  "pulizia": {
-   "vertici_fusi": 0,
-   "vertici_isolati": 0,
-   "facce_degeneri": 0,
-   "facce_doppie": 0,
-   "triangoli_girati_chiusi": 0,
-   "triangoli_girati_aperti": 4
-  },
-  "shading": {
-   "flat_tri": 0,
-   "smooth_tri": 464
-  },
-  "bbox_min": [
-   -2.71,
-   0.0,
-   -2.53
-  ],
-  "bbox_max": [
-   2.79,
-   18.7,
-   2.55
-  ],
-  "bbox_err_m": 0.0,
-  "area_superficie_prima": 174.01,
-  "area_superficie_dopo": 174.01,
-  "zfighting": [],
-  "avvisi": [],
-  "secondi": 0.2
- },
- {
-  "file": "design/modelli-3d/obj_v5/nuova/pino_laricio_1.obj",
-  "prima": {
-   "vertici": 330,
-   "triangoli": 532,
-   "vertici_isolati_file": 0,
-   "materiali": 6,
-   "zfighting_area_m2": 0,
-   "zfighting_coppie": 0
-  },
-  "dopo": {
-   "vertici": 330,
-   "uv": 585,
-   "normali": 986,
-   "triangoli": 532,
-   "zfighting_area_m2": 0,
-   "zfighting_coppie": 0
-  },
-  "pulizia": {
-   "vertici_fusi": 0,
-   "vertici_isolati": 0,
-   "facce_degeneri": 0,
-   "facce_doppie": 0,
-   "triangoli_girati_chiusi": 0,
-   "triangoli_girati_aperti": 1
-  },
-  "shading": {
-   "flat_tri": 0,
-   "smooth_tri": 532
-  },
-  "bbox_min": [
-   -2.69,
-   0.0,
-   -2.59
-  ],
-  "bbox_max": [
-   2.75,
-   20.7,
-   2.68
-  ],
-  "bbox_err_m": 0.0,
-  "area_superficie_prima": 203.93,
-  "area_superficie_dopo": 203.93,
-  "zfighting": [],
-  "avvisi": [],
-  "secondi": 0.2
- },
- {
-  "file": "design/modelli-3d/obj_v5/nuova/pino_laricio_2.obj",
-  "prima": {
-   "vertici": 372,
-   "triangoli": 600,
-   "vertici_isolati_file": 0,
-   "materiali": 6,
-   "zfighting_area_m2": 0,
-   "zfighting_coppie": 0
-  },
-  "dopo": {
-   "vertici": 372,
-   "uv": 654,
-   "normali": 1096,
-   "triangoli": 600,
-   "zfighting_area_m2": 0,
-   "zfighting_coppie": 0
-  },
-  "pulizia": {
-   "vertici_fusi": 0,
-   "vertici_isolati": 0,
-   "facce_degeneri": 0,
-   "facce_doppie": 0,
-   "triangoli_girati_chiusi": 0,
-   "triangoli_girati_aperti": 2
-  },
-  "shading": {
-   "flat_tri": 0,
-   "smooth_tri": 600
-  },
-  "bbox_min": [
-   -2.7,
-   0.0,
-   -2.75
-  ],
-  "bbox_max": [
-   2.77,
-   22.7,
-   2.4
-  ],
-  "bbox_err_m": 0.0,
-  "area_superficie_prima": 232.15,
-  "area_superficie_dopo": 232.15,
-  "zfighting": [],
-  "avvisi": [],
-  "secondi": 0.3
- },
- {
-  "file": "design/modelli-3d/obj_v5/nuova/pino_laricio_bordo_0.obj",
-  "prima": {
-   "vertici": 506,
-   "triangoli": 816,
-   "vertici_isolati_file": 0,
-   "materiali": 6,
-   "zfighting_area_m2": 0,
-   "zfighting_coppie": 0
-  },
-  "dopo": {
-   "vertici": 506,
-   "uv": 612,
-   "normali": 1361,
-   "triangoli": 816,
-   "zfighting_area_m2": 0,
-   "zfighting_coppie": 0
-  },
-  "pulizia": {
-   "vertici_fusi": 0,
-   "vertici_isolati": 0,
-   "facce_degeneri": 0,
-   "facce_doppie": 0,
-   "triangoli_girati_chiusi": 0,
-   "triangoli_girati_aperti": 2
-  },
-  "shading": {
-   "flat_tri": 0,
-   "smooth_tri": 816
-  },
-  "bbox_min": [
-   -3.57,
-   0.0,
-   -3.41
-  ],
-  "bbox_max": [
-   3.44,
-   19.2,
-   3.37
-  ],
-  "bbox_err_m": 0.0,
-  "area_superficie_prima": 464.81,
-  "area_superficie_dopo": 464.81,
-  "zfighting": [],
-  "avvisi": [],
-  "secondi": 0.4
- },
- {
-  "file": "design/modelli-3d/obj_v5/nuova/pino_laricio_bordo_1.obj",
-  "prima": {
-   "vertici": 547,
-   "triangoli": 884,
-   "vertici_isolati_file": 0,
-   "materiali": 6,
-   "zfighting_area_m2": 0,
-   "zfighting_coppie": 0
-  },
-  "dopo": {
-   "vertici": 548,
-   "uv": 655,
-   "normali": 1487,
-   "triangoli": 884,
-   "zfighting_area_m2": 0,
-   "zfighting_coppie": 0
-  },
-  "pulizia": {
-   "vertici_fusi": 0,
-   "vertici_isolati": 0,
-   "facce_degeneri": 0,
-   "facce_doppie": 0,
-   "triangoli_girati_chiusi": 0,
-   "triangoli_girati_aperti": 0
-  },
-  "shading": {
-   "flat_tri": 0,
-   "smooth_tri": 884
-  },
-  "bbox_min": [
-   -3.84,
-   0.0,
-   -3.9
-  ],
-  "bbox_max": [
-   3.42,
-   21.7,
-   3.42
-  ],
-  "bbox_err_m": 0.0,
-  "area_superficie_prima": 509.76,
-  "area_superficie_dopo": 509.76,
-  "zfighting": [],
-  "avvisi": [],
-  "secondi": 0.3
- },
- {
-  "file": "design/modelli-3d/obj_v5/nuova/pino_laricio_bordo_lod.obj",
-  "prima": {
-   "vertici": 38,
-   "triangoli": 60,
-   "vertici_isolati_file": 0,
-   "materiali": 4,
-   "zfighting_area_m2": 0,
-   "zfighting_coppie": 0
-  },
-  "dopo": {
-   "vertici": 38,
-   "uv": 68,
-   "normali": 38,
-   "triangoli": 60,
-   "zfighting_area_m2": 0,
-   "zfighting_coppie": 0
-  },
-  "pulizia": {
-   "vertici_fusi": 0,
-   "vertici_isolati": 0,
-   "facce_degeneri": 0,
-   "facce_doppie": 0,
-   "triangoli_girati_chiusi": 0,
-   "triangoli_girati_aperti": 0
-  },
-  "shading": {
-   "flat_tri": 0,
-   "smooth_tri": 60
-  },
-  "bbox_min": [
-   -2.73,
-   0.0,
-   -2.36
-  ],
-  "bbox_max": [
-   2.73,
-   20.0,
-   2.36
-  ],
-  "bbox_err_m": 0.0,
-  "area_superficie_prima": 227.2,
-  "area_superficie_dopo": 227.2,
-  "zfighting": [],
-  "avvisi": [],
-  "secondi": 0.0
- },
- {
-  "file": "design/modelli-3d/obj_v5/nuova/pino_laricio_lod.obj",
-  "prima": {
-   "vertici": 38,
-   "triangoli": 60,
-   "vertici_isolati_file": 0,
-   "materiali": 4,
-   "zfighting_area_m2": 0,
-   "zfighting_coppie": 0
-  },
-  "dopo": {
-   "vertici": 38,
-   "uv": 68,
-   "normali": 38,
-   "triangoli": 60,
-   "zfighting_area_m2": 0,
-   "zfighting_coppie": 0
-  },
-  "pulizia": {
-   "vertici_fusi": 0,
-   "vertici_isolati": 0,
-   "facce_degeneri": 0,
-   "facce_doppie": 0,
-   "triangoli_girati_chiusi": 0,
-   "triangoli_girati_aperti": 0
-  },
-  "shading": {
-   "flat_tri": 0,
-   "smooth_tri": 60
-  },
-  "bbox_min": [
-   -2.1,
-   0.0,
-   -1.82
-  ],
-  "bbox_max": [
-   2.1,
-   20.0,
-   1.82
-  ],
-  "bbox_err_m": 0.0,
-  "area_superficie_prima": 129.52,
-  "area_superficie_dopo": 129.52,
-  "zfighting": [],
-  "avvisi": [],
-  "secondi": 0.0
- },
- {
-  "file": "design/modelli-3d/obj_v5/nuova/scalinata_steccato.obj",
-  "prima": {
-   "vertici": 524,
-   "triangoli": 764,
-   "vertici_isolati_file": 0,
-   "materiali": 5,
-   "zfighting_area_m2": 0,
-   "zfighting_coppie": 0
-  },
-  "dopo": {
-   "vertici": 546,
-   "uv": 518,
-   "normali": 43,
-   "triangoli": 764,
-   "zfighting_area_m2": 0,
-   "zfighting_coppie": 0
-  },
-  "pulizia": {
-   "vertici_fusi": 0,
-   "vertici_isolati": 0,
-   "facce_degeneri": 0,
-   "facce_doppie": 0,
-   "triangoli_girati_chiusi": 0,
-   "triangoli_girati_aperti": 32
-  },
-  "shading": {
-   "flat_tri": 300,
-   "smooth_tri": 464
-  },
-  "bbox_min": [
-   -1.71,
-   -0.15,
-   -0.96
-  ],
-  "bbox_max": [
-   1.71,
-   2.25,
-   3.81
-  ],
-  "bbox_err_m": 0.0,
-  "area_superficie_prima": 103.2,
-  "area_superficie_dopo": 103.2,
-  "zfighting": [],
-  "avvisi": [],
-  "secondi": 0.2
- },
- {
-  "file": "design/modelli-3d/obj_v5/nuova/steccato_croce.obj",
-  "prima": {
-   "vertici": 48,
-   "triangoli": 56,
-   "vertici_isolati_file": 0,
-   "materiali": 2,
-   "zfighting_area_m2": 0,
-   "zfighting_coppie": 0
-  },
-  "dopo": {
-   "vertici": 48,
-   "uv": 48,
-   "normali": 12,
-   "triangoli": 56,
-   "zfighting_area_m2": 0,
-   "zfighting_coppie": 0
-  },
-  "pulizia": {
-   "vertici_fusi": 0,
-   "vertici_isolati": 0,
-   "facce_degeneri": 0,
-   "facce_doppie": 0,
-   "triangoli_girati_chiusi": 0,
-   "triangoli_girati_aperti": 0
-  },
-  "shading": {
-   "flat_tri": 0,
-   "smooth_tri": 56
-  },
-  "bbox_min": [
-   -1.31,
-   -0.15,
-   -0.1
-  ],
-  "bbox_max": [
-   1.31,
-   1.05,
-   0.06
-  ],
-  "bbox_err_m": 0.0,
-  "area_superficie_prima": 3.96,
-  "area_superficie_dopo": 3.96,
-  "zfighting": [],
-  "avvisi": [],
-  "secondi": 0.0
- },
- {
-  "file": "design/modelli-3d/obj_v5/nuova/tettoia_legno.obj",
-  "prima": {
-   "vertici": 322,
-   "triangoli": 492,
-   "vertici_isolati_file": 0,
-   "materiali": 8,
-   "zfighting_area_m2": 0,
-   "zfighting_coppie": 0
-  },
-  "dopo": {
-   "vertici": 322,
-   "uv": 352,
-   "normali": 22,
-   "triangoli": 492,
-   "zfighting_area_m2": 0,
-   "zfighting_coppie": 0
-  },
-  "pulizia": {
-   "vertici_fusi": 0,
-   "vertici_isolati": 0,
-   "facce_degeneri": 0,
-   "facce_doppie": 0,
-   "triangoli_girati_chiusi": 0,
-   "triangoli_girati_aperti": 0
-  },
-  "shading": {
-   "flat_tri": 72,
-   "smooth_tri": 420
-  },
-  "bbox_min": [
-   -2.62,
-   0.0,
-   -1.64
-  ],
-  "bbox_max": [
-   2.62,
-   3.99,
-   1.64
-  ],
-  "bbox_err_m": 0.0,
-  "area_superficie_prima": 105.98,
-  "area_superficie_dopo": 105.98,
-  "zfighting": [],
-  "avvisi": [],
-  "secondi": 0.2
+  "secondi": 1.5
  }
 ]

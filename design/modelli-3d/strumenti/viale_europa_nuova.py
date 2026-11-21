@@ -392,48 +392,42 @@ def _pad(m, tinta, cx, cy, cz, rx, ry, rz, rng, droop):
     m.add('aghi', tinta, out, t)
 
 
-def cedro(nome, seed, alt, raggio, piani, base=6.0, pendenza=0.0):
-    """Cedro dell'Atlante/Libano (foto 05 nuova): tronco sottile (raggio 0.45) nudo fino a 'base', poi piani di rami radi e spioventi che si
-    stringono verso la cima; chioma di raggio ~'raggio' (3.6) al piano piu' largo."""
+def cedro(nome, seed, alt, raggio, piani, base=4.5, pendenza=0.0):
+    """Cedro dell'Atlante (foto 05 nuova e 02): tronco robusto e dritto, palchi PIATTI e orizzontali con il cielo fra l'uno e l'altro, larghi quasi quanto alti
+    in basso (raggio nominale 'raggio', con i cuscini fino a ~1,15 R), asimmetrici (2-3 direzioni preferite per palco), cima arrotondata a due cuscini. Una sola tinta
+    per gli aghi (la variazione la da' la texture)."""
     m = Mod(nome)
     rng = random.Random(seed)
     lean = lambda y: (pendenza * y * 0.05, pendenza * y * 0.02)
-    tr = [(0, 0), (0.1, 0.0), (-0.12, 0.08), (0.06, -0.05), (0.0, 0.0)]
-    ys = [0, alt * 0.22, alt * 0.5, alt * 0.78, alt]
-    rr = [0.45, 0.38, 0.28, 0.16, 0.05]
-    cor = '#4a3a2e'
-    m.add('corteccia', cor, *prisma(0, 0, 0, 0.5, 0.55, 0.45, 8))
+    ys = [0, alt * 0.22, alt * 0.5, alt * 0.78, alt - 1.0]
+    tr = [(0, 0), (0.12, 0.0), (-0.12, 0.08), (0.06, -0.05), (0.0, 0.0)]
+    rr = [0.75, 0.62, 0.5, 0.36, 0.2]
+    cor, verde = '#4a3a2e', '#2b4a37'
+    m.add('corteccia', cor, *prisma(0, 0, 0, 0.5, 0.95, 0.75, 8))     # allargamento alla base
     for k in range(4):
-        a = tr[k], tr[k + 1]
-        m.add('corteccia', cor, *tubo((a[0][0] + lean(ys[k])[0], ys[k], a[0][1] + lean(ys[k])[1]), (a[1][0] + lean(ys[k + 1])[0], ys[k + 1], a[1][1] + lean(ys[k + 1])[1]),
+        a, b = tr[k], tr[k + 1]
+        m.add('corteccia', cor, *tubo((a[0] + lean(ys[k])[0], ys[k], a[1] + lean(ys[k])[1]), (b[0] + lean(ys[k + 1])[0], ys[k + 1], b[1] + lean(ys[k + 1])[1]),
                                      rr[k], rr[k + 1], 8))
-    verdi = ['#2d4d3a', '#34584a', '#294535', '#3a5e46']
     n = piani
     for k in range(n):
         f = k / (n - 1)
-        y = base + (alt - 2.2 - base) * f
-        R = raggio * (1 - f) ** 0.8 + 0.4
-        npad = max(1, int(round(5 - 4 * f ** 0.9)))
+        y = base + (alt - 3.4 - base) * f + rng.uniform(-0.25, 0.25)
+        R = raggio * (1 - 0.72 * f ** 1.1)
         ox, oz = lean(y)
-        ry = 0.35 + 0.15 * (1 - f)
-        if npad > 1:
-            for j in range(npad):
-                a = 2 * math.pi * (j + rng.random() * 0.35) / npad + k * 0.7
-                rad = R * rng.uniform(0.45, 0.55)
-                cx, cz = ox + rad * math.cos(a), oz + rad * math.sin(a)
-                s = rng.uniform(0.85, 1.15)
-                _pad(m, rng.choice(verdi), cx, y + rng.uniform(-0.2, 0.2), cz, R * 0.45 * s, ry, R * 0.45 * s, rng, 0.45)
-                if j < 3:   # ramo sottile e spiovente dal tronco
-                    m.add('corteccia', cor, *tubo((0.0, y + 0.25, 0.0), (cx * 0.8, y - 0.35, cz * 0.8), 0.04 * (1 - f) + 0.025, 0.02, 4))
-            for j in range(2):   # due cuscini piccoli in piu' sulla punta dei rami
-                a = rng.uniform(0, 2 * math.pi)
-                cx, cz = ox + 0.72 * R * math.cos(a), oz + 0.72 * R * math.sin(a)
-                _pad(m, rng.choice(verdi), cx, y - 0.25, cz, R * 0.4, ry * 0.8, R * 0.4, rng, 0.45)
-            _pad(m, rng.choice(verdi), ox, y + 0.3, oz, R * 0.4, ry + 0.1, R * 0.4, rng, 0.0)
-        else:
-            _pad(m, rng.choice(verdi), ox, y, oz, R * 0.7, 0.6, R * 0.7, rng, 0.0)
-    ox, oz = lean(alt)
-    m.add('aghi', '#2d4d3a', *prisma(ox, oz, alt - 3.0, alt, 0.7, 0.0, 6))   # cima
+        _pad(m, verde, ox, y + 0.15, oz, R * 0.5, 0.45, R * 0.5, rng, 0.0)                       # centro: copre il tronco
+        nd = 3 if f < 0.6 else 2
+        a0 = rng.uniform(0, 2 * math.pi)
+        for j in range(nd):
+            a = a0 + j * 2 * math.pi / nd + rng.uniform(-0.45, 0.45)
+            cx, cz = ox + 0.55 * R * math.cos(a), oz + 0.55 * R * math.sin(a)
+            _pad(m, verde, cx, y + rng.uniform(-0.15, 0.15), cz, R * 0.6, 0.4, R * 0.6, rng, 0.3)   # cuscino piatto, punta che cala
+            if j < 2:   # ramo grosso dal tronco al cuscino
+                m.add('corteccia', cor, *tubo((ox, y - 0.2, oz), (cx * 0.85 + ox * 0.15, y - 0.45, cz * 0.85 + oz * 0.15), 0.12 * (1 - f) + 0.05, 0.05, 5))
+            if j == 0:  # prolungamento sfrangiato della punta
+                _pad(m, verde, ox + 0.95 * R * math.cos(a), y - 0.3, oz + 0.95 * R * math.sin(a), R * 0.32, 0.3, R * 0.32, rng, 0.3)
+    ox, oz = lean(alt - 2.2)
+    _pad(m, verde, ox, alt - 1.8, oz, 1.5, 0.55, 1.5, rng, 0.0)     # cima: due cuscini arrotondati
+    _pad(m, verde, ox, alt - 0.75, oz, 0.9, 0.5, 0.9, rng, 0.0)
     return m
 
 
@@ -526,7 +520,7 @@ def tettoia_tegole():
 
 MODELLI = ([lambda i=i: casa_schiera(i) for i in range(6)]
            + [lampione_verde, muretto_ringhiera, cordolo_marciapiede, cordolo_marciapiede_largo, panchina, cartello_precedenza,
-              lambda: cedro('cedro_0', 17, 19.0, 3.6, 10, base=6.0), lambda: cedro('cedro_1', 29, 21.0, 3.4, 11, base=6.5, pendenza=0.9),
+              lambda: cedro('cedro_0', 17, 19.0, 5.0, 6, base=4.5), lambda: cedro('cedro_1', 29, 21.0, 5.2, 7, base=4.8, pendenza=0.9),
               parco_giochi, tettoia_tegole]
            + MODELLI_ARREDO)
 RITIRATI = ['scritta_viale_europa']   # tolto (era l'etichetta di Street View, non vernice): si cancella da obj_v5/nuova e da Resources
