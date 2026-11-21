@@ -25,8 +25,8 @@ map_Kd texture/intonaco.png
 newmtl legno_3d2a1c
 Kd 0.239 0.165 0.110
 map_Kd texture/legno.png
-newmtl vetro_bcd6d8
-Kd 0.737 0.839 0.847
+newmtl vetro_2c3b43
+Kd 0.173 0.231 0.263
 map_Kd texture/vetro.png
 newmtl metallo_b08d3c
 Kd 0.690 0.553 0.235
@@ -37,8 +37,8 @@ map_Kd texture/stampa_a.png
 newmtl liscio_fff0c8_e
 Kd 1.000 0.941 0.784
 Ke 1.000 0.941 0.784
-newmtl vetro_a9c4d6
-Kd 0.663 0.769 0.839
+newmtl vetro_26343b
+Kd 0.149 0.204 0.231
 map_Kd texture/vetro.png
 newmtl tessuto_c43b2d
 Kd 0.769 0.231 0.176

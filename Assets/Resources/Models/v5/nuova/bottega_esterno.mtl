@@ -25,8 +25,8 @@ map_Kd texture/pietra.png
 newmtl intonaco_e6dfd0
 Kd 0.902 0.875 0.816
 map_Kd texture/intonaco.png
-newmtl liscio_1e2022
-Kd 0.118 0.125 0.133
+newmtl liscio_1e1f21
+Kd 0.118 0.122 0.129
 newmtl stampa_a_efe8d0
 Kd 0.937 0.910 0.816
 map_Kd texture/stampa_a.png

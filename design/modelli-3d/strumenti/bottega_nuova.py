@@ -357,8 +357,6 @@ def bottega_esterno():
     for a, b, c, d in ((3.94, 0.84, 4.0, 2.36), (5.6, 0.84, 5.66, 2.36), (3.94, 2.3, 5.66, 2.36), (4.78, 0.9, 4.82, 2.3)):
         m.add('legno', MARRONE, *caja(a, b, ZF - 0.05, c, d, ZF + 0.01))
     m.add('pietra', '#a8a290', *caja(3.9, 0.78, ZF - 0.16, 5.7, 0.9, -0.02))
-    # vetro scuro opaco (come la porta del chiosco) appena dietro il telaio: copre le chiazze bianco-azzurre della finestra interna (texture 'vetro' di interni_v5)
-    m.add('liscio', '#1d2528', *caja(4.0, 0.9, ZF + 0.02, 5.6, 2.3, ZF + 0.04))
     for k, (x, y, w, h, t) in enumerate(((4.15, 1.5, 0.21, 0.3, 'stampa_a'), (4.45, 1.2, 0.3, 0.21, 'stampa_b'), (5.1, 1.45, 0.21, 0.3, 'stampa_a'), (5.3, 1.1, 0.18, 0.25, 'stampa_b'))):
         m.add(t, '#efe8d0' if k % 2 == 0 else '#d6c8a0', *caja(x, y, -0.045, x + w, y + h, -0.03))
     # ---- insegne

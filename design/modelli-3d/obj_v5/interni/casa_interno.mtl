@@ -46,8 +46,8 @@ map_Kd texture/legno.png
 newmtl intonaco_e6dcc2
 Kd 0.902 0.863 0.761
 map_Kd texture/intonaco.png
-newmtl vetro_a9c4d6
-Kd 0.663 0.769 0.839
+newmtl vetro_26343b
+Kd 0.149 0.204 0.231
 map_Kd texture/vetro.png
 newmtl legno_efe6d0
 Kd 0.937 0.902 0.816

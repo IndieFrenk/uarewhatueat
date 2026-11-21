@@ -86,8 +86,8 @@ def vano(m, asse, c, s, a0, a1, y0, y1, t, prof=0.2):
         m.add('intonaco', t, *q)
 
 
-def finestra_int(m, asse, c, s, a0, a1, y0, y1, telaio, tenda, cielo='#a9c4d6', tenda_h=None):
-    """Finestra a due ante con vetro opaco color cielo, cornice interna, davanzale e tende con bastone (verso l'interno = -s)."""
+def finestra_int(m, asse, c, s, a0, a1, y0, y1, telaio, tenda, cielo='#26343b', tenda_h=None):
+    """Finestra a due ante con vetro scuro riflettente (come gli altri vetri), cornice interna, davanzale e tende con bastone (verso l'interno = -s)."""
     vano(m, asse, c, s, a0, a1, y0, y1, '#d9c9a3')
     am, w, h = (a0 + a1) / 2, a1 - a0, y1 - y0
     bx(m, 'vetro', cielo, asse, c, a0, y0, s * .10, a1, y1, s * .105)
@@ -118,7 +118,7 @@ def porta_int(m, asse, c, s, a0, a1, h, t_anta, t_cornice, vetro=False, maniglia
     if vetro:
         for (b0, b1, k0, k1) in ((a0, a1, 0, .2), (a0, a0 + .1, 0, h), (a1 - .1, a1, 0, h), (a0, a1, h - .12, h), (a0, a1, .9, .96)):
             bx(m, 'legno', t_anta, asse, c, b0, k0, -s * .015, b1, k1, s * .08)
-        bx(m, 'vetro', '#bcd6d8', asse, c, a0 + .1, .2, s * .03, a1 - .1, h - .12, s * .05)
+        bx(m, 'vetro', '#2c3b43', asse, c, a0 + .1, .2, s * .03, a1 - .1, h - .12, s * .05)
     else:
         bx(m, 'legno', t_anta, asse, c, a0, 0, s * .06, a1, h, s * .1)
         for (p0, p1, k0, k1) in ((a0 + .08, am - .03, .12, 1.0), (am + .03, a1 - .08, .12, 1.0), (a0 + .08, am - .03, 1.1, h - .12), (am + .03, a1 - .08, 1.1, h - .12)):
@@ -854,8 +854,8 @@ def bar():
     B(m, 'stampa_a', '#d12e2e', pc - .28, 1.55, .0, pc + .28, 1.72, .012)
     B(m, 'liscio', '#fff0c8', pc - .24, 1.58, .012, pc + .24, 1.69, .016, e=1)
     # banco di mescita (vetrata sul piazzale, tenda rossa a meta') e piccola vetrina
-    finestra_int(m, 'z', 0, -1, fa[0], fa[1], VANO_BANCO[2], 2.2, '#3d2a1c', '#c43b2d', cielo='#a9c4d6', tenda_h=.55)
-    finestra_int(m, 'z', 0, -1, fb[0], fb[1], .9, 2.2, '#3d2a1c', '#c43b2d', cielo='#a9c4d6', tenda_h=.55)
+    finestra_int(m, 'z', 0, -1, fa[0], fa[1], VANO_BANCO[2], 2.2, '#3d2a1c', '#c43b2d', cielo='#26343b', tenda_h=.55)
+    finestra_int(m, 'z', 0, -1, fb[0], fb[1], .9, 2.2, '#3d2a1c', '#c43b2d', cielo='#26343b', tenda_h=.55)
     # lavagna del menu' e poster sul muro ovest (lato barista)
     B(m, 'legno', '#4a2f1a', .0, 1.35, 2.1, .05, 2.05, 3.4)
     B(m, 'liscio', '#26332b', .05, 1.4, 2.15, .06, 2.0, 3.35)
