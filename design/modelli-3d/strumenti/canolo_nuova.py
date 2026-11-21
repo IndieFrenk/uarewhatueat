@@ -63,7 +63,7 @@ SCHIERE_I = [4, 5, 1, 2, 3, 1, 2, 3, 4, 5]     # variante casa_schiera_<i> (F2: 
 CIVICI_OVEST = {-10.4: 30, -16.4: 32, -22.4: 34, -30.4: 36, -36.4: 38}
 # Oltre il 16 (x > 46) i civici proseguono 14, 12, 10, ma non ci sono modelli con quei numeri: prima si riusavano 22, 20, 24 (civici doppi lungo il viale). Si prova casa_schiera_<i>_<civico> (da
 # produrre) e si ripiega su casa_grigia (7 m, senza numero), quindi passo 7 m. Quando i modelli 14/12/10 esistono si puo' riportare il passo a 6 m.
-EST_OLTRE = [(53.1, 'casa_schiera_4_14'), (60.1, 'casa_schiera_5_12'), (67.1, 'casa_schiera_1_10')]
+EST_OLTRE = [(52.6, 'casa_schiera_4_14'), (58.6, 'casa_schiera_5_12'), (64.6, 'casa_schiera_1_10')]
 CIVICO_MODELLO = dict(zip(('casa_schiera_%d' % i for i in range(6)), (26, 24, 22, 20, 18, 16)))   # civico stampato dalle varianti senza suffisso
 GAP_N = [(-47.5, -40.5), (-58.5, -52.5)]   # innesti a nord: Via Volta (x ~ -44) e la stradina (x ~ -55,5)
 GAP_S = [(44.0, 49.5)]                      # innesto a sud: Via Carducci (x ~ 46,5)
@@ -493,14 +493,14 @@ def main():
 
     # case: fila nord. Grigia a sinistra e ocra a destra della bottega (S2); le schiere dove OSM ha edifici sul viale (varianti di F2, ripiego i % 4)
     for nome, cx in (('casa_grigia', GRIGIA_X), ('casa_ocra', OCRA_X)):
-        metti(nome, cx, Z_FRONTE, 0, zg=Z_CN, dy=0.15, blocco=[7.0, 9.5, 8.0])
+        metti(nome, cx, Z_FRONTE, 0, zg=Z_CN, dy=0.15, blocco=[6.0, 9.5, 8.0])
     for cx, i in zip(SCHIERE_X, SCHIERE_I):
         nome = 'casa_schiera_%d' % i
         if cx in CIVICI_OVEST:                           # ovest: civico 30..38 se il modello c'e', altrimenti la variante esistente (metti('a|b') ripiega in silenzio)
             nome = 'casa_schiera_%d_%d|%s' % (i, CIVICI_OVEST[cx], nome)
         metti(nome, cx, Z_FRONTE, 0, zg=Z_CN, dy=0.15, blocco=[6.0, 9.3, 8.0])
     for cx, nome in EST_OLTRE:
-        metti(nome + '|casa_grigia', cx, Z_FRONTE, 0, zg=Z_CN, dy=0.15, blocco=[7.0, 9.5, 8.0])
+        metti(nome + '|casa_grigia', cx, Z_FRONTE, 0, zg=Z_CN, dy=0.15, blocco=[6.0, 9.5, 8.0])
     # nessun civico doppio lungo il viale (28 = bottega, 26 = casa_ocra, casa_grigia senza numero), controllato sul primo nome di ogni catena; i civici a ovest devono salire con -x
     civici = []
     for a in arredo:
