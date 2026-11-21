@@ -142,12 +142,14 @@ def _tetto_e_pluviale(m, c_com, px, ALTE, ris, z0, z1, rng, tegole=COPPI):
     m.add('metallo', '#3a2c26', *tubo((px, 0.0, 0.1), (px, 0.0, 0.5), 0.04, 0.05, 6))
 
 
-def casa_schiera(i):
+def casa_schiera(i, civico_override=None, nome_override=None):
     if i >= 4:
-        return casa_grigia(i)
-    c = CASE[i]
+        return casa_grigia(i, civico_override=civico_override, nome_override=nome_override)
+    c = CASE[i].copy()
+    if civico_override is not None:
+        c['civico'] = civico_override
     rng = random.Random(900 + i)
-    m = Mod('casa_schiera_%d' % i)
+    m = Mod(nome_override or 'casa_schiera_%d' % i)
     hw, tinta = LARG / 2, c['int']
     # volume pieno: fianchi chiusi (a filo di x = +-3), si affiancano senza vuoti
     m.add('intonaco', tinta, *caja(-hw, 0, -PROF, hw, ALT, 0))
@@ -201,12 +203,14 @@ def casa_schiera(i):
     return m
 
 
-def casa_grigia(i):
+def casa_grigia(i, civico_override=None, nome_override=None):
     """Casa a schiera grigia a 2 piani (foto 05 nuova): intonaco grigio macchiato, balcone lungo con balaustra curva, portone in ferro battuto,
     persiana di legno, avvolgibili, gronda larga, antenna. Stessa larghezza (6 m) e profondita' delle altre; fronte a z = 0."""
-    c = GRIGIE[i - 4]
+    c = GRIGIE[i - 4].copy()
+    if civico_override is not None:
+        c['civico'] = civico_override
     rng = random.Random(950 + i)
-    m = Mod('casa_schiera_%d' % i)
+    m = Mod(nome_override or 'casa_schiera_%d' % i)
     hw, tinta, lato = LARG / 2, c['int'], c['lato']
     m.add('intonaco', tinta, *caja(-hw, 0, -PROF, hw, ALT, 0))
     m.add('cemento', '#76736c', *caja(-hw, 0, 0, hw, 0.55, 0.04))                  # zoccolo
@@ -519,6 +523,11 @@ def tettoia_tegole():
 
 
 MODELLI = ([lambda i=i: casa_schiera(i) for i in range(6)]
+           + [lambda: casa_schiera(1, civico_override='34', nome_override='casa_schiera_1_34'),
+              lambda: casa_schiera(2, civico_override='36', nome_override='casa_schiera_2_36'),
+              lambda: casa_schiera(3, civico_override='38', nome_override='casa_schiera_3_38'),
+              lambda: casa_schiera(4, civico_override='30', nome_override='casa_schiera_4_30'),
+              lambda: casa_schiera(5, civico_override='32', nome_override='casa_schiera_5_32')]
            + [lampione_verde, muretto_ringhiera, cordolo_marciapiede, cordolo_marciapiede_largo, panchina, cartello_precedenza,
               lambda: cedro('cedro_0', 17, 19.0, 5.0, 6, base=4.5), lambda: cedro('cedro_1', 29, 21.0, 5.2, 7, base=4.8, pendenza=0.9),
               parco_giochi, tettoia_tegole]
