@@ -55,12 +55,16 @@ LEGGIMI_LAT0, LEGGIMI_LON0 = 38.332, 16.159556
 
 # case a schiera: (x centro, larghezza) lungo la fila nord; 0 = ocra (7 m), 1 = grigia (7 m) sono modelli a parte
 GRIGIA_X, OCRA_X = -3.9, 9.9
-SCHIERE_X = [-10.4, -16.4, -22.4, -30.4, -36.4, 16.4, 22.4, 28.4, 34.4, 40.4, 52.6, 58.6, 64.6]
-SCHIERE_I = [4, 5, 1, 2, 3, 1, 2, 3, 4, 5, 2, 3, 1]     # variante casa_schiera_<i> (F2: 0=26 ocra, 1=24, 2=22, 3=20, 4=18 grigia, 5=16 grigia; la 0 e' la casa_ocra): verso est 24,22,20,18,16
+SCHIERE_X = [-10.4, -16.4, -22.4, -30.4, -36.4, 16.4, 22.4, 28.4, 34.4, 40.4]
+SCHIERE_I = [4, 5, 1, 2, 3, 1, 2, 3, 4, 5]     # variante casa_schiera_<i> (F2: 0=26 ocra, 1=24, 2=22, 3=20, 4=18 grigia, 5=16 grigia; la 0 e' la casa_ocra): verso est 24,22,20,18,16
 # A ovest della bottega i civici SALGONO (30, 32, 34, 36, 38), ma i modelli esistenti portano solo 16..26: si prova prima casa_schiera_<i>_<civico> (modelli da produrre, vedi NOTA G1) e si ripiega
 # sulla variante esistente (nessun errore se manca). NOTA G1 (viale_europa_nuova.py): servono casa_schiera_4_30, casa_schiera_5_32, casa_schiera_1_34, casa_schiera_2_36, casa_schiera_3_38 = stesse case
 # con il civico 30..38 al posto del numero della variante; a est (16.4..40.4) i civici 24..16 sono gia' giusti.
 CIVICI_OVEST = {-10.4: 30, -16.4: 32, -22.4: 34, -30.4: 36, -36.4: 38}
+# Oltre il 16 (x > 46) i civici proseguono 14, 12, 10, ma non ci sono modelli con quei numeri: prima si riusavano 22, 20, 24 (civici doppi lungo il viale). Si prova casa_schiera_<i>_<civico> (da
+# produrre) e si ripiega su casa_grigia (7 m, senza numero), quindi passo 7 m. Quando i modelli 14/12/10 esistono si puo' riportare il passo a 6 m.
+EST_OLTRE = [(53.1, 'casa_schiera_4_14'), (60.1, 'casa_schiera_5_12'), (67.1, 'casa_schiera_1_10')]
+CIVICO_MODELLO = dict(zip(('casa_schiera_%d' % i for i in range(6)), (26, 24, 22, 20, 18, 16)))   # civico stampato dalle varianti senza suffisso
 GAP_N = [(-47.5, -40.5), (-58.5, -52.5)]   # innesti a nord: Via Volta (x ~ -44) e la stradina (x ~ -55,5)
 GAP_S = [(44.0, 49.5)]                      # innesto a sud: Via Carducci (x ~ 46,5)
 LAMPIONI_X = [-51, -26, -1, 24, 49]         # tutti sul lato case, passo 25 m (foto 01-02)
@@ -495,6 +499,17 @@ def main():
         if cx in CIVICI_OVEST:                           # ovest: civico 30..38 se il modello c'e', altrimenti la variante esistente (metti('a|b') ripiega in silenzio)
             nome = 'casa_schiera_%d_%d|%s' % (i, CIVICI_OVEST[cx], nome)
         metti(nome, cx, Z_FRONTE, 0, zg=Z_CN, dy=0.15, blocco=[6.0, 9.3, 8.0])
+    for cx, nome in EST_OLTRE:
+        metti(nome + '|casa_grigia', cx, Z_FRONTE, 0, zg=Z_CN, dy=0.15, blocco=[7.0, 9.5, 8.0])
+    # nessun civico doppio lungo il viale (28 = bottega, 26 = casa_ocra, casa_grigia senza numero), controllato sul primo nome di ogni catena; i civici a ovest devono salire con -x
+    civici = []
+    for a in arredo:
+        n0 = a['m'].split('|')[0].split('/')[-1]
+        if n0.startswith('casa_schiera_'):
+            civici.append((a['x'], int(n0.split('_')[3]) if n0.count('_') == 3 else CIVICO_MODELLO[n0]))
+    assert len(set(c for _, c in civici)) == len(civici), civici
+    ovest = [c for _, c in sorted(civici) if c >= 30]
+    assert ovest == sorted(ovest, reverse=True), civici            # da ovest a est: 38, 36, 34, 32, 30
     # lampioni verdi tutti sul lato case, ogni 25 m, sul filo del cordolo (foto 01-02): braccio verso la strada (-z)
     for lx in LAMPIONI_X:
         metti('lampione_verde', lx, Z_CN + 0.35, 0, dy=0.15, luce=1)
@@ -511,10 +526,12 @@ def main():
     metti('cartello_precedenza', gap[0] - 0.7, Z_CS - 0.8, 0, dy=0.15)
     # parco giochi APERTO (senza recinto ne' tettuccio blu, foto 01/04/05; ripiego sul vecchio parco_giochi), cedri, pini laricio sul lato ovest di Via Manzoni (dietro il muretto)
     metti('parco_giochi_aperto|parco_giochi', -10.5, -21.0, 0, blocco=[6.8, 4.5, 2.34, 0.24, -0.08], foot=(7.0, 4.7, 0.24, -0.08))   # stessa posa del vecchio parco; ingombro dell'obj aperto (6,7 x 4,4 m)
-    metti('cedro_0', -5.8, -14.2, 20, foot=(7.0, 7.0, 0, 0))
-    metti('cedro_1', -8.0, -35.0, 140, foot=(7.0, 7.0, 0, 0))
-    metti('pino_laricio_0', -9.5, -13.4, 20, scala=.95)
-    metti('pino_laricio_1', -13.6, -13.5, 140, scala=.9)
+    # i cedri hanno la chioma di ~5,5 m di raggio: tronco a >= 6 m da muretti ed edifici (controllo sotto), pino_laricio_0 a >= 7 m dal cedro_0
+    CEDRI = {'cedro_0': (-8.1, -17.1), 'cedro_1': (-8.8, -35.0)}
+    metti('cedro_0', *CEDRI['cedro_0'], 20, foot=(7.0, 7.0, 0, 0))
+    metti('cedro_1', *CEDRI['cedro_1'], 140, foot=(7.0, 7.0, 0, 0))
+    metti('pino_laricio_0', -14.6, -13.4, 20, scala=.95)
+    metti('pino_laricio_1', -19.2, -13.4, 140, scala=.9)
     metti('pino_laricio_2', -3.8, -20.6, 260, scala=1.0)
     metti('panchina', -2.9, Z_CS - 0.6, 180, dy=0.15)
     metti('panchina', 20.0, Z_CS - 0.9, 180)
@@ -575,17 +592,32 @@ def main():
             d = min(d, dist_seg(p, rotloc(x_, z_, yw_, -1.3, 0), rotloc(x_, z_, yw_, 1.3, 0)))
         return d
 
+    # distanze minime dei cedri: muretti (moduli di 2 m, yaw 0 lungo x, 90 lungo z) ed edifici >= 6 m, pino_laricio_0 >= 7 m dal cedro_0
+    mur = [(rotloc(a['x'], a['z'], a['yaw'], -1.0, 0), rotloc(a['x'], a['z'], a['yaw'], 1.0, 0)) for a in arredo if a['m'].endswith('muretto_ringhiera') and a['x'] < 0 and a['z'] < 0]
+    for nome_c, pc in CEDRI.items():
+        dm, de = min(dist_seg(pc, *m_) for m_ in mur), dist_edifici(pc, 99.0)
+        assert dm >= 6.0 and de >= 6.0, (nome_c, dm, de)
+    p0 = next(a for a in arredo if a['m'].endswith('pino_laricio_0'))
+    assert math.hypot(p0['x'] - CEDRI['cedro_0'][0], p0['z'] - CEDRI['cedro_0'][1]) >= 7.0
+
     rng = random.Random(1990)
     alberi = []
 
-    def riempi(rect, passo, densita=1.0, filtro=None, da_edifici=0.0):
-        """Pini sulla griglia del rettangolo. filtro(p) = False scarta il punto; da_edifici = distanza minima dagli edifici (cortili del paese: niente pini)."""
+    def riempi(rect, passo, densita=1.0, filtro=None, da_edifici=0.0, nord=None):
+        """Pini sulla griglia del rettangolo. filtro(p) = False scarta il punto; da_edifici = distanza minima dagli edifici (cortili del paese: niente pini);
+        nord = distanza della prima fila dal margine nord (z max): la griglia parte da li' invece che dal margine sud (R1 N9: la prima fila dietro gli steccati sta a ~1,5-2 m, senza fascia vuota)."""
         gx = rect[0] + 1.2
         while gx < rect[2] - 0.8:
             gz = rect[1] + 1.2
+            if nord is not None:
+                gz = rect[3] - nord - passo * int((rect[3] - nord - gz) / passo)
             while gz < rect[3] - 0.8:
                 p = (gx + rng.uniform(-.9, .9), gz + rng.uniform(-.9, .9))
                 gz += passo
+                for _ in range(4):                          # un pino finito a meno di 1,5 m dallo steccato si sposta indietro (-z) invece di lasciare un buco nella fila
+                    if dist_steccati(p) >= 1.5:
+                        break
+                    p = (p[0], p[1] - 0.4)
                 v, s_, yw = rng.randrange(3), rng.uniform(.9, 1.05), rng.randrange(360)
                 if rng.random() > densita:
                     continue
@@ -598,13 +630,13 @@ def main():
                     continue
                 margine = min(rect[2] - p[0], p[0] - rect[0], rect[3] - p[1], p[1] - rect[1])   # sul margine del bosco: pino di bordo
                 bordo = min(d, margine) < 6.5
-                if bordo and d < 4.5:                  # la chioma dei pini di bordo e' larga 7 m: piu' lontana da scalinata, steccati e chiosco
+                if bordo and d < 4.0:                  # la chioma dei pini di bordo e' larga 7 m (raggio 3,5): a 4 m da scalinata e chiosco non li tocca (era 4,5: lasciava ~2 m di fascia vuota dietro gli steccati)
                     continue
                 alberi.append([round(p[0], 2), round(p[1], 2), v, round(s_, 2), yw, 1 if bordo else 0])
             gx += passo
 
     for r in PINETA:
-        riempi(r, 2.9)
+        riempi(r, 2.9, nord=2.2)           # prima fila a z -23,7: 1,5 m dietro gli steccati a -22,2
     for r, passo, dens in FASCE:
         riempi(r, passo, dens)
     # bosco lontano (R2 N7): a nord della fila della bottega, oltre la Traversa (SP 85), e oltre Via Campanella; mai nei cortili del centro
