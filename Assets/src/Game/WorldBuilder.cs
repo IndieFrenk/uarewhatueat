@@ -5,7 +5,9 @@ using UnityEngine;
 
 /// <summary>
 /// Costruisce da codice negozio, casa, bar e la strada e riempie WorldAnchors. Le primitive restano come collider e punti di gioco; i modelli v4/v5 le ricoprono.
-/// Luoghi separati nello spazio: negozio vicino all'origine con Viale Europa davanti (a z negativo, la costruisce Canolo da canolo_nuova.json), interno della casa a x=100, interno del bar a x=200.
+/// Luoghi separati nello spazio: negozio vicino all'origine con Viale Europa davanti (a z negativo, la costruisce Canolo da canolo_nuova.json), interno della casa a x=3100, interno del bar a x=3200:
+/// le stanze stanno oltre il bordo del Terrain (x > 2,5 km), lontane da strade, edifici e luoghi del paese. I modelli e le primitive si costruiscono in coordinate di stanza (casa a x 100.., bar a 200..)
+/// e il gruppo viene poi spostato di RoomsDX.
 /// Le porte "Entra in casa" (casa ocra accanto alla bottega) e "Entra al bar" (chiosco di fronte alla bottega) stanno in strada, su coordinate di canolo_nuova.json.
 /// </summary>
 public static class WorldBuilder
@@ -18,6 +20,7 @@ public static class WorldBuilder
     static readonly List<(Material, Color)> emissiveMats = new List<(Material, Color)>();  // materiali ad emissione, colore originale
     static Shader lit;
     internal const float DoorX = 3.03f; // centro del varco d'ingresso del guscio v4 (x 2.5..3.57)
+    const float RoomsDX = 3000f;        // spostamento in x delle stanze di casa e bar (fuori dal Terrain di Canolo)
     static Transform root, casaExit, barExit;   // punti d'uscita in strada, davanti alla casa ocra e al chiosco
 
     public static void Build()
@@ -29,8 +32,8 @@ public static class WorldBuilder
         pt.SetParent(root);
         WorldAnchors.ShopEntrance = Pt("ShopEntrance", pt, DoorX, -1.5f, 180); // anche punto d'uscita sul marciapiede (dove compaiono i clienti)
         WorldAnchors.ShopSpawn = Pt("ShopSpawn", pt, DoorX, .8f, 0);
-        WorldAnchors.HomeSpawn = Pt("HomeSpawn", pt, 103.5f, 1.2f, 0);
-        WorldAnchors.BarSpawn = Pt("BarSpawn", pt, 205f, 1.2f, 0);
+        WorldAnchors.HomeSpawn = Pt("HomeSpawn", pt, 103.5f + RoomsDX, 1.2f, 0);
+        WorldAnchors.BarSpawn = Pt("BarSpawn", pt, 205f + RoomsDX, 1.2f, 0);
         Canolo.TryDoor("casa", out _, out _, out var ce, out var cy);   // se canolo_nuova.json manca restano questi punti sul marciapiede
         if (ce == default) { ce = new Vector3(12.2f, 0, -1.5f); cy = 180; }
         Canolo.TryDoor("bar", out _, out _, out var be, out var by);
@@ -40,6 +43,7 @@ public static class WorldBuilder
         BuildShop();
         BuildHome();
         BuildBar();
+        foreach (var room in new[] { "Casa", "Bar" }) root.Find(room).position += Vector3.right * RoomsDX;   // tutto il gruppo (primitive, modelli, luci, posti) e' figlio suo
         EnsurePlayer();
         VillageDressing.Build();
         BuildStreet();
@@ -346,6 +350,8 @@ public static class WorldBuilder
         {
             if (lit == null) lit = Shader.Find("Universal Render Pipeline/Lit");
             m = new Material(lit) { color = c };
+            m.SetFloat("_Smoothness", .08f);          // suolo, muri e primitive opachi: a luce radente non riflettono il cielo (R1 A4)
+            if (!emit) { m.SetFloat("_SpecularHighlights", 0); m.EnableKeyword("_SPECULARHIGHLIGHTS_OFF"); }
             if (emit) { m.EnableKeyword("_EMISSION"); m.SetColor("_EmissionColor", c * 2f); if (c == VillageDressing.Lit) emissiveMats.Add((m, c * 2f)); } // solo finestre: luci interne, insegne e lampioni restano accesi
             mats[(c, emit)] = m;
         }

@@ -62,7 +62,8 @@ LAMPIONI_X = [-51, -26, -1, 24, 49]         # tutti sul lato case, passo 25 m (f
 EXT = 40.0                                  # cordoli prolungati oltre la finestra giocabile (solo visivi)
 PORTA_OCRA_DX = 2.3             # la porta della casa ocra sta a x locale 2,3 (bottega_nuova.py: cx = 2.3)
 
-FASCE = [((-13.0, -98.0, -1.0, -38.0), 2.9, 1.0), ((47.0, -52.0, 60.0, -12.0), 2.9, 1.0)]   # altre fasce di pineta lungo il lato sud: (rettangolo, passo, densita')
+FASCE = [((-13.0, -98.0, -1.0, -38.0), 2.9, 1.0), ((47.0, -52.0, 60.0, -12.0), 2.9, 1.0),
+          ((-200.0, -330.0, 200.0, -170.0), 4.6, .9)]   # lontano a sud: la pineta fitta del satellite (solo pini LOD, visti da lontano come un muro scuro)   # altre fasce di pineta lungo il lato sud: (rettangolo, passo, densita')
 
 # pineta: rettangoli (xmin, zmin, xmax, zmax) in Unity. A: il blocco dietro chiosco e scalinata (fra Via Manzoni e Via Carducci, fino alla strada a sud)
 PINETA = [(12.0, -98.0, 44.0, -21.5)]
@@ -485,13 +486,13 @@ def main():
     metti('tettoia_tegole', 34.0, -13.3, 180, blocco=[7.44, 5.63, 3.7, 0, -0.195], foot=(7.5, 5.7, 0, -0.2))
     # laghetto (foto 06, da est a ovest guardando a sud): chiosco, fontana, scalinata della pineta, poi Via Manzoni e la tettoia in legno oltre la strada.
     # Chiosco di fronte alla bottega (decisione di Francesco); la scarpata (+1,2 m, Canolo.Base) comincia dietro la scalinata e dietro chiosco e fontana
-    metti('chiosco_bar', CHIOSCO_X, CHIOSCO_Z, 180, blocco=[10.5, 4.9, 3.6, -0.15, 2.45], foot=(10.6, 6.1, -0.16, 1.9))
-    metti('fontana_tettoia', CHIOSCO_X - 7.1, CHIOSCO_Z - 1.4, 180, blocco=[3.14, 2.1, 2.9, 0, 0], foot=(3.2, 2.2, 0, 0))
-    metti('scalinata_steccato', CHIOSCO_X - 11.6, CHIOSCO_Z - 1.2, 180, foot=(3.5, 4.7, 0, 1.35))
-    for xs in range(39, 47, 2):                         # steccato a croce: davanti alla pineta e sul ciglio della scarpata (foto 06)
-        metti('steccato_croce', xs, Z_PIAZZALE - 1.3, 0, t=1)
-    for xs in range(16, 44, 2):
-        metti('steccato_croce', xs + .5, -22.2, 0, t=1)
+    metti('chiosco_bar', CHIOSCO_X, CHIOSCO_Z, 180, blocco=[10.5, 6.1, 3.6, -0.16, 3.05], foot=(10.6, 8.9, -0.16, 1.7))
+    metti('fontana_tettoia', CHIOSCO_X - 7.1, CHIOSCO_Z - 1.4, 180, blocco=[2.1, 1.95, 1.9, 0, -0.4], foot=(2.2, 2.1, 0, -0.4))
+    metti('scalinata_steccato', CHIOSCO_X - 11.6, CHIOSCO_Z - 1.2, 180, foot=(3.6, 4.9, 0, 1.4))
+    for xs in (40.0, 42.5, 45.0):                       # steccato a croce (modulo 2,5 m): davanti alla pineta e sul ciglio della scarpata (foto 06)
+        metti('steccato_croce', xs, Z_PIAZZALE - 1.3, 0, foot=(2.5, 0.6, 0, 0), t=1)
+    for k in range(11):
+        metti('steccato_croce', 16.5 + 2.5 * k, -22.2, 0, foot=(2.5, 0.6, 0, 0), t=1)
 
     # ---- pineta fitta: tronchi ogni ~3 m con jitter, chiome che si toccano, niente sottobosco. Alberi [x, z, variante, scala, yaw, bordo]: bordo = a meno di 6,5 m da strade, edifici,
     # arredo o dal margine del bosco (pini di bordo con la chioma bassa e fitta, foto 06); alberi che non stanno dentro a edifici, strade o arredo (3,5 m di margine)
@@ -533,7 +534,10 @@ def main():
                 if d < 3.5:
                     continue
                 margine = min(rect[2] - p[0], p[0] - rect[0], rect[3] - p[1], p[1] - rect[1])   # sul margine del bosco: pino di bordo
-                alberi.append([round(p[0], 2), round(p[1], 2), v, round(s_, 2), yw, 1 if min(d, margine) < 6.5 else 0])
+                bordo = min(d, margine) < 6.5
+                if bordo and d < 4.5:                  # la chioma dei pini di bordo e' larga 7 m: piu' lontana da scalinata, steccati e chiosco
+                    continue
+                alberi.append([round(p[0], 2), round(p[1], 2), v, round(s_, 2), yw, 1 if bordo else 0])
             gx += passo
 
     for r in PINETA:
