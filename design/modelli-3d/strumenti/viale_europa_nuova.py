@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """v5: case a schiera e arredo urbano di Viale Europa (Canolo Nuova), un .obj per modello (piu' arredo_nuova.py: recinzione, siepe, cassonetti, auto...).
 
+Dopo la generazione: blender_rifinitura.py (pulizia, normali, controlli, copia in Assets) e blender_render.py (contact sheet); vedi i loro docstring.
 Uso: python3 viale_europa_nuova.py  ->  design/modelli-3d/obj_v5/nuova/{*.obj,*.mtl,texture/}
                                        + copia in Assets/Resources/Models/v5/nuova (senza .meta: li crea l'editor)
 Riferimenti: design/paese_canolo_nuova/paese_export (foto 01, 02, 05 di Viale Europa). Anni 90, un po' usurato.
@@ -558,7 +559,7 @@ def main():
         m = fn()
         for ext in ('.obj', '.mtl'):   # solo i miei: nella cartella ci sono anche bottega e laghetto (altri script)
             (USCITA / (m.nome + ext)).unlink(missing_ok=True)
-        c5.scrivi(m.nome, USCITA, ROT)
+        c5.scrivi(m.nome, USCITA, ROT, dec=3)
         nomi.append(m.nome)
         rapporto.append((m.nome, conta_tri(m.nome), bbox(m.nome)))
     for n in RITIRATI:

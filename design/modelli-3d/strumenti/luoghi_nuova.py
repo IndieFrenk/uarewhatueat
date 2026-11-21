@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Luoghi notevoli di Canolo Nuova fuori da bottega e bar: chiesa Madonna della Neve, panificio, fontanella, area picnic, prati, alberi.
 
+Dopo la generazione: blender_rifinitura.py (pulizia, normali, controlli, copia in Assets) e blender_render.py (contact sheet); vedi i loro docstring.
 Uso: python3 luoghi_nuova.py  ->  design/modelli-3d/obj_v5/nuova/luoghi/{*.obj,*.mtl,luoghi.json}
                                   (texture in nuova/texture/, aggiunte solo se mancano; mtl punta a ../texture/)
                                   + copia in Assets/Resources/Models/v5/nuova/luoghi (le .meta le crea l'editor)
@@ -24,7 +25,7 @@ import canolo_v5 as c5
 import edifici_v5 as e5
 from edifici_v4 import comignolo, tenda
 from edifici_v5 import finestra, scritta, insegna5, vaso
-from geo import REG, Mod, _orienta, caja, esfera, obliquo, prisma, tubo, tutte_le_parti, conta_tri
+from geo import REG, Mod, _orienta, caja, esfera, obliquo, prisma, tetto, tubo, tutte_le_parti, conta_tri
 from laghetto_nuova import asta, ciuffo, fusto
 from viale_europa_nuova import hexa, ringhiera
 
@@ -417,6 +418,8 @@ def panificio():
         m.add('crosta', '#c58a46', *esfera(X0 + 0.5 + dx, 3.7 + dy, 0.965, 0.045, 0.06, 0.02, 5, 3))
     # tetto a falde con colmo lungo x
     tt = bn.tetto_v(m, X0 - 0.3, X1 + 0.3, 0.45, -D - 0.3, HT + 0.02, HT + 2.0, '#9a4a36', '#7a3a2c', sp=0.2, fascia='#4a3a30', grondaia='#5a5a58')
+    for xa, xb in ((X0, X0 + T), (X1 - T, X1)):    # frontoni pieni sotto le falde: i muri laterali arrivavano solo a HT e il tetto restava aperto
+        m.add('intonaco', CR, *tetto(xa, -D, xb, 0, HT, HT + 1.75, 'x'))
     costole(m, '#a55a44', X0 - 0.3, X1 + 0.3, 0.45, HT + 0.02, tt, HT + 2.0)
     costole(m, '#a55a44', X0 - 0.3, X1 + 0.3, -D - 0.3, HT + 0.02, tt, HT + 2.0)
     # camino del forno a legna, alto e in mattoni
@@ -731,7 +734,7 @@ def main():
     pr, cpr = prati()
     mods = [chiesa(), panificio(), fontanella(), area_picnic(), pr, pino_giovane(), castagno(), ulivo()]
     for m in mods:
-        c5.scrivi(m.nome, USCITA, ROT)
+        c5.scrivi(m.nome, USCITA, ROT, dec=3)
     # mtl: le texture stanno in ../texture (nuova/texture)
     usate = set()
     for f in USCITA.glob('*.mtl'):
