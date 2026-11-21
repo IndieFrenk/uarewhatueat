@@ -10,8 +10,8 @@ map_Kd texture/piastrelle.png
 newmtl legno_5b3a24
 Kd 0.357 0.227 0.141
 map_Kd texture/legno.png
-newmtl intonaco_c8a76e
-Kd 0.784 0.655 0.431
+newmtl intonaco_d9d5c7
+Kd 0.851 0.835 0.780
 map_Kd texture/intonaco.png
 newmtl legno_4a2f1a
 Kd 0.290 0.184 0.102

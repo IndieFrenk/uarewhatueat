@@ -21,6 +21,7 @@ public static class WorldBuilder
     static Shader lit;
     internal const float DoorX = 3.03f; // centro del varco d'ingresso del guscio v4 (x 2.5..3.57)
     const float RoomsDX = 3000f;        // spostamento in x delle stanze di casa e bar (fuori dal Terrain di Canolo)
+    const float BarDoorX = 204.6f;      // porta del bar a 4,6 m dal muro ovest (7,6 x 4,2 m, come il chiosco da fuori)
     static Transform root, casaExit, barExit;   // punti d'uscita in strada, davanti alla casa ocra e al chiosco
 
     public static void Build()
@@ -33,7 +34,7 @@ public static class WorldBuilder
         WorldAnchors.ShopEntrance = Pt("ShopEntrance", pt, DoorX, -1.5f, 180); // anche punto d'uscita sul marciapiede (dove compaiono i clienti)
         WorldAnchors.ShopSpawn = Pt("ShopSpawn", pt, DoorX, .8f, 0);
         WorldAnchors.HomeSpawn = Pt("HomeSpawn", pt, 103.5f + RoomsDX, 1.2f, 0);
-        WorldAnchors.BarSpawn = Pt("BarSpawn", pt, 205f + RoomsDX, 1.2f, 0);
+        WorldAnchors.BarSpawn = Pt("BarSpawn", pt, BarDoorX + RoomsDX, 1.2f, 0);
         Canolo.TryDoor("casa", out _, out _, out var ce, out var cy);   // se canolo_nuova.json manca restano questi punti sul marciapiede
         if (ce == default) { ce = new Vector3(12.2f, 0, -1.5f); cy = 180; }
         Canolo.TryDoor("bar", out _, out _, out var be, out var by);
@@ -243,28 +244,33 @@ public static class WorldBuilder
 
     static void BuildBar()
     {
+        // Il bar e' l'interno del chiosco di fronte alla bottega: 7,6 x 4,2 m come fuori (R1 N5). Il banco di mescita e' il vano nel muro sud (x 0,6..3,7), il bancone gli sta dietro;
+        // la porta e' a 4,6 m dal muro ovest. Il muro e' chiuso dal collider: il vano e' una vetrata sul piazzale. Stesse misure in interni_v5.py (BW, BD, BAN_X, PORTA_X...).
         var p = Group("Bar");
-        Room(p, 200, 0, 210, 7, 3f, 205f, new Color(.35f, .22f, .18f), new Color(.3f, .25f, .2f));
-        MakeDoor(new Vector3(205, 1.1f, -.05f), new Vector3(1, 2.2f, .1f), "Esci dal bar", barExit, Wood, p);
-        Box("Bancone", p, new Vector3(205, .55f, 5.6f), new Vector3(6, 1.1f, .8f), Wood);
-        Box("Mensola", p, new Vector3(205, 1f, 6.85f), new Vector3(6, 2f, .3f), new Color(.25f, .18f, .12f));
-        Box("StriscaLuce", p, new Vector3(205, 1.9f, 6.68f), new Vector3(5.5f, .05f, .05f), new Color(1f, .7f, .3f), true);
+        Room(p, 200, 0, 207.6f, 4.2f, 2.9f, BarDoorX, new Color(.35f, .22f, .18f), new Color(.3f, .25f, .2f));
+        MakeDoor(new Vector3(BarDoorX, 1.1f, -.05f), new Vector3(1, 2.2f, .1f), "Esci dal bar", barExit, Wood, p);
+        Box("Bancone", p, new Vector3(202.15f, .55f, .7f), new Vector3(3.4f, 1.1f, .8f), Wood);
+        Box("Mensola", p, new Vector3(202.15f, 1f, 4.05f), new Vector3(3.4f, 2f, .3f), new Color(.25f, .18f, .12f));
+        Box("StriscaLuce", p, new Vector3(202.15f, 1.9f, 3.88f), new Vector3(3.2f, .05f, .05f), new Color(1f, .7f, .3f), true);
         var seats = new List<Transform>();
-        foreach (float x in new[] { 203f, 204.3f, 205.7f, 207f }) Stool(p, seats, x, 4.7f, 0);          // al bancone
-        foreach (float x in new[] { 202f, 208f })
+        // 2 tavolini con 2 sedie a destra della porta, poi i 2 sgabelli del banchetto a muro (nord); l'ultimo posto e' l'ovest: Vittorio sta oltre, nello spazio libero del retro-banco (BarScene)
+        foreach (float z in new[] { 1.5f, 2.6f })
         {
-            Box("Tavolino", p, new Vector3(x, .4f, 2.2f), new Vector3(.9f, .4f, .9f), Wood, false, PrimitiveType.Cylinder);
-            Stool(p, seats, x - .8f, 2.2f, 90);
-            Stool(p, seats, x + .8f, 2.2f, 270);
+            Box("Tavolino", p, new Vector3(206.1f, .4f, z), new Vector3(.9f, .4f, .9f), Wood, false, PrimitiveType.Cylinder);
+            Stool(p, seats, 205.3f, z, 90);
+            Stool(p, seats, 206.9f, z, 270);
         }
+        Stool(p, seats, 205.9f, 3.35f, 180);
+        Stool(p, seats, 204.9f, 3.35f, 180);
         WorldAnchors.BarSeats = seats.ToArray();
-        Lamp(p, new Vector3(205, 2.5f, 2.5f), new Color(1f, .75f, .45f)); // sotto le campane del modello (bordo a 2,56)
-        Lamp(p, new Vector3(205, 2.5f, 5f), new Color(1f, .75f, .45f));
+        Lamp(p, new Vector3(202.15f, 2.5f, 1.9f), new Color(1f, .75f, .45f)); // sotto le campane del modello (bordo a 2,56)
+        Lamp(p, new Vector3(206.1f, 2.5f, 2.05f), new Color(1f, .75f, .45f));
         // modello v5 del bar (guscio, bancone, retro-banco con bottiglie, tavolini, flipper, gelati, TV, insegna al neon): coordinate della stanza, posato a (200, 0, 0).
         var model = Model("bar_interno", p, new Vector3(200, 0, 0));
         if (model == null) return;
-        Block("Flipper", p, new Vector3(200.62f, .45f, 3.7f), new Vector3(1.2f, .9f, .6f));
-        Block("FrigoGelati", p, new Vector3(209.65f, .9f, 3.75f), new Vector3(.7f, 1.8f, .7f));
+        Block("Banchetto", p, new Vector3(205.4f, .45f, 4f), new Vector3(2.2f, .9f, .4f));
+        Block("Flipper", p, new Vector3(207.1f, .45f, 3.58f), new Vector3(.6f, .9f, 1.2f));
+        Block("FrigoGelati", p, new Vector3(207.2f, .9f, .5f), new Vector3(.7f, 1.8f, .7f));
         HideBut(p, model.transform);
     }
 

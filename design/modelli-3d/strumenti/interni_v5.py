@@ -9,7 +9,7 @@ Convenzioni (importatore OBJ di Unity: x_unity = -x_obj, e rovescia il verso dei
   per compensare l'importatore, scrivi() mette x_obj = -lx e inverte i triangoli. Quindi in Unity basta posare il modello a (x0, 0, z0)
   senza rotazione ne' specchio (diverso dai v4 del negozio, che sono scritti in coordinate Python e stanno a ShopW - x).
   I pezzi (sedie, letto...) hanno il fronte verso +z e il piede a y=0; Mod.ins(rot) ruota come Quaternion.Euler(0, rot, 0) di Unity.
-Misure e posizioni: quelle di WorldBuilder.BuildHome / BuildBar (collider e WorldAnchors restano validi).
+Misure e posizioni: quelle di WorldBuilder.BuildHome / BuildBar (collider e WorldAnchors restano validi). Il bar e' l'interno del chiosco, 7,6 x 4,2 m.
 """
 import math
 import random
@@ -610,24 +610,31 @@ def casa():
 
 
 # ================================================================= BAR
-BW, BD, BH = 10.0, 7.0, 3.0
+BW, BD, BH = 7.6, 4.2, 2.9      # come il chiosco visto da fuori (laghetto_nuova.py: 7,6 x 4,2 m, senza magazzino); il banco di mescita e' il vano nel muro sud, a sinistra della porta
+BAN_H = 1.7                     # semilunghezza di bancone e retro-banco (3,4 m: il vano nel muro e' 3,1 m, x 0,6..3,7)
+BAN_X = 2.15                    # centro di bancone e retro-banco lungo x
+VANO_BANCO = (.6, 3.7, 1.05)    # vano del banco nel muro sud (a0, a1, davanzale): si apre sul piazzale
+PORTA_X = (4.1, 5.1)            # varco della porta nel muro sud (centro 4,6 m dal muro ovest, come fuori)
 
 
-def bancone():
-    """Bancone 6 x 0,8 x 1,1 m con macchina del caffe', macinino, cassa e alzata di cornetti. Fronte +z = lato clienti (retro a z=-0.4)."""
+def bancone(h=BAN_H):
+    """Bancone lungo 2h x 0,8 x 1,1 m con macchina del caffe', macinino, cassa e alzata di cornetti. Fronte +z = lato clienti (retro a z=-0.4)."""
     m = Mod('bar_bancone')
     leg, ton = '#5a3a22', '#7a5230'
-    B(m, 'legno', leg, -3, .1, -.4, 3, 1.04, .4)
-    B(m, 'gomma', '#1b1b1d', -3, 0, -.38, 3, .1, .36)
-    for i in range(12):
-        u0 = -3 + i * .5
-        B(m, 'legno', ton, u0 + .03, .16, .4, u0 + .47, .96, .415)
-        B(m, 'legno', leg, u0 + .09, .24, .415, u0 + .41, .88, .422)
-    B(m, 'pietra', '#c9c4b4', -3.02, 1.04, -.42, 3.02, 1.1, .5)                              # piano di marmo, sporge dal lato clienti
-    B(m, 'metallo', '#b08d3c', -3.02, 1.1, .5, 3.02, 1.115, .51)
-    for i in range(7):                                                                         # poggiapiedi in ottone
-        Tu(m, 'metallo', '#b08d3c', (-3 + i, .12, .4), (-3 + i, .18, .62), .012, 5)
-    Tu(m, 'metallo', '#b08d3c', (-3, .18, .62), (3, .18, .62), .028, 8)
+    B(m, 'legno', leg, -h, .1, -.4, h, 1.04, .4)
+    B(m, 'gomma', '#1b1b1d', -h, 0, -.38, h, .1, .36)
+    n = round(2 * h / .5)
+    w = 2 * h / n
+    for i in range(n):
+        u0 = -h + i * w
+        B(m, 'legno', ton, u0 + .03, .16, .4, u0 + w - .03, .96, .415)
+        B(m, 'legno', leg, u0 + .09, .24, .415, u0 + w - .09, .88, .422)
+    B(m, 'pietra', '#c9c4b4', -h - .02, 1.04, -.42, h + .02, 1.1, .5)                        # piano di marmo, sporge dal lato clienti
+    B(m, 'metallo', '#b08d3c', -h - .02, 1.1, .5, h + .02, 1.115, .51)
+    for k in range(4):                                                                         # poggiapiedi in ottone
+        x = -h + .25 + k * (2 * h - .5) / 3
+        Tu(m, 'metallo', '#b08d3c', (x, .12, .4), (x, .18, .62), .012, 5)
+    Tu(m, 'metallo', '#b08d3c', (-h, .18, .62), (h, .18, .62), .028, 8)
     # macchina del caffe' a due gruppi (lato barista = -z)
     x0 = 1.2
     B(m, 'metallo', '#b9bec2', x0 - .34, 1.1, -.25, x0 + .34, 1.42, .2)
@@ -646,58 +653,61 @@ def bancone():
     B(m, 'gomma', '#2a2a2d', gx - .1, 1.1, -.2, gx + .1, 1.4, .0)
     Cil(m, 'vetro', '#5a3a22', gx, -.1, 1.4, 1.62, .1, 10, r1=.06)
     Cil(m, 'metallo', '#b9bec2', gx, -.1, 1.62, 1.64, .062, 10)
-    # cassa
-    B(m, 'liscio', '#cfc6a8', -2.5, 1.1, -.2, -2.0, 1.2, .2)
-    B(m, 'liscio', '#cfc6a8', -2.5, 1.2, -.2, -2.0, 1.34, -.0)
-    B(m, 'vetro', '#1b3a2a', -2.45, 1.24, .0, -2.05, 1.32, .004, e=1)
+    # cassa (a sinistra: x0 = -h + .1)
+    cx = -h + .1
+    B(m, 'liscio', '#cfc6a8', cx, 1.1, -.2, cx + .5, 1.2, .2)
+    B(m, 'liscio', '#cfc6a8', cx, 1.2, -.2, cx + .5, 1.34, -.0)
+    B(m, 'vetro', '#1b3a2a', cx + .05, 1.24, .0, cx + .45, 1.32, .004, e=1)
     for i in range(4):
         for j in range(3):
-            B(m, 'liscio', '#6a6a60' if j else '#e8e4d4', -2.46 + j * .06, 1.2, .02 + i * .045, -2.42 + j * .06, 1.215, .05 + i * .045)
-    B(m, 'cartone', '#d8c9a0', -2.0 + .0, 1.1, -.2, -1.65, 1.13, .2)
+            B(m, 'liscio', '#6a6a60' if j else '#e8e4d4', cx + .04 + j * .06, 1.2, .02 + i * .045, cx + .08 + j * .06, 1.215, .05 + i * .045)
+    B(m, 'cartone', '#d8c9a0', cx + .5, 1.1, -.2, cx + .85, 1.13, .2)
     # alzata con cornetti e vassoio di zollette
-    Cil(m, 'metallo', '#c8cdd0', -.6, .2, 1.115, 1.16, .02, 8)
-    Cil(m, 'metallo', '#c8cdd0', -.6, .2, 1.16, 1.19, .24, 14)
+    ax = -.35
+    Cil(m, 'metallo', '#c8cdd0', ax, .2, 1.115, 1.16, .02, 8)
+    Cil(m, 'metallo', '#c8cdd0', ax, .2, 1.16, 1.19, .24, 14)
     for i in range(5):
         a = i * 1.25
-        Sf(m, 'crosta', '#c98a45', -.6 + .13 * math.cos(a), 1.23, .2 + .13 * math.sin(a), .07, .035, .04, 8, 4)
-    Sf(m, 'crosta', '#c98a45', -.6, 1.25, .2, .06, .03, .04, 8, 4)
-    Cil(m, 'cartone', '#d8c9a0', .0, .2, 1.115, 1.15, .1, 10)
+        Sf(m, 'crosta', '#c98a45', ax + .13 * math.cos(a), 1.23, .2 + .13 * math.sin(a), .07, .035, .04, 8, 4)
+    Sf(m, 'crosta', '#c98a45', ax, 1.25, .2, .06, .03, .04, 8, 4)
+    Cil(m, 'cartone', '#d8c9a0', .1, .2, 1.115, 1.15, .1, 10)
     for i in range(8):
-        B(m, 'liscio', '#f4f1e6', -.06 + (i % 4) * .035, 1.15, .14 + (i // 4) * .04, -.03 + (i % 4) * .035, 1.17, .17 + (i // 4) * .04)
-    for k, x in enumerate((-1.6, -1.45, -1.3)):                                              # pile di tazzine e bicchieri
+        B(m, 'liscio', '#f4f1e6', .04 + (i % 4) * .035, 1.15, .14 + (i // 4) * .04, .07 + (i % 4) * .035, 1.17, .17 + (i // 4) * .04)
+    for k, x in enumerate((cx + 1.0, cx + 1.14, cx + 1.28)):                                  # pile di tazzine e bicchieri
         Cil(m, 'liscio', '#f1ecde', x, -.1, 1.1, 1.1 + .02 + .05 * (k + 1), .04, 8)
     return m
 
 
-def mensole():
+def mensole(h=BAN_H):
     """Alzata del retro-banco: armadietti con sportelli, specchio, tre ripiani di bottiglie con luce a LED. Fronte +z, retro a z=-0.15."""
     m = Mod('bar_mensole')
     leg, ton = '#3b2a1c', '#4a3322'
-    B(m, 'legno', leg, -3, 0, -.15, 3, 1.0, .15)
-    for i in range(6):
-        u0 = -3 + i
-        B(m, 'legno', ton, u0 + .03, .08, .15, u0 + .97, .94, .165)
-        B(m, 'legno', leg, u0 + .12, .16, .165, u0 + .88, .86, .172)
-        Sf(m, 'metallo', '#b08d3c', u0 + (.18 if i % 2 == 0 else .82), .5, .18, .016, .016, .012, 6, 3)
-    B(m, 'pietra', '#7a766a', -3, 1.0, -.15, 3, 1.04, .17)
-    B(m, 'vetro', '#aebcc2', -3, 1.04, -.15, 3, 2.0, -.14)
-    B(m, 'legno', leg, -3.0, 1.04, -.15, -2.97, 2.0, .15)
-    B(m, 'legno', leg, 2.97, 1.04, -.15, 3.0, 2.0, .15)
+    B(m, 'legno', leg, -h, 0, -.15, h, 1.0, .15)
+    n = round(2 * h)
+    w = 2 * h / n
+    for i in range(n):
+        u0 = -h + i * w
+        B(m, 'legno', ton, u0 + .03, .08, .15, u0 + w - .03, .94, .165)
+        B(m, 'legno', leg, u0 + .12, .16, .165, u0 + w - .12, .86, .172)
+        Sf(m, 'metallo', '#b08d3c', u0 + (.18 if i % 2 == 0 else w - .18), .5, .18, .016, .016, .012, 6, 3)
+    B(m, 'pietra', '#7a766a', -h, 1.0, -.15, h, 1.04, .17)
+    B(m, 'vetro', '#aebcc2', -h, 1.04, -.15, h, 2.0, -.14)
+    B(m, 'legno', leg, -h, 1.04, -.15, -h + .03, 2.0, .15)
+    B(m, 'legno', leg, h - .03, 1.04, -.15, h, 2.0, .15)
     rng = random.Random(5)
     kinds = ['vino', 'amaro', 'liquore', 'vermut', 'grappa']
     for y in (1.22, 1.55, 1.88):
-        B(m, 'legno', '#9a7448', -3, y - .025, -.14, 3, y, .14)
-        B(m, 'liscio', '#ffb64d', -3, y - .045, .115, 3, y - .025, .14, e=3)
+        B(m, 'legno', '#9a7448', -h, y - .025, -.14, h, y, .14)
+        B(m, 'liscio', '#ffb64d', -h, y - .045, .115, h, y - .025, .14, e=3)
         if y == 1.88:
-            B(m, 'legno', leg, -3.03, 2.0, -.15, 3.03, 2.06, .18)
+            B(m, 'legno', leg, -h - .03, 2.0, -.15, h + .03, 2.06, .18)
             continue
-        x = -2.85
-        while x < 2.85:
+        x = -h + .15
+        while x < h - .15:
             bottiglia(m, x, y, .02, rng.choice(kinds))
             x += .17 + rng.random() * .05
-    x = -2.7
-    for i in range(14):                                                                         # bicchieri sul ripiano alto
-        Cil(m, 'vetro', '#dce8ec', -2.7 + i * .38, .02, 1.88, 1.96, .035, 8, r1=.05)
+    for i in range(int((2 * h - .6) / .38) + 1):                                               # bicchieri sul ripiano alto
+        Cil(m, 'vetro', '#dce8ec', -h + .3 + i * .38, .02, 1.88, 1.96, .035, 8, r1=.05)
     return m
 
 
@@ -798,24 +808,26 @@ def lampada_bar(nome='bar_lampada'):
 
 
 def bar():
+    """Bar = l'interno del chiosco (7,6 x 4,2 m): il banco di mescita e' il vano nel muro sud, a sinistra della porta (si apre sul piazzale), il bancone gli sta dietro;
+    a destra della porta 2 tavolini, un banchetto a muro con 2 sgabelli sul muro nord, il flipper, il frigo dei gelati e la TV."""
     m = Mod('bar_interno')
     W, D, H = BW, BD, BH
-    rng = random.Random(9)
-    ps = (4.5, 5.5)
-    fa, fb = (1.2, 3.0), (7.0, 8.8)
-    bs = {'S': [(ps[0], ps[1], 0, 2.2), (fa[0], fa[1], .9, 2.2), (fb[0], fb[1], .9, 2.2)], 'N': [], 'W': [], 'E': []}
+    ps = PORTA_X
+    fa = VANO_BANCO[:2]
+    fb = (5.7, 6.6)                                                   # piccola vetrina a destra della porta
+    bs = {'S': [(ps[0], ps[1], 0, 2.2), (fa[0], fa[1], VANO_BANCO[2], 2.2), (fb[0], fb[1], .9, 2.2)], 'N': [], 'W': [], 'E': []}
     # pavimento a scacchi
     B(m, 'legno', '#3a2a1c', 0, -.03, 0, W, -.02, D)
-    for i in range(int(W / .5)):
+    for i in range(int(W / .5) + 1):
         for j in range(int(D / .5) + 1):
-            z1 = min((j + 1) * .5, D)
-            if z1 - j * .5 < 1e-6:
+            x1, z1 = min((i + 1) * .5, W), min((j + 1) * .5, D)
+            if x1 - i * .5 < 1e-6 or z1 - j * .5 < 1e-6:
                 continue
-            m.add('piastrelle', '#d9d2bd' if (i + j) % 2 else '#5b5a52', *lastra(i * .5 + .002, 0, j * .5 + .002, (i + 1) * .5, 0, z1, (W / 2, 1, D / 2)))
-    # muri: zoccolo di legno scuro a 1,2 m, sopra intonaco giallino da fumo
+            m.add('piastrelle', '#d9d2bd' if (i + j) % 2 else '#5b5a52', *lastra(i * .5 + .002, 0, j * .5 + .002, x1, 0, z1, (W / 2, 1, D / 2)))
+    # muri: zoccolo di legno scuro a 1,2 m, sopra intonaco chiaro come fuori (#d9d5c7)
     for asse, c, a0, a1, k, ctr in (('z', 0, 0, W, 'S', (W / 2, 1, 1)), ('z', D, 0, W, 'N', (W / 2, 1, D - 1)), ('x', 0, 0, D, 'W', (1, 1, D / 2)), ('x', W, 0, D, 'E', (W - 1, 1, D / 2))):
         parete(m, 'legno', '#5b3a24', asse, c, a0, a1, 0, 1.2, bs[k], ctr)
-        parete(m, 'intonaco', '#c8a76e', asse, c, a0, a1, 1.2, H, bs[k], ctr)
+        parete(m, 'intonaco', '#d9d5c7', asse, c, a0, a1, 1.2, H, bs[k], ctr)
     for k in range(1, int(W / .25)):
         x = k * .25
         if not any(h[0] - .1 < x < h[1] + .1 for h in bs['S'] if h[2] < 1.0):
@@ -832,51 +844,57 @@ def bar():
     B(m, 'legno', '#3a2a1c', W - .04, 1.2, 0, W, 1.25, D)
     # soffitto a doghe con travi
     m.add('legno', '#6a4a2c', *lastra(0, H, 0, W, H, D, (W / 2, 1, D / 2)))
-    for z in (1.0, 3.5, 6.0):
+    for z in (.8, 2.1, 3.4):
         B(m, 'legno', '#3a2a1c', 0, H - .18, z - .09, W, H, z + .09)
     for x in (.0, W / 2 - .09, W - .18):
         B(m, 'legno', '#3a2a1c', x, H - .12, 0, x + .18, H - .0, D)
-    # porta a vetri con insegna APERTO
+    # porta a vetri con insegna APERTO (centro a 4,6 m dal muro ovest)
+    pc = (ps[0] + ps[1]) / 2
     porta_int(m, 'z', 0, -1, ps[0], ps[1], 2.2, '#3d2a1c', '#4a2f1a', vetro=True)
-    B(m, 'stampa_a', '#d12e2e', 4.72, 1.55, .0, 5.28, 1.72, .012)
-    B(m, 'liscio', '#fff0c8', 4.76, 1.58, .012, 5.24, 1.69, .016, e=1)
-    # vetrine con tendine a meta' altezza
-    for (a0, a1) in (fa, fb):
-        finestra_int(m, 'z', 0, -1, a0, a1, .9, 2.2, '#3d2a1c', '#c43b2d', cielo='#a9c4d6', tenda_h=.55)
-    # lavagna del menu' e poster
-    B(m, 'legno', '#4a2f1a', .0, 1.35, 5.25, .05, 2.05, 6.55)
-    B(m, 'liscio', '#26332b', .05, 1.4, 5.3, .06, 2.0, 6.5)
-    for k, (z0, z1, y) in enumerate(((5.4, 6.2, 1.88), (5.4, 6.0, 1.78), (5.4, 6.3, 1.68), (5.4, 5.9, 1.58), (5.4, 6.1, 1.48))):
+    B(m, 'stampa_a', '#d12e2e', pc - .28, 1.55, .0, pc + .28, 1.72, .012)
+    B(m, 'liscio', '#fff0c8', pc - .24, 1.58, .012, pc + .24, 1.69, .016, e=1)
+    # banco di mescita (vetrata sul piazzale, tenda rossa a meta') e piccola vetrina
+    finestra_int(m, 'z', 0, -1, fa[0], fa[1], VANO_BANCO[2], 2.2, '#3d2a1c', '#c43b2d', cielo='#a9c4d6', tenda_h=.55)
+    finestra_int(m, 'z', 0, -1, fb[0], fb[1], .9, 2.2, '#3d2a1c', '#c43b2d', cielo='#a9c4d6', tenda_h=.55)
+    # lavagna del menu' e poster sul muro ovest (lato barista)
+    B(m, 'legno', '#4a2f1a', .0, 1.35, 2.1, .05, 2.05, 3.4)
+    B(m, 'liscio', '#26332b', .05, 1.4, 2.15, .06, 2.0, 3.35)
+    for k, (z0, z1, y) in enumerate(((2.25, 3.05, 1.88), (2.25, 2.85, 1.78), (2.25, 3.15, 1.68), (2.25, 2.75, 1.58), (2.25, 2.95, 1.48))):
         B(m, 'liscio', '#e8e4d0', .06, y, z0, .063, y + .03, z1)
-        B(m, 'liscio', '#e8e4d0', .06, y, 6.3, .063, y + .03, 6.4)
-    for (z, y, w_, h_, t, mt) in ((1.2, 1.5, .5, .7, '#2e86de', 'stampa_b'), (2.1, 1.55, .55, .75, '#d6279a', 'stampa_a')):   # poster sul muro est
-        B(m, 'metallo', '#c8cdd0', W - .03, y - .02, z - w_ / 2 - .02, W, y + h_ + .02, z + w_ / 2 + .02)
-        B(m, mt, t, W - .035, y, z - w_ / 2, W - .03, y + h_, z + w_ / 2)
+        B(m, 'liscio', '#e8e4d0', .06, y, 3.15, .063, y + .03, 3.25)
+    for (z, y, w_, h_, t, mt) in ((1.3, 1.5, .5, .7, '#2e86de', 'stampa_b'), (3.85, 1.55, .5, .7, '#d6279a', 'stampa_a')):   # poster sul muro ovest
+        B(m, 'metallo', '#c8cdd0', 0, y - .02, z - w_ / 2 - .02, .03, y + h_ + .02, z + w_ / 2 + .02)
+        B(m, mt, t, .03, y, z - w_ / 2, .035, y + h_, z + w_ / 2)
     # orologio sopra la porta
-    B(m, 'legno', '#3a2a1c', 4.8, 2.35, .0, 5.2, 2.75, .05)
-    B(m, 'liscio', '#efe6d0', 4.82, 2.37, .05, 5.18, 2.73, .055)
-    B(m, 'metallo', '#1b1b1b', 4.99, 2.55, .055, 5.01, 2.7, .06)
-    B(m, 'metallo', '#1b1b1b', 4.99, 2.55, .055, 5.1, 2.57, .06)
+    B(m, 'legno', '#3a2a1c', pc - .2, 2.35, .0, pc + .2, 2.75, .05)
+    B(m, 'liscio', '#efe6d0', pc - .18, 2.37, .05, pc + .18, 2.73, .055)
+    B(m, 'metallo', '#1b1b1b', pc - .01, 2.55, .055, pc + .01, 2.7, .06)
+    B(m, 'metallo', '#1b1b1b', pc - .01, 2.55, .055, pc + .1, 2.57, .06)
     # arredi
     ins = lambda p, x, z, rot=0, y=0, s=1: m.ins(p, x, y, z, rot, s)
-    ins(bancone(), 5.0, 5.6, 180)
-    ins(mensole(), 5.0, 6.85, 180)
-    m.ins(insegna_bar(), 5.0, 2.5, 6.99, 0, 1)
+    ins(bancone(), BAN_X, .7, 180)                                    # dietro il vano: il lato clienti guarda il piazzale (-z)
+    ins(mensole(), BAN_X, D - .15, 180)
+    m.ins(insegna_bar(), 5.4, 2.5, D - .01, 0, 1)
+    # banchetto a muro (muro nord) con 2 sgabelli alti
+    B(m, 'legno', '#5a3a22', 4.3, .86, D - .4, 6.5, .92, D)
+    for x in (4.4, 6.4):
+        B(m, 'legno', '#3a2a1c', x - .03, 0, D - .35, x + .03, .86, D - .05)
     sg = sgabello_bar()
-    for x in (3.0, 4.3, 5.7, 7.0):
-        ins(sg, x, 4.7)
+    for x in (4.9, 5.9):
+        ins(sg, x, 3.35, 0, 0, 1.3)
     tv = tavolino_bar()
     seg = sedia('bar_sedia', '#3a2a1c', '#7a2323', h_sch=.9, lato=.4)
-    for x in (2.0, 8.0):
-        ins(tv, x, 2.2)
-        ins(seg, x - .8, 2.2, 90)
-        ins(seg, x + .8, 2.2, 270)
-    ins(flipper(), .62, 3.7, 90)
-    ins(frigo_gelati(), 9.65, 3.75, 270)
-    m.ins(tv_bar(), 9.55, 2.1, 4.9, 270, 1)
+    for z in (1.5, 2.6):
+        ins(tv, 6.1, z)
+        ins(seg, 5.3, z, 90)
+        ins(seg, 6.9, z, 270)
+    ins(flipper(), 7.1, D - .62, 180)                                 # angolo nord-est, testata contro il muro
+    ins(frigo_gelati(), 7.2, .5, 0)                                   # muro sud, a destra della vetrina
+    m.ins(tv_bar(), W - .4, 2.1, 2.05, 270, 1)
     lamp = lampada_bar()
-    ins(lamp, 5.0, 2.5)
-    ins(lamp, 5.0, 5.0)
+    ins(lamp, BAN_X, 1.9)
+    ins(lamp, 6.1, 1.5)
+    ins(lamp, 6.1, 2.6)
     return m
 
 
