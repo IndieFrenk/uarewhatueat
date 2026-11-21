@@ -49,6 +49,7 @@ VERDE = '#2f5a3e'      # persiane verdi
 FERRO = '#1c1c1e'
 COPPI = '#b4573a'
 COPPI_SC = '#8a4535'
+LEGNO_P = '#5a3a22'      # legno scuro della pensilina e delle mensole
 
 
 # ----------------------------------------------------------------------------------------------- primitive locali
@@ -200,13 +201,14 @@ def sedia(m_nome='bn_sedia'):
     for sx in (-1, 1):
         m.add('liscio', B, *caja(sx * 0.22 - 0.02, 0.5, -0.2, sx * 0.22 + 0.02, 0.68, 0.18))      # bracciolo (apoggio)
         m.add('liscio', B, *caja(sx * 0.22 - 0.02, 0.45, 0.14, sx * 0.22 + 0.02, 0.68, 0.18))     # montante anteriore
-        for dz in (-0.2, 0.18):
-            m.add('liscio', B, *tubo((sx * 0.2, 0.44, dz), (sx * 0.24, 0.0, dz + (0.03 if dz > 0 else -0.04)), 0.028, 0.02, 6))
+        for dz in (-0.2, 0.18):   # gambe piene, svasate verso terra (r 0,035 -> 0,045)
+            m.add('liscio', B, *tubo((sx * 0.2, 0.44, dz), (sx * 0.24, 0.0, dz + (0.03 if dz > 0 else -0.04)), 0.035, 0.045, 6))
     m.add('liscio', B, *caja(-0.21, 0.5, -0.24, 0.21, 0.56, -0.2))
-    for i in range(5):
-        x = -0.17 + i * 0.085
-        m.add('liscio', B, *obliquo(x - 0.025, 0.56, -0.25, x + 0.025, 0.92, -0.27, 0, -0.08))
-    m.add('liscio', B, *obliquo(-0.22, 0.9, -0.27, 0.22, 0.95, -0.2, 0, -0.1))
+    # schienale monoblocco: un solo pannello inclinato, con tre asole strette scure
+    m.add('liscio', B, *obliquo(-0.21, 0.56, -0.27, 0.21, 0.94, -0.25, 0, -0.08))
+    for x in (-0.09, 0.0, 0.09):
+        zf0 = -0.25 - 0.08 * (0.66 - 0.56) / 0.38
+        m.add('liscio', '#4a4843', *obliquo(x - 0.011, 0.66, zf0 - 0.002, x + 0.011, 0.84, zf0 + 0.003, 0, -0.08 * 0.18 / 0.38))
     return m
 
 
@@ -303,7 +305,7 @@ def bottega_esterno():
         m.add(t, '#efe8d0' if k % 2 == 0 else '#d6c8a0', *caja(x, y, -0.045, x + w, y + h, -0.03))
     # ---- insegne
     cartello(m, ['ALIMENTARI STILO TEL. 0934', 'PRODOTTI TIPICI    385912'], 4.15, 3.12, 0.13, 3.9, ZF, LEGNO_INS, INK, interlinea=1.4)
-    cartello(m, ['SALUMI', 'E', 'FORMAGGI'], 6.02, 2.3, 0.082, 0.72, ZF - 0.06, LEGNO_INS, INK, interlinea=1.55, h2=0.1)
+    cartello(m, ['SALUMI', 'E', 'FORMAGGI'], 5.88, 2.75, 0.13, 0.96, ZF - 0.06, LEGNO_INS, INK, interlinea=2.3, h2=0.14)   # ~1,0 x 1,0 m come in foto
     # targhetta del numero civico accanto alla porta laterale
     m.add('legno', '#6a3f20', *caja(1.78, 1.52, ZF - 0.05, 2.02, 1.74, ZF))
     ed5.scritta(m, '28', 1.9, 1.56, ZF - 0.062, 0.14, '#e8c070', 0, 0.012)
@@ -315,41 +317,46 @@ def bottega_esterno():
     m.add('legno', '#2f1d14', *caja(cx - 0.5, 0, ZF - 0.03, cx + 0.5, 2.2, ZF))
     for k in range(3):
         a = cx - 0.46 + k * 0.31
-        m.add('vetro', '#1d2528', *caja(a, 0.7, ZF - 0.04, a + 0.27, 2.1, ZF - 0.03))
+        m.add('liscio', '#1d2528', *caja(a, 0.7, ZF - 0.04, a + 0.27, 2.1, ZF - 0.03))
     m.add('metallo', '#c9a227', *caja(cx + 0.36, 1.0, ZF - 0.05, cx + 0.4, 1.12, ZF - 0.03))
     m.add('pietra', '#9a9484', *caja(cx - 0.65, 0, ZF - 0.45, cx + 0.65, 0.1, ZF - 0.05))
-    # pensilina: lastra di coppi inclinata (alta al muro) con fascia scura e due mensole curve
-    px0, px1 = 0.25, 2.2
+    # pensilina larga ~3,15 m (oltre lo spigolo sinistro, sopra la casa grigia): coppi, fascia sottile in legno, intradosso chiaro, due mensole curve
+    px0, px1 = -0.85, 2.3
     falda(m, 'tegole', COPPI, px0, px1, ZF, 3.1, ZF - 1.0, 2.6, 0.09)
-    m.add('legno', MARRONE, *caja(px0 - 0.03, 2.38, ZF - 1.04, px1 + 0.03, 2.66, ZF - 1.0))
+    falda(m, 'legno', '#7a5a38', px0 + 0.02, px1 - 0.02, ZF - 0.02, 3.1 - 0.09, ZF - 0.98, 2.6 - 0.09, 0.025)   # intradosso in legno chiaro (non si vede nero)
+    m.add('legno', LEGNO_P, *caja(px0 - 0.03, 2.52, ZF - 1.04, px1 + 0.03, 2.64, ZF - 1.0))                      # fascia ~12 cm
     for xx in (px0 - 0.03, px1):
-        m.add('legno', MARRONE, *caja(xx, 2.5, ZF - 1.0, xx + 0.03, 2.9, ZF - 0.03))
-    for xx in (px0 + 0.2, px1 - 0.2):
-        pts = [(xx, 1.92 + 0.5 * (1 - math.cos(a)), ZF - 0.95 * math.sin(a) - 0.02) for a in [i / 8 * math.pi / 2 for i in range(9)]]
-        catena(m, 'legno', MARRONE, pts, 0.035, 5)
+        m.add('legno', LEGNO_P, *caja(xx, 2.5, ZF - 1.0, xx + 0.03, 2.9, ZF - 0.03))
+    for xx in (px0 + 0.35, px1 - 0.45):   # mensole curve: due nastri concentrici di sezione piena (r 7 cm / 5 cm), aggancio al muro e alla fascia
+        for rr, r in ((0.0, 0.07), (0.14, 0.05)):
+            pts = [(xx, 1.92 + rr + (0.62 - rr * 0.5) * (1 - math.cos(a)), ZF - (0.97 - rr * 0.6) * math.sin(a) - 0.02) for a in [i / 8 * math.pi / 2 for i in range(9)]]
+            catena(m, 'legno', LEGNO_P, pts, r, 6)
+        m.add('legno', LEGNO_P, *caja(xx - 0.07, 2.5, ZF - 0.1, xx + 0.07, 2.62, ZF))   # ceppo di appoggio al muro
     # ---- piano di sopra: finestra con tapparella a sinistra
     tapparella(m, 1.2, 4.5, 0.95, 1.55, ZF)
-    # ---- veranda vetrata a telaio marrone sopra la porta e la vetrina
+    # ---- veranda vetrata a telaio marrone sopra la porta e la vetrina (telai 12 cm, base chiara 8 cm come il bordo bianco della foto)
     vx0, vx1, vz = 2.5, 5.95, ZF - 0.55
+    FR = 0.12
+    VETRO = '#1d2830'
     m.add('intonaco', ROSSO, *caja(vx0, 3.85, vz, vx1, 4.62, ZF))
-    m.add('metallo', '#4a4540', *caja(vx0 - 0.03, 3.8, vz - 0.03, vx1 + 0.03, 3.86, ZF))
+    m.add('intonaco', BIANCO, *caja(vx0 - 0.03, 3.78, vz - 0.03, vx1 + 0.03, 3.86, ZF))
     m.add('liscio', '#1a1210', *caja(vx0 + 0.1, 4.7, ZF - 0.03, vx1 - 0.1, 6.2, ZF))       # fondo scuro dietro i vetri
     m.ins(fin(1.2, 1.3, persiane=VERDE, luce='#1d2a26', e=0, lamelle=False), 4.2, 4.72, ZF - 0.03, rot=180)
     for (a, b, c, d) in ((vx0, 4.62, vx1, 4.74), (vx0, 6.2, vx1, 6.34)):
         m.add('legno', MARRONE, *caja(a, b, vz - 0.02, c, d, vz + 0.06))
-    for xx in (vx0, 4.25, vx1 - 0.09):
-        m.add('legno', MARRONE, *caja(xx, 4.74, vz - 0.02, xx + 0.09, 6.2, vz + 0.06))
-    m.add('vetro', '#2b3a42', *caja(vx0 + 0.09, 4.74, vz + 0.01, 4.25, 6.2, vz + 0.03))
-    m.add('vetro', '#2b3a42', *caja(4.34, 4.74, vz + 0.01, vx1 - 0.09, 6.2, vz + 0.03))
+    for xx in (vx0, 4.19, vx1 - FR):
+        m.add('legno', MARRONE, *caja(xx, 4.74, vz - 0.02, xx + FR, 6.2, vz + 0.06))
+    m.add('liscio', VETRO, *caja(vx0 + FR, 4.74, vz + 0.01, 4.19, 6.2, vz + 0.03))
+    m.add('liscio', VETRO, *caja(4.19 + FR, 4.74, vz + 0.01, vx1 - FR, 6.2, vz + 0.03))
     for xx, sg in ((vx0, 1), (vx1 - 0.06, -1)):
         m.add('legno', MARRONE, *caja(xx, 4.62, vz, xx + 0.06, 6.34, ZF))
-        m.add('vetro', '#2b3a42', *caja(xx + 0.015 if sg > 0 else xx + 0.025, 4.74, vz + 0.06, xx + 0.035 if sg > 0 else xx + 0.045, 6.2, ZF - 0.01))
+        m.add('liscio', VETRO, *caja(xx + 0.015 if sg > 0 else xx + 0.025, 4.74, vz + 0.06, xx + 0.035 if sg > 0 else xx + 0.045, 6.2, ZF - 0.01))
     m.add('legno', MARRONE, *caja(vx0 - 0.03, 6.34, vz - 0.03, vx1 + 0.03, 6.44, ZF))
-    # ---- dettagli: telecamere (tocco inquietante), pluviale, macchie di umidita'
-    for (x, y) in ((6.2, 3.0), (5.85, 6.0)):
-        m.add('liscio', '#e8e8e4', *caja(x - 0.06, y, ZF - 0.2, x + 0.06, y + 0.1, ZF))
-        m.add('liscio', '#1a1a1a', *caja(x - 0.045, y + 0.015, ZF - 0.21, x + 0.045, y + 0.085, ZF - 0.2))
-        m.add('liscio', '#c0231f', *caja(x + 0.02, y + 0.09, ZF - 0.12, x + 0.035, y + 0.1, ZF - 0.1), e=1)
+    # tendina di pizzo sul lato sinistro del varco del negozio (come in foto 03): tre pieghe sfalsate
+    for k, (xa, xb, tn) in enumerate(((2.54, 2.74, '#e9e4d6'), (2.72, 2.92, '#ddd8c8'), (2.9, 3.04, '#e9e4d6'))):
+        m.add('tessuto', tn, *caja(xa, 0.45 + 0.03 * k, -0.2 + 0.02 * k, xb, 2.25, -0.18 + 0.02 * k))
+    m.add('metallo', '#4a4540', *tubo((2.52, 2.26, -0.19), (3.06, 2.26, -0.19), 0.012, 0.012, 5))
+    # ---- dettagli: pluviale, macchie di umidita' (niente telecamere: anacronistiche per il 1990)
     pluviale(m, X0 + 0.12, ZF - 0.07, 0.2, YE - 0.4)
     rng = random.Random(28)
     for _ in range(9):
@@ -417,8 +424,13 @@ def casa_ocra():
     OC = '#d6a066'
     x0, x1 = -W / 2, W / 2
     muro_z(m, 'intonaco', OC, x0, x1, 0, H, 0, D)
-    m.add('pietra', '#c9c4b6', *caja(x0, 0, -0.03, x1, 0.95, 0))                 # rivestimento a lastre di pietra chiara
-    m.add('pietra', '#aaa492', *caja(x0, 0.95, -0.04, x1, 1.01, 0))
+    # rivestimento a lastre rettangolari di marmo/travertino chiaro (alte ~0,95 m, giunti verticali ogni 0,6 m), opache: niente pietra a opus incertum
+    nl = int(round(W / 0.6))
+    for k in range(nl):
+        m.add('liscio', ('#d8d2c2', '#d1cbbb', '#dcd7c9')[k % 3], *caja(x0 + k * W / nl, 0, -0.03, x0 + (k + 1) * W / nl, 0.95, 0))
+    for k in range(1, nl):
+        m.add('liscio', '#b8b2a0', *caja(x0 + k * W / nl - 0.005, 0, -0.035, x0 + k * W / nl + 0.005, 0.95, -0.03))
+    m.add('liscio', '#bdb7a5', *caja(x0, 0.95, -0.045, x1, 1.01, 0))
     m.add('intonaco', '#c99458', *caja(x0 - 0.02, 3.2, -0.05, x1 + 0.02, 3.34, 0))  # marcapiano
     zm = tetto_v(m, x0, x1, -0.55, D + 0.5, H + 0.02, H + 1.5, '#8c4a3b', '#6e3528', 0.18)
     for xa, xb in ((x0, x0 + 0.3), (x1 - 0.3, x1)):
