@@ -2,6 +2,7 @@
 """v5: gli edifici di Canolo Nuovo in stile v4 (crea_edificio di canolo_v4), un .obj per edificio, pronti per Unity.
 
 Uso: python3 canolo_v5.py        ->  design/modelli-3d/obj_v5/canolo/{b<id OSM>.obj,.mtl,texture/,edifici.json}
+Poi SEMPRE canolo_resto_edifici.py: rifa' con il dettaglio delle case nuove gli edifici che il gioco disegna da qui.
 
 Formato scelto: UN OBJ PER EDIFICIO (nome = id OSM) + edifici.json con la posa. Motivo: Canolo.cs posa ogni edificio sul Terrain vero
 (Ground(), diverso dalle quote Python vicino alla piazza), quindi la quota va decisa a runtime; le mesh combinate per cella non lo permetterebbero.

@@ -246,6 +246,7 @@ def genera(nome, w, d, piani, det, o):
 
 def main():
     ce.USCITA.mkdir(parents=True, exist_ok=True)
+    ce.texture_intonaco_largo()
     elenco, usate = [], set()
     for nome, w, d, piani, o in MODELLI:
         tris = []
@@ -261,6 +262,7 @@ def main():
                 p = ce.USCITA / (file + '.obj')
                 p.write_text(p.read_text().replace('mtllib ' + m.nome + '.mtl', 'mtllib ' + file + '.mtl', 1).replace('o ' + m.nome + '\n', 'o ' + file + '\n', 1))
             ce.sposta_uv(ce.USCITA / (file + '.obj'), nome)
+            ce.intonaco_largo(ce.USCITA / (file + '.obj'))   # le 'e' non stanno mai in zona centro (case_nuove.py la evita)
             if det == 0:
                 ingressi = ing
             REG.pop(m.nome, None)   # il LOD1 riusa lo stesso nome: registro pulito

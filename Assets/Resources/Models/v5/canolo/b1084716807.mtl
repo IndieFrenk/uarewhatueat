@@ -1,50 +1,29 @@
-newmtl intonaco_b8b09a
-Kd 0.722 0.690 0.604
-map_Kd texture/intonaco.png
-newmtl pietra_8d867a
-Kd 0.553 0.525 0.478
-map_Kd texture/pietra.png
-newmtl tegole_7d4a3c
-Kd 0.490 0.290 0.235
-map_Kd texture/tegole.png
-newmtl tegole_5a3a30
-Kd 0.353 0.227 0.188
-map_Kd texture/tegole.png
-newmtl metallo_6a6e72
-Kd 0.416 0.431 0.447
-map_Kd texture/metallo.png
-newmtl mattone_8a5a48
-Kd 0.541 0.353 0.282
-map_Kd texture/mattone.png
 newmtl cemento_8d8a82
 Kd 0.553 0.541 0.510
 map_Kd texture/cemento.png
-newmtl metallo_3a3d40
-Kd 0.227 0.239 0.251
+newmtl pietra_85807a
+Kd 0.522 0.502 0.478
+map_Kd texture/pietra.png
+newmtl metallo_8a2a24
+Kd 0.541 0.165 0.141
 map_Kd texture/metallo.png
-newmtl legno_5b4030
-Kd 0.357 0.251 0.188
-map_Kd texture/legno.png
-newmtl pietra_a8a290
-Kd 0.659 0.635 0.565
-map_Kd texture/pietra.png
-newmtl legno_3b2a20
-Kd 0.231 0.165 0.125
-map_Kd texture/legno.png
-newmtl metallo_c9a227
-Kd 0.788 0.635 0.153
+newmtl metallo_3a2c26
+Kd 0.227 0.173 0.149
 map_Kd texture/metallo.png
-newmtl pietra_9a9484
-Kd 0.604 0.580 0.518
-map_Kd texture/pietra.png
-newmtl pietra_aaa492
-Kd 0.667 0.643 0.573
-map_Kd texture/pietra.png
-newmtl vetro_2a3238
-Kd 0.165 0.196 0.220
+newmtl metallo_1c1c1e
+Kd 0.110 0.110 0.118
+map_Kd texture/metallo.png
+newmtl intonaco_largo_76746c
+Kd 0.463 0.455 0.424
+map_Kd texture/intonaco_largo.png
+newmtl muffa_a09e92
+Kd 0.627 0.620 0.573
+map_Kd texture/muffa.png
+newmtl vetro_14181b
+Kd 0.078 0.094 0.106
 map_Kd texture/vetro.png
-newmtl legno_e8e2d0
-Kd 0.910 0.886 0.816
+newmtl legno_704c35
+Kd 0.439 0.298 0.208
 map_Kd texture/legno.png
 newmtl pietra_b8b2a0
 Kd 0.722 0.698 0.627
