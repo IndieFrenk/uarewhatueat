@@ -20,11 +20,11 @@ static class GiornataTests
         Check(Giornata.OraDellaFrase(0, true) && Giornata.OraDellaFrase(.5f, false) && !Giornata.OraDellaFrase(.49f, false), "la frase arriva da seduti o a metà");
         Check(Giornata.DurataMessa(20, false) == 1 && Giornata.DurataMessa(20, true) > 1, "durata della messa");
         Check(Giornata.DurataMessa(23.5f, true) + 23.5f < Giornata.FineOrologio && Giornata.DurataMessa(23.9f, false) > 0, "la messa finisce prima dell'orologio");
-        var s = new GameState(7, 500000);
+        var s = Nuova();
         var quattro = s.Villagers.Take(4).ToList();
         foreach (var v in quattro) v.Fiducia = .5f;
         foreach (var v in quattro) Check(Natale.Pace(s, v.Id) && !Natale.Pace(s, v.Id), "la pace si dà una volta");
-        Check(quattro.Count(v => v.Fiducia > .5f) == 3, "la pace conta per tre");
+        Check(quattro.Count(v => v.Fiducia > .5f) == 3, "la pace conta per tre: " + string.Join(" ", quattro.Select(v => v.Id + "=" + v.Fiducia)));
     }
 
     public static void Run()
