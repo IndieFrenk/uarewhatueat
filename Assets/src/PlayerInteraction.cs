@@ -75,7 +75,8 @@ public class PlayerInteraction : MonoBehaviour
     void Update()
     {
         if (FPSController.InputBlocked) return;
-        Looking = heldItem == null ? FindInteractable() : null;
+        Looking = FindInteractable();
+        if (heldItem != null && Looking != null && !Looking.UsabileConOggetto) Looking = null;
 
         // Handle input first
         HandleInput();
@@ -170,7 +171,7 @@ public class PlayerInteraction : MonoBehaviour
         // Grab
         if (Input.GetKeyDown(grabKey))
         {
-            if (heldItem == null && !TryGrabItem() && Looking != null && Looking.CanInteract)
+            if ((heldItem != null || !TryGrabItem()) && Looking != null && Looking.CanInteract)
                 Looking.Interact();
         }
 
@@ -469,6 +470,15 @@ public class PlayerInteraction : MonoBehaviour
             Destroy(previewObject);
             previewObject = null;
         }
+    }
+
+    /// <summary>Toglie di mano il prodotto e lo fa sparire (mangiato, regalato).</summary>
+    internal void Consuma()
+    {
+        if (heldItem == null) return;
+        heldItem.gameObject.SetActive(false);
+        Destroy(heldItem.gameObject);
+        CleanupAfterRelease();
     }
 
     /// <summary>

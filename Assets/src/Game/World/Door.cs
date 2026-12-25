@@ -11,6 +11,7 @@ public class Door : Interactable
     static bool busy;
 
     public override string Prompt => label;
+    public override bool UsabileConOggetto => true;
     public override bool CanInteract => !busy && target != null;
     public override void Interact() => TeleportPlayer(target);
 

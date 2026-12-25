@@ -377,4 +377,15 @@ public class GlobalConfig : MonoBehaviour
     [Tooltip("Oltre questa distanza (o meno, se la nebbia e' fitta) non si disegna nulla")]
     public float boscoVistaMax = 300f;
     [Range(0f, 3f)] public float boscoVento = 1f;
+
+    [Header("=== BOTTEGHE E CHIESA ===")]
+    [Tooltip("Prezzo al banco delle botteghe: listino x ricarico, mai meno di listino + sovrapprezzo (così rivendere non rende)")]
+    public float botteghePrezzoRicarico = 1.15f;
+    public int botteghePrezzoMinimo = 300;
+    [Tooltip("Pezzi per volta che macellaio e fioraia mandano in magazzino")]
+    public int botteghePezziFornitura = 3;
+    public int candelaPrezzo = 500;
+    public int caffePrezzo = 1000;
+    public int bibitaPrezzo = 1500;
+    public int piattoPrezzo = 6000;
 }

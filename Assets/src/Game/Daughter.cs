@@ -42,8 +42,12 @@ public class Daughter : Interactable
     public override string Prompt => "Parla con Giulia";
     public override bool CanInteract => Data != null && !Data.Taken && s.Phase != GamePhase.Night;
 
+    public override bool UsabileConOggetto => true;
+
     public override void Interact()
     {
+        var mani = WorldAnchors.Player.GetComponent<PlayerInteraction>();
+        if (mani.IsHoldingItem()) { Regala(mani); return; }
         UIKit.Choices("Giulia", Mood(), new[] { "Guardale la fronte", "Chiedile cosa ha mangiato", "Dalle un frutto", "Chiudi" }, i =>
         {
             if (i == 0) UIKit.Toast(Forehead(Data.Mark), 5f);
@@ -73,6 +77,18 @@ public class Daughter : Interactable
         return sincere
             ? "Abbassa gli occhi. «Le merendine dello scaffale in fondo. A volte ne prendo una di nascosto.»"
             : "«Niente.» Si pulisce le dita sulla gonna, in fretta.";
+    }
+
+    // Il cibo portato a casa: uno al giorno, oltre alla cena.
+    void Regala(PlayerInteraction mani)
+    {
+        var p = mani.GetHeldItem().Product;
+        if (p == null || p.Kind == FoodKind.Alcohol || p.Kind == FoodKind.Tobacco) { UIKit.Toast("Non è roba per lei."); return; }
+        if (mani.GetHeldItem().Freschezza == Freschezza.Scaduto) { UIKit.Toast("È andato a male."); return; }
+        if (!s.Botteghe.Segna(s.Day, "regalo")) { UIKit.Toast("Ha già mangiato quello che le hai portato oggi."); return; }
+        mani.Consuma();
+        Data.EatenToday.Add(p.Kind);
+        UIKit.Toast($"Le dai da mangiare: {p.Name}.");
     }
 
     void GiveFruit()

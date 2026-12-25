@@ -31,6 +31,7 @@ public class GameState
     /// <summary>Listino della bottega, deciso con la prezzatrice (id → lire).</summary>
     public Dictionary<string, int> Prices = new Dictionary<string, int>();
     public Cassa Cassa = new Cassa();
+    public Botteghe Botteghe = new Botteghe();
     public int PriceFor(Product p) => Prices.TryGetValue(p.Id, out int lire) ? lire : p.BasePrice;
 
     public HashSet<string> Clues = new HashSet<string>();   // indizi raccolti ("tv_day2", "consp_truck", ...)

@@ -282,10 +282,10 @@ public static class WorldBuilder
     }
 
     // Collider invisibile (primitiva senza renderer) per un arredo che nel modello non aveva una primitiva.
-    static void Block(string name, Transform p, Vector3 center, Vector3 size) => Box(name, p, center, size, Grey).GetComponent<Renderer>().enabled = false;
+    internal static void Block(string name, Transform p, Vector3 center, Vector3 size) => Box(name, p, center, size, Grey).GetComponent<Renderer>().enabled = false;
 
     // Spegne i renderer delle primitive di un luogo, tranne quelli del modello 'model' e gli oggetti con i nomi in 'keep'; i collider restano.
-    static void HideBut(Transform p, Transform model, params string[] keep)
+    internal static void HideBut(Transform p, Transform model, params string[] keep)
     {
         foreach (var r in p.GetComponentsInChildren<Renderer>())
             if (r.transform != model && !r.transform.IsChildOf(model) && System.Array.IndexOf(keep, r.name) < 0) r.enabled = false;
@@ -431,7 +431,7 @@ public static class WorldBuilder
 
     // Stanza rettangolare (x0..x1, z0..z1) con pavimento spesso (serve al controllo "a terra" di FPSController), soffitto e muri.
     // Il muro sud (z0) ha un varco largo 1 m a doorX alto 2,2 m.
-    static void Room(Transform p, float x0, float z0, float x1, float z1, float h, float doorX, Color wall, Color floor)
+    internal static void Room(Transform p, float x0, float z0, float x1, float z1, float h, float doorX, Color wall, Color floor)
     {
         const float t = .2f;
         float cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, w = x1 - x0 + 2 * t, d = z1 - z0 + 2 * t;

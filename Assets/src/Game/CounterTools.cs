@@ -61,6 +61,8 @@ public sealed class CounterSpot : Interactable
 {
     internal System.Func<string> Label;
     internal System.Action Use;
+    internal bool ConOggetto;
+    public override bool UsabileConOggetto => ConOggetto;
     public override string Prompt => Label();
     public override bool CanInteract => Label()!=null;
     public override void Interact() => Use();
@@ -326,7 +328,7 @@ public sealed class TillDrawer : MonoBehaviour
             "Merce buttata   L. "+HUD.Lire(s.Cassa.Scarti),""};
         int retail=0,capital=0;
         lines.Add("Prodotto                Scaf. Mag.  Scade");
-        foreach(var p in Catalog.All)
+        foreach(var p in System.Linq.Enumerable.Concat(Catalog.All,Catalog.Paese))
         {
             int shelf=0,other=0,old=0;
             foreach(var item in ShopItem.All)
