@@ -16,7 +16,9 @@ Questa sezione vale più di tutto quello che segue nel file: dove il resto parla
   - Rocco: «Dalla carne si sente sempre cosa ha mangiato la bestia.»
   - Senza parole: incarti nelle case vuote, Nonna Caterina sempre al suo posto, il segno che scurisce allo specchio dopo una cena vera.
 - **Il pranzo di Natale:** Giulia vuole la tavola delle feste e si indispone se è povera. Tre strade: confezionato e ricco (lei è felice, il segno sparisce), vero ma povero (si offende), vero e ricco (faticoso: ingredienti da Rocco, Assunta, Rosa e dagli altri, preparato nei giorni prima).
-- **I tredici piatti:** per buon augurio la tavola ne vuole tredici. Uno lo porta ogni paesano, il tredicesimo è tuo. Chi è sparito lascia un piatto vuoto.
+- **Anna:** la moglie del protagonista si chiamava Anna. A tavola resta il suo **posto vuoto, con la sua foto**. Come se n'è andata è ancora da decidere: finché non lo è, nessun testo lo afferma.
+- **Le ricette di Anna:** i piatti del pranzo sono le sue ricette, dal suo quaderno di cucina. Sono in due, quindi pochi: **cinque piatti**, niente tredici portate.
+- **[proposta]** Ogni ricetta ha un ingrediente vero che si trova solo da un paesano (pane di Rosa, carne di Rocco, verdure di Assunta, uova di Nonna Caterina, olio di Salvatore). Se qualcuno sparisce, quella ricetta non si può più fare.
 - **La passeggiata dopo pranzo c'è sempre**, uguale per tutti i finali: non si sa come finirà.
 
 ### Finali (tutti si chiudono in nero con il titolo YOU ARE WHAT YOU EAT)
@@ -24,7 +26,7 @@ Questa sezione vale più di tutto quello che segue nel file: dove il resto parla
 1. **La passeggiata.** Avete mangiato male. Giulia corre avanti nella neve e viene portata via, fuori campo: le impronte si fermano. La setta dice che è in paradiso. Il 26 la notizia al telegiornale. Lui, distrutto, guarda la foto della figlia sul mobile. Nero, titolo.
 2. **Il primo della lista.** Ti sei dato all'alcol e prendono te, prima di lei. Ti risvegli in un posto che sembra una **macelleria aliena**: lì capisci che verrai mangiato e vedi la lista con le foto dei prossimi, tra cui quella di Giulia. Nero, titolo. **La lista esiste solo qui:** nessuno ne parla prima, la setta non ne sa niente.
 3. **La tavola.** Hai capito: la luce si ferma su di voi e passa oltre. Tu e Giulia siete salvi, il paese è quasi tutto buio.
-4. **Tredici piatti.** Hai salvato anche gli altri: messa di mezzanotte piena, tavola quasi completa.
+4. **La tavola lunga** (prima «Tredici piatti»). Hai salvato anche gli altri: messa di mezzanotte piena; tornati dalla passeggiata, i paesani bussano e si aggiungono sedie alla tavola. Il posto di Anna resta il suo.
 
 La foto di Giulia sul mobile si vede dal primo giorno. Giulia non viene mai mostrata mentre le succede qualcosa. Chi mangia non si vede mai.
 
