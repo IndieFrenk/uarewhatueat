@@ -123,6 +123,8 @@ public sealed class NataleInPaese : MonoBehaviour
         var centro = WorldAnchors.ShopEntrance ? WorldAnchors.ShopEntrance.position : Vector3.zero;
         if (manto) Destroy(manto.gameObject);
         manto = WorldBuilder.Group("Manto di neve", transform);
+        foreach (var z in FindObjectsByType<Renderer>(FindObjectsSortMode.None)) // sotto la neve alta l'orto non si vede
+            if (z.name == "Zolla") z.enabled = quanta < .5f;
         const float passo = .5f;
         float x0 = Mathf.Min(centro.x - 35, -30), x1 = Mathf.Max(centro.x + 35, 30);
         float z0 = Mathf.Min(centro.z - 35, -80), z1 = Mathf.Max(centro.z + 35, 30);
