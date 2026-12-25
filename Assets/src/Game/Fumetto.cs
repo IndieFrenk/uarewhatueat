@@ -25,7 +25,7 @@ public sealed class Fumetto : MonoBehaviour
         public int pagina, lettere, importanza;
         public float[] quando = new float[96];
         public bool[] sillaba = new bool[96];
-        public float t, durata, inizioVerso;
+        public float t, durata, inizioVerso, portata; // portata = fin dove si legge
         public bool muto, dialogo; // muto = senza nuvoletta; dialogo = parla a gioco fermo
     }
 
@@ -106,13 +106,14 @@ public sealed class Fumetto : MonoBehaviour
     // ---------------------------------------------------------------- chi parla
 
     /// <summary>Nuvoletta, bocca e versetti. importanza: 0 spontanea, 1 rivolta al giocatore, 2 discorso a scelte (parla anche a gioco fermo e resta finché non rispondi).</summary>
-    public static void Di(VillageFigure chi, string testo, int importanza = 1)
+    public static void Di(VillageFigure chi, string testo, int importanza = 1, float portata = 0)
     {
         if (!io || !chi || string.IsNullOrEmpty(testo)) return;
         var occhio = Camera.main;
         if (!occhio) return;
         float lontano = Vector3.Distance(occhio.transform.position, chi.Testa.position);
-        if (lontano > GlobalConfig.Instance.fumettoDistanza) return;
+        portata = Mathf.Max(portata, GlobalConfig.Instance.fumettoDistanza);
+        if (lontano > portata) return;
 
         Posto scelto = null;
         float peggiore = float.MaxValue;
@@ -125,6 +126,7 @@ public sealed class Fumetto : MonoBehaviour
         }
         if (scelto == null || peggiore >= importanza * 100 - lontano) return; // ce ne sono di più importanti o più vicine
         io.Attacca(scelto, chi, testo, importanza, false, importanza >= 2);
+        scelto.portata = portata;
     }
 
     /// <summary>Solo bocca e versetti. Nei dialoghi (gioco fermo) si leggono le parti tra «».</summary>
@@ -284,7 +286,7 @@ public sealed class Fumetto : MonoBehaviour
             Segui(p);
             var occhio = Camera.main;
             bool vicino = occhio && (occhio.transform.position - p.foglio.position).sqrMagnitude
-                < GlobalConfig.Instance.fumettoDistanza * GlobalConfig.Instance.fumettoDistanza;
+                < p.portata * p.portata;
             float alfa = !vicino ? 0 : p.pagina == p.pagine.Count - 1 ? Mathf.Clamp01((fine + .35f - p.t) / .35f) : 1;
             p.velo.alpha = Mathf.MoveTowards(p.velo.alpha, alfa, dt * 6);
             if (p.pagina == p.pagine.Count - 1) fine += .35f;
@@ -303,7 +305,7 @@ public sealed class Fumetto : MonoBehaviour
         var verso = occhio.transform.position - sopra;
         verso.y = 0;
         sopra += Vector3.ClampMagnitude(verso, 1) * .28f;
-        float d = Mathf.Clamp(Vector3.Distance(occhio.transform.position, sopra), 1.2f, 6f);
+        float d = Mathf.Clamp(Vector3.Distance(occhio.transform.position, sopra), 1.2f, Mathf.Max(6f, p.portata > GlobalConfig.Instance.fumettoDistanza ? p.portata : 0)); // chi parla a tutta la sala si legge anche dal fondo
         p.foglio.SetPositionAndRotation(sopra, occhio.transform.rotation);
         p.foglio.localScale = Vector3.one * (.001f * d);
     }

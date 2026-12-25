@@ -99,10 +99,34 @@ public static class Regia
 
     public static IEnumerator Dici(VillageFigure chi, string nome, string testo, float secondi = 3.5f)
     {
-        if (chi && !salta) chi.Parla(testo);
-        Didascalia(string.IsNullOrEmpty(nome) ? testo : nome + ": «" + testo + "»");
-        yield return Aspetta(secondi);
+        if (chi && !salta) chi.Parla(testo, Sala);
+        bool nuvoletta = Fumetto.Sta(chi);
+        for (float t = 0; t < secondi && !salta;)
+        {
+            Didascalia(Sotto(chi, nome, testo, nuvoletta));
+            yield return Aspetta(0);
+            if (!UIKit.MenuOpen) t += Time.deltaTime;
+        }
         Didascalia("");
+    }
+
+    /// <summary>Fin dove arriva la voce nelle scene (metri): tutta la navata.</summary>
+    public const float Sala = 20;
+
+    /// <summary>
+    /// La scritta in basso: quello che dice o pensa il protagonista (chi = null), o chi è fuori campo ma abbastanza vicino da sentirlo.
+    /// Chi è inquadrato ha la nuvoletta sopra la testa.
+    /// </summary>
+    internal static string Sotto(VillageFigure chi, string nome, string testo, bool nuvoletta)
+    {
+        string scritta = string.IsNullOrEmpty(nome) ? testo : nome + ": «" + testo + "»";
+        var cam = Camera.main;
+        if (!chi || !cam) return scritta;
+        if ((chi.Testa.position - cam.transform.position).sqrMagnitude > Sala * Sala) return ""; // non si sente
+        if (!nuvoletta) return scritta; // troppe voci insieme: la nuvoletta non c'è
+        if (!Fumetto.Sta(chi)) return ""; // ha finito
+        var v = cam.WorldToViewportPoint(chi.Testa.position);
+        return v.z > 0 && v.x > .05f && v.x < .95f && v.y > .05f && v.y < .95f ? "" : scritta;
     }
 
     /// <summary>Menu dentro una scena: aspetta la scelta.</summary>

@@ -79,7 +79,7 @@ public sealed class VillageFigure : MonoBehaviour
     float voice; // quanto è aperta la bocca (0-1)
 
     /// <summary>Dice una cosa: nuvoletta, bocca e versetti.</summary>
-    public void Parla(string testo) => Fumetto.Di(this,testo);
+    public void Parla(string testo,float portata=0) => Fumetto.Di(this,testo,1,portata);
 
     /// <summary>Si volta verso chi gli parla, anche a gioco fermo: il corpo se è in piedi, la testa se è seduto.</summary>
     internal void Guarda(Vector3 dove)

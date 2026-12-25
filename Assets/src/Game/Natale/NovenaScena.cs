@@ -169,25 +169,16 @@ public static class ScenaViva
 {
     public static bool Dentro(Luogo l) => WorldAnchors.Player && GameFlow.LuogoDi(WorldAnchors.Player.position) == l;
 
-    // la nuvoletta è attaccata a chi parla: si legge solo se lo stai guardando
-    static bool SiVede(VillageFigure chi)
-    {
-        var cam = Camera.main;
-        if (!chi || !cam) return false;
-        var v = cam.WorldToViewportPoint(chi.Testa.position);
-        return v.z > 0 && v.x > .05f && v.x < .95f && v.y > .05f && v.y < .95f;
-    }
-
-    /// <summary>Una battuta nella nuvoletta di chi parla. In basso, col nome, solo quando non lo si vede. Non ferma nessuno; a menu aperto aspetta.</summary>
+    /// <summary>Una battuta nella nuvoletta di chi parla. In basso solo secondo Regia.Sotto. Non ferma nessuno; a menu aperto aspetta.</summary>
     public static IEnumerator Di(VillageFigure chi, string nome, string testo, float secondi)
     {
-        if (chi) chi.Parla(testo);
-        string sotto = string.IsNullOrEmpty(nome) ? testo : nome + ": «" + testo + "»", scritto = null;
+        if (chi) chi.Parla(testo, Regia.Sala);
+        string scritto = null;
         var qui = WorldAnchors.Player ? GameFlow.LuogoDi(WorldAnchors.Player.position) : Luogo.Fuori;
-        bool nuvoletta = Fumetto.Sta(chi); // da lontano non c'è: resta la scritta in basso
+        bool nuvoletta = Fumetto.Sta(chi);
         for (float t = 0; (t < secondi || t < secondi * 2 && Fumetto.Sta(chi)) && Dentro(qui) && !Regia.InScena;)
         {
-            string ora = nuvoletta && (SiVede(chi) || !Fumetto.Sta(chi)) ? "" : sotto;
+            string ora = Regia.Sotto(chi, nome, testo, nuvoletta);
             if (ora != scritto) Regia.Didascalia(scritto = ora);
             yield return null;
             if (!UIKit.MenuOpen) t += Time.deltaTime;
