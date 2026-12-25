@@ -67,10 +67,11 @@ public static class Sagoma
             P(g, "Polsino", a.Sotto, 0, -.206f, 0, .117f * grosso, .045f, .13f * grosso);
             P(g, "Mano", a.Pelle, 0, -.284f, .013f, .094f * grosso, .142f, .111f, 22);
             P(g, "Pollice", a.Pelle, -lato * .048f * grosso, -.262f, .04f, .03f, .07f, .034f, 0, -20);
-            P("anca" + i, "Pantaloni", a.Pantaloni, 0, -.2f, 0, .19f * (.4f + .6f * a.Bacino), .496f, .209f, 20);
+            float k0 = a.Gambe;
+            P("anca" + i, "Pantaloni", a.Pantaloni, 0, -.2f * k0, 0, .19f * (.4f + .6f * a.Bacino), .496f * k0, .209f, 20);
             string k = "ginocchio" + i;
-            P(k, "Gamba", a.Pantaloni, 0, -.19f, 0, .147f * grosso, .43f, .154f, 24);
-            P(k, "Scarpa", a.Scarpe, 0, -.43f, .045f, .155f, .13f, .277f);
+            P(k, "Gamba", a.Pantaloni, 0, -.19f * k0, 0, .147f * grosso, .43f * k0, .154f, 24);
+            P(k, "Scarpa", a.Scarpe, 0, -.43f * k0, .045f, .155f, .13f, .277f);
         }
     }
 
@@ -80,7 +81,7 @@ public static class Sagoma
         P("testa", "Viso", a.Pelle, 0, .155f, 0, .25f, .272f, .231f, 14);
         // mascella e mento danno il profilo del volto
         P("testa", "Mascella", a.Pelle, 0, .062f, .012f, a.Mascella, .095f, .19f, 26);
-        if (a.Mento > 0) P("testa", "Mento", a.Pelle, 0, .025f, .055f + .02f * a.Mento, .075f + .03f * a.Mento, .05f, .06f + .03f * a.Mento);
+        if (a.Mento > 0) P("testa", "Mento", a.Pelle, 0, .034f, .045f + .022f * a.Mento, .09f + .025f * a.Mento, .05f, .08f + .02f * a.Mento, 30);
         if (a.DoppioMento > 0) P("testa", "Doppio mento", a.Pelle, 0, .005f, .035f, .17f, .065f * a.DoppioMento, .13f);
         for (int i = 0; i < 2; i++)
         {
@@ -209,6 +210,13 @@ public static class Sagoma
             case Capelli.Raccolto:
                 Calotta(); Lati(.2f, .13f, -.025f, .13f); T("Volume", 0, .322f, -.02f, .25f, .11f, .23f, -55); T("Chignon", 0, .29f, -.13f, .14f, .13f, .13f);
                 break;
+            case Capelli.Crocchia:
+                T("Capelli", 0, .277f, -.025f, .255f, .055f, .235f, -45); T("Nuca", 0, .19f, -.095f, .255f, .15f, .095f);
+                T("Legatura", 0, .305f, -.035f, .13f, .045f, .13f); T("Crocchia", 0, .34f, -.045f, .175f, .1f, .16f, -20, -12);
+                T("Crocchia", .015f, .395f, -.05f, .1f, .045f, .095f, -30, 0, 0, -10);
+                T("Ciocca", -.128f, .15f, .045f, .022f, .17f, .025f, -25, 0, 0, -7); T("Ciocca", .132f, .175f, .03f, .02f, .12f, .022f, -25, 0, 0, 10);
+                Lati(.215f, .08f, -.03f, .12f);
+                break;
             case Capelli.Ricci: Calotta(); Ciuffi(.135f, .098f, 3); break;
             case Capelli.Permanente:
                 T("Capelli", 0, .3f, -.025f, .32f, .13f, .29f); T("Nuca", 0, .18f, -.085f, .34f, .22f, .15f);
@@ -267,6 +275,16 @@ public static class Sagoma
             B("Sciarpa", c, .065f, .37f, .138f, .082f, .29f, .03f, 0, 0, 0, 5);
         }
         void Gonna(float giu, float largo, int c) => B("Gonna", c, 0, .09f - giu * .5f, (.09f - giu * .5f) * -(float)Math.Sin(a.Curva * .01745f), largo * a.Bacino, giu, .33f, -34, -a.Curva); // la gonna pende dritta anche se la schiena è curva
+        // lembi sulle gambe fino a "orlo" sotto il ginocchio: piegano con anche e ginocchia
+        void Lunga(string n, int c, float orlo)
+        {
+            for (int i = 0; i < 2; i++)
+            {
+                float x = -(i * 2 - 1) * .05f; // i due lembi si sovrappongono: davanti è un telo solo
+                P("anca" + i, n, c, x, -.21f, 0, .225f * a.Bacino, .49f, .27f, -4);
+                P("ginocchio" + i, n, c, x, .04f - orlo * .5f, 0, .24f * a.Bacino, orlo + .08f, .255f, -8);
+            }
+        }
         void Falde(int c, float giu = .24f) => B("Falda", c, 0, .02f - giu * .4f, -.005f, .38f * a.Bacino, giu, .29f, -20);
         void Grembiule(int c, float y = .02f, float h = .66f)
         {
@@ -312,7 +330,7 @@ public static class Sagoma
                 T("Orecchino", oro, -.128f, .075f, 0, .018f, .028f, .018f); T("Orecchino", oro, .128f, .075f, 0, .018f, .028f, .018f);
                 break;
             case "parroco":
-                Gonna(.6f, .43f, a.Cappotto);
+                B("Tonaca", a.Cappotto, 0, -.04f, 0, .37f, .26f, .295f, -8); Lunga("Tonaca", a.Cappotto, .39f);
                 B("Colletto", a.Cappotto, 0, .535f, 0, .2f, .07f, .19f); B("Collarino", 0xf4f1e8, 0, .545f, .088f, .06f, .034f, .02f);
                 for (int i = 0; i < 9; i++) B("Bottone", 0x55555e, 0, -.35f + .1f * i, i < 4 ? .17f : fronte, .016f, .022f, .012f);
                 B("Fascia", 0x101014, 0, .06f, 0, .37f + .1f * a.Pancia, .06f, .31f);
@@ -349,14 +367,14 @@ public static class Sagoma
                 B("Macchia", 0x7a2a30, -.07f, -.06f, .305f, .09f, .11f, .012f); B("Macchia", 0x8a6a2a, .09f, -.17f, .31f, .06f, .05f, .012f);
                 break;
             case "vecchia":
-                Gonna(.56f, .46f, a.Cappotto); Fede();
+                B("Gonna", a.Cappotto, 0, -.04f, -.02f, .39f * a.Bacino, .26f, .3f, -10); Lunga("Gonna", a.Cappotto, .22f); Fede();
                 B("Scialle", 0x17151a, 0, .43f, -.01f, .46f, .17f, .32f, -34); B("Scialle", 0x17151a, 0, .28f, -.15f, .28f, .3f, .08f, 60);
-                B("Nodo", 0x17151a, 0, .38f, .15f, .08f, .08f, .05f);
+                B("Nodo", 0x17151a, 0, .39f, .14f, .055f, .05f, .03f);
                 for (int i = 0; i < 6; i++) B("Rosario", 0xb69765, (i < 3 ? -1 : 1) * (.07f - .02f * (i % 3)), .33f - .045f * (i % 3), .155f, .018f, .018f, .018f);
                 // fazzoletto annodato sotto il mento, tirato indietro
                 T("Fazzoletto", 0x1c191e, 0, .292f, -.04f, .29f, .09f, .23f, -24); T("Fazzoletto", 0x1c191e, 0, .17f, -.1f, .29f, .25f, .1f, -10);
                 for (int i = -1; i <= 1; i += 2) T("Fazzoletto", 0x1c191e, i * .132f, .13f, -.025f, .045f, .25f, .14f);
-                T("Nodo", 0x1c191e, 0, -.02f, .07f, .06f, .045f, .04f);
+                T("Nodo", 0x1c191e, 0, -.022f, .05f, .07f, .03f, .045f);
                 break;
             case "vittorio":
                 Falde(a.Cappotto, .26f); Stivali(); Polso(0, 0x14140f);
@@ -435,6 +453,9 @@ public static class Sagoma
             case "agente1":
             case "agente2":
                 Colletto(a.Sotto); Falde(a.Cappotto, .2f); Stivali(); Polso(0, ferro); if (id == "agente1") Fede();
+                float giu = id == "agente1" ? -.012f : 0;
+                T("Berretto", a.Cappotto, 0, .325f + giu, -.035f, .3f, .07f, .28f, 28, -6); T("Fascia berretto", 0xe8e4d8, 0, .295f + giu, -.03f, .285f, .03f, .26f);
+                T("Visiera", 0x0e0e10, 0, .284f + giu, .11f, .19f, .018f, .09f, 0, -14); T("Fregio", oro, 0, .318f + giu, .108f, .04f, .035f, .012f);
                 B("Cinturone", 0xe8e4d8, 0, .08f, .005f, .37f * a.Bacino + .11f * a.Pancia, .055f, .27f + .13f * a.Pancia);
                 B("Tracolla", 0xe8e4d8, .02f, .31f, fronte, .035f, .46f, .014f, 0, 0, 0, -36); B("Cravatta", 0x14181f, 0, .43f, .132f, .04f, .15f, .014f);
                 break;

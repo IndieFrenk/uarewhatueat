@@ -21,11 +21,11 @@ foreach (var id in Aspetto.Tutti)
     { Console.WriteLine($"  COPRE il segno: {p.Nome}"); errori++; }
     // altezza disegnata, cappelli e capelli compresi: al massimo 1,82
     float cima = pezzi.Where(p => p.Giunto == "testa").Max(p => p.Y + p.H / 2) * a.Lunga * (bambino ? 1.13f : 1);
-    float alto = a.Statura * (.89f + (.58f + a.Collo + cima) * MathF.Cos(a.Curva * MathF.PI / 180));
+    float alto = a.Statura * (a.Bustoy + (.58f + a.Collo + cima) * MathF.Cos(a.Curva * MathF.PI / 180));
     if (alto > 1.821f) { Console.WriteLine($"  TROPPO alto {alto:0.00}: statura massima {a.Statura * 1.82f / alto:0.000}"); errori++; }
     tutte.Add(new
     {
-        id, bambino, a.Statura, a.Larga, a.Lunga, a.Collo, a.Avanti, a.Curva, a.Braccia, a.Apertura, a.ManiDietro, a.Occhi,
+        id, bambino, a.Statura, a.Larga, a.Lunga, a.Collo, a.Avanti, a.Curva, a.Braccia, a.Apertura, a.ManiDietro, a.Occhi, a.Gambe, bacino = a.Bacinoy, busto = a.Bustoy,
         spalla = Sagoma.SpallaX(a), anca = Sagoma.AncaX(a),
         pezzi = pezzi.Select(p => new object[] { p.Giunto, p.Nome, p.Colore, p.X, p.Y, p.Z, p.W, p.H, p.D, p.Rastremazione, p.Rx, p.Ry, p.Rz, Sagoma.Lati(p.W, p.H, p.D) })
     });

@@ -59,7 +59,7 @@ def figura(d, x, yaw=0):
     g, giri = {}, R(0, yaw, 0)
     radice = S(d['Statura'], d['Statura'], d['Statura'])
     dietro = d['ManiDietro']
-    g['busto'] = radice @ T(0, .89, 0) @ R(d['Curva'], 0, 0)
+    g['busto'] = radice @ T(0, d['busto'], 0) @ R(d['Curva'], 0, 0)
     bimbo = 1.13 if d['bambino'] else 1
     g['testa'] = g['busto'] @ T(0, .58 + d['Collo'], .012 + .0022 * d['Avanti']) @ R(2 - .75 * d['Curva'], 0, 0) @ S(d['Larga'] * bimbo, d['Lunga'] * bimbo, bimbo)
     for i in (0, 1):
@@ -68,8 +68,8 @@ def figura(d, x, yaw=0):
         a = 24 if dietro else -14 if (d['id'] == 'vecchia' and i == 1) else -5
         g['braccio%d' % i] = g['busto'] @ T(s * d['spalla'], .45, 0) @ R(a, 0, s * (-9 if dietro else d['Braccia']))
         g['gomito%d' % i] = g['braccio%d' % i] @ T(0, -.27, 0) @ R(-4 if dietro else -6, 0, 0)
-        g['anca%d' % i] = radice @ T(s * d['anca'], .91, 0) @ R(0, s * d['Apertura'], 0)
-        g['ginocchio%d' % i] = g['anca%d' % i] @ T(0, -.415, 0)
+        g['anca%d' % i] = radice @ T(s * d['anca'], d['bacino'], 0) @ R(0, s * d['Apertura'], 0)
+        g['ginocchio%d' % i] = g['anca%d' % i] @ T(0, -.415 * d['Gambe'], 0)
     for p in d['pezzi']:
         giunto, nome, rgb, px, py, pz, w, h, dp, t, rx, ry, rz, n = p
         M = g[giunto] @ T(px, py, pz) @ R(rx, ry, rz) @ S(w, h, dp)
@@ -104,7 +104,7 @@ def scena(nome, righe, passo, alto, basso, px, nero=False, yaw=0, soloTesta=Fals
             figura(d, x, yaw)
             nuovi = set(bpy.context.scene.collection.objects) - prima
             if soloTesta:  # primo piano: porta la testa al centro della casella
-                testa = d['Statura'] * (.89 + .72 + d['Collo'])
+                testa = d['Statura'] * (d['busto'] + .72 + d['Collo'])
                 if d['bambino']: testa += .02
                 for o in nuovi:
                     o.location.z = dz - testa

@@ -122,7 +122,6 @@ public sealed class Blocchi : MonoBehaviour
             else if (r.name == "Pantaloni" || r.name == "Gamba") r.sharedMaterial = WorldBuilder.Mat(BottegaUI.C(0x1c2436));
             else if (r.name == "Colletto" || r.name == "Polsino") r.sharedMaterial = WorldBuilder.Mat(BottegaUI.C(0xd8d4c4));
         }
-        Mezzo.Modello("berretto", figura.Testa, new Vector3(0, .3f, -.01f));
         t.gameObject.AddComponent<Agente>().figura = figura;
     }
 

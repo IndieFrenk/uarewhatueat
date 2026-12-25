@@ -135,7 +135,7 @@ public sealed class VillageFigure : MonoBehaviour
         var hit=gameObject.AddComponent<CapsuleCollider>();
         hit.height=1.79f*taglia; hit.radius=.265f*taglia; hit.center=Vector3.up*hit.height*.5f;
         hit.isTrigger=!child;
-        torso=Joint(figure,"Busto",0,.89f,0);
+        torso=Joint(figure,"Busto",0,a.Bustoy,0);
         head=Joint(torso,"Testa",0,.58f+a.Collo,.012f+.0022f*a.Avanti);
         head.localScale=new Vector3(a.Larga,a.Lunga,1)*(child?1.13f:1f);
         var giunti=new Dictionary<string,Transform> { ["busto"]=torso, ["testa"]=head };
@@ -145,8 +145,8 @@ public sealed class VillageFigure : MonoBehaviour
             eyes[i]=giunti["occhio"+i]=Joint(head,"Occhio",side*a.Occhi,.14f,.116f);
             arms[i]=giunti["braccio"+i]=Joint(torso,"Spalla",side*Sagoma.SpallaX(a),.45f,0);
             elbows[i]=giunti["gomito"+i]=Joint(arms[i],"Gomito",0,-.27f,0);
-            legs[i]=giunti["anca"+i]=Joint(figure,"Anca",side*Sagoma.AncaX(a),.91f,0);
-            knees[i]=giunti["ginocchio"+i]=Joint(legs[i],"Ginocchio",0,-.415f,0);
+            legs[i]=giunti["anca"+i]=Joint(figure,"Anca",side*Sagoma.AncaX(a),a.Bacinoy,0);
+            knees[i]=giunti["ginocchio"+i]=Joint(legs[i],"Ginocchio",0,-.415f*a.Gambe,0);
         }
         Vesti(giunti,id,child);
         for(int i=0;i<2;i++)
@@ -192,7 +192,7 @@ public sealed class VillageFigure : MonoBehaviour
         // falcata proporzionale allo spazio percorso: i piedi non pattinano
         amount=Mathf.MoveTowards(amount,Mathf.Clamp01(distance/dt/.8f),dt*4);
         var a=aspetto;
-        stride+=distance*4.25f/a.Falcata;
+        stride+=distance*4.25f/(a.Falcata*a.Gambe);
         bool still=amount<.05f;
         float t=now+offset, breath=Mathf.Sin(now*1.8f+offset);
 
@@ -220,7 +220,7 @@ public sealed class VillageFigure : MonoBehaviour
         float prayer=t%16;
         kneel=Mathf.MoveTowards(kneel,act==Gesture.Prega && prayer>4 && prayer<8?1:0,dt*1.3f);
         // da seduti il bacino sta sempre all'altezza di prima, qualunque sia la statura
-        figure.localPosition=Vector3.up*(-(.91f*a.Statura-.52f*taglia)*Mathf.SmoothStep(0,1,sit)-.4f*a.Statura*Mathf.SmoothStep(0,1,kneel));
+        figure.localPosition=Vector3.up*(-(a.Bacinoy*a.Statura-.52f*taglia)*Mathf.SmoothStep(0,1,sit)-.4f*a.Statura*Mathf.SmoothStep(0,1,kneel));
 
         // pose delle braccia: x negativa = avanti; [0] sinistra, [1] destra
         float a0=-5+breath, a1=a0, e0=-6, e1=-6, torsoX=sit*-3, torsoY=0;
@@ -264,7 +264,7 @@ public sealed class VillageFigure : MonoBehaviour
         if(now<greetUntil && act!=Gesture.Prega) { a1=-95; e1=-70; wave=18*Mathf.Sin(now*9); }
 
         float k=primo?1:1-Mathf.Exp(-9*dt);
-        torso.localPosition=Vector3.up*(.89f+.004f*breath+.02f*amount*Mathf.Abs(Mathf.Cos(stride)));
+        torso.localPosition=Vector3.up*(a.Bustoy+.004f*breath+.02f*amount*Mathf.Abs(Mathf.Cos(stride)));
         // da fermi il peso passa da una gamba all'altra
         float weight=still && !Seated && act!=Gesture.Fissa ? Mathf.Sin(t*a.Ritmo) : 0;
         torso.localRotation=Quaternion.Slerp(torso.localRotation,Quaternion.Euler(torsoX,torsoY,1.6f*weight),k);
