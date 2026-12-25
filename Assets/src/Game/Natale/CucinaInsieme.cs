@@ -81,9 +81,23 @@ public class CucinaInsieme : MonoBehaviour
 
     Giulia.Passo Passo => attivita.Passi[passo];
 
+    AudioSource fuoco;
+    bool segnale;
+    
+    // frittura o pentola secondo la ricetta: dura quanto la cucina
+    void Fuoco()
+    {
+        segnale = false;
+        if (fuoco || !banco) return;
+        var id = attivita.Id == "nacatole" || attivita.Id == "zeppole" || attivita.Id == "stocco" ? "cucina/frittura"
+            : attivita.Id == "maccheroni" || attivita.Id == "cicoria" ? "cucina/pentola" : null;
+        if (id != null) fuoco = Suono.Continuo(id, banco, .7f, 5);
+    }
+    
     void Entra()
     {
         t = daTenere = 0;
+        Fuoco();
         premuto = false;
         if (Passo.Lei == null) return;
         if (lei) Fumetto.Di(lei, Passo.Lei, 2);
@@ -104,13 +118,20 @@ public class CucinaInsieme : MonoBehaviour
         if (p.Tipo == Giulia.Tipo.Ritmo && giu)
         {
             float scarto = Mathf.Abs(t / Battito - Mathf.Round(t / Battito));
+            if (attivita.Cucina) Suono.Fai("cucina/impasto", banco ? banco.position : (Vector3?)null, 1, 3);
             if (scarto < Finestra) daTenere++;
             Gesto_(Gesto.Posa);
         }
         if (p.Tipo == Giulia.Tipo.Tieni && Input.GetKey(KeyCode.E))
         {
             daTenere += Time.deltaTime;
+            if (attivita.Cucina && Time.time - ultimoGesto > .9f) Suono.Fai(p.Cosa.Contains("coltello") ? "cucina/coltello" : "cucina/acqua", banco ? banco.position : (Vector3?)null, 1, 3);
             if (Time.time - ultimoGesto > .9f) Gesto_(Gesto.Prendi);
+        }
+        if (p.Tipo == Giulia.Tipo.Momento && !segnale && t >= p.Secondi * .33f)
+        {
+            segnale = true;
+            Suono.Fai("cucina/momento"); // qui si apre la finestra buona
         }
         if (p.Tipo == Giulia.Tipo.Momento && giu && !premuto)
         {
@@ -144,6 +165,8 @@ public class CucinaInsieme : MonoBehaviour
     {
         int giocati = attivita.Passi.Count(x => x.Tipo != Giulia.Tipo.Parla);
         string commento = Giulia.Concludi(GameState.Current, attivita.Id, giocati == 0 ? 1 : punti / giocati, saltata);
+        if (fuoco) Destroy(fuoco.gameObject);
+        if (attivita.Cucina && !saltata) Suono.Fai("cucina/pronto", banco ? banco.position : (Vector3?)null, 1, 3);
         if (lei) Fumetto.Di(lei, commento, 2);
         else UIKit.Toast("Giulia: " + commento, 5f);
         if (!banco) { Esci(); return; }

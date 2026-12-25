@@ -195,7 +195,7 @@ public sealed class TillDrawer : MonoBehaviour
                 dirty=true;
                 Braccia.Fai(Gesto.Soldi,drawer.position);
             }
-            if(Input.GetKeyDown(KeyCode.Backspace)){sale.Rimetti();dirty=true;Braccia.Fai(Gesto.Riponi,drawer.position);}
+            if(Input.GetKeyDown(KeyCode.Backspace)){Suono.Fai("cassa/moneta",drawer.position,1,4);sale.Rimetti();dirty=true;Braccia.Fai(Gesto.Riponi,drawer.position);}
         }
 
         slide=Mathf.MoveTowards(slide,open?1:0,Time.deltaTime*4);
@@ -248,7 +248,7 @@ public sealed class TillDrawer : MonoBehaviour
                     var piece=CounterTools.Money(table,i,new Vector3(paper?1.56f+.14f*(placed%2):1.45f,
                         1.002f+.002f*(placed/12),1.22f+.075f*(placed/2%6)));
                     CounterSpot.Add(piece,Vector3.up*.006f,paper?new Vector3(.13f,.016f,.066f):new Vector3(.05f,.016f,.05f),
-                        ()=>"Prendi L. "+HUD.Lire(Cassa.Tagli[cut]),()=>{sale.Prendi(cut);dirty=true;}).mossa=Gesto.Soldi;
+                        ()=>"Prendi L. "+HUD.Lire(Cassa.Tagli[cut]),()=>{sale.Prendi(cut);dirty=true;Suono.Fai(paper?"cassa/banconota":"cassa/moneta",drawer.position,1,4);}).mossa=Gesto.Soldi;
                 }
                 // in mano: a destra i soldi del cliente, a sinistra il resto
                 for(int side=0;side<2;side++)
@@ -275,7 +275,7 @@ public sealed class TillDrawer : MonoBehaviour
         return !sale.RestoDato && sale.DaRendere>0 && Box.Cassetto[cut]>0 ? "Resto "+value+"  ("+Box.Cassetto[cut]+")" : null;
     }
 
-    void UseBin(int cut){sale?.Scomparto(cut);dirty=true;}
+    void UseBin(int cut){if(sale!=null)Suono.Fai("cassa/scomparto",drawer.position,1,4);sale?.Scomparto(cut);dirty=true;}
 
     /// <summary>E sul banco: apre, chiude o sfoglia il registro.</summary>
     public void Use()
@@ -283,13 +283,14 @@ public sealed class TillDrawer : MonoBehaviour
         Braccia.Fai(sale==null?Gesto.Scrivi:Gesto.Cassetto,drawer.position);
         if(sale==null){Ledger();return;}
         if(open) CloseDrawer();
-        else{open=true;dirty=true;}
+        else{open=true;dirty=true;Suono.Fai("cassa/cassetto_apri",drawer.position,1,6);}
     }
 
     void CloseDrawer()
     {
         if(sale==null || slide<.9f) return;
         if(!sale.Chiudi()){UIKit.Toast(sale.Manca,2f);return;}
+        Suono.Fai("cassa/cassetto_chiudi",drawer.position,1,6);
         open=false;
         dirty=true;
         var customer=buyer;
@@ -310,6 +311,7 @@ public sealed class TillDrawer : MonoBehaviour
         if(ChangeFor(c)==null) return false;
         var t=instance;
         Braccia.Fai(Gesto.Resto);
+        Suono.Fai("cassa/resto",t.drawer.position,1,5);
         switch(t.sale.Porgi(GlobalConfig.Instance.tolleranzaResto))
         {
             case EsitoResto.Poco:
@@ -354,6 +356,7 @@ public sealed class TillDrawer : MonoBehaviour
 
     static void Count()
     {
+        Suono.Fai("cassa/registro");
         var box=Box;
         var lines=new List<string>();
         for(int i=0;i<Cassa.Tagli.Length;i++)

@@ -210,6 +210,7 @@ public class PlayerInteraction : MonoBehaviour
         {
             GameState.Current.Cassa.Scarti += TruckOrders.UnitCost(heldItem.Product);
             UIKit.Toast($"{heldItem.itemName} buttato.", 2f);
+            Suono.Fai("mani/butta");
             Destroy(heldItem.gameObject);
             Braccia.Fai(Gesto.Lancia);
             CleanupAfterRelease();
@@ -261,6 +262,7 @@ public class PlayerInteraction : MonoBehaviour
     internal void GrabItem(ShopItem item)
     {
         Braccia.Fai(Gesto.Prendi, item.transform.position);
+        Suono.Fai("mani/prendi_" + Suono.Materiale(item.Product), item.transform.position);
         heldItem = item;
         currentRotation = 0f;
         
@@ -309,6 +311,8 @@ public class PlayerInteraction : MonoBehaviour
         
         // STEP 4: Call OnPlace to set physics state
         itemToPlace.OnPlace();
+        var materiale = Suono.Materiale(itemToPlace.Product);
+        Suono.Fai("mani/posa_" + (materiale == "sacchetto" || materiale == "fresco" ? "morbido" : materiale), placePos, 1, 6);
 
         // STEP 5: Force position again after OnPlace (in case physics moved it)
         itemToPlace.transform.position = placePos;
@@ -373,6 +377,7 @@ public class PlayerInteraction : MonoBehaviour
         Vector3 throwVelocity = throwDirection * throwForce + Vector3.up * throwUpForce;
         
         heldItem.OnThrow(throwVelocity);
+        Suono.Fai("mani/lancia");
         Braccia.Fai(Gesto.Lancia);
 
         if (debugMode)

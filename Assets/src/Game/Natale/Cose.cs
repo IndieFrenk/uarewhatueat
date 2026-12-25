@@ -29,7 +29,7 @@ public sealed class Cose : MonoBehaviour
         var interruttore = Punto("Interruttore", new Vector3(PortaX + .72f, 1.3f, .03f));
         CounterTools.Part(interruttore, "Placca", Vector3.zero, new Vector3(.09f, .13f, .02f), Carta);
         CounterSpot.Add(interruttore, Vector3.zero, new Vector3(.16f, .2f, .12f),
-            () => LuceAccesa ? "Spegni la luce" : "Accendi la luce", () => Luce(!LuceAccesa));
+            () => LuceAccesa ? "Spegni la luce" : "Accendi la luce", () => { Suono.Fai("casa/interruttore", interruttore.position, 1, 5); Luce(!LuceAccesa); });
 
         Vector3 casa = Regia.Casa;
         cucina = CounterSpot.Add(Punto("Cucina", casa + new Vector3(2, 1.05f, 4.3f)), Vector3.zero, new Vector3(1.6f, .4f, .5f),
@@ -113,6 +113,7 @@ public sealed class Cose : MonoBehaviour
     {
         var p = WorldAnchors.Player; var cam = Camera.main;
         if (Seduto || !p || !cam) return;
+        Suono.Fai("persone/siediti");
         inPiedi = p.position;
         alPosto = Seduto = true;
         sedutoAl = Time.frameCount;
@@ -127,6 +128,7 @@ public sealed class Cose : MonoBehaviour
 
     static void Alzati()
     {
+        Suono.Fai("persone/alzati");
         Seduto = false;
         Fps(false);
         if (!alPosto) return;

@@ -33,6 +33,7 @@ public class Door : Interactable
     static IEnumerator Fade(Transform to)
     {
         busy = true;
+        Suono.Fai("porte/legno_apri");
         FPSController.InputBlocked = true;
         var go = UIKit.Panel(UIKit.I.Canvas.transform, Color.clear);
         UIKit.Place((RectTransform)go.transform, Vector2.zero, Vector2.one);
@@ -43,6 +44,7 @@ public class Door : Interactable
         img.color = Color.black;
         Place(to);
         if(to==WorldAnchors.ShopSpawn || to==WorldAnchors.ShopEntrance) VillageSound.ShopBell();
+        Suono.Fai("porte/legno_chiudi");
         for (float t = 0; t < d; t += Time.unscaledDeltaTime) { img.color = new Color(0, 0, 0, 1 - t / d); yield return null; }
         Object.Destroy(go);
         FPSController.InputBlocked = false;

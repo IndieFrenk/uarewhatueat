@@ -37,7 +37,7 @@ public class GiornataGiulia : MonoBehaviour
         barattolo.position = casa.position + casa.forward * 1.2f + Vector3.up;
         CounterSpot.Add(barattolo, Vector3.zero, new Vector3(.2f, .3f, .2f),
             () => Giulia.LievitoDaCurare(GameState.Current) ? "Rinfresca il lievito" : "",
-            () => { if (Giulia.CuraLievito(GameState.Current)) { Braccia.Fai(Gesto.Posa, barattolo.position); UIKit.Toast("Un po' d'acqua, un po' di farina."); } });
+            () => { if (Giulia.CuraLievito(GameState.Current)) { Suono.Fai("casa/barattolo", barattolo.position, 1, 3); Braccia.Fai(Gesto.Posa, barattolo.position); UIKit.Toast("Un po' d'acqua, un po' di farina."); } });
     }
 
     /// <summary>Cosa fare con lei, quando si è a casa e la bottega è chiusa (si chiede a lei).</summary>

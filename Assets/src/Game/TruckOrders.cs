@@ -156,6 +156,7 @@ public class TruckOrders : MonoBehaviour
             if (GameState.Current.PendingOrder[entry.Key]==0) GameState.Current.PendingOrder.Remove(entry.Key);
         }
         string remaining = GameState.Current.PendingOrder.Count>0 ? "\nConsegna parziale. Il resto rimane in ordine." : "";
+        if(dropped>0) Suono.Fai("bottega/camion_consegna", anchor.position, 1, 25);
         UIKit.Toast($"Camion · {dropped} pezzi consegnati per L. {HUD.Lire(spent)}"+remaining);
     }
 

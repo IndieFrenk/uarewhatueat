@@ -96,9 +96,22 @@ public class ShopItem : MonoBehaviour
         transform.hasChanged = false;
     }
 
+    bool lanciato;
+    
+    // solo il suono del primo urto dopo un lancio: 2 varianti dure, 2 di vetro, 2 morbide
+    void OnCollisionEnter(Collision urto)
+    {
+        if (!lanciato) return;
+        lanciato = false;
+        var m = Suono.Materiale(Product);
+        int coppia = m == "vetro" ? 2 : m == "sacchetto" || m == "fresco" ? 4 : 0;
+        Suono.Fai("mani/impatto", coppia + (Time.frameCount & 1), transform.position, 1, 10);
+    }
+    
     /// <summary>Called when thrown by player</summary>
     public void OnThrow(Vector3 velocity)
     {
+        lanciato = true;
         isBeingHeld = false;
         isPlaced = false;
         rb.isKinematic = false;

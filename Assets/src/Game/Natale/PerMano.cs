@@ -25,6 +25,7 @@ public sealed class PerMano : MonoBehaviour
     public static void Prendi()
     {
         if (!io || io.tenuta || !WorldAnchors.Player) return;
+        Suono.Fai("persone/mano_giulia");
         io.tenuta = true; io.seduta = false;
         io.GetComponent<Collider>().isTrigger = true; // accanto a te non deve mai bloccarti
         io.Figura.Seated = false;
@@ -64,6 +65,7 @@ public sealed class PerMano : MonoBehaviour
     public static void Lascia()
     {
         if (!io || !io.tenuta) return;
+        Suono.Fai("persone/mano_giulia");
         io.tenuta = false;
         if (io.inSella) io.Sella(false); // sulla panca resta seduta
         Regia.Mano(io.Figura, false);

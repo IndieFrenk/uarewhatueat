@@ -70,6 +70,7 @@ public class UIKit : MonoBehaviour
     public static void Toast(string msg,float seconds=4f,bool append=false)
     {
         if(append && Regia.InScena) return; // niente avvisi che si accumulano sopra le scene
+        if(!string.IsNullOrEmpty(msg)) Suono.Ui("avviso");
         var ui=Ensure();
         bool mattina=msg.StartsWith("All'appello");
         string[] voci=null;
