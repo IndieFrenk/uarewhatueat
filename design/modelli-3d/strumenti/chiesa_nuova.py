@@ -205,7 +205,7 @@ def chiesa_locale(loc, G, nome='ch_locale'):
     # ---------------- lapide, bacheca, acquasantiera
     scatola(m, 'liscio', '#c9c5ba', F0, XC - 4.95, XC - 3.35, Y + 1.45, Y + 2.45, 0, 0.09)
     scatola(m, 'cemento', CONCIO, F0, XC - 5.02, XC - 3.28, Y + 2.45, Y + 2.54, 0, 0.13)
-    for i, (t, h) in enumerate((('A RICORDO', 0.13), ('DELLA ALLUVIONE', 0.095), ('MCMLI', 0.13), ('CANOLO', 0.1))):
+    for i, (t, h) in enumerate((('A RICORDO', 0.13), ('DELLA ALLUVIONE', 0.095), ('MCMLI', 0.13), ('SERRANIVERA', 0.1))):
         scritta_piatta(m, t, XC - 4.15, Y + 2.22 - i * 0.2, ZF + 0.096, h, '#1f1c18')
     for u in (-4.88, -3.42):
         for v in (1.52, 2.36):

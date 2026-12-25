@@ -7,7 +7,7 @@
 Francesco
 
 # Il paese
-Canolo Nuovo
+Serranivera è un paese inventato
 {mappa}
 Dati della mappa: openstreetmap.org/copyright
 Quote del terreno scaricate tramite opentopodata.org

@@ -712,7 +712,7 @@ def area_picnic():
     m.add('legno', '#3a2a1e', *caja(-1.5, y + 1.2, 3.86, 1.5, y + 1.95, 3.93))
     m.add('legno', '#d9cfa8', *caja(-1.42, y + 1.27, 3.93, 1.42, y + 1.88, 3.945))
     scritta_piatta(m, 'PINETA', 0, y + 1.6, 3.95, 0.2, '#3a2415')
-    scritta_piatta(m, 'CANOLO NUOVO', 0, y + 1.36, 3.95, 0.15, '#3a2415')
+    scritta_piatta(m, 'SERRANIVERA', 0, y + 1.36, 3.95, 0.15, '#3a2415')
     for zg, seme in ((4.12, 71), (3.46, 72)):
         falda_coppi(m, (-1.6, y + 2.08, zg), (1.6, y + 2.08, zg), (-1.6, y + 2.34, 3.79), (1.6, y + 2.34, 3.79), ['#9a4a36', '#a55a44', '#8e4434'], tratto=0.45, seme=seme, spess=0.05)
     # aghi di pino e sassi sparsi

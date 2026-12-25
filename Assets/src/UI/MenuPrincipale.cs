@@ -100,7 +100,7 @@ public class MenuPrincipale : MonoBehaviour
         Box(insegna, oro, 10, 10, 610, 3); Box(insegna, oro, 10, 183, 610, 3);
         Box(insegna, oro, 10, 10, 3, 176); Box(insegna, oro, 617, 10, 3, 176);
         Shadowed(Print(insegna, "YOU ARE WHAT\nYOU EAT", 56, Milk, 15, 20, 600, 130, TextAnchor.MiddleCenter, Serif, true));
-        Print(insegna, "NATALE 1996", 19, oro, 15, 150, 600, 28, TextAnchor.MiddleCenter, BottegaUI.Type, true);
+        Print(insegna, "SERRANIVERA   ·   NATALE 1996", 19, oro, 15, 150, 600, 28, TextAnchor.MiddleCenter, BottegaUI.Type, true);
 
         // lo scontrino con le voci
         var salvata = MorningSave.Loaded;

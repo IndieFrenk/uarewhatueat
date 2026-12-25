@@ -43,7 +43,7 @@ public class PuntoPaese : Interactable
         else if (tipo == Tipo.Fontana)
             UIKit.Toast("L’acqua cade nella vasca. Tra uno scroscio e l’altro, un colpo sordo nei tubi.");
         else
-            UIKit.Choices("Canolo Nuova", "Viale Europa  ·  Via Manzoni\nAvvisi affissi dal Comune",
+            UIKit.Choices("Serranivera", "Viale Europa  ·  Via Manzoni\nAvvisi affissi dal Comune",
                 new[] { "Qui in paese", "Il sentiero della Neve", "Allontanati" }, i =>
                 {
                     if (i == 2) return;

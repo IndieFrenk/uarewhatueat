@@ -45,7 +45,7 @@ public static partial class Canolo
         b.Blocco(legno,0,2.1f,0,2.2f,.09f,.42f);
         b.Blocco(ferro,0,2.156f,0,2.23f,.028f,.46f);
         b.Blocco(panna,-.304f,1.32f,.065f,1.32f,.965f,.012f);
-        Testo(b,"CANOLO  NUOVA",0,1.93f,.068f,.174f,panna);
+        Testo(b,"SERRANIVERA",0,1.93f,.068f,.174f,panna);
         // Pianta locale in scala, con il viale orizzontale. Il visitatore guarda verso -Z.
         Vector3 Carta(float x, float z) => b.P(-.304f-(x-12)*.018f,1.32f-(z+11)*.018f,.075f);
         foreach (Dictionary<string,object> strada in L(lay["strade"]))

@@ -89,4 +89,4 @@ Bloccanti trovati e corretti: neve sul pavimento della bottega, corda/cartella/c
 Corretti dopo: bacheca della chiesa senza volti (la lista con le foto sta solo nel finale), messa di mezzanotte dalle 22:30, Anna coi capelli lunghi, nuvolette senza parole orfane, niente chiacchiere in chiesa, nome del programma «You Are What You Eat» (il salvataggio vecchio viene copiato).
 Aperti minori: vaso di fiori nel piatto al pranzo, finestre di casa nere di giorno, TV spenta quando il testo dice accesa, strisce nere lungo i cordoli con la neve.
 Non provati: ex cinema giorni 6-9, mezzi, bar di sera, quaderno, prologo intero, partita vera di dieci giorni con tastiera e mouse.
-Decide Francesco: nome vero del paese «Canolo Nuova» ancora presente nei testi.
+Nome del paese: Serranivera (deciso il 25/12/2026), sostituito in testi, insegne, lapide e crediti. Vecchi suoni in `CanoloAudio`: Francesco li ascolta da `Docs/Audio/ascolta.html` e decide.
