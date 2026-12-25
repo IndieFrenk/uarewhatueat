@@ -1,18 +1,18 @@
-newmtl metallo_5b6770
+newmtl metallo_grana_5b6770
 Kd 0.357 0.404 0.439
-map_Kd texture/metallo.png
+map_Kd texture/metallo_grana.png
 newmtl gomma_1c1c1e
 Kd 0.110 0.110 0.118
 map_Kd texture/gomma.png
-newmtl metallo_2b5d9b
+newmtl metallo_grana_2b5d9b
 Kd 0.169 0.365 0.608
-map_Kd texture/metallo.png
-newmtl legno_7a5230
+map_Kd texture/metallo_grana.png
+newmtl legno_castagno_7a5230
 Kd 0.478 0.322 0.188
-map_Kd texture/legno.png
-newmtl metallo_b3262c
+map_Kd texture/legno_castagno.png
+newmtl metallo_grana_b3262c
 Kd 0.702 0.149 0.173
-map_Kd texture/metallo.png
+map_Kd texture/metallo_grana.png
 newmtl liscio_d9a516
 Kd 0.851 0.647 0.086
 newmtl terra_cdb27c

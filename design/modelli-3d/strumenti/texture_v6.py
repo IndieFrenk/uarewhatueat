@@ -3,7 +3,7 @@
 
 Uso: python texture_v6.py   (serve numpy + Pillow). Va rilanciato dopo aver rigenerato i modelli.
 - interni, tavola, cucina, prodotti: tutto nuovo, i nomi base restano (SurfaceDetail.cs li riconosce).
-- resto del paese (fuori da CENTRO): texture nuove con nomi nuovi, le originali restano accanto per il centro.
+- paese, centro compreso: texture nuove con nomi nuovi, le originali restano accanto per il centro.
 Il materiale si chiama "<texture>_<rrggbb>": e' da li' (non da map_Kd) che ObjMaterialFix.cs sceglie la png.
 """
 import colorsys
@@ -335,8 +335,8 @@ def fuori_centro():
     return si - no
 
 
-def main(tutto=False, cartelle=CARTELLE):
-    """tutto=True: applica le nuove anche al centro (solo per il confronto, su una copia)."""
+def main(tutto=True, cartelle=CARTELLE):
+    """tutto=True (approvato da Francesco): nuove anche in centro; per tornare indietro design/confronti/centro_texture/LEGGIMI.md."""
     fuori = fuori_centro()
     fatte = {}
     # la luminosita' media di riferimento viene sempre dall'originale
