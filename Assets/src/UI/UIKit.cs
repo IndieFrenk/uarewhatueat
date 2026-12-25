@@ -179,7 +179,7 @@ public class UIKit : MonoBehaviour
         int baseSize=journal||ledger?25:28;
         var copy=Print(sheet,body,baseSize,text,pad,171,inner,430,TextAnchor.UpperLeft,journal||ledger||news||notice?BottegaUI.Type:Serif);
         if(dialogue) Shadowed(copy);
-        if(journal||ledger) copy.fontStyle=FontStyle.Bold;
+        if(journal||ledger||notice) copy.fontStyle=FontStyle.Bold;
         copy.lineSpacing=1.08f;
         float maxHeight=Mathf.Min(838,900/TextScale-30);
         float maxBody=maxHeight-236-choicesHeight-(notice?76:0);
