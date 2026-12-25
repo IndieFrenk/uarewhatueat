@@ -122,7 +122,8 @@ public class Atmosphere : MonoBehaviour
         RenderSettings.fogColor = Color.Lerp(dayFogColor, cfg.nightFogColor, fogIntensity);
         RenderSettings.ambientIntensity = Mathf.Lerp(1f, cfg.nightAmbientIntensity, fogIntensity);
         RenderSettings.reflectionIntensity = Mathf.Lerp(dayReflections, dayReflections * .18f, fogIntensity);
-        if (skyMat != null) skyMat.SetFloat("_Exposure", Mathf.Lerp(dayExposure, dayExposure * cfg.nightSkyExposure, fogIntensity));
+        if (skyMat != null) skyMat.SetFloat("_Exposure", Mathf.Lerp(dayExposure, dayExposure * cfg.nightSkyExposure, fogIntensity)
+            * Mathf.Lerp(1f, cfg.nightSkyDeep, deep)); // a notte fonda il fondo resta buio
     }
 
     void UpdateShopLights()

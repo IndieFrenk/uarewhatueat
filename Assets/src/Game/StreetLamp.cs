@@ -10,6 +10,13 @@ public class StreetLamp : MonoBehaviour
     float baseIntensity;
     float seed;
 
+    /// <summary>Lampade presenti in scena (per la nebbia volumetrica) e la loro luce.</summary>
+    public static readonly System.Collections.Generic.List<StreetLamp> All = new();
+    public Light Source => lamp ? lamp : lamp = GetComponent<Light>();
+
+    void OnEnable() => All.Add(this);
+    void OnDisable() => All.Remove(this);
+
     // GameBootstrap gira prima (DefaultExecutionOrder), quindi GameState.Current c'è già
     void Start()
     {

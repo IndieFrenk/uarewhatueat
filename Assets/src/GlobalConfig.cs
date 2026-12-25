@@ -197,6 +197,18 @@ public class GlobalConfig : MonoBehaviour
     [Tooltip("Nebbia volumetrica bassa all'esterno. Zero disattiva il passaggio.")]
     [Range(0f,2f)] public float mistStrength = .85f;
 
+    [Tooltip("Diffusione della luce dei lampioni nella nebbia")]
+    [Range(0f,.05f)] public float lampScatter = .009f;
+
+    [Tooltip("Anisotropia Henyey-Greenstein dei lampioni (0 = uguale in tutte le direzioni, >0 = alone verso chi guarda controluce)")]
+    [Range(0f,.9f)] public float lampScatterG = .45f;
+
+    [Tooltip("Alone attorno alla testa dei lampioni, visibile anche da lontano")]
+    [Range(0f,2f)] public float lampHalo = .35f;
+
+    [Tooltip("Quanto si scurisce ancora il cielo a notte fonda (1 = solo nightSkyExposure)")]
+    [Range(.05f,1f)] public float nightSkyDeep = .7f;
+
     [Tooltip("Densità massima nebbia (notte profonda)")]
     public float fogDensityMax = 0.05f;
 

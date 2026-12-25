@@ -3,8 +3,6 @@ Shader "Canolo/Mist"
     Properties
     {
         _MistAmount("Density",Float)=0
-        _LampA("First lamp",Vector)=(0,0,0,0)
-        _LampB("Second lamp",Vector)=(0,0,0,0)
     }
     SubShader
     {
@@ -22,7 +20,14 @@ Shader "Canolo/Mist"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
             float _MistAmount;
-            float4 _LampA, _LampB;
+            #define MAX_LAMPS 12
+            #define LAMP_STEPS 10
+            int _LampCount;
+            float4 _LampPos[MAX_LAMPS]; // xyz, portata
+            float4 _LampCol[MAX_LAMPS]; // colore lineare * intensità * dissolvenza
+            float4 _LampDir[MAX_LAMPS]; // verso, coseno esterno del cono
+            float4 _LampCone[MAX_LAMPS]; // x = coseno interno
+            float _LampSigma, _LampG;
             float4 Vert(float3 p:POSITION):SV_POSITION
             {
                 float3 centre=TransformObjectToWorld(float3(0,0,0));
@@ -42,12 +47,53 @@ Shader "Canolo/Mist"
                 return lerp(lerp(hash(a),hash(a+float2(1,0)),f.x),
                             lerp(hash(a+float2(0,1)),hash(a+1),f.x),f.y);
             }
-            float Shaft(float3 p,float4 lamp)
+            // Luce diffusa dai lampioni verso l'occhio: integrale lungo il tratto di raggio dentro la sfera di portata,
+            // con campioni equiangolari (si addensano vicino alla lampada, quindi ne bastano pochi).
+            float3 LampScattering(float3 eye, float3 ray, float dist, float jitter)
             {
-                float3 v=lamp.xyz-p;
-                float r2=dot(v.xz,v.xz);
-                float cone=saturate(1-r2/(.4+v.y*v.y*.95));
-                return lamp.w*cone*cone*saturate(v.y)*saturate(1-v.y*.098)/(1+.17*dot(v,v));
+                float3 sum=0;
+                for(int i=0;i<_LampCount;i++)
+                {
+                    float3 L=_LampPos[i].xyz;
+                    float range=_LampPos[i].w;
+                    float3 rel=L-eye;
+                    float tc=dot(rel,ray);
+                    float d2=max(0,dot(rel,rel)-tc*tc);
+                    if(d2>=range*range) continue;
+                    float h=sqrt(range*range-d2);
+                    float t0=max(0,tc-h), t1=min(dist,tc+h);
+                    // i coni puntano in basso: sopra la testa del lampione non c'è luce
+                    if(_LampDir[i].y<-.9 && abs(ray.y)>1e-4)
+                    {
+                        float plane=(L.y-eye.y)/ray.y;
+                        if(ray.y>0) t1=min(t1,plane); else t0=max(t0,plane);
+                    }
+                    else if(_LampDir[i].y<-.9 && eye.y>L.y) continue;
+                    if(t1<=t0) continue;
+                    float D=sqrt(d2+.09);
+                    float a=atan((t0-tc)/D), b=atan((t1-tc)/D);
+                    float acc=0;
+                    [unroll] for(int s=0;s<LAMP_STEPS;s++)
+                    {
+                        float offset=D*tan(lerp(a,b,(s+jitter)/LAMP_STEPS));
+                        float t=tc+offset;
+                        float3 p=eye+ray*t;
+                        // l'aria dentro la bottega non è nebbiosa
+                        if(p.x>0 && p.x<6 && p.z>0 && p.z<12 && p.y<4) continue;
+                        float3 v=p-L;
+                        float r=length(v);
+                        float3 dir=v/max(r,.001);
+                        float cone=smoothstep(_LampDir[i].w,_LampCone[i].x,dot(dir,_LampDir[i].xyz));
+                        float window=saturate(1-pow(r/range,4));
+                        float g=_LampG;
+                        float hg=(1-g*g)/pow(abs(1+g*g+2*g*dot(dir,ray)),1.5);
+                        float smoke=.55+.9*noise(p.xz*.45+p.y*.3+_Time.y*float2(.09,-.05));
+                        // 1/r2 diviso per la densità di probabilità del campione, assorbimento su tutto il percorso
+                        acc+=(D*D+offset*offset)/max(r*r,.09)*cone*window*window*hg*smoke*saturate(t*.16)*exp(-_LampSigma*2*(t+r));
+                    }
+                    sum+=_LampCol[i].rgb*acc*(b-a)/(D*LAMP_STEPS);
+                }
+                return sum*_LampSigma;
             }
             half4 Frag(float4 clip:SV_POSITION):SV_Target
             {
@@ -63,7 +109,8 @@ Shader "Canolo/Mist"
                 float jitter=frac(52.982*frac(dot(clip.xy,float2(.06711056,.00583715))));
                 Light sun=GetMainLight();
                 float phase=.12+.48*pow(saturate(dot(ray,sun.direction)),5);
-                float3 tint=unity_FogColor.rgb*.57+float3(.024,.038,.059);
+                // solo il colore della foschia: un fondo costante faceva un velo acceso anche a notte fonda
+                float3 tint=unity_FogColor.rgb*.75;
                 float3 light=0;
                 float keep=1;
                 [unroll] for(int j=0;j<12;j++)
@@ -75,12 +122,19 @@ Shader "Canolo/Mist"
                     float cloud=noise(p.xz*.107+_Time.y*float2(.024,-.009)+p.y*.081);
                     float amount=saturate(_MistAmount*stepLen*altitude*(.18+cloud*cloud*2)*saturate((d-1)*.38));
                     float shadow=MainLightRealtimeShadow(TransformWorldToShadowCoord(p));
-                    float lamps=Shaft(p,_LampA)+Shaft(p,_LampB);
-                    light+=keep*amount*(tint+phase*sun.color*shadow+float3(4.2,2.52,1.13)*lamps);
+                    light+=keep*amount*(tint+phase*sun.color*shadow);
                     keep*=1-amount;
                 }
+                // Lo skybox non riceve la nebbia: all'orizzonte va fuso col colore in cui sfumano case e alberi lontani.
+                bool sky=raw==UNITY_RAW_FAR_CLIP_VALUE;
+                if(sky)
+                {
+                    float haze=1-smoothstep(0,.24,ray.y);
+                    light+=keep*haze*unity_FogColor.rgb;
+                    keep*=1-haze;
+                }
                 // Il banco alto si proietta solo sul cielo, dietro le sagome.
-                if(raw==UNITY_RAW_FAR_CLIP_VALUE && ray.y>0)
+                if(sky && ray.y>0)
                 {
                     float2 q=ray.xz/(ray.y+.09)*1.45+_Time.y*float2(.008,-.003);
                     float cover=noise(q)*.55+noise(q*2.7+.3)*.29+noise(q*7.9)*.16;
@@ -90,6 +144,7 @@ Shader "Canolo/Mist"
                     light+=keep*mask*skyTint;
                     keep*=1-mask;
                 }
+                light+=LampScattering(_WorldSpaceCameraPos,ray,dist,jitter);
                 return half4(light,1-keep);
             }
             ENDHLSL
