@@ -49,7 +49,7 @@ public static class Quarantena
         "ASL: si raccomanda di consumare prodotti sigillati, di lotto certificato.",
         "Prefettura: non esiste alcuna malattia. I residenti saranno comunque sottoposti a verifica di idoneità.",
         "Primo avviso: la malattia si riconosce da macchie in fronte. Chi le ha è pregato di non preoccuparsi: è non conforme.",
-        "I confini comunali sono chiusi per la sicurezza delle feste. La merce in entrata non ha scadenza. Quella in uscita sì.",
+        "I confini comunali sono chiusi per la sicurezza delle feste. La merce in entrata è esente da scadenza. Per quella in uscita vale il termine stabilito.",
         "I letti vuoti vanno dichiarati come «partite già ritirate». Errata: «degenze non reperibili».",
         "Vietati gli assembramenti di culto. Si ricorda ai residenti di conservarsi al fresco e di non agitarsi.",
         "Controllo qualità casa per casa. Presentarsi con la fronte scoperta. Gli idonei riceveranno un omaggio.",

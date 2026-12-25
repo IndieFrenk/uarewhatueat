@@ -26,8 +26,8 @@ public static class StoryTexts
              "Tonino dice che la gente compra sempre più merce confezionata, quella del camion, e mangia da sola a casa."),
             ("«Sai cosa ho notato? Chi beve con me, il segno ce l'ha sempre più chiaro. Io ci guadagno, ma ogni tanto mi chiedo se non faccio un torto a qualcuno.»",
              "Tonino ha notato che il segno si schiarisce a chi beve. Gli sembra quasi di fare un torto ai clienti."),
-            ("«Chiudo prima, la sera. Dopo le nove il silenzio non è più quello della montagna. È un silenzio che ascolta, capisci?»",
-             "Tonino chiude prima del solito: dice che dopo le nove il silenzio «ascolta»."),
+            ("«Chiudo prima, la sera. Dopo le nove fuori non abbaia un cane. Manco uno, capisci?»",
+             "Tonino chiude prima del solito: dice che dopo le nove non abbaia più un cane."),
         },
         ["macellaio"] = new[]
         {
@@ -79,7 +79,7 @@ public static class StoryTexts
     static readonly string[] idle =
     {
         "Ha già detto tutto quello che sapeva, per stasera. Guarda il bicchiere e tace.",
-        "«Parlare fa bene, ma non cambia le cose.» Poi si volta verso la porta, come se aspettasse qualcuno.",
+        "«Eh. Domani.» Poi si volta verso la porta, come se aspettasse qualcuno.",
         "Scrolla le spalle. Nel bar si sente solo il frigo del banco e l'orologio sopra gli scaffali.",
     };
 
@@ -95,14 +95,14 @@ public static class StoryTexts
         switch (act)
         {
             case 1: return $"Ti siedi al bancone accanto a {name}. Il bar sa di caffè bruciato e di sigarette spente. Fuori fa buio presto, in montagna.";
-            case 2: return $"{name} ti fa spazio senza alzare gli occhi. Nel bar si parla piano, come in chiesa.";
-            default: return $"{name} ti guarda come si guarda uno che domani potrebbe non esserci. Il bar è più grande di prima: troppi sgabelli vuoti.";
+            case 2: return $"{name} ti fa spazio senza alzare gli occhi. Nel bar si parla piano, la radio è spenta.";
+            default: return $"{name} ti guarda un po' troppo a lungo. Metà degli sgabelli sono vuoti.";
         }
     }
 
     public static string MarkNarration(string name, bool visible) => visible
         ? $"Sulla fronte di {name} il segno è nitido: una macchia scura, con simboli minuscoli, come graffi di punta di penna."
-        : $"La fronte di {name} è liscia. Pulita come quella di un bambino. E ti mette a disagio.";
+        : $"La fronte di {name} è liscia, pulita. Non riesci a smettere di guardarla.";
 
     public static string EmptyStool(string who) => $"Lo sgabello di {who} è rimasto vuoto. Nessuno ci si è seduto.";
 
@@ -117,7 +117,7 @@ public static class StoryTexts
         }
         if (act == 1) return $"«Hai saputo di {who}? Sparito. Il letto rifatto, la tavola apparecchiata, e lui non c'era più.»";
         if (act == 2) return $"«Dopo {who} siamo a {count} vuoti in paese. Dicono che sono andati in paradiso. Io dico che in paradiso non si va senza le scarpe.»";
-        return $"«{who}... {count} sedie vuote, ormai. Questo non è più un paese, è una sala d'aspetto.»";
+        return $"«{who}... {count} sedie vuote, ormai. Al mercato di giovedì eravamo in quattro.»";
     }
 
     // ---------------------------------------------------------------- BAR: azioni
@@ -128,10 +128,10 @@ public static class StoryTexts
         {
             case "parroco": return "Don Mario ti posa una mano sulla spalla. «Figliolo, il dolore ti mostra ombre. Il Signore non mangia nessuno. Va' a letto, e domani vieni alla Novena.»";
             case "barista": return "Tonino ride e ti riempie il bicchiere. «Mangiati! Ma sentitelo. Offre la casa, così la smetti di dire stupidaggini.»";
-            case "macellaio": return "Rocco ride così forte che il bancone trema. «Mangiati! A me? Ragazzi, il bottegaio dice che ci mangiano!» Ride ancora, ma un po' meno di prima. Gli altri ridono con lui, e a te viene da guardare il pavimento.";
-            case "fioraia": return "Assunta ti guarda a lungo. «Sei stanco, ti vedo.» Non ti dà torto, ma nemmeno ragione. Poi cambia discorso, e tutti fanno finta che tu non abbia parlato.";
+            case "macellaio": return "Rocco ride così forte che il bancone trema. «Mangiati! A me? Ragazzi, il bottegaio dice che ci mangiano!» Poi si tocca la fronte. Gli altri ridono, tu guardi il pavimento.";
+            case "fioraia": return "Assunta ti guarda a lungo. «Sei stanco, ti vedo.» Poi si mette a parlare dei cavoli, e sull'argomento non torna nessuno.";
             case "oste": return "Peppe sbuffa. «Mangiati! Qui l'unico che mangia sono io, e non ho mai fatto male a nessuno. Siediti, che ti metto qualcosa nel piatto.» Ridono tutti. Tu non hai fame.";
-            case "vecchia": return "Caterina scuote la testa. «Hai bevuto troppo, bottegaio. Va' a casa dalla bambina.» Ti fa male, perché in parte ha ragione.";
+            case "vecchia": return "Caterina scuote la testa. «Hai bevuto troppo, bottegaio. Va' a casa dalla bambina.» Sul bere ha ragione.";
             case "lucia": return "Lucia spegne la sigaretta. «Ti capisco, da quando non c'è più Anna non sei tu. Ma non dire queste cose davanti ai bambini. Mi fai paura.»";
             default: return $"{name} ride. «Ti sei bevuto il cervello, bottegaio?» Qualcuno al tavolo alza il bicchiere alla tua salute.";
         }
@@ -148,8 +148,8 @@ public static class StoryTexts
         if (n >= 2) return $"{name} copre il bicchiere con la mano. «Basta così. Domani apri il negozio, e la bambina ti aspetta.»";
         string mood = act == 1 ? "Un bicchiere in due non fa male a nessuno."
                     : act == 2 ? "Il secondo bicchiere è sempre più facile del primo."
-                    : "Bevete per non ascoltare il silenzio.";
-        return $"Fai portare da bere a {name} e paghi tu. Lui alza il bicchiere verso di te. {mood}\n\nPer un attimo gli pare di stare meglio. Poi il bicchiere è vuoto, e il vuoto è sempre quello.";
+                    : "Bevete senza dirvi niente.";
+        return $"Fai portare da bere a {name} e paghi tu. Lui alza il bicchiere verso di te. {mood}\n\nPer un attimo gli pare di stare meglio. Poi il vino finisce, e lui resta a guardare il fondo.";
     }
 
     public const string NoMoney = "Frughi nelle tasche: non hai abbastanza lire per offrire un giro.";
@@ -158,7 +158,7 @@ public static class StoryTexts
     public static string OwnDrink(int act) =>
         act == 1 ? "Ordini un bicchiere di rosso. Un bicchiere non ha mai fatto male a nessuno."
         : act == 2 ? "Ordini un altro bicchiere. La mano non trema, ma hai smesso di contarli."
-        : "Ordini da bere. Il bicchiere è l'unica cosa, qui dentro, che non ti guarda.";
+        : "Ordini da bere. Tonino versa senza chiedere quale.";
 
     public static string LookMark(string name) =>
         $"Aspetti che {name} si volti verso la lampada. Sotto i capelli, sulla fronte, ci sono simboli sottili come graffi. Ne copi uno sul tovagliolo senza sapere perché. Trovi un altro pezzo della scritta.";
@@ -186,7 +186,7 @@ public static class StoryTexts
             case "consp_letters":
                 return "«Ho messo insieme i calchi. Non sono simboli, sono lettere. Un alfabeto storto, ma lettere. La prima parola è NON. La seconda comincia per C, e credo sia 'condannato'. O 'confermato'. Ci sono altre lettere che non riconosco.»";
             default:
-                return "«Ho sbagliato quasi tutto, ma una cosa l'ho capita. Il segno non serve a proteggerci. È un'etichetta, bottegaio. È scritta per chi legge dall'altra parte. E noi non siamo i lettori.»";
+                return "«Ho sbagliato quasi tutto, ma questo no. Il segno è un'etichetta, bottegaio. La legge qualcuno dall'altra parte, e non siamo noi.»";
         }
     }
 
@@ -211,7 +211,7 @@ public static class StoryTexts
             case "consp_stamp": return "Vittorio: il segno è un timbro, come quelli sulle carni. Sul Ministero probabilmente sbaglia.";
             case "consp_truck": return "Vittorio ha seguito il camion: porta sempre più merce confezionata a prezzi bassissimi, e chi la mangia perde il segno. Il mio negozio è l'ultimo anello.";
             case "consp_letters": return "Vittorio: i simboli sono lettere. La prima parola è «non», la seconda comincia per C (sul resto non è sicuro).";
-            case "consp_label": return "Vittorio: il segno non serve a noi. È un'etichetta scritta per chi guarda dall'altra parte.";
+            case "consp_label": return "Vittorio: il segno è un'etichetta scritta per chi guarda dall'altra parte.";
             default: return null;
         }
     }
@@ -235,7 +235,7 @@ public static class StoryTexts
         },
         new[] {
             "(Sigla. L'immagine è più scura del solito.)\n\nIn primo piano le tasse sulla casa. Poi i consumi: dolci in confezione in crescita del dodici per cento. «Mangiamo sempre più in fretta», commenta un esperto, «e sempre meno cose che marciscono».\n\nIn Europa niente di nuovo. A Roma, polemiche sul Festival.",
-            "Dalle zone montane: alcuni piccoli comuni risultano muti da giorni. Si fanno i nomi di tre, quattro paesi, uno dopo l'altro. La prefettura parla di «accertamenti di routine». (Il segnale cade e torna.) Si passa alle previsioni.\n\nNessuno ha nominato il vostro paese. Nemmeno per sbaglio.",
+            "Dalle zone montane: alcuni piccoli comuni risultano muti da giorni. Si fanno i nomi di tre, quattro paesi, uno dopo l'altro. La prefettura parla di «accertamenti di routine». (Il segnale cade e torna.) Si passa alle previsioni.\n\nIl vostro paese non lo nomina nessuno.",
         },
         new[] {
             "(Sigla. Il conduttore sembra non aver dormito.)\n\nMaltempo: neve sopra i mille metri, strade interrotte nelle zone interne. I soccorsi invitano a restare in casa. I rifornimenti saranno garantiti «solo lungo le direttrici principali».\n\nE intanto il caro-benzina fa litigare maggioranza e opposizione.",
@@ -259,7 +259,7 @@ public static class StoryTexts
         },
         new[] {
             "(Ultimo notiziario. La sigla parte storta, senza musica.)\n\nA reti unificate: la situazione nei comuni interni è «sotto controllo». Nessun cittadino segnalato come disperso. Le autorità ringraziano la popolazione per la collaborazione.\n\n(Il conduttore guarda un punto fuori inquadratura. Poi guarda te. Ti sembra che guardi proprio te.)",
-            "«Buon appetito.»\n\nIl segnale cade. Rimane solo la neve sullo schermo e un fruscio lungo, come un respiro. Spegni la TV prima che passi.",
+            "«Buon appetito.»\n\nIl segnale cade. Rimane la neve sullo schermo. Spegni la TV.",
         },
     };
 

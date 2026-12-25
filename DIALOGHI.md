@@ -33,18 +33,18 @@ Correggi pure qui: le modifiche vanno poi riportate in `Battute.cs`.
 | Quando | Battuta | |
 |---|---|---|
 | saluto | Oh, capo! Un caffè te lo porti o te lo sogni? |  |
-| saluto | Uè, compà. Tutto a posto? Faccia da lunedì, hai. |  |
+| saluto | Tutto a posto? Hai una faccia da lunedì. |  |
 | prezzo giusto | Prezzo da amico. Stasera il caffè lo offro... quasi. |  |
-| prezzo caro | Capo, a 'sto prezzo lo voglio servito al tavolo. |  |
+| prezzo caro | A 'sto prezzo me lo servi al tavolo, almeno? |  |
 | scaffale vuoto | Niente? Manco al mio bar finisce tutto così. |  |
 | attesa | Non posso, ho la macchina del caffè accesa! |  |
 | resto giusto | Perfetto, al centesimo. Che non ci sono, ma fa lo stesso. |  |
-| resto scarso | Compà, al bar certi scherzi si pagano. Mancano soldi. |  |
+| resto scarso | Eh no. Al bar questi scherzi non passano: mancano soldi. |  |
 | resto in più | Mi hai dato di più. Te li faccio bere, se vuoi. |  |
 | luogo: bar | Siediti. Quello sgabello non ha mai buttato giù nessuno. |  |
 | luogo: chiosco | Questo caffè qui sa di termos. Il mio è un'altra cosa. |  |
-| ora: mattina | Stamattina tre caffè e un cornetto. Si fa la fame, capo. |  |
-| ora: sera | Passa stasera. A casa i pensieri parlano troppo. |  |
+| ora: mattina | Stamattina tre caffè e un cornetto. Tutto l'incasso. |  |
+| ora: sera | Passa stasera. C'è la partita, se il segnale regge. |  |
 | saluto | La sera la gente si chiude in casa presto. Tu l'hai notato? | [da approvare] dal giorno 5 |
 | ora | Dopo le nove non gira un'anima. Abbasso e corro a casa. | [da approvare] dal giorno 5 |
 | luogo: bar | Ho tolto due sedie. Così sembra più pieno. | [da approvare] dal giorno 10 |
@@ -67,7 +67,7 @@ Correggi pure qui: le modifiche vanno poi riportate in `Battute.cs`.
 | luogo: trattoria | Da Peppe la carne è la mia. Si sente, no? |  |
 | luogo: panchina | Cinque minuti seduto. Le gambe non sono più di ferro. |  |
 | ora: mattina | Alle cinque ero già a disossare. Voi dormivate tutti. |  |
-| ora: sera | Si chiude. La mannaia va a letto presto. |  |
+| ora: sera | Si chiude. Lavo la mannaia e vado a letto. |  |
 | saluto | Mi vedi bene, no? Guarda qua, in fronte. Tutto a posto. | [da approvare] dal giorno 5 |
 | ora | Luci, chiamate, paradiso... A Rocco non lo sposta nessuno. | [da approvare] dal giorno 5 |
 | scaffale vuoto | La gente compra roba in scatola. E il mio banco piange. | [da approvare] dal giorno 10 |
@@ -82,18 +82,18 @@ Correggi pure qui: le modifiche vanno poi riportate in `Battute.cs`.
 | saluto | Senti che profumo? È il rosmarino, l'ho appena colto. |  |
 | prezzo giusto | Prezzo giusto. Te lo ripago con un mazzo di basilico. |  |
 | prezzo caro | Tanto così? Me li coltivo, piuttosto. Ci vuole solo pazienza. |  |
-| scaffale vuoto | Non c'è? Vuol dire che aspetto. La terra insegna. |  |
+| scaffale vuoto | Non c'è? Aspetto. Pure i broccoli si fanno aspettare. |  |
 | attesa | Si è fatto tardi, le piante mi aspettano. |  |
 | resto giusto | Grazie, caro. Tutto preciso. |  |
 | resto scarso | Mi sa che hai sbagliato, mancano soldi. |  |
 | resto in più | Questi sono troppi. Non sono mica un vaso da riempire. |  |
-| luogo: orto | Vedi qui? Pomodori veri. Niente carta colorata. |  |
+| luogo: orto | Vedi qui? Broccoli, cavoli, cicoria. Roba vera. |  |
 | luogo: panchina | Mi siedo, ho la schiena che pare un tronco storto. |  |
 | ora: mattina | A quest'ora l'erba è bagnata e profuma. Senti. |  |
 | ora: sera | Metto i vasi al riparo. Di notte fa un freddo cattivo. |  |
 | saluto | Mangiate roba fresca, mi raccomando. Non chiedermi perché. | [da approvare] dal giorno 5 |
 | ora | Le galline non escono quando c'è quella luce. Io le ascolto. | [da approvare] dal giorno 5 |
-| scaffale vuoto | Scaffali pieni di scatole, orto vuoto di gente. Non mi piace. | [da approvare] dal giorno 10 |
+| scaffale vuoto | All'orto non passa più nessuno. Girano tutti con le scatole. | [da approvare] dal giorno 10 |
 | dopo una presa | Avevo un vasetto da parte per {0}. Lo annaffio lo stesso. |  |
 | dopo una presa | Perdonami, oggi ho la testa altrove. Manca qualcuno. |  |
 
@@ -101,7 +101,7 @@ Correggi pure qui: le modifiche vanno poi riportate in `Battute.cs`.
 
 | Quando | Battuta | |
 |---|---|---|
-| saluto | Uè! Sei sciupato. Passa da me che ti rimetto in piedi. |  |
+| saluto | Madonna, quanto sei sciupato. Passa da me, va'. |  |
 | saluto | Salve, bottegaio! Ho il sugo sul fuoco, faccio presto. |  |
 | prezzo giusto | Buono. A questo prezzo ci faccio pure la frittata. |  |
 | prezzo caro | Madonna mia! Con questi soldi sfamo un reggimento. |  |
@@ -113,7 +113,7 @@ Correggi pure qui: le modifiche vanno poi riportate in `Battute.cs`.
 | luogo: trattoria | Siediti! Oggi fagioli e cotiche, roba che resuscita. |  |
 | luogo: chiosco | Panini freddi... per carità. Ma si sopporta. |  |
 | ora: mattina | La mattina faccio la pasta a mano. Guarda che calli. |  |
-| ora: sera | A cena si sta insieme. Chi mangia solo, mangia male. |  |
+| ora: sera | A cena venite. Mettete le scarpe alla bambina e venite. |  |
 | saluto | Chi mangia da me sta bene. Di faccia, dico. Tutta la faccia. | [da approvare] dal giorno 5 |
 | ora | Ai tavoli si parla sottovoce, ora. A me viene il nervoso. | [da approvare] dal giorno 5 |
 | luogo: trattoria | Cucino per dodici e ne vengono pochi. Mangia tu. | [da approvare] dal giorno 10 |
@@ -136,12 +136,12 @@ Correggi pure qui: le modifiche vanno poi riportate in `Battute.cs`.
 | luogo: chiesa | Il rosario lo dico io, il prete arriva sempre tardi. |  |
 | luogo: panchina | Sto seduta e guardo. Si vedono un sacco di cose. |  |
 | ora: mattina | Il gallo ha cantato storto. Vedi tu che vuol dire. |  |
-| ora: sera | Imposte chiuse e lume spento. Così si campa. |  |
+| ora: sera | Chiudo le imposte e spengo. Si risparmia, pure. |  |
 | saluto | Non guardarmi la fronte, che è mala creanza. | [da approvare] dal giorno 5 |
 | ora | La luce sulla valle. Tu non la guardare, figghiu. | [da approvare] dal giorno 5 |
 | luogo: panchina | Le panchine erano strette per tutti. Ora ci sto larga. | [da approvare] dal giorno 10 |
 | dopo una presa | {0}... Requiem. No, che dico, sta bene. Sta bene, va'. |  |
-| dopo una presa | Il mondo si svuota piano. Come una giara bucata. |  |
+| dopo una presa | Ho olio per tutto l'inverno. Era per due case. |  |
 
 ## Vittorio (cospirazionista)
 
@@ -162,7 +162,7 @@ Correggi pure qui: le modifiche vanno poi riportate in `Battute.cs`.
 | ora: sera | Dopo il tramonto si sta dentro. Regola mia. |  |
 | saluto | Guarda le fronti, bottegaio. Guardale e poi ne parliamo. | [da approvare] dal giorno 5 |
 | ora | Luce sulla valle, stessa ora. Ce l'ho scritto, eh. | [da approvare] dal giorno 5 |
-| scaffale vuoto | Scatole, scatole, scatole. E chi le manda, secondo te? | [da approvare] dal giorno 10 |
+| scaffale vuoto | Tutte scatole. E chi le manda, secondo te? | [da approvare] dal giorno 10 |
 | dopo una presa | {0}. Ore, giorno: tutto segnato. Non chiedermi il resto. |  |
 | dopo una presa | Uno in meno. Scusa, detta così suona male. |  |
 
@@ -187,15 +187,15 @@ Correggi pure qui: le modifiche vanno poi riportate in `Battute.cs`.
 | ora | A scuola parlano di luci di notte. Fantasie... credo. | [da approvare] dal giorno 5 |
 | scaffale vuoto | Merendine negli zaini, ogni giorno. Non va bene, no. | [da approvare] dal giorno 10 |
 | dopo una presa | Volevo dire una cosa a {0}... no, niente, scusi. |  |
-| dopo una presa | Oggi c'è poco da spiegare. E molto che non so. |  |
+| dopo una presa | Ho un tema corretto in borsa. Non so a chi ridarlo. |  |
 
 ## Salvatore (paesano)
 
 | Quando | Battuta | |
 |---|---|---|
 | saluto | Salutiamo. La campagna chiama, ma prima la spesa. |  |
-| saluto | Uè, giovanotto. Il tempo cambia, me lo dicono le ginocchia. |  |
-| prezzo giusto | Il giusto è giusto. Così si va avanti. |  |
+| saluto | Giovanotto, il tempo cambia. Me lo dicono le ginocchia. |  |
+| prezzo giusto | E va bene, va'. Segnatevi che non ho tirato sul prezzo. |  |
 | prezzo caro | Ai miei tempi con tanto compravi la vigna. |  |
 | scaffale vuoto | Finito? Si vede che il raccolto è andato male. |  |
 | attesa | Me ne vado, la zappa non aspetta. |  |
@@ -227,13 +227,13 @@ Correggi pure qui: le modifiche vanno poi riportate in `Battute.cs`.
 | resto in più | Uh, di più! Quasi quasi... no, tieni, va'. |  |
 | luogo: panchina | Di qui passa tutto il paese. E io so tutto. |  |
 | luogo: chiosco | Una cosa fritta e una birretta. Poi la dieta, giuro. |  |
-| ora: mattina | Prima la sigaretta, poi il mondo. |  |
-| ora: sera | Stasera televisione e biscotti. La vita è questa. |  |
+| ora: mattina | La mattina fumo sul balcone e vedo chi esce. |  |
+| ora: sera | Stasera biscotti e telenovela. Se torna il segnale. |  |
 | saluto | Che facce strane in giro. La mia com'è? Normale, sì? | [da approvare] dal giorno 5 |
 | ora | Mi dicono luci, luci. Io ho la tapparella rotta, pensa. | [da approvare] dal giorno 5 |
 | scaffale vuoto | Patatine finite? Ormai la gente non mangia altro, eh. | [da approvare] dal giorno 10 |
 | dopo una presa | A {0} raccontavo tutto. Ora a chi? Scusa, eh. |  |
-| dopo una presa | Il paese è più zitto. A me il silenzio fa prurito. |  |
+| dopo una presa | Non mi racconta più niente nessuno. Mi prude, guarda. |  |
 
 ## Mimmo (paesano)
 
@@ -251,12 +251,12 @@ Correggi pure qui: le modifiche vanno poi riportate in `Battute.cs`.
 | luogo: bar | Un goccetto. Piccolo. Poi un altro piccolo. |  |
 | luogo: chiosco | Qui si sta bene, l'aria fresca e il bicchiere vicino. |  |
 | ora: mattina | Troppa luce, la mattina. Chi l'ha inventata? |  |
-| ora: sera | La sera è il mio mestiere, compà. |  |
+| ora: sera | A quest'ora facevo l'ultima corsa per il bivio. |  |
 | saluto | Ho visto una luce sulla valle. Stavolta giuro, ero sobrio. | [da approvare] dal giorno 5 |
 | ora | Tutti mi guardano in fronte. Mi sono sporcato? Boh. | [da approvare] dal giorno 5 |
 | luogo: bar | Al bar parlo da solo. Ma anche prima, un poco. | [da approvare] dal giorno 10 |
 | dopo una presa | Il giro di {0} lo pago io. Ah già... lascia perdere. |  |
-| dopo una presa | Brindo, ma piano. C'è un posto che resta vuoto. |  |
+| dopo una presa | Ho ordinato due bicchieri. Per abitudine, sai. |  |
 
 ## Rosa (paesano)
 
@@ -273,7 +273,7 @@ Correggi pure qui: le modifiche vanno poi riportate in `Battute.cs`.
 | resto in più | Mi hai dato in più. A casa mia non si tiene. |  |
 | luogo: panchina | Mi siedo due minuti. Poi c'è da stirare. |  |
 | luogo: chiesa | Ho acceso una candela. Una sola, costano. |  |
-| ora: mattina | Fatti i letti, fatta la spesa. Ora comincia il resto. |  |
+| ora: mattina | Fatti i letti, fatta la spesa. Mo' c'è il bucato. |  |
 | ora: sera | A cena minestra. Di quella vera, col soffritto. |  |
 | saluto | Scusa se chiedo: stamattina in fronte come mi vedi? | [da approvare] dal giorno 5 |
 | ora | Di notte chiudo a doppio giro. Prima non lo facevo. | [da approvare] dal giorno 5 |
@@ -290,7 +290,7 @@ Correggi pure qui: le modifiche vanno poi riportate in `Battute.cs`.
 | saluto | Mi dai un bacio? Poi ti lascio lavorare. |  |
 | luogo: casa | Ho contato le mattonelle. Sono tantissime. |  |
 | luogo: casa | La mamma cantava qui. Me lo ricordo. |  |
-| ora: mattina | Ho ancora sonno. Il letto mi chiama. |  |
+| ora: mattina | Ho sonno. Posso tenere il pigiama sotto? |  |
 | ora: pomeriggio | Ho finito i compiti. Quasi tutti. |  |
 | ora: sera | Lasci la luce accesa, stanotte? |  |
 | saluto | Papà, a scuola manca un banco. Cioè, c'è, ma è vuoto. | [da approvare] dal giorno 5 |
@@ -469,7 +469,7 @@ Da `Assets/src/Core/DiscorsiDati.cs`. Tono: R rassicura, D dubbio, C chiesa, S s
 **vecchia_chiusi** — Nella guerra il blocco c'era per tenere fuori il nemico. Questo mi pare che serva a tenere dentro noi.
 
 - [R] È per la salute, nonna. → La salute di chi? Non la mia, che al ponte non mi ci fanno andare.
-- [T] (Guardi anche tu verso la valle.) → Non guardare troppo. Basta capire che si sta chiusi come le galline.
+- [T] (Guardi anche tu verso la valle.) → Non guardare troppo. Tanto lo vedi: chiusi come le galline.
 - [V] Intanto l'orto non si chiude. → Bravo. Finché c'è terra si mangia da cristiani.
 
 **vecchia_nonna** — Te la dico, la cosa di mia nonna. Quando lei era piccola passò la luce. Restarono quelli che avevano avuto fame, e mangiavano erbe.
@@ -536,13 +536,13 @@ Da `Assets/src/Core/DiscorsiDati.cs`. Tono: R rassicura, D dubbio, C chiesa, S s
 
 **concetta_lettera** — Una cosa mia. In posta trattenevo le lettere. Una era di mio marito, dalla città: non tornava. L'ho saputo da sola, e mai detto.
 
-- [T] (La lasci finire.) → Grazie. Mi pesava più delle buste di patatine.
+- [T] (La lasci finire.) → Grazie. Ora che l'ho detto mi è venuta fame.
 - [R] Sei ancora qui, e non sei sola. → Non sola. Detto da te ci credo più che da quelli in bianco.
 - [C] Confessati, ti alleggerisce. → Da Don Mario? Poi lo sa pure il campanile. ...Ci penso.
 
 ## Mimmo (paesano)
 
-**mimmo_1** — Compà! Guidavo la corriera, io. Poi un bicchiere di troppo e addio patente. Adesso la corriera non passa più, quindi siamo pari.
+**mimmo_1** — Oh, amico! Guidavo la corriera, io. Poi un bicchiere di troppo e addio patente. Adesso la corriera non passa più, quindi siamo pari.
 
 - [V] Stasera mangia, prima di bere. → Mangiare? Ci provo. Tu mettimi da parte due uova.
 - [R] Sei sempre l'autista migliore. → Lo dici tu solo. Mi basta.
@@ -558,13 +558,13 @@ Da `Assets/src/Core/DiscorsiDati.cs`. Tono: R rassicura, D dubbio, C chiesa, S s
 **mimmo_segreto** — La luce l'ho vista bene. Ero nel fosso, ubriaco. S'è fermata sopra di me e se n'è andata. Come quando scarti la merce scaduta.
 
 - [T] (Lo guardi a lungo.) → Non mi credi nemmeno tu. ...Sì che mi credi. Si vede.
-- [V] Allora resta difficile da digerire. → Compà, è la cosa più bella che mi hanno detto. Da domani cipolle.
+- [V] Allora resta difficile da digerire. → È la cosa più bella che mi hanno detto. Da domani cipolle.
 - [C] Qualcuno ti ha protetto. → Qualcuno o la grappa. Nel dubbio passo in chiesa.
 
 **mimmo_chiusi** — Al posto di blocco ho offerto un goccio ai ragazzi. Hanno detto di no. Allora è una cosa seria!
 
 - [R] Torna a casa, che è coprifuoco. → Vado. A casa ho la radio che gracchia e mi fa compagnia.
-- [V] Senza camion, niente cartoni. Buon momento per smettere. → Ma il camion passa! L'unica cosa che passa. Che fortuna, eh. Che strana fortuna.
+- [V] Senza camion, niente cartoni. Buon momento per smettere. → Ma il camion passa! L'unica cosa che passa. Che fortuna, eh?
 - [D] Ti hanno detto cosa cercano? → Dicono che non lo sanno. Guardano dentro, verso di noi.
 
 ## Rosa (paesano)
@@ -584,7 +584,7 @@ Da `Assets/src/Core/DiscorsiDati.cs`. Tono: R rassicura, D dubbio, C chiesa, S s
 
 **rosa_vestito** — Ho un vestito da sposa nell'armadio. Mai messo: lui partì. Quelli mi hanno detto che in paradiso mi aspetta. Come facevano a saperlo?
 
-- [D] Hanno chiesto in giro, Rosa. Non sanno altro. → Allora è una bugia cucita bene. Le riconosco, le cuciture.
+- [D] Hanno chiesto in giro, Rosa. Non sanno altro. → Allora si sono informati. E io che piangevo pure.
 - [T] (Le prendi la mano.) → Grazie. Stasera non ci vado.
 - [R] Magari vi aspetta davvero. → Magari. Magari lo stiro.
 
@@ -603,19 +603,19 @@ Da `Assets/src/Core/DiscorsiDati.cs`. Tono: R rassicura, D dubbio, C chiesa, S s
 - [D] Voi ci credete, a queste chiamate? → Io credo in Gesù Cristo. E Gesù non porta via la gente di notte senza salutare.
 - [T] (Ti stringi nelle spalle.) → Va bene anche tacere. Il Signore ci sente lo stesso.
 
-**parroco_setta** — Hai sentito i nuovi predicatori? Paradiso senza croce, gioia senza peccato, vino gratis. Se fosse Vangelo me ne sarei accorto.
+**parroco_setta** — Hai sentito i nuovi predicatori? Paradiso senza croce e vino gratis. Se stava nel Vangelo me ne accorgevo.
 
-- [C] La gente ha bisogno di voi. → La gente ha bisogno di essere ascoltata. Io ho fatto troppi discorsi e pochi caffè.
-- [D] Perché vogliono fronti pulite? → Questo è il punto. Chi ti vuole bene non ti chiede di cancellare niente.
+- [C] La gente ha bisogno di voi. → La gente vuole essere sentita. E io faccio prediche di quaranta minuti.
+- [D] Perché vogliono fronti pulite? → Questo è il punto. Che gliene importa, a loro, della tua fronte?
 - [V] Fate voi un rinfresco, ma con pane vero. → Una tavolata sul sagrato... con che soldi? Ci penserò.
 
-**parroco_carne** — Alle loro serate si va soli e si esce abbracciati. Non li giudico: sono stanchi. Ma chi ti consola per una notte al mattino non ti fa l'appello.
+**parroco_carne** — Alle loro serate si va soli e si esce abbracciati. Non li giudico: sono stanchi. Ma la mattina dopo nessuno di loro va a vedere chi manca.
 
-- [R] Non potete competere. → Con la musica no. Con l'alba sì: io all'alba ci sono.
+- [R] Non potete competere. → Con la musica no. Però alle sei sono in piedi, e busso.
 - [C] Andate voi a cercarli, casa per casa. → Hai ragione, mi scomodo. Comincio dalle finestre accese.
 - [D] E se fossero davvero felici? → Felici come il maiale a novembre, figliolo. Perdonami la durezza.
 
-**parroco_fede** — Ieri ho contato le panche. Ho pregato e mi è uscita solo rabbia. Se è il demonio, lavora con la posta ordinaria.
+**parroco_fede** — Ieri ho contato le panche. Ho pregato e mi è uscita solo rabbia. Se è il demonio, fa le cose con molta calma.
 
 - [R] Non è colpa vostra. → Un po' sì. Ma il rimorso non riempie le panche.
 - [C] Senza di voi non resta nessuno a dire che è male. → Allora lo dico. Stanotte lo dico forte, anche a due sedie.
@@ -627,11 +627,11 @@ Da `Assets/src/Core/DiscorsiDati.cs`. Tono: R rassicura, D dubbio, C chiesa, S s
 - [C] Dite Messa in bottega, tra gli scaffali. → Tra i pelati? Il Signore è nato in posti peggiori.
 - [R] Passerà l'emergenza. → Passerà. Speriamo di passare anche noi.
 
-**parroco_finale** — Ultimi giorni, dicono loro. Ultima festa. Io apro il portone e metto il pane sul tavolo. Di più non so fare.
+**parroco_finale** — Dicono che è l'ultima festa. Io apro il portone e metto il pane in tavola. Altro non so fare.
 
 - [C] Vi porto chi mi ascolta. → Portali. Anche quelli che non credono: per sedersi non serve.
 - [V] Il pane lo metto io. → Allora è una bottega benedetta, la tua. Finalmente.
-- [R] Fate quel che potete. → È quello che ci è chiesto. Non di più.
+- [R] Fate quel che potete. → E quello faccio.
 
 **parroco_all1** — Mi dici di parlare con quel senzadio della soffitta? Vittorio mi chiamò «venditore di nuvole» davanti al Santissimo.
 
@@ -650,20 +650,20 @@ Da `Assets/src/Core/DiscorsiDati.cs`. Tono: R rassicura, D dubbio, C chiesa, S s
 **vittorio_1** — Siediti, spalle al muro. Dimmi una cosa: da quanto tempo il camion porta più dolci che pane?
 
 - [D] Da quando sono cominciate le luci. → Lo scrivi anche tu, allora. Finalmente uno che mette le date.
-- [V] Io il pane continuo a venderlo. → Bravo. Il pane ammuffisce. La roba che non ammuffisce insospettisce.
+- [V] Io il pane continuo a venderlo. → Bravo. Il pane dopo tre giorni fa la muffa. Le merendine loro, mai. Ti pare normale?
 - [R] Calmati, sembri stanco. → Calmo. L'ultima volta che mi hanno detto calmati c'erano tre case piene in più.
 
 **vittorio_paradiso** — Paradiso! Io non credo manco all'oroscopo. Ma dimmi: un paradiso che ti vuole grasso e ubriaco prima di prenderti, ti sembra un ricovero o un refettorio?
 
 - [D] Refettorio per chi? → Per chi sta sopra la valle. Non pronunciarlo al bar.
 - [C] Don Mario dice che è il male. → Il prete ha la conclusione giusta col ragionamento sbagliato. Succede.
-- [R] La gente ci crede perché soffre. → Appunto. La sofferenza è il loro condimento.
+- [R] La gente ci crede perché soffre. → Appunto. Chi soffre manda giù quello che gli mettono davanti.
 
-**vittorio_piaceri** — Ho contato le bottiglie dietro l'ex cinema e le finestre buie il giorno dopo. Il piacere non è il premio, bottegaio: è il metodo. Uno sazio e contento non fa domande.
+**vittorio_piaceri** — Ho contato le bottiglie dietro l'ex cinema e le finestre buie il giorno dopo. Li fanno contenti apposta, bottegaio. Uno sazio non fa domande.
 
 - [D] E chi organizza, lo sa? → Il pratico compila bolle di consegna. L'altro piange di notte. Sapere, non so.
-- [V] Allora serve una tavola più buona della loro. → Più buona? Più vera. E con la gente che parla invece di stordirsi.
-- [S] Lascia che si divertano. → Si divertono come il tacchino a dicembre. No.
+- [V] Allora serve una tavola più buona della loro. → Buona quanto vuoi, ma che la gente parli. Da loro si stordiscono.
+- [S] Lascia che si divertano. → Pure il capitone sguazza, nella vasca. Fino al ventiquattro.
 
 **vittorio_radio** — Stanotte sulle onde corte: un altro paese. Stesse parole, stessi confini chiusi, stesso camion. Poi solo fruscio.
 
@@ -823,12 +823,12 @@ Da `Assets/src/Core/DiscorsiDati.cs`. Tono: R rassicura, D dubbio, C chiesa, S s
 
 - [R] Capisco, anch'io aspetto qualcuno. → Allora non mi tolga questo. Mi resta solo da apparecchiare bene.
 - [D] E se non lo fosse? → ...Avrei portato io gli altri alla stessa porta. Non lo ripeta.
-- [T] (Resti in silenzio con lei.) → Lei non mi consola. È la prima cosa onesta di queste feste.
+- [T] (Resti in silenzio con lei.) → Lei almeno non mi consola. Grazie.
 
 **nives_bolle** — Guardi queste bolle: sessanta persone, merce per seicento. Il fornitore non sbaglia mai i conti. Li fa per quando saremo di più, o di meno?
 
 - [D] Chiedeteglielo. → Ho chiesto. Ha risposto: «quando sono pronti». Pronti chi?
-- [R] Sarà abbondanza. → Sarà. L'abbondanza di solito non ha una data.
+- [R] Sarà abbondanza. → Speriamo. Io intanto conto i vassoi.
 - [V] Smettete di distribuirla. → E cosa offro? Il vuoto? Mi lasci pensare.
 
 **nives_ultima** — Ho quaranta vassoi per Natale. Uno lo tengo chiuso in dispensa: non so perché.
