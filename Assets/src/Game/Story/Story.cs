@@ -98,7 +98,7 @@ public static class Story
         labels.Add("Chiudi il quaderno"); targets.Add(-1);
 
         notebookOpen = true;
-        UIKit.Choices(page==0 ? "Quaderno" : $"Quaderno   ·   pag. {page + 1}", page==0 && UIKit.Mattina!=null ? body+"\n\n"+UIKit.Mattina : body, labels.ToArray(), i =>
+        UIKit.Choices(page==0 ? "Quaderno" : $"Quaderno   ·   pag. {page + 1}", (page==0 ? "Oggi: " + Giornata.Appunto(s, GlobalConfig.Instance.isShopOpen) + "\n\n" : "") + (page==0 && UIKit.Mattina!=null ? body+"\n\n"+UIKit.Mattina : body), labels.ToArray(), i =>
         {
             notebookOpen = false;
             if (targets[i] >= 0) OpenNotebook(targets[i]);

@@ -20,6 +20,7 @@ public class TimeManager : MonoBehaviour
 
     /// <summary>true = l'orologio non scorre (momenti di respiro: mattina, pranzo, sera, bar). Lo imposta GameFlow.</summary>
     public static bool Paused;
+    public static float Rate = 1; // lo decide GameFlow: lento nei momenti di respiro
     static TimeManager instance;
 
     /// <summary>Porta l'orologio a quest'ora (24h decimale) senza far scattare gli eventi degli orari già passati.</summary>
@@ -81,7 +82,7 @@ public class TimeManager : MonoBehaviour
     {
         if (Paused) return;
         float realSecondsPerGameHour = 3600f / config.timeScale;
-        float gameMinutesPerFrame = (Time.deltaTime / realSecondsPerGameHour) * 60f;
+        float gameMinutesPerFrame = (Time.deltaTime * Rate / realSecondsPerGameHour) * 60f;
 
         config.currentMinute += gameMinutesPerFrame;
 

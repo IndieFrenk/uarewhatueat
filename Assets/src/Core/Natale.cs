@@ -48,17 +48,17 @@ public static class Natale
     public static string DataScritta(int giorno) => $"{settimana[(giorno - 1) % 7]} {Data(giorno)} dicembre 1996";
 
     // ---------- la sera ----------
-    public static void ScegliSera(GameState s, Sera sera)
+    public static void ScegliSera(GameState s, Sera sera, bool conLei = false, bool tardi = false)
     {
         if (SeraDi(s, s.Day) != null) return;
         s.Clues.Add($"sera:{s.Day}:{(int)sera}");
         if (sera == Sera.Giulia) return; // a casa con lei
-        if (sera != Sera.Novena) { s.NightsDaughterAlone++; return; }
+        if (sera != Sera.Novena) { if (!conLei) s.NightsDaughterAlone++; return; }
         // alla Novena ci si vede: chi c'è si fida un poco di più
         foreach (var id in AllaNovena(s, s.Day))
         {
             var v = s.Find(id);
-            v.Fiducia = Fede.Limita(v.Fiducia + .03f, 0, 1);
+            v.Fiducia = Fede.Limita(v.Fiducia + (tardi ? .01f : .03f), 0, 1); // entrare a messa cominciata si nota
         }
     }
 

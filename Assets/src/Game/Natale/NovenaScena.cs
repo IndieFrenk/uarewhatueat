@@ -8,15 +8,20 @@ using UnityEngine;
 public static class NovenaScena
 {
 
-    public static void Avvia(Action fine) => Regia.Avvia(Novena(fine));
+    public static void Avvia(Action fine, bool tardi = false) => Regia.Avvia(Novena(fine, tardi));
 
-    static IEnumerator Novena(Action fine)
+    static IEnumerator Novena(Action fine, bool tardi)
     {
+        yield return null;
+        while (Door.Occupata) yield return null; // si è appena entrati
         var s = GameState.Current;
         if (!BottegheScena.DaScena(Botteghe.Chiesa, out var o, out var dati, out _, out var vivi, out _)) { fine(); yield break; }
         int giorno = Mathf.Clamp(s.Day, 1, 9);
         bool mezzanotte = giorno == Natale.UltimoGiorno - 1;
         Regia.Inizia("novena");
+        var chi = WorldAnchors.Player;
+        Vector3 dovEra = chi ? chi.position : Vector3.zero;
+        var comEra = chi ? chi.rotation : Quaternion.identity;
         Regia.Velo(Color.black);
         if (vivi) vivi.gameObject.SetActive(false);
         var root = new GameObject("Novena").transform;
@@ -45,7 +50,8 @@ public static class NovenaScena
         Regia.Didascalia(Natale.DataScritta(s.Day) + (mezzanotte ? ". La messa di mezzanotte." : ". La Novena."));
         yield return Regia.Sfuma(Color.clear, 1.5f);
         if (mezzanotte) VillageSound.ChurchBell(P("altare") + Vector3.up * 6);
-        yield return Regia.Cammina(corsia + Vector3.up * 1.6f, 7f, giulia.transform);
+        if (tardi) UIKit.Toast("La messa è già cominciata. Qualcuno si volta mentre entrate.", 5f);
+        yield return Regia.Cammina(corsia + Vector3.up * 1.6f, tardi ? 4f : 7f, giulia.transform);
         Regia.Didascalia("");
 
         // seduti accanto
@@ -93,7 +99,9 @@ public static class NovenaScena
         yield return Regia.Sfuma(Color.black, 1.5f);
         UnityEngine.Object.Destroy(root.gameObject);
         if (vivi) vivi.gameObject.SetActive(true);
-        Door.Place(WorldAnchors.HomeSpawn);
+        if (chi) { chi.SetPositionAndRotation(dovEra, comEra); Physics.SyncTransforms(); } // resta dove era arrivato
+        float ora = GlobalConfig.Instance.currentHour + GlobalConfig.Instance.currentMinute / 60f;
+        TimeManager.SetClock(Mathf.Min(Giornata.FineOrologio, Mathf.Max(ora, GameFlow.Campana) + 1f));
         Regia.Velo(Color.clear);
         Regia.Fine();
         fine();

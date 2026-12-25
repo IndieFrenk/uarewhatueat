@@ -105,6 +105,7 @@ public class FPSController : MonoBehaviour
 
     /// <summary>True mentre è aperto un menu (UIKit): niente movimento né visuale.</summary>
     public static bool InputBlocked;
+    [System.NonSerialized] public bool Seduto; // panchina o sedia: fermo, con la vista abbassata
 
     private void Update()
     {
@@ -190,6 +191,8 @@ public class FPSController : MonoBehaviour
         else if (isCrouching)
             targetSpeed = crouchSpeed;
 
+        if (Seduto) targetSpeed = 0;
+
         // Applica controllo aereo ridotto
         if (!isGrounded)
             targetSpeed *= airControl;
@@ -222,7 +225,7 @@ public class FPSController : MonoBehaviour
     {
         if (!enableCrouch) return;
 
-        if (Input.GetKey(KeyCode.C) || Input.GetKey(KeyCode.LeftControl))
+        if (Seduto || Input.GetKey(KeyCode.C) || Input.GetKey(KeyCode.LeftControl))
         {
             isCrouching = true;
         }

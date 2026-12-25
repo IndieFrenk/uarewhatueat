@@ -67,7 +67,7 @@ public sealed class VillageDay : MonoBehaviour
     static bool IsFigure(Collider c)=>c is CharacterController || c is CapsuleCollider && c.GetComponent<VillageFigure>();
 
     /// <summary>Dove si può scartare in strada: nessun collider fisso nella sagoma.</summary>
-    static bool Free(float x,float z,float y)
+    internal static bool Free(float x,float z,float y)
     {
         int n=Physics.OverlapCapsuleNonAlloc(new Vector3(x,y+.5f,z),new Vector3(x,y+1.47f,z),.28f,around,~0,QueryTriggerInteraction.Ignore);
         for(int i=0;i<n;i++) if(!IsFigure(around[i])) return false;

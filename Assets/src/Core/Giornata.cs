@@ -1,0 +1,126 @@
+public enum Luogo { Fuori, Casa, Chiesa, Bar, ExCinema }
+
+/// <summary>
+/// La giornata a spostamenti fisici: l'orologio, il cartello, dove comincia la sera, la scuola, la cena, il letto.
+/// Logica pura: il giocatore ci va da solo, qui si dice cosa succede quando arriva. Lo stato sta in GameState.Clues.
+/// </summary>
+public static class Giornata
+{
+    public const float FineOrologio = 23.9f;     // il giorno cambia solo andando a letto
+    public const float RitardoMessa = .75f;      // ore di gioco dopo la campana
+    public const float RientroTardi = 2.5f;      // dopo, Giulia a casa dorme già
+
+    /// <summary>Velocità dell'orologio: 1 a bottega aperta, lenta nei momenti di respiro.</summary>
+    public static float Ritmo(GamePhase p, int giorno, float ora, bool aperto)
+    {
+        if (ora >= FineOrologio || giorno >= GameState.LastDay) return 0;
+        switch (p)
+        {
+            case GamePhase.ShopMorning: return 1;
+            case GamePhase.ShopAfternoon: return aperto ? 1 : .5f;
+            case GamePhase.Bar: return .5f;
+            default: return .2f;
+        }
+    }
+
+    static bool DiGiorno(GamePhase p) =>
+        p == GamePhase.Morning || p == GamePhase.ShopMorning || p == GamePhase.Lunch || p == GamePhase.ShopAfternoon;
+
+    /// <summary>Le sole cose che succedono da sole, a orario: nessuno resta fermo perché non ha fatto qualcosa.</summary>
+    public static GamePhase Scadenza(GamePhase p, int giorno, float ora, float pranzo, float riapertura, float chiusura)
+    {
+        if (giorno >= GameState.LastDay || !DiGiorno(p)) return p;
+        if (ora >= chiusura) return GamePhase.Evening;
+        if (p == GamePhase.Morning && ora >= pranzo) return GamePhase.Lunch;
+        if (p == GamePhase.ShopMorning && ora >= riapertura) return GamePhase.ShopAfternoon; // pranzo saltato
+        return p;
+    }
+
+    /// <summary>Si gira il cartello sulla porta: fase che ne segue. Null se a quest'ora non serve a niente.</summary>
+    public static GamePhase? Cartello(GamePhase p, bool aperto, int giorno)
+    {
+        if (giorno >= GameState.LastDay || !DiGiorno(p)) return null;
+        switch (p)
+        {
+            case GamePhase.Morning: return GamePhase.ShopMorning;
+            case GamePhase.ShopMorning: return aperto ? GamePhase.Lunch : GamePhase.ShopMorning;
+            default: return GamePhase.ShopAfternoon;
+        }
+    }
+
+    // ---------- la sera ----------
+    public static bool Serale(GamePhase p) => p == GamePhase.Evening || p == GamePhase.Bar;
+
+    /// <summary>La serata che comincia perché il giocatore è arrivato lì. Null se non ne comincia nessuna.</summary>
+    public static Sera? SeraDelLuogo(GameState s, Luogo l, bool conLei)
+    {
+        if (s.Phase != GamePhase.Evening || s.Day >= GameState.LastDay || Natale.SeraDi(s, s.Day) != null) return null;
+        if (l == Luogo.Chiesa && conLei) return Sera.Novena;
+        if (l == Luogo.Bar) return Sera.Bar;
+        if (l == Luogo.ExCinema && !conLei && s.Day >= Fede.GiornoApertura) return Sera.ExCinema;
+        return null;
+    }
+
+    /// <summary>Perché la porta non si apre. Null se si entra.</summary>
+    public static string Rifiuto(GameState s, Luogo l, bool conLei)
+    {
+        if (l == Luogo.ExCinema && conLei) return "Giulia si ferma sulla soglia. Ti tira via per la mano.";
+        var sera = Natale.SeraDi(s, s.Day);
+        if (!Serale(s.Phase) || sera == null || l == Luogo.Casa || l == Luogo.Fuori) return null;
+        var stesso = sera == Sera.Novena ? Luogo.Chiesa : sera == Sera.Bar ? Luogo.Bar : sera == Sera.ExCinema ? Luogo.ExCinema : Luogo.Casa;
+        return l == stesso ? null : "È tardi: stanno chiudendo.";
+    }
+
+    // ---------- cena e letto ----------
+    public static bool Cenato(GameState s) => s.Clues.Contains($"cena:{s.Day}");
+
+    public static bool GiuliaDorme(float ora, float campana, bool conLei) => !conLei && ora >= campana + RientroTardi;
+
+    /// <summary>La cena di stasera, una volta sola. Se la sera non è ancora di nessuno, è di Giulia.</summary>
+    public static string Cenare(GameState s, Cena cena)
+    {
+        if (!s.Clues.Add($"cena:{s.Day}")) return null;
+        Natale.ScegliSera(s, Sera.Giulia);
+        return Natale.Cenare(s, cena);
+    }
+
+    /// <summary>Si va a letto: chi non ha cenato ha saltato la cena.</summary>
+    public static void Coricarsi(GameState s)
+    {
+        Natale.ScegliSera(s, Sera.Giulia);
+        Cenare(s, Cena.Saltata);
+    }
+
+    // ---------- la scuola ----------
+    /// <summary>Giulia ha la cartella e aspetta di essere accompagnata.</summary>
+    public static bool AspettaScuola(GameState s) =>
+        s.Day <= Giulia.UltimoGiornoScuola && s.Daughter != null && !s.Daughter.Taken
+        && (s.Phase == GamePhase.Morning || s.Phase == GamePhase.ShopMorning) && !s.Clues.Contains($"scuola:{s.Day}");
+
+    /// <summary>È a scuola: per mano (contenta) o da sola (un po' delusa).</summary>
+    public static bool VaAScuola(GameState s, bool daSola)
+    {
+        if (!AspettaScuola(s) || !s.Clues.Add($"scuola:{s.Day}")) return false;
+        s.Daughter.Fiducia = Fede.Limita(s.Daughter.Fiducia + (daSola ? -.01f : .01f), 0, 1);
+        return true;
+    }
+
+    /// <summary>Dove sta Giulia quando non è per mano.</summary>
+    public static Giulia.Posto DoveGiulia(GameState s)
+    {
+        if (s.Day <= Giulia.UltimoGiornoScuola && (s.Phase == GamePhase.Morning || s.Phase == GamePhase.ShopMorning))
+            return s.Clues.Contains($"scuola:{s.Day}") ? Giulia.Posto.Scuola : Giulia.Posto.Casa;
+        return Giulia.Dove(s.Day, s.Phase);
+    }
+
+    /// <summary>La riga del quaderno: cosa resta da fare, senza segnaposto in giro.</summary>
+    public static string Appunto(GameState s, bool aperto)
+    {
+        if (s.Day >= GameState.LastDay) return "È Natale. Cucinare quello che si può, poi sedersi a tavola.";
+        if (AspettaScuola(s)) return "Portare Giulia a scuola, su per Via Quattro Novembre.";
+        if (Serale(s.Phase))
+            return Natale.SeraDi(s, s.Day) == null ? "È suonata la campana. La sera è dove vai; Giulia viene se le dai la mano."
+                : Cenato(s) ? "A letto." : "La cena, poi a letto.";
+        return aperto ? "La bottega è aperta. Si chiude dal cartello sulla porta." : "La bottega è chiusa. Si apre dal cartello sulla porta.";
+    }
+}

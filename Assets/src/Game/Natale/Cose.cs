@@ -1,0 +1,112 @@
+using UnityEngine;
+
+/// <summary>
+/// Le cose che si toccano per mandare avanti la giornata: cartello e interruttore della bottega,
+/// cucina, tavola, letto, sedia e panchine (seduti, tenendo T il tempo passa).
+/// </summary>
+public sealed class Cose : MonoBehaviour
+{
+    const float PortaX = WorldBuilder.DoorX;
+    public static bool Seduto { get; private set; }
+    public static bool PassaIlTempo => Seduto && Input.GetKey(KeyCode.T);
+
+    static readonly Color Carta = new Color(.93f, .89f, .78f);
+    readonly TextMesh[] scritte = new TextMesh[2];
+    int sedutoAl;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    static void Hook() => GameBootstrap.Ready += () => { Seduto = false; new GameObject(nameof(Cose)).AddComponent<Cose>(); };
+
+    static GameState S => GameState.Current;
+    static float Ora => GlobalConfig.Instance.currentHour + GlobalConfig.Instance.currentMinute / 60f;
+
+    void Start()
+    {
+        // il cartello sulla porta: uno da fuori, uno da dentro
+        Cartello(0, new Vector3(PortaX + .22f, 1.5f, -.24f), 0);
+        Cartello(1, new Vector3(PortaX + .22f, 1.5f, .03f), 180);
+        var interruttore = Punto("Interruttore", new Vector3(PortaX + .72f, 1.3f, .03f));
+        CounterTools.Part(interruttore, "Placca", Vector3.zero, new Vector3(.09f, .13f, .02f), Carta);
+        CounterSpot.Add(interruttore, Vector3.zero, new Vector3(.16f, .2f, .12f),
+            () => LuceAccesa ? "Spegni la luce" : "Accendi la luce", () => Luce(!LuceAccesa));
+
+        Vector3 casa = Regia.Casa;
+        CounterSpot.Add(Punto("Cucina", casa + new Vector3(2, 1.05f, 4.3f)), Vector3.zero, new Vector3(1.6f, .4f, .5f),
+            () => !Giornata.Serale(S.Phase) || Giornata.Cenato(S) || S.Day >= GameState.LastDay ? null
+                : Giornata.GiuliaDorme(Ora, GameFlow.Campana, PerMano.Tenuta) ? "Giulia dorme già" : "Prepara la cena",
+            () =>
+            {
+                if (Giornata.GiuliaDorme(Ora, GameFlow.Campana, PerMano.Tenuta)) UIKit.Toast("Dorme con la coperta fino al naso. La cena è rimasta da fare.");
+                else GameFlow.Io.Cena();
+            });
+        CounterSpot.Add(Punto("Tavola", casa + new Vector3(4.5f, .95f, 3.2f)), Vector3.zero, new Vector3(1.5f, .25f, .95f),
+            () => S.Day >= GameState.LastDay && S.Phase == GamePhase.Morning ? "Siediti a tavola" : null,
+            () => GameFlow.Io.ATavola());
+        CounterSpot.Add(Punto("Letto", casa + new Vector3(6.1f, .65f, 1.2f)), Vector3.zero, new Vector3(1.4f, .45f, 2f),
+            () => Giornata.Serale(S.Phase) && S.Day < GameState.LastDay ? "Vai a letto" : null,
+            () => GameFlow.Io.Letto());
+
+        Sedile("Sedia di casa", casa + new Vector3(5.6f, .6f, 3.2f));
+        foreach (var posto in VillageRoutine.Spots.Values)
+            if (posto.Id.StartsWith("panchina") || posto.Id.StartsWith("sagrato_panca"))
+                Sedile("Panchina " + posto.Id, new Vector3(posto.X, VillageDay.Ground(posto.X, posto.Z, Canolo.GroundAt(posto.X, posto.Z)) + .5f, posto.Z));
+    }
+
+    Transform Punto(string nome, Vector3 pos)
+    {
+        var t = WorldBuilder.Group(nome, transform);
+        t.position = pos;
+        return t;
+    }
+
+    void Cartello(int i, Vector3 pos, float yaw)
+    {
+        var t = Punto("Cartello della porta", pos);
+        t.rotation = Quaternion.Euler(0, yaw, 0);
+        CounterTools.Part(t, "Cartoncino", Vector3.zero, new Vector3(.34f, .18f, .015f), Carta);
+        scritte[i] = CounterTools.Display(t, new Vector3(0, 0, -.012f), .0075f);
+        CounterSpot.Add(t, new Vector3(0, 0, -.03f), new Vector3(.38f, .24f, .06f),
+            () => Giornata.Cartello(S.Phase, GlobalConfig.Instance.isShopOpen, S.Day) == null ? null
+                : GlobalConfig.Instance.isShopOpen ? "Gira il cartello: CHIUSO" : "Gira il cartello: APERTO",
+            () => GameFlow.Io.GiraCartello()).ConOggetto = true;
+    }
+
+    static bool LuceAccesa => WorldAnchors.ShopLights != null && WorldAnchors.ShopLights.Length > 0 && WorldAnchors.ShopLights[0].enabled;
+
+    public static void Luce(bool accesa)
+    {
+        if (WorldAnchors.ShopLights == null) return;
+        foreach (var l in WorldAnchors.ShopLights) if (l) l.enabled = accesa;
+    }
+
+    void Sedile(string nome, Vector3 pos) =>
+        CounterSpot.Add(Punto(nome, pos), Vector3.zero, new Vector3(.8f, .5f, .8f), () => Seduto ? null : "Siediti", () =>
+        {
+            Seduto = true; sedutoAl = Time.frameCount;
+            Fps(true);
+            UIKit.Toast("Seduto. Tieni premuto T per far passare il tempo; muoviti per alzarti.", 5f);
+        });
+
+    static void Fps(bool seduto)
+    {
+        var fps = WorldAnchors.Player ? WorldAnchors.Player.GetComponent<FPSController>() : null;
+        if (fps) fps.Seduto = seduto;
+    }
+
+    void Update()
+    {
+        foreach (var t in scritte)
+            if (t)
+            {
+                bool aperto = GlobalConfig.Instance.isShopOpen;
+                t.text = aperto ? "APERTO" : "CHIUSO";
+                t.color = aperto ? new Color(.1f, .35f, .15f) : new Color(.55f, .1f, .08f);
+            }
+        if (Seduto && Time.frameCount > sedutoAl
+            && (Regia.InScena || Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.D)))
+        {
+            Seduto = false;
+            Fps(false);
+        }
+    }
+}

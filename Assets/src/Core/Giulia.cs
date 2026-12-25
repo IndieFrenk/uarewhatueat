@@ -74,6 +74,7 @@ public static class Giulia
     public static bool PuoChiudere(GameState s) =>
         !Chiuso(s) && s.Daughter != null && !s.Daughter.Taken && (s.Phase == GamePhase.ShopMorning || s.Phase == GamePhase.ShopAfternoon);
     public static bool Chiudi(GameState s) => PuoChiudere(s) && s.Clues.Add($"chiuso:{s.Day}");
+    public static void Riapri(GameState s) => s.Clues.Remove($"chiuso:{s.Day}");
     public static bool FattoOggi(GameState s) => s.Clues.Any(c => c.StartsWith($"insieme:{s.Day}:"));
 
     // ---------- calendario e ingredienti ----------

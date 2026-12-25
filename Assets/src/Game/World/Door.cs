@@ -9,11 +9,18 @@ public class Door : Interactable
     public Transform target;
 
     static bool busy;
+    public static bool Occupata => busy;
 
     public override string Prompt => label;
     public override bool UsabileConOggetto => true;
     public override bool CanInteract => !busy && target != null;
-    public override void Interact() => TeleportPlayer(target);
+    public override void Interact()
+    {
+        // il bar: dopo un altro posto è tardi
+        var no = target == WorldAnchors.BarSpawn ? Giornata.Rifiuto(GameState.Current, Luogo.Bar, PerMano.Tenuta) : null;
+        if (no != null) UIKit.Toast(no);
+        else TeleportPlayer(target);
+    }
     public override Gesto Gesto => Gesto.Porta;
 
     /// <summary>Teletrasporto del giocatore con dissolvenza (usabile anche dagli altri sistemi: Door.TeleportPlayer(WorldAnchors.ShopSpawn)).</summary>

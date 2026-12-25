@@ -9,7 +9,8 @@ public static class Prove
 
     static void Giorno(int g) { UIKit.CloseMenu(); GameState.Current.Day = g; }
 
-    public static void Sera(int giorno = 5) { Giorno(giorno); Door.Place(WorldAnchors.HomeSpawn); SeraScena.Scegli(() => UIKit.Toast("Prova: notte."), () => UIKit.Toast("Prova: bar.")); }
+    /// <summary>Porta l'orologio alla campana: la sera poi si fa a piedi.</summary>
+    public static void Sera(int giorno = 5) { Giorno(giorno); TimeManager.SetClock(GameFlow.Campana); }
 
     public static void Novena(int giorno = 1) { Giorno(giorno); NovenaScena.Avvia(() => UIKit.Toast("Prova: notte.")); }
 
