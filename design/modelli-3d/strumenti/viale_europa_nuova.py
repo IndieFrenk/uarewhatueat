@@ -21,6 +21,7 @@ from pathlib import Path
 
 import canolo_v5 as c5
 import edifici_v5 as ed5
+from edifici_v5 import civico
 from edifici_v4 import comignolo, finestra, porta, tetto_a_falde
 from edifici_v5 import balcone, scritta, vaso
 from arredo_nuova import MODELLI_ARREDO, barra, cinta
@@ -182,8 +183,8 @@ def casa_schiera(i, civico_override=None, nome_override=None):
         m.add('legno', '#5a3d2b', *tubo((dx + sx, 2.05, 0.04), (dx + sx, yb - 0.12, d - 0.1), 0.04, 0.04, 4))
         m.add('legno', '#5a3d2b', *caja(dx + sx - 0.04, yb - 0.18, 0.0, dx + sx + 0.04, yb - 0.1, d - 0.08))
     nx = dx - c['lato'] * 1.0
-    m.add('liscio', '#e6e1d2', *caja(nx - 0.16, 1.55, 0.0, nx + 0.16, 1.77, 0.03))
-    scritta(m, c['civico'], nx, 1.585, 0.03, 0.14, '#2a2a30', spessore=0.02)
+    m.add('liscio', '#ece6d4', *caja(nx - 0.16, 1.55, 0.0, nx + 0.16, 1.77, 0.03))
+    civico(m, c['civico'], nx, 1.55, 0.03, False)
     # contatore e cavi: tocchi da anni 90
     m.add('metallo', '#9b9a94', *caja(dx + c['lato'] * 1.0 - 0.17, 1.0, 0.0, dx + c['lato'] * 1.0 + 0.17, 1.35, 0.1))
     m.add('metallo', '#2a2a2a', *tubo((-hw, 5.2, 0.05), (dx, 2.9, 0.05), 0.02, 0.02, 4))
@@ -250,8 +251,8 @@ def casa_grigia(i, civico_override=None, nome_override=None):
     for k in range(8):
         m.add('legno', '#3e2c20', *caja(px2 - 0.45, 0.25 + k * 0.23, 0.045, px2 + 0.45, 0.29 + k * 0.23, 0.062))
     nx = dx + lato * 1.1
-    m.add('liscio', '#e6e1d2', *caja(nx - 0.16, 1.55, 0.0, nx + 0.16, 1.77, 0.03))
-    scritta(m, c['civico'], nx, 1.585, 0.03, 0.14, '#2a2a30', spessore=0.02)
+    m.add('liscio', '#ece6d4', *caja(nx - 0.16, 1.55, 0.0, nx + 0.16, 1.77, 0.03))
+    civico(m, c['civico'], nx, 1.55, 0.03, False)
     m.add('metallo', '#9b9a94', *caja(nx - 0.17, 0.95, 0.0, nx + 0.17, 1.3, 0.1))     # contatore
     # primo piano: balcone lungo con soletta di cemento e balaustra curva, portafinestra con avvolgibile e finestra
     m.add('cemento', '#9b988f', *caja(-hw, 2.85, 0.0, hw, 3.05, 1.12))

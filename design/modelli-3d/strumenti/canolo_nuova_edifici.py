@@ -31,7 +31,7 @@ import canolo_v5 as c5
 import canolo_geo as cg
 import edifici_v5 as ed5  # noqa: F401
 from edifici_v4 import comignolo
-from edifici_v5 import piatta
+from edifici_v5 import civico
 from geo import MATERIALI, MI, REG, Mod, _orienta, caja, conta_tri, cross, dot, piano, sub, tubo, prisma
 from viale_europa_nuova import falda, hexa
 
@@ -511,11 +511,8 @@ def sm_civico(testo):
     if n in REG:
         return REG[n]
     m = Mod(n)
-    h = 0.14
-    px = h / 7
-    tot = len(testo) * 6 * px - px
-    m.add('liscio', '#e6e1d2', *caja(-tot / 2 - 0.06, 0, 0.0, tot / 2 + 0.06, h + 0.12, 0.025))
-    piatta(m, testo, -tot / 2, 0.06, 0.028, px, '#2a2a30')
+    m.add('liscio', '#ece6d4', *caja(-0.16, 0, 0.0, 0.16, 0.22, 0.025))
+    civico(m, testo, 0.0, 0.0, 0.025, False)
     return m
 
 
@@ -1106,7 +1103,7 @@ def main():
             f.unlink()
     saltati, elenco, tri_tot = [], [], 0
     sost = c5.SOST   # 'sostituiti' di Resources/canolo_nuova.json
-    motivi = {1084716798: "fila della bottega Alimentari Stilo (Viale Europa 28): bottega + casa ocra + casa grigia + case a schiera di viale_europa_nuova",
+    motivi = {1084716798: "fila della bottega Alimentari da Anna (Viale Europa 28): bottega + casa ocra + casa grigia + case a schiera di viale_europa_nuova",
               1084716797: "fila di Viale Europa a est della bottega, gia' vestita dalle case a schiera (casa_schiera_*)",
               1084716800: "fila di Viale Europa a ovest della bottega, gia' vestita dalle case a schiera (casa_schiera_*)",
               1053724040: "sotto la pineta del laghetto (pino_laricio_*), nessun edificio visibile",

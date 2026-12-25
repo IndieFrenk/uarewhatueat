@@ -1,16 +1,16 @@
-newmtl metallo_8e9296
+newmtl metallo_grana_8e9296
 Kd 0.557 0.573 0.588
-map_Kd texture/metallo.png
-newmtl metallo_7a7e82
+map_Kd texture/metallo_grana.png
+newmtl metallo_grana_7a7e82
 Kd 0.478 0.494 0.510
-map_Kd texture/metallo.png
-newmtl metallo_6e7276
+map_Kd texture/metallo_grana.png
+newmtl metallo_grana_6e7276
 Kd 0.431 0.447 0.463
-map_Kd texture/metallo.png
+map_Kd texture/metallo_grana.png
 newmtl liscio_b3262c
 Kd 0.702 0.149 0.173
 newmtl liscio_e9e6dc
 Kd 0.914 0.902 0.863
-newmtl metallo_5b5f63
+newmtl metallo_grana_5b5f63
 Kd 0.357 0.373 0.388
-map_Kd texture/metallo.png
+map_Kd texture/metallo_grana.png

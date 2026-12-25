@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Canolo Nuova (Viale Europa, bottega Alimentari Stilo, chiosco-bar, pineta): dai geojson di design/paese_canolo_nuova/paese_export/dati_osm
+"""Canolo Nuova (Viale Europa, bottega Alimentari da Anna, chiosco-bar, pineta): dai geojson di design/paese_canolo_nuova/paese_export/dati_osm
 all'Assets/Resources/canolo_nuova.json, che Canolo.cs e WorldBuilder.cs usano per costruire l'area giocabile (niente piu' piazza finta).
 
 Uso: python3 canolo_nuova.py [--png mappa.png]   (libreria standard; --png richiede Pillow)
@@ -14,7 +14,7 @@ scelta perche' la sagoma vera della bottega coincida con il negozio di WorldBuil
 oltre Viale Europa (foto 04: dalla via si vede in asse la facciata rossa) va a z = -0,45 con la normale verso -z, e il suo punto in asse con Via Manzoni
 va a x = 3 (centro del guscio). Risultato: Viale Europa corre lungo x (z ~ -6), le case stanno a z > 0, Via Manzoni scende verso -z, il bar sta di fronte alla bottega.
 
-BOTTEGA = Alimentari Stilo, Viale Europa 28: in OSM e' un pezzo della fila di case (un solo poligono, id stampato dallo script) a nord di Viale Europa, sul fronte
+BOTTEGA = Alimentari da Anna, Viale Europa 28: in OSM e' un pezzo della fila di case (un solo poligono, id stampato dallo script) a nord di Viale Europa, sul fronte
 Via Manzoni. Foto 03/04: facciata rossa con veranda vetrata, ocra a destra (casa del protagonista, "casa_ocra"), grigia a sinistra ("casa_grigia").
 BAR = punto OSM amenity=bar del frame LEGGIMI (26.2, -91.9): a sud di Viale Europa, ~30 m a est di Via Manzoni, di fronte alla bottega; il chiosco con
 fontana e tettoia occupa l'impronta OSM che lo contiene. Il kiosk lontano (-298, 169) e' ignorato. La pineta sta dietro il chiosco (foto 06).
@@ -369,7 +369,7 @@ def main():
     for e in osm['edifici']:
         pts = [U(p) for p in e['pts'][:-1]]
         c, _, _, _, _ = obb(pts)
-        # Madonna della Neve e Pane Amore e Fantasia hanno già modelli propri in luoghi/.
+        # Madonna della Neve e Forno da Rosa hanno già modelli propri in luoghi/.
         if e['id'] in (947602172, 947602168) or any(in_rect(c, r) for r in rect_sost):
             sostituiti.append(e['id'])
         else:
@@ -770,7 +770,7 @@ def main():
         print('ATTENZIONE: case nuove NON generate (usa uv run --with shapely --with pillow):', err)
     USCITA.write_text(json.dumps(out, separators=(',', ':')), encoding='utf-8')
     print('rot %.4f tx %.3f tz %.3f' % (rot, tx, tz))
-    print('bottega: id OSM %s (fila di case, Alimentari Stilo); casa del protagonista: casa_ocra nella stessa fila' % id_bottega)
+    print('bottega: id OSM %s (fila di case, Alimentari da Anna); casa del protagonista: casa_ocra nella stessa fila' % id_bottega)
     print('bar: punto OSM -> Unity (%.1f, %.1f); impronta OSM id %s; chiosco a (%.1f, %.1f)' % (bar_u[0], bar_u[1], id_bar, CHIOSCO_X, CHIOSCO_Z))
     print('edifici sostituiti', sostituiti, '| strade', len(strade_out), '| arredo', len(arredo), '| alberi pineta', len(alberi), '| KB', USCITA.stat().st_size // 1024)
     if '--png' in sys.argv:

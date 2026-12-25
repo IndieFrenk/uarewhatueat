@@ -35,7 +35,7 @@ Con origine (lat0, lon0) = (38.332000, 16.159556):
 - File di case a schiera di 2 piani (circa 7–8 m al colmo), intonaco giallo ocra, salmone, grigio e rosso, tetti in coppi di terracotta con grondaie sporgenti, balconi con ringhiere in ferro, persiane verdi o marrone scuro, piccole pensiline in coppi con mensole in legno, numeri civici sulle porte.
 - Alberi: grandi cedri e pini accanto al parco giochi e alla tettoia (foto 01, 02, 05).
 
-**Bottega (Alimentari Stilo, n. 28)**
+**Bottega (Alimentari da Anna, n. 28)**
 - Facciata rosso mattone con veranda vetrata a telaio marrone al piano superiore, pensilina in coppi sulla porta laterale, insegne in legno «Alimentari… Prodotti tipici» e «Salumi e formaggi», sedie e tavolini di plastica bianca, vasi di fiori e cartoni davanti all'ingresso.
 - Case vicine: a destra ocra con balcone in ferro battuto curvo e persiane verdi, a sinistra grigia e ammuffita.
 

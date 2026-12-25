@@ -1,15 +1,15 @@
-newmtl selciato_b2ada0
+newmtl selciato_cubetti_b2ada0
 Kd 0.698 0.678 0.627
-map_Kd texture/selciato.png
-newmtl pietra_8a857a
+map_Kd texture/selciato_cubetti.png
+newmtl pietra_conci_8a857a
 Kd 0.541 0.522 0.478
-map_Kd texture/pietra.png
-newmtl selciato_aaa598
+map_Kd texture/pietra_conci.png
+newmtl selciato_cubetti_aaa598
 Kd 0.667 0.647 0.596
-map_Kd texture/selciato.png
-newmtl legno_7a5a38
+map_Kd texture/selciato_cubetti.png
+newmtl legno_castagno_7a5a38
 Kd 0.478 0.353 0.220
-map_Kd texture/legno.png
-newmtl legno_8a6a44
+map_Kd texture/legno_castagno.png
+newmtl legno_castagno_8a6a44
 Kd 0.541 0.416 0.267
-map_Kd texture/legno.png
+map_Kd texture/legno_castagno.png

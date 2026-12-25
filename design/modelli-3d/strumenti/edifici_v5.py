@@ -31,6 +31,8 @@ ed.finestra = finestra_vista   # edificio() chiama finestra() dal suo modulo
 finestra = finestra_vista
 
 # --------------------------------------------------------------------------- scritte (font 5x7 a geometria)
+from lettere import nastri
+
 FONT = {
     'A': '01110 10001 10001 11111 10001 10001 10001', 'B': '11110 10001 10001 11110 10001 10001 11110',
     'C': '01110 10001 10000 10000 10000 10001 01110', 'D': '11110 10001 10001 10001 10001 10001 11110',
@@ -44,61 +46,42 @@ FONT = {
 }
 
 
-# lettere dipinte a tratti (griglia x 0..2, y 0..4): stesso ingombro del carattere a pixel 5x7, leggibili da vicino
-TRATTI = {
-    'A': '00-03-14-23-20 02-22', 'B': '00-04-14-23-12-02 12-21-10-00', 'C': '24-14-03-01-10-20', 'D': '00-04-14-23-21-10-00',
-    'E': '24-04-00-20 02-12', 'F': '24-04-00 02-12', 'G': '24-14-03-01-10-21-22-12', 'H': '00-04 20-24 02-22', 'I': '10-14 00-20 04-24',
-    'K': '00-04 24-02-20', 'L': '04-00-20', 'M': '00-04-12-24-20', 'N': '00-04-20-24', 'O': '01-03-14-23-21-10-01',
-    'P': '00-04-14-23-12-02', 'Q': '01-03-14-23-21-10-01 11-20', 'R': '00-04-14-23-12-02 12-20', 'S': '23-14-04-03-12-21-10-00-01',
-    'T': '04-24 14-10', 'U': '04-01-10-21-24', 'V': '04-10-24', 'Z': '04-24-00-20',
-    '0': '01-03-14-23-21-10-01', '1': '03-14-10', '2': '03-14-23-22-00-20', '3': '04-24-12-21-10-00', '4': '20-24-02-22',
-    '5': '24-04-02-12-21-10-00', '6': '24-14-02-01-10-21-12-02', '7': '04-24-10', '8': '00-04-24-20-00 02-22', '9': '22-02-04-24-21-10-00',
-    '.': '10-11', '-': '02-22', "'": '14-13',
-}
-
-
-def tratti(ch, x, y0, px):
-    """Quadrilateri (4 punti x, y antiorari visti da +z) del carattere ch con l'angolo in basso a sinistra in (x, y0)."""
-    s = px * 0.5
-    for linea in TRATTI[ch].split():
-        p = [(x + px * (0.5 + 2 * int(q[0])), y0 + px * (0.5 + 1.5 * int(q[1]))) for q in linea.split('-')]
-        for (u0, v0), (u1, v1) in zip(p, p[1:]):
-            n = math.hypot(u1 - u0, v1 - v0)
-            du, dv = (u1 - u0) / n * s, (v1 - v0) / n * s
-            u0, v0, u1, v1 = u0 - du * 0.6, v0 - dv * 0.6, u1 + du * 0.6, v1 + dv * 0.6
-            yield [(u0 + dv, v0 - du), (u1 + dv, v1 - du), (u1 - dv, v1 + du), (u0 - dv, v0 + du)]
-
-
 def scritta(m, testo, cx, y0, z, h, tinta, e=0, spessore=0.025):
-    """Lettere dipinte in rilievo centrate su cx, alte h, leggibili da +Z. Restituisce la larghezza."""
+    """Lettere dipinte a pennello (lettere.py) centrate su cx, alte h, leggibili da +Z. Restituisce la larghezza.
+    Sono lamine sulle due facce dello spessore, con i fianchi: si leggono come prima anche da facciate girate."""
     px = h / 7
     tot = len(testo) * 6 * px - px
     x = cx - tot / 2
     for ch in testo:
-        if ch in TRATTI:
-            for q in tratti(ch, x, y0, px):
+        if ch != ' ':
+            for q in nastri(ch, x + 0.5 * px, y0 + 0.5 * px, px, px, px * 1.15):
                 v = [(u, w, z) for u, w in q] + [(u, w, z + spessore) for u, w in q]
-                t = [(4, 5, 6), (4, 6, 7), (0, 2, 1), (0, 3, 2)]
-                for i in range(4):
-                    j = (i + 1) % 4
-                    t += [(i, j, j + 4), (i, j + 4, i + 4)]
+                t = [(4, 5, 6), (4, 6, 7), (0, 2, 1), (0, 3, 2), (0, 1, 5), (0, 5, 4), (2, 3, 7), (2, 7, 6)]
                 m.add('liscio', tinta, v, t, e=e)
-        elif ch != ' ':
-            for r, riga in enumerate(FONT[ch].split()):
-                for c in range(5):
-                    if riga[c] == '1':
-                        m.add('liscio', tinta, *caja(x + c * px, y0 + (6 - r) * px, z, x + (c + 1) * px, y0 + (7 - r) * px, z + spessore), e=e)
         x += 6 * px
     return tot
 
 
 def piatta(m, testo, x, y0, z, px, tinta):
-    """Come scritta ma a soli quad sul piano z (2 triangoli per tratto), da x verso destra."""
+    """Come scritta ma a soli quad sul piano z, da x verso destra."""
     for ch in testo:
         if ch != ' ':
-            for q in tratti(ch, x, y0, px):
+            for q in nastri(ch, x + 0.5 * px, y0 + 0.5 * px, px, px, px * 1.15):
                 m.add('liscio', tinta, [(u, w, z) for u, w in q], [(0, 1, 2), (0, 2, 3)])
         x += 6 * px
+
+
+def civico(m, testo, cx, y0, z, fondo=True):
+    """Numero civico di ceramica: piastrella chiara, filetto e cifre blu (0.32 x 0.22 m, faccia a +z)."""
+    def q(x0, ya, x1, yb, dz, tinta):
+        m.add('liscio', tinta, [(x0, ya, z + dz), (x1, ya, z + dz), (x1, yb, z + dz), (x0, yb, z + dz)], [(0, 1, 2), (0, 2, 3)])
+    if fondo:
+        q(cx - 0.16, y0, cx + 0.16, y0 + 0.22, 0.001, '#ece6d4')
+    for x0, ya, x1, yb in ((-0.145, 0.014, 0.145, 0.026), (-0.145, 0.194, 0.145, 0.206),
+                           (-0.145, 0.026, -0.133, 0.194), (0.133, 0.026, 0.145, 0.194)):
+        q(cx + x0, y0 + ya, cx + x1, y0 + yb, 0.002, '#27497c')
+    px = 0.13 / 7
+    piatta(m, testo, cx - (len(testo) * 6 * px - px) / 2, y0 + 0.045, z + 0.003, px, '#1d3461')
 
 
 def insegna5(m, testo, cx, y0, y1, z, larg, tavola, cornice, ink, e=0, h=None, ganci=True):

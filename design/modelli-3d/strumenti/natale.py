@@ -17,6 +17,7 @@ CHECK = '--check' in sys.argv
 if CHECK:
     import controlla_bar as cb          # registra ogni Mod.add come solido convesso
 import interni_paese as ip
+from lettere import nastri
 import interni_v5 as iv
 import macello
 import prodotti_v5 as pv
@@ -54,16 +55,9 @@ def scritta(m, testo, cx, y, z, alto, tinta, spess=None):
     passo, s = alto * .68, spess or alto * .06
     x = -(len(testo) * passo - alto * .28) / 2
     for ch in testo:
-        for tratto in TRATTI[ch].split():
-            pts = [(x + int(q[0]) * alto * .2, y + int(q[1]) * alto * .25) for q in tratto.split('-')]
-            for (u0, v0), (u1, v1) in zip(pts, pts[1:]):
-                ln = math.hypot(u1 - u0, v1 - v0) or 1
-                du, dv = (u1 - u0) / ln * s, (v1 - v0) / ln * s
-                q = [(cx - u, v, z) for u, v in ((u0 - du + dv, v0 - dv - du), (u1 + du + dv, v1 + dv - du),
-                                                 (u1 + du - dv, v1 + dv + du), (u0 - du - dv, v0 - dv + du))]
-                a, b, c = q[0], q[1], q[2]
-                verso = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
-                m.add('liscio', tinta, q if verso > 0 else q[::-1], [(0, 1, 2), (0, 2, 3)])
+        if ch != ' ':
+            for q in nastri(ch, x, y, alto * .1, alto / 6, spess * 2 if spess else alto * .13):
+                m.add('liscio', tinta, [(cx - u, v, z) for u, v in q][::-1], [(0, 1, 2), (0, 2, 3)])
         x += passo
 
 
@@ -1186,7 +1180,7 @@ def prologo():
     B(m, 'legno', '#4a2f1a', -.8, 0, 0, .8, .48, .025)
     B(m, 'legno', '#d8c89a', -.75, .045, .025, .75, .435, .035)
     scritta(m, 'ALIMENTARI', 0, .23, .0362, .16, '#7a1c1c', .012)
-    scritta(m, 'DA ANNA', 0, .085, .0362, .1, '#2a5a3a', .008)
+    scritta(m, 'da ANNA', 0, .085, .0362, .1, '#2a5a3a', .008)
     for sx in (-1, 1):
         for i, (dx, dy) in enumerate(((0, 0), (.035, .03), (-.03, .032), (.005, .055))):
             Sf(m, 'liscio', '#6a7a2a' if i % 2 else '#4a5a1a', sx * .55 + dx, .12 + dy, .037, .014, .02, .005, 8, 4)

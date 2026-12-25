@@ -71,3 +71,9 @@ map_Kd texture/tegole.png
 newmtl tegole_94472f
 Kd 0.580 0.278 0.184
 map_Kd texture/tegole.png
+newmtl liscio_1d3461
+Kd 0.114 0.204 0.380
+newmtl liscio_27497c
+Kd 0.153 0.286 0.486
+newmtl liscio_ece6d4
+Kd 0.925 0.902 0.831

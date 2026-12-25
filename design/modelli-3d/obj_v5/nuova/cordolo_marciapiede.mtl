@@ -1,9 +1,9 @@
-newmtl pietra_4a4a4e
+newmtl pietra_conci_4a4a4e
 Kd 0.290 0.290 0.306
-map_Kd texture/pietra.png
-newmtl pietra_424246
+map_Kd texture/pietra_conci.png
+newmtl pietra_conci_424246
 Kd 0.259 0.259 0.275
-map_Kd texture/pietra.png
+map_Kd texture/pietra_conci.png
 newmtl piastrelle_8a7f78
 Kd 0.541 0.498 0.471
 map_Kd texture/piastrelle.png

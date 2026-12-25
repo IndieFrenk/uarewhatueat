@@ -4,7 +4,7 @@
 "crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:OGC:1.3:CRS84" } },
 "xy_coordinate_resolution": 1e-06,
 "features": [
-{ "type": "Feature", "properties": { "natural": null, "landuse": null, "amenity": null, "shop": "bakery", "tourism": null, "name": "Pane Amore e Fantasia" }, "geometry": { "type": "Point", "coordinates": [ 16.160012, 38.332416 ] } },
+{ "type": "Feature", "properties": { "natural": null, "landuse": null, "amenity": null, "shop": "bakery", "tourism": null, "name": "Forno da Rosa" }, "geometry": { "type": "Point", "coordinates": [ 16.160012, 38.332416 ] } },
 { "type": "Feature", "properties": { "natural": null, "landuse": null, "amenity": null, "shop": null, "tourism": "picnic_site", "name": "Pineta Canolo Nuovo" }, "geometry": { "type": "Point", "coordinates": [ 16.156728, 38.333611 ] } },
 { "type": "Feature", "properties": { "natural": "tree", "landuse": null, "amenity": null, "shop": null, "tourism": null, "name": null }, "geometry": { "type": "Point", "coordinates": [ 16.159866, 38.331764 ] } },
 { "type": "Feature", "properties": { "natural": "tree", "landuse": null, "amenity": null, "shop": null, "tourism": null, "name": null }, "geometry": { "type": "Point", "coordinates": [ 16.160123, 38.331623 ] } },

@@ -47,7 +47,7 @@ public sealed partial class BottegheScena : MonoBehaviour
 
         // porte in strada: -z locale guarda fuori dalla facciata. Macelleria e fioraia sono le case 47 e 45 di canolo_nuova.json.
         var chiesa = Crea(Botteghe.Chiesa, "La chiesa", 3300, 8, 14, 6, new Color(.8f, .76f, .66f), new Color(.4f, .38f, .34f));
-        var forno = Crea(Botteghe.Panificio, "Il panificio", 3400, 5, 4.5f, 3, new Color(.88f, .79f, .55f), new Color(.45f, .3f, .22f));
+        var forno = Crea(Botteghe.Panificio, "Il forno da Rosa", 3400, 5, 4.5f, 3, new Color(.88f, .79f, .55f), new Color(.45f, .3f, .22f));
         var carne = Crea(Botteghe.Macelleria, "La macelleria", 3500, 5, 4.5f, 3, new Color(.82f, .82f, .8f), new Color(.35f, .2f, .18f));
         var fiori = Crea(Botteghe.Fioraia, "La fioraia", 3600, 5, 4.5f, 3, new Color(.7f, .76f, .62f), new Color(.34f, .3f, .24f));
         ArredaChiesa(chiesa);

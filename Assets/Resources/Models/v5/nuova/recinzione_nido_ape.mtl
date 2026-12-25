@@ -1,6 +1,6 @@
-newmtl pietra_8a8579
+newmtl pietra_conci_8a8579
 Kd 0.541 0.522 0.475
-map_Kd texture/pietra.png
+map_Kd texture/pietra_conci.png
 newmtl cemento_a9a69d
 Kd 0.663 0.651 0.616
 map_Kd texture/cemento.png

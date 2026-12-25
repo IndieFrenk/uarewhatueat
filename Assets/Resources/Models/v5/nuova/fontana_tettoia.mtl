@@ -9,9 +9,9 @@ Kd 0.604 0.588 0.549
 map_Kd texture/cemento.png
 newmtl liscio_3a3834
 Kd 0.227 0.220 0.204
-newmtl metallo_8a7a58
+newmtl metallo_grana_8a7a58
 Kd 0.541 0.478 0.345
-map_Kd texture/metallo.png
+map_Kd texture/metallo_grana.png
 newmtl cemento_b4b0a4
 Kd 0.706 0.690 0.643
 map_Kd texture/cemento.png
