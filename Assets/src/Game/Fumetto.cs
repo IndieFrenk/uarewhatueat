@@ -429,5 +429,8 @@ public sealed class Passante : Interactable
 
     public override string Prompt => $"Saluta {Figura.Persona.Name}";
     public override bool CanInteract => !UIKit.MenuOpen && !Figura.Persona.Taken;
-    public override void Interact() => Fumetto.Saluta(Figura);
+    public override void Interact()
+    {
+        if (!Parlata.Apri(Figura)) Fumetto.Saluta(Figura); // niente di importante: due parole
+    }
 }

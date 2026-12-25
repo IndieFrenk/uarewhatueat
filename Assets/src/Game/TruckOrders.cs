@@ -21,7 +21,7 @@ public class TruckOrders : MonoBehaviour
     public static int UnitCost(Product p)
     {
         var c = GlobalConfig.Instance;
-        float k = p.Kind == FoodKind.Industrial ? 1f - c.truckIndustrialDiscount : p.Kind == FoodKind.Natural ? 1f + c.truckSurchargeNatural : 1f;
+        float k = p.Kind == FoodKind.Industrial ? 1f - c.truckIndustrialDiscount : p.Kind == FoodKind.Natural ? 1f + c.truckSurchargeNatural + Quarantena.RincaroFresco(GameState.Current.Day) : 1f;
         return Mathf.RoundToInt(p.Cost * k);
     }
 

@@ -74,6 +74,15 @@ public static class Endings
                 break;
             default: return "";
         }
+        if (e != Ending.Loss) // chi ha prevalso in paese
+        {
+            int chiesa = Fede.InChiesa(s, GameState.LastDay).Count, setta = Fede.NellaSetta(s, GameState.LastDay).Count;
+            if (s.Alleanza == Discorsi.AlleanzaRiuscita) t += "\n\nDon Mario e Vittorio litigano ancora, seduti alla stessa tavola. Qualcuno ci si è abituato a venire.";
+            if (s.Protagonist.Tendenza >= .5f) t += "\n\nLa sera vai all'ex cinema anche tu. Dicono che hai la faccia più leggera. La fronte la guardi sempre meno.";
+            else if (chiesa >= 4 && chiesa > setta) t += "\n\nLa domenica le campane trovano ancora qualcuno ad ascoltarle.";
+            else if (setta > chiesa) t += "\n\nLa chiesa resta aperta e vuota. All'ex cinema c'è musica.";
+            else t += "\n\nLa domenica Don Mario dice Messa a panche quasi vuote.";
+        }
         if (Decoded(s)) t += "\n\nSulla fronte degli altri, finalmente leggibile: «non commestibile».";
         return t;
     }

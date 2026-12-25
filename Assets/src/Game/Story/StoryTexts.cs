@@ -13,12 +13,12 @@ public static class StoryTexts
     {
         ["parroco"] = new[]
         {
-            ("Don Mario fa girare il bicchiere di vino bianco. «Hai visto Rocco? Sulla fronte ha come l'impronta di un dito, scura. Io dico che è una benedizione, figliolo. Il Signore segna chi gli sta a cuore.»",
-             "Don Mario crede che il segno in fronte sia una benedizione: Dio segna chi gli sta a cuore."),
-            ("«Non è mai capitato che il Signore chiamasse chi porta il segno. Solo gli altri. Strano, no? Io non lo dico dal pulpito, ma ci penso la notte.»",
-             "Don Mario ha notato che vengono presi solo quelli senza segno. Per lui resta un mistero della fede."),
-            ("«Domenica ho letto il Vangelo a sei persone e a una sedia. Dicono paradiso, e io ci credo ancora... ma non ho più il coraggio di guardare i bambini in fronte.»",
-             "Don Mario non ha più il coraggio di guardare i bambini in fronte: forse non crede più al paradiso."),
+            ("Don Mario fa girare il bicchiere di vino bianco. «Hai visto Rocco? Sulla fronte ha come l'impronta di un dito, scura. C'è chi dice che è una condanna. Io non lo so, figliolo. So che il Signore non bolla nessuno come un vitello.»",
+             "Don Mario non sa cosa sia il segno, ma è certo che non sia una condanna di Dio."),
+            ("«Non è mai capitato che il Signore chiamasse chi porta il segno. Solo gli altri. E il Signore non fa sparire la gente di notte. Questo è altro, e non è buono.»",
+             "Don Mario ha notato che vengono presi solo quelli senza segno. Per lui non è opera di Dio."),
+            ("«Domenica ho letto il Vangelo a sei persone e a una sedia. Dicono paradiso. Io credo in Gesù, e proprio per questo non ci credo. Ma non ho più il coraggio di guardare i bambini in fronte.»",
+             "Don Mario crede in Gesù, non nel «paradiso» della chiamata. Ha paura per i bambini."),
         },
         ["barista"] = new[]
         {
@@ -111,9 +111,9 @@ public static class StoryTexts
     {
         if (id == "parroco")
         {
-            if (act == 1) return $"«{who} è stato chiamato al cielo. Preghiamo per lui. E per noi, che restiamo.»";
-            if (act == 2) return $"«{count} chiamati, ormai. Il Signore sceglie con un criterio che non capiamo. Ma c'è un criterio, figliolo, c'è.»";
-            return $"«{count} sono andati. Mi chiedo ormai se a chiamarli sia proprio Lui.»";
+            if (act == 1) return $"«Dicono che {who} è in paradiso. Io prego che torni. E prego per noi, che restiamo.»";
+            if (act == 2) return $"«{count} spariti, ormai. Chi la chiama vocazione mente. C'è un criterio, figliolo, ma non è del Signore.»";
+            return $"«{count} sono andati. Non è Lui che li chiama. È il male, e si è messo il vestito bianco.»";
         }
         if (act == 1) return $"«Hai saputo di {who}? Sparito. Il letto rifatto, la tavola apparecchiata, e lui non c'era più.»";
         if (act == 2) return $"«Dopo {who} siamo a {count} vuoti in paese. Dicono che sono andati in paradiso. Io dico che in paradiso non si va senza le scarpe.»";
@@ -171,7 +171,7 @@ public static class StoryTexts
     public const string ConspBody =
         "Vittorio ha steso sul tavolo il quaderno, due ritagli di giornale e un pezzo di carta velina. Il caffè davanti a lui è freddo da un'ora. Parla piano, senza guardare nessuno.";
 
-    public static string ConspClueId(int day) => day <= 3 ? "consp_lights" : day == 4 ? "consp_stamp" : day == 5 ? "consp_truck" : day == 6 ? "consp_letters" : "consp_label";
+    public static string ConspClueId(int day) => day <= 7 ? "consp_lights" : day <= 11 ? "consp_stamp" : day <= 16 ? "consp_truck" : day <= 21 ? "consp_letters" : "consp_label";
 
     public static string Theory(int day)
     {
@@ -198,7 +198,7 @@ public static class StoryTexts
     public const string ConspFragmentNone =
         "«Oggi non ho altro. Torna con quello che vedi, e confrontiamo. Le fronti, bottegaio: guardale con calma, quando nessuno ti vede.»";
 
-    public static bool ConspGivesFragment(int day) => day == 3 || day == 5 || day == 6;
+    public static bool ConspGivesFragment(int day) => day == 5 || day == 11 || day == 16 || day == 22;
 
     // ---------------------------------------------------------------- QUADERNO: appunti
 
@@ -217,7 +217,7 @@ public static class StoryTexts
     }
 
     // ---------------------------------------------------------------- TG DEL MATTINO
-    // Sette notiziari, due pagine ciascuno. Lire, sigle, segnale che va e viene.
+    // Sette notiziari scritti (i primi sei giorni e l'ultimo); in mezzo il fatto del giorno e il comunicato. Lire, sigle, segnale che va e viene.
 
     static readonly string[][] tg =
     {
@@ -262,6 +262,8 @@ public static class StoryTexts
         "TG: «sotto controllo», e il conduttore sembra guardare me. Dice: «buon appetito».",
     };
 
-    public static string[] Tg(int day) => tg[System.Math.Max(1, System.Math.Min(day, tg.Length)) - 1];
-    public static string TgNote(int day) => tgNotes[System.Math.Max(1, System.Math.Min(day, tgNotes.Length)) - 1];
+    public static string[] Tg(int day) => day <= 6 ? tg[System.Math.Max(1, day) - 1] : day >= GameState.LastDay ? tg[6]
+        : new[] { "(Sigla. Il conduttore legge senza alzare gli occhi.)\n\n" + Calendario.Fatto(day), "Comunicato della prefettura.\n\n«" + Quarantena.Comunicato(day) + "»" };
+    public static string TgNote(int day) => day <= 6 ? tgNotes[System.Math.Max(1, day) - 1] : day >= GameState.LastDay ? tgNotes[6]
+        : $"TG del giorno {day}: «{Quarantena.Comunicato(day)}»";
 }

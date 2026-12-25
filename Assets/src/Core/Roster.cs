@@ -142,7 +142,7 @@ public static class Roster
             Id = "vittorio",
             Name = "Vittorio",
             Role = "cospirazionista",
-            FirstTakeDay = ConspAppearDay + 1, // non prendibile finché non compare al bar (e la notte stessa)
+            FirstTakeDay = state.Par.vittorioDalGiorno, // resta abbastanza da poter fare l'alleanza
             Mark = 0.3f,
             Smoker = true,
             Habits = new Dictionary<FoodKind, float>
@@ -232,5 +232,8 @@ public static class Roster
                 { FoodKind.Tobacco, 0.1f }
             }
         });
+
+        foreach (var v in state.Everyone()) Fede.Inizializza(v);
+        state.Protagonist.Tendenza = 0;
     }
 }

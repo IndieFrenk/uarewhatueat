@@ -147,3 +147,31 @@ Sulla fronte di ogni persona compaiono pezzi diversi dello stesso testo. Il gioc
 
 - **Quanto vale X** (i risparmi di partenza) e di quanto possono scendere gli incassi: da tarare con il bilanciamento.
 - Tono: quanto horror, quanta tristezza? Il finale amaro è deciso, ma va dosato.
+
+## Le Fronti Pulite (nomi e personaggi) [proposta]
+
+Si ritrovano nell'ex cinema (voci e volantini dal giorno 5, sala aperta dal giorno 11). Due predicatori forestieri, mai presi; non è detto quanto sappiano.
+
+- **Fratello Elia**, il carismatico: seducente e ragionevole. Dubbio nascosto: una notte la luce si è fermata alla sua finestra e lui si è nascosto sotto il letto.
+- **Signora Nives**, la pratica: sedie, vassoi, bolle del fornitore. Dubbio nascosto: il marito è tra i primi «chiamati» e lei ha bisogno che sia felice.
+
+## Paesani con poca storia [proposta]
+
+- **Salvatore:** vignaiolo e contadino, coltiva anche le patate del cugino emigrato. Legami: Assunta, Caterina. Segreto: il suo vino lo vende, da dieci anni beve solo acqua.
+- **Concetta:** ex centralinista delle poste, sa tutto di tutti. Legami: Tonino, Lucia. Segreto: tratteneva le lettere, anche quella con cui il marito la lasciava.
+- **Mimmo:** ex autista della corriera, ha perso la patente per il bere. Legami: Tonino, Peppe. Segreto: la luce si è fermata sopra di lui ubriaco in un fosso, e se n'è andata.
+- **Rosa:** sarta, orli e lutti. Legami: Caterina, Lucia. Segreto: un abito da sposa mai messo.
+
+## L'alleanza [proposta nei dettagli]
+
+Don Mario e Vittorio si detestano. Il protagonista fa la spola (parroco, Vittorio, parroco, Vittorio) e si arriva a un pranzo di cibo vero sul sagrato, la domenica, contro il rinfresco della setta. Riesce se vengono almeno quattro paesani che si fidano di lui; altrimenti si può ritentare. Vittorio non può essere preso prima dell'ultima settimana.
+
+## Il mese in quattro settimane [proposta]
+
+| Settimana | Paese | Setta | Quarantena | Prese (senza interventi) |
+|---|---|---|---|---|
+| 1 (1-7) | routine, marchi, Vittorio al bar (giorno 3) | voci e volantini dal 5 | voci, primo avviso al 7 | 0-1 |
+| 2 (8-14) | festa patronale, funerale senza salma | prediche, sala aperta all'11 | confini chiusi al 9, coprifuoco al 12 | circa 2 |
+| 3 (15-21) | scuola chiusa, offerte del camion | feste, la chiesa si svuota | inasprimenti dal 19 | circa 2 |
+| 4 (22-28) | finestre chiuse, resa dei conti | «ultima festa» di domenica | stanchezza, falso allentamento 23-24 | circa 3 |
+

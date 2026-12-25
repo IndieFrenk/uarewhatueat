@@ -13,7 +13,11 @@ public class GameState
 {
     public static GameState Current;
 
-    public const int LastDay = 7;
+    public const int LastDay = 28;
+    public ParametriMese Par = new ParametriMese();
+    public int Seed;
+    /// <summary>Passo della missione Don Mario + Vittorio: vedi Discorsi.AlleanzaPronta e seguenti.</summary>
+    public int Alleanza;
     public int Day = 1;
     public GamePhase Phase = GamePhase.Morning;
     public Economy Money;
@@ -50,6 +54,7 @@ public class GameState
 
     public GameState(int seed, int startingSavings)
     {
+        Seed = seed;
         Rng = new Random(seed);
         Money = new Economy(startingSavings);
     }

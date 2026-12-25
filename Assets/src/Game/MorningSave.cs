@@ -12,7 +12,10 @@ internal sealed class MorningSave
         public string id;
         public float mark, natural;
         public bool taken, warned, derided, hasNatural;
-        public int takenDay;
+        public int takenDay, veri;
+        public float fiducia, tendenza;
+        public bool hasFede; // false nei salvataggi vecchi
+        public int[] toni;
     }
     [Serializable] class Item
     {
@@ -27,7 +30,7 @@ internal sealed class MorningSave
 
     const int Version = 1;
     public int version, day, seed, starting, savings, fragments, industrial, natural, nights;
-    public int sweets, totalSweets, drawings, complaints;
+    public int sweets, totalSweets, drawings, complaints, alliance; // alliance 0 nei salvataggi vecchi
     public bool met;
     public string[] clues;
     public string news;
@@ -53,9 +56,10 @@ internal sealed class MorningSave
                 fragments=s.SymbolFragments, clues=s.Clues.ToArray(), met=s.MetConspiracist,
                 industrial=s.IndustrialSoldTotal, natural=s.NaturalSoldTotal, nights=s.NightsDaughterAlone,
                 sweets=daughter.sweetsLastNight, totalSweets=daughter.sweetsTotal, drawings=daughter.drawings,
-                complaints=customers.complaintsToday,
+                complaints=customers.complaintsToday, alliance=s.Alleanza,
                 people=s.Everyone().Select(v=>new Person {
                     id=v.Id, mark=v.Mark, taken=v.Taken, takenDay=v.TakenOnDay, warned=v.Warned, derided=v.Derided,
+                    hasFede=true, fiducia=v.Fiducia, tendenza=v.Tendenza, veri=v.PastiVeri, toni=v.Toni,
                     hasNatural=v.Habits.TryGetValue(FoodKind.Natural,out float weight), natural=weight
                 }).ToArray(),
                 items=ShopItem.All.Where(i=>i && i.Product!=null).Select(i=>new Item {
@@ -66,6 +70,7 @@ internal sealed class MorningSave
                 prices=s.Prices.Select(o=>new Order { id=o.Key,count=o.Value }).ToArray()
             };
             s.Rng = new System.Random(save.seed);
+            s.Seed = save.seed;
             string path=FileName;
             File.WriteAllText(path+".tmp",JsonUtility.ToJson(save));
             if(File.Exists(path)) File.Replace(path+".tmp",path,null);
@@ -91,7 +96,8 @@ internal sealed class MorningSave
                 a.clues.Any(string.IsNullOrEmpty)) throw new InvalidDataException();
             var s=new GameState(a.seed,a.starting) {
                 Day=a.day, SymbolFragments=a.fragments, MetConspiracist=a.met,
-                IndustrialSoldTotal=a.industrial, NaturalSoldTotal=a.natural, NightsDaughterAlone=a.nights
+                IndustrialSoldTotal=a.industrial, NaturalSoldTotal=a.natural, NightsDaughterAlone=a.nights,
+                Alleanza=a.alliance, Par=fresh.Par
             };
             Roster.Populate(s);
             s.Money.Spend(a.starting);
@@ -105,6 +111,7 @@ internal sealed class MorningSave
                 var p=a.people.Single(x=>x.id==v.Id);
                 v.Mark=p.mark; v.Taken=p.taken; v.TakenOnDay=p.takenDay;
                 v.Warned=p.warned; v.Derided=p.derided;
+                if(p.hasFede) Fede.Ripristina(v, p.fiducia, p.tendenza, p.veri, p.toni);
                 if(p.hasNatural) v.Habits[FoodKind.Natural]=p.natural;
             }
             Loaded=a;

@@ -67,7 +67,7 @@ public class NPCManager : MonoBehaviour
     void TrySpawn(GlobalConfig cfg)
     {
         var s = GameState.Current;
-        if (WorldAnchors.ShopEntrance == null || Active.Count >= cfg.maxCustomersInShop) return;
+        if (WorldAnchors.ShopEntrance == null || Active.Count >= Quarantena.MaxClienti(s.Day, cfg.maxCustomersInShop)) return;
         if (VillageDay.Seen(WorldAnchors.ShopEntrance.position)) return; // il cliente non compare sotto gli occhi
         string key = s.Day + "/" + s.Phase;
         if (key != seenKey) { seenKey = key; seen.Clear(); }
@@ -109,6 +109,7 @@ public class Customer : Interactable
     public override void Interact()
     {
         if (TillDrawer.HandChange(this)) return;
+        if (TillDrawer.ChangeFor(this) == null && Parlata.Apri(Figure)) return; // fuori dalla cassa si può discorrere
         string s = $"{V.Name}, {V.Role}.";
         if (V.HasVisibleMark) s += " Ha un segno sulla fronte.";
         UIKit.Toast(s, 3f);
@@ -266,7 +267,7 @@ public class Customer : Interactable
     }
 
     float Weight(ShopItem i, GlobalConfig cfg) =>
-        (V.Habits.TryGetValue(i.Product.Kind, out float w) ? Mathf.Max(0f, w) : 0.1f)
+        Fede.Peso(V, i.Product.Kind)
         * PriceRules.DiscountWeight(i.assignedPrice, i.Product.BasePrice, cfg.discountWeightBonus);
 
     void ReturnBasket()
