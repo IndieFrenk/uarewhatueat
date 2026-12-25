@@ -36,7 +36,7 @@ public sealed class Aspetto
         ["figlia"] = new Aspetto { Gambe = .86f, Statura = .72f, Capelli = Capelli.Frangetta, Chioma = 0x5e3620, Larga = 1.04f, Lunga = .95f, Mascella = .17f, Mento = .1f,
             Naso = Naso.Dritto, NasoG = .7f, Soprac = .009f, AngSoprac = 3, OcchioG = 1.2f, Occhi = .054f, BoccaW = .05f, Rosso = 1, Pelle = 0xdda078,
             Cappotto = 0xa3262c, Pantaloni = 0xe4dccb, Falcata = .9f, Ritmo = .9f },
-        ["anna"] = new Aspetto { Statura = .95f, Spalle = .9f, Bacino = 1.06f, Capelli = Capelli.Chignon, Chioma = 0x5e3620, Larga = .97f, Mascella = .16f, Mento = .2f,
+        ["anna"] = new Aspetto { Statura = .95f, Spalle = .9f, Bacino = 1.06f, Capelli = Capelli.Lunghi, Chioma = 0x5e3620, Larga = .97f, Mascella = .16f, Mento = .2f,
             Zigomi = .5f, Naso = Naso.Insu, NasoG = .85f, OcchioG = 1.18f, Soprac = .007f, AngSoprac = -3, BoccaW = .058f, Sorriso = .6f, Labbra = 0x9a3f3c,
             Pelle = 0xd29a74, Petto = 2, Falcata = .9f, Cappotto = 0x9a5a4a, Pantaloni = 0x6d4a40 },
         ["parroco"] = new Aspetto { Statura = .98f, Spalle = .96f, Pancia = .45f, Capelli = Capelli.Pelato, Chioma = Grigio, Larga = 1.06f, Mascella = .2f, Guance = .7f,

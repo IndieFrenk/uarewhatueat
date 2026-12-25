@@ -501,8 +501,13 @@ public static class Battute
         if (linea.Length > 0) linee.Add(linea);
 
         var pagine = new List<string>();
-        for (int i = 0; i < linee.Count; i += righePer)
-            pagine.Add(string.Join("\n", linee.GetRange(i, Math.Min(righePer, linee.Count - i))));
+        // righe divise in parti uguali: mai una parola sola nell'ultima nuvoletta
+        int quante = (linee.Count + righePer - 1) / righePer;
+        for (int k = 0; k < quante; k++)
+        {
+            int da = k * linee.Count / quante, a = (k + 1) * linee.Count / quante;
+            pagine.Add(string.Join("\n", linee.GetRange(da, a - da)));
+        }
         return pagine;
     }
 }

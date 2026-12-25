@@ -53,6 +53,18 @@ internal sealed class MorningSave
     internal static int LastSavedDay { get; private set; }
     static string FileName => Path.Combine(Application.persistentDataPath, "risveglio.json");
 
+    // il gioco si chiamava «My project (5)»: chi aveva una partita la ritrova
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    static void Trasloco()
+    {
+        try
+        {
+            var vecchio = Path.GetFullPath(Path.Combine(Application.persistentDataPath, "..", "..", "DefaultCompany", "My project (5)", "risveglio.json"));
+            if (!File.Exists(FileName) && File.Exists(vecchio)) File.Copy(vecchio, FileName);
+        }
+        catch (Exception e) { Debug.LogWarning("Salvataggio vecchio non copiato: " + e.Message); }
+    }
+
     internal static bool Write(GameState s, string news)
     {
         try
