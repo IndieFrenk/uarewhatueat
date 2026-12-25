@@ -18,12 +18,12 @@ public static class FinaleScena
         Regia.Inizia("epilogo");
         Regia.Velo(Color.black);
         AudioListener.volume = 1;
-        string tg = finale == Finale.Passeggiata
-            ? "«...e dalla montagna calabrese una bambina di otto anni risulta scomparsa dal pomeriggio di Natale. In paese, riferiscono i carabinieri, nessuno sembra preoccupato.»"
-            : finale == Finale.Tavola
-                ? "«...decine di persone irreperibili in un piccolo centro dell'Aspromonte. Le case sono in ordine, le tavole ancora apparecchiate.»"
-                : "«...e a Canolo un Natale come una volta: messa di mezzanotte piena. La neve ha isolato il paese, ma nessuno se ne lamenta.»";
-        yield return Regia.Scegli("Telegiornale, " + Natale.DataScritta(Natale.GiornoEpilogo), tg, new[] { "Spegni" }, null, UIKit.Page.News);
+        if (finale == Finale.Passeggiata) // quello che gli dicono, prima del telegiornale (la prima frase è nel testo finale)
+        {
+            yield return Regia.Dici(null, "", Natale.SettaDopo[1], 6);
+            yield return Regia.Dici(null, "", Natale.SettaDopo[2], 6);
+        }
+        yield return Telegiornale(finale);
 
         if (finale == Finale.Passeggiata && WorldAnchors.HomeSpawn)
         {
@@ -46,6 +46,12 @@ public static class FinaleScena
         yield return Titolo(finale, ricomincia);
     }
 
+    static IEnumerator Telegiornale(Finale finale)
+    {
+        yield return Regia.Scegli("Telegiornale, " + Natale.DataScritta(Natale.GiornoEpilogo), string.Join("\n\n", Natale.TgEpilogo(finale)),
+            new[] { "Spegni" }, null, UIKit.Page.News);
+    }
+
     static IEnumerator Titolo(Finale finale, Action ricomincia)
     {
         var s = GameState.Current;
@@ -60,8 +66,8 @@ public static class FinaleScena
         if (!s.Daughter.Taken && finale != Finale.Passeggiata) restano.Insert(0, "Giulia");
         var riuscite = Natale.Piatti(s).Where(p => p.Presente).Select(p => "• " + p.Nome).ToList();
         s.SetPhase(GamePhase.Ending);
-        yield return Regia.Scegli("Chi c'è ancora",
-            (restano.Count == 0 ? "Nessuno." : string.Join(", ", restano)) + "\n\nLe ricette di Anna riuscite: " + riuscite.Count + "\n" + string.Join("\n", riuscite) + "\n\n" + Canolo.Credit,
+        yield return Regia.Scegli(Endings.Title(finale),
+            Endings.Body(finale, s) + "\n\nChi c'è ancora: " + (restano.Count == 0 ? "Nessuno." : string.Join(", ", restano)) + "\n\nLe ricette di Anna riuscite: " + riuscite.Count + "\n" + string.Join("\n", riuscite) + "\n\n" + Canolo.Credit,
             new[] { "Ricomincia" }, _ => { Regia.Velo(Color.clear); Regia.Fine(); ricomincia(); }, UIKit.Page.Letter);
     }
 
@@ -123,6 +129,8 @@ public static class FinaleScena
         yield return Regia.Aspetta(.8f);
         Regia.Velo(Color.black);
         UnityEngine.Object.Destroy(root.gameObject);
+        Regia.Velo(Color.black);
+        yield return Telegiornale(Finale.PrimoDellaLista);
         yield return Titolo(Finale.PrimoDellaLista, ricomincia);
     }
 }

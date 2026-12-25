@@ -15,19 +15,30 @@ public static class QuadernoCucina
     static void Apri(Vector3 pos)
     {
         var s = GameState.Current;
-        var ricette = Natale.Piatti(s);
-        string testo = "La sua grafia, le macchie di sugo, le dosi «a occhio».\n\n" + string.Join("\n", ricette.Select(p =>
-            (p.Presente ? "✓ " : "• ") + p.Nome + (s.Find(p.Chi) is Villager v ? $"  (ingrediente: {v.Name})" : "")));
-        var daFare = ricette.Where(p => !p.Presente).ToList();
-        var opzioni = daFare.Select(p => "Cucina: " + p.Nome).Append("Chiudi").ToArray();
-        UIKit.Choices("Il quaderno di Anna", testo, opzioni, i =>
+        var daFare = Natale.Quaderno.Where(r => !s.Clues.Contains("piatto:" + r.Id)).ToList();
+        var pronte = daFare.Where(r => Natale.SiPuoFare(s, r.Id)).ToList();
+        string testo = string.Join("\n", Natale.Quaderno.Select(r =>
+            (daFare.Contains(r) ? "• " : "✓ ") + r.Nome + (daFare.Contains(r) ? " — " + Stato(s, r) : "") + "\n<i>" + r.Nota + "</i>"));
+        UIKit.Choices("Il quaderno di Anna", testo, pronte.Select(r => "Cucina: " + r.Nome).Append("Chiudi").ToArray(), i =>
         {
-            if (i >= daFare.Count) return;
-            Natale.AggiungiPiatto(s, daFare[i].Chi); // decide la logica se si può
-            var dopo = Natale.Piatti(s).Find(p => p.Chi == daFare[i].Chi);
-            if (dopo == null || !dopo.Presente) { UIKit.Toast($"Ti manca l'ingrediente di {s.Find(daFare[i].Chi)?.Name ?? "qualcuno"}."); return; }
-            Braccia.Fai(Gesto.Posa, pos + Vector3.up * .1f);
-            UIKit.Toast(dopo.Nome + ": pronta per Natale.", 5f);
+            if (i < pronte.Count) Cucina(s, pronte[i], pos);
         }, UIKit.Page.Book, UIKit.CloseMenu);
+    }
+
+    /// <summary>Cosa manca e da chi si trova.</summary>
+    static string Stato(GameState s, Ricetta r)
+    {
+        if (s.Clues.Contains("dispensa:" + r.Id)) return r.Ingrediente + ": in dispensa";
+        var v = s.Find(r.Chi);
+        if (v == null || v.Taken) return "manca " + r.Ingrediente + ": " + (v?.Name ?? "chi l'aveva") + " non c'è più";
+        return "manca " + r.Ingrediente + ": da " + v.Name + (Natale.SiPuoFare(s, r.Id) ? "" : ", che ancora non si fida");
+    }
+
+    // L'unico punto in cui si cucina: qui si aggancia il minigioco (CucinaInsieme.Avvia).
+    static void Cucina(GameState s, Ricetta r, Vector3 pos)
+    {
+        Natale.AggiungiPiatto(s, r.Id);
+        Braccia.Fai(Gesto.Posa, pos + Vector3.up * .1f);
+        UIKit.Toast(r.Nome + ": pronta per Natale.", 5f);
     }
 }

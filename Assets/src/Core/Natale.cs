@@ -36,6 +36,7 @@ public static class Natale
     public const float PesoConfezionata = -.25f, PesoPovera = 0f, PesoVera = .15f;
     public const float SogliaPasseggiata = .62f;     // media del segno di Giulia + pranzo
     public const float GuadagnoMassimoGiulia = .16f; // in una sera non si recupera più di una cena vera
+    public const float PenaleRicaduta = .108f;  // ogni cena confezionata (o saltata) dopo aver cominciato a cucinare
     public const int PaesaniPerTavolaLunga = 8;      // vivi (su 12) perché la tavola si allunghi
     public const int RicettePerFesta = 4;            // su 5: sotto, la tavola è povera
     // --- il protagonista ---
@@ -89,6 +90,9 @@ public static class Natale
     public static string Cenare(GameState s, Cena cena)
     {
         var lei = s.Daughter.EatenToday;
+        // tornare alle confezioni dopo aver cominciato a cucinare pesa più che non aver mai cominciato
+        if (cena == Cena.Vera) s.Clues.Add($"vera:{s.Day}");
+        else if (s.Clues.Any(c => c.StartsWith("vera:"))) s.Clues.Add($"ricaduta:{s.Day}");
         switch (cena)
         {
             case Cena.Vera:
@@ -243,7 +247,7 @@ public static class Natale
             }
         float storia = sere.Count == 0 ? s.Daughter.Mark
             : .6f * sere.Average(x => x.m) + .4f * sere.OrderBy(x => x.g).Last().m;
-        return storia + Peso(Mangiato(s) ?? Pranzo(s));
+        return storia + Peso(Mangiato(s) ?? Pranzo(s)) - PenaleRicaduta * s.Clues.Count(c => c.StartsWith("ricaduta:"));
     }
 
     public static Finale Decidi(GameState s)

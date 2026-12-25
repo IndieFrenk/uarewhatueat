@@ -291,6 +291,11 @@ public sealed partial class BottegheScena : MonoBehaviour
     void Parla(Stanza s, Villager v)
     {
         if (s.id == Botteghe.Chiesa) { ParlaParroco(); return; }
+        if (!Parlata.Ingrediente(v.Id, v.Name, () => Banco(s, v))) Banco(s, v);
+    }
+
+    void Banco(Stanza s, Villager v)
+    {
         var opzioni = new List<string>();
         var fornire = new List<Product>();
         // macellaio e fioraia mandano anche in bottega, poco e più caro del camion

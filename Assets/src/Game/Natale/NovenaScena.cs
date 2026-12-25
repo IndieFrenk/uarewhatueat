@@ -7,18 +7,6 @@ using UnityEngine;
 /// <summary>La Novena con Giulia: un minuto o poco più in chiesa. L'ultima è la messa di mezzanotte.</summary>
 public static class NovenaScena
 {
-    static readonly string[][] Prediche =
-    {
-        new[] { "Comincia la Novena. Nove sere per aspettare insieme.", "Chi viene la prima sera, di solito torna." },
-        new[] { "Fuori nevica. Qui dentro c'è posto per tutti.", "Portate a casa la luce, non lasciatela sul banco." },
-        new[] { "I pastori non avevano niente. Portarono quello che avevano fatto con le mani.", "Il pane di casa vale più dell'oro." },
-        new[] { "Il corpo è un tempio. Bada a chi fai entrare.", "Non tutto quello che è dolce è buono." },
-        new[] { "Stasera vedo dei banchi vuoti.", "Il corpo è un tempio. Ripetetelo a tavola." },
-        new[] { "C'è chi promette il cielo gratis. Il cielo non manda volantini.", "Vegliate sui vostri figli." },
-        new[] { "Chi mangia il pane del suo campo sa da dove viene.", "Guardate cosa mettete nel piatto, non solo cosa c'è in cielo." },
-        new[] { "Siamo pochi. Cantiamo più forte.", "Domani è la vigilia: preparate con le vostre mani." },
-        new[] { "È nato. Anche quest'anno, anche qui.", "Domani sedetevi a tavola insieme. E lasciate il posto a chi manca.", "E se bussano, aprite." },
-    };
 
     public static void Avvia(Action fine) => Regia.Avvia(Novena(fine));
 
@@ -26,7 +14,7 @@ public static class NovenaScena
     {
         var s = GameState.Current;
         if (!BottegheScena.DaScena(Botteghe.Chiesa, out var o, out var dati, out _, out var vivi, out _)) { fine(); yield break; }
-        int giorno = Mathf.Clamp(s.Day, 1, Prediche.Length);
+        int giorno = Mathf.Clamp(s.Day, 1, 9);
         bool mezzanotte = giorno == Natale.UltimoGiorno - 1;
         Regia.Inizia("novena");
         Regia.Velo(Color.black);
@@ -69,8 +57,7 @@ public static class NovenaScena
         Regia.Occhi(occhi, altare);
         yield return Regia.Sfuma(Color.clear, .8f);
 
-        var prediche = Prediche[giorno - 1];
-        yield return Regia.Dici(don, "Don Mario", prediche[0], 6);
+        yield return Regia.Dici(don, "Don Mario", Natale.Predica(giorno).Trim('«', '»'), 9);
         yield return Regia.Aspetta(4);
         if (!Regia.Salta)
         {
@@ -99,7 +86,6 @@ public static class NovenaScena
             }
             yield return Regia.Guarda(altare, 1f);
         }
-        for (int i = 1; i < prediche.Length; i++) yield return Regia.Dici(don, "Don Mario", prediche[i], 6);
         yield return Regia.Aspetta(mezzanotte ? 12 : 8);
         if (mezzanotte) VillageSound.ChurchBell(P("altare") + Vector3.up * 6);
         yield return Regia.Aspetta(3);

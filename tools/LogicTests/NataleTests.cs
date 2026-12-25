@@ -229,7 +229,7 @@ static class NataleTests
         Check(tardi.Quota(Finale.Passeggiata) > .9, "dal giorno 8 è ancora troppo facile");
         Check(ottimo.Quota(Finale.TavolaLunga) > .7, "la tavola lunga è irraggiungibile");
         Check(meta.Quota(Finale.Tavola) > .1, "la tavola non si vede");
-        Check(alterno.Quota(Finale.Passeggiata) < .2, "alternare punisce troppo");
+        Check(alterno.Quota(Finale.Passeggiata) > .25 && alterno.Quota(Finale.Passeggiata) < .45, "alternare: circa due su tre si salvano, " + alterno.Quota(Finale.Passeggiata));
         Console.WriteLine($"✓ {Discorsi.Tutte.Count} conversazioni, {Indizi.Tutti.Length} indizi, {Semi} semi per stile");
     }
 }

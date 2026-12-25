@@ -12,6 +12,30 @@ public static class Parlata
     {
         var s = GameState.Current;
         if (s == null || UIKit.MenuOpen) return false;
+        return Ingrediente(chi, nome, () => Discorso(s, chi, nome, figura)) || Discorso(s, chi, nome, figura);
+    }
+
+    /// <summary>Se «chi» ha l'ingrediente di una ricetta di Anna, prima si può comprare. False se non ne ha.</summary>
+    public static bool Ingrediente(string chi, string nome, System.Action altro)
+    {
+        var s = GameState.Current;
+        int prezzo = GlobalConfig.Instance.ingredienteNatale;
+        var r = System.Array.Find(Natale.Quaderno, x => x.Chi == chi);
+        if (r == null || s.Clues.Contains("dispensa:" + r.Id) || s.Clues.Contains("piatto:" + r.Id) || !Natale.SiPuoFare(s, r.Id)) return false;
+        UIKit.Choices(nome, "Per il quaderno di Anna: " + r.Ingrediente + ".",
+            new[] { $"Compra · L. {HUD.Lire(prezzo)}", "Parla d'altro" }, i =>
+        {
+            if (i != 0) { altro(); return; }
+            if (s.Money.Savings < prezzo) { UIKit.Toast("Non hai abbastanza lire."); return; }
+            if (Natale.MettiDaParte(s, r.Id)) s.Money.Spend(prezzo);
+            Braccia.Fai(Gesto.Prendi);
+            UIKit.Toast("In dispensa: " + r.Ingrediente + ".");
+        }, UIKit.Page.Dialogue, UIKit.CloseMenu);
+        return true;
+    }
+
+    static bool Discorso(GameState s, string chi, string nome, VillageFigure figura)
+    {
         var c = Discorsi.Prossima(s, chi);
         if (c == null) return false;
         if (figura && WorldAnchors.Player) figura.Guarda(WorldAnchors.Player.position);

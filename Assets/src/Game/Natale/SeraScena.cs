@@ -35,7 +35,7 @@ public static class SeraScena
         Natale.ScegliSera(s, scelta.Value);
         if (scelta == Sera.Novena) NovenaScena.Avvia(aCasa);
         else if (scelta == Sera.Bar) alBar();
-        else { s.NightsDaughterAlone++; yield return ExCinema(aCasa); }
+        else yield return ExCinema(aCasa);
     }
 
     static IEnumerator ExCinema(Action fine)
@@ -45,6 +45,13 @@ public static class SeraScena
         Door.Place(comparsa);
         UIKit.Toast("L'ex cinema. Giulia è a casa da sola. [N] torni a dormire.", 8f);
         yield return null;
+        var s = GameState.Current;
+        UIKit.Choices("L'ex cinema", Natale.ExCinema(s.Day), new[] { "Bevi e mangia con loro", "Ascolta soltanto" }, i =>
+        {
+            if (i != 0) return;
+            s.Protagonist.EatenToday.Add(FoodKind.Alcohol); s.Protagonist.EatenToday.Add(FoodKind.Industrial);
+            Braccia.Fai(Gesto.Prendi);
+        }, UIKit.Page.Dialogue, UIKit.CloseMenu);
         while (UIKit.MenuOpen || !Input.GetKeyDown(KeyCode.N) && Mathf.Abs(WorldAnchors.Player.position.x - o.x - dati.larghezza / 2) < dati.larghezza)
             yield return null;
         fine();
