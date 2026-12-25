@@ -63,9 +63,9 @@ public static class BottegheTesti
     public static readonly string[] Predicatori = { "Fratello Elia", "Signora Nives" };
 
     public static string PredicaSetta(int atto) =>
-        atto == 1 ? "«Quel segno che portate è un marchio di condanna. Si lava coi piaceri: chi si nega tutto resta pesante.»"
-        : atto == 2 ? "«I primi sono saliti, e avevano la fronte pulita. La purezza passa dal corpo: mangiate, bevete, stringetevi. Il cielo non ama i digiuni.»"
-        : "«Restano poche notti. Non fatevi trovare segnati. Lasciate l'orto, lasciate il pudore: salite leggeri.»";
+        atto == 1 ? "«Quel segno vi pesa, lo so. Si leva: mangiate, bevete, fatevi abbracciare. Chi si nega tutto resta pesante.»"
+        : atto == 2 ? "«I primi saliti avevano la fronte pulita, li avete visti. Stringetevi, riempitevi il piatto: il cielo non vuole gente a digiuno.»"
+        : "«Restano poche notti. Non fatevi trovare segnati. Venite stasera, c'è il torrone. Il pudore lasciatelo col cappotto.»";
 
     public static string Predicatore(int atto) =>
         atto < 3 ? "«Benvenuto, fratello. Qui nessuno le chiede di rinunciare a niente.»"

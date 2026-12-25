@@ -483,7 +483,7 @@ Da `Assets/src/Core/DiscorsiDati.cs`. Tono: R rassicura, D dubbio, C chiesa, S s
 **lucia_1** — In classe disegnano fronti. Tutti, senza che nessuno glielo chieda. Lo dico a lei perché ha una figlia.
 
 - [V] A casa le do roba vera. La prego, fate lo stesso. → A merenda porterò mele. Sembrerò matta, pazienza.
-- [R] Sono bambini, copiano. → Forse. Me lo ripeto correggendo i quaderni.
+- [R] Sono bambini, copiano. → Forse. Però ricopiano solo quella.
 - [D] Disegnano anche chi non ha il segno? → Sì. E quelli li colorano di bianco. Tutto bianco.
 
 **lucia_sola** — Stasera vado dai forestieri. Non faccia quella faccia. Correggo temi da sola da vent'anni, e lì qualcuno mi versa da bere e mi ascolta.
@@ -491,7 +491,7 @@ Da `Assets/src/Core/DiscorsiDati.cs`. Tono: R rassicura, D dubbio, C chiesa, S s
 - [D] Ascolta lei, o le guarda la fronte? → ...Me la guardano, sì. Tutti, prima ancora di dire il mio nome.
 - [V] Venga a cena da noi, Giulia ne sarà felice. → A cena, in una cucina vera. Va bene. Stasera niente ex cinema.
 - [S] Ha diritto a divertirsi. → Ho diritto, sì. Grazie, è il primo che non mi giudica.
-- [C] In chiesa non è sola. → In chiesa siamo in quattro e fa freddo. Ma ci penserò.
+- [C] In chiesa non è sola. → In chiesa siamo in quattro e fa freddo. Porto la sciarpa, va'.
 
 **lucia_scuola** — La scuola è chiusa per disinfestazione. Non c'è niente da disinfestare. Ci sono solo banchi in più.
 
@@ -525,7 +525,7 @@ Da `Assets/src/Core/DiscorsiDati.cs`. Tono: R rassicura, D dubbio, C chiesa, S s
 
 - [R] Raccontami tu qualcosa. → Oh, finalmente! Siediti, che parto dal civico uno.
 - [V] Cucina, invece di sgranocchiare. → Cucinare per me sola? ...Magari il soffritto lo faccio, tanto per sentire l'odore.
-- [D] E nel fruscio non senti niente? → Una notte uno diceva il mio nome. Ho staccato. Non lo ripetere.
+- [D] E nel fruscio non senti niente? → Una notte uno diceva il mio nome. Ho staccato la cuffia.
 
 **concetta_festa** — Che feste! Vino, dischi, e certi sguardi che non mi facevano da quando avevo i capelli neri. Senza colpa, dicono. Senza colpa!
 
@@ -748,13 +748,13 @@ Da `Assets/src/Core/DiscorsiDati.cs`. Tono: R rassicura, D dubbio, C chiesa, S s
 
 - [R] No. Nessuno è stato cattivo. → Allora glielo dico domani, così ci fanno passare.
 - [V] Intanto pensiamo noi alla dispensa. → Io faccio il posto di blocco ai biscotti.
-- [D] Forse non lo sanno nemmeno loro. → I grandi non sanno tante cose, eh.
+- [D] Forse non lo sanno nemmeno loro. → Allora lo chiedo al carabiniere.
 
 **figlia_fronti** — Ho disegnato tutti con la fronte. A certi non so cosa mettere. A te oggi l'ho fatta bella scura.
 
 - [V] È perché mangiamo bene. Continuiamo. → Allora disegno anche il pane.
 - [R] Sei bravissima a disegnare. → Lo so. Però guardalo bene.
-- [T] (Guardi il foglio a lungo.) → Se vuoi te lo regalo. Così ti ricordi le facce.
+- [T] (Guardi il foglio a lungo.) → Se vuoi te lo regalo. Lo attacchi in bottega.
 
 **figlia_sera** — Stasera resti? Quando esci conto fino a mille e poi ricomincio.
 
@@ -784,14 +784,14 @@ Da `Assets/src/Core/DiscorsiDati.cs`. Tono: R rassicura, D dubbio, C chiesa, S s
 
 **elia_dubbio** — Una notte la luce si è fermata alla mia finestra. Aspettavo la gioia, da vent'anni l'aspetto. Mi sono nascosto sotto il letto. Perché?
 
-- [T] (Non lo aiuti a rispondere.) → Non lo dica a Nives. Non lo dica a nessuno.
+- [T] (Non lo aiuti a rispondere.) → Non lo dica a Nives.
 - [R] La paura viene a tutti. → Ai miei fedeli dico di no. Ecco il guaio.
 
 **elia_folla** — Stasera erano in quaranta. C'era chi non rideva da anni. Lei che cosa offre loro, di preciso? Scontrini?
 
 - [D] Offro roba che non li svuota. → Si sta pieni di minestra e soli uguale. Ci pensi.
 - [C] Offro un posto dove si conta chi manca. → Contare fa male. Noi abbiamo smesso. ...Qualche volta di notte conto.
-- [V] Venite a cena voi, senza buste. → Un invito. Non me ne fanno da molto. Ci penserò.
+- [V] Venite a cena voi, senza buste. → Un invito a cena. Da quando sono qui non me n'è arrivato uno.
 
 **elia_ultima** — A Natale nessuno resterà fuori. Lo annuncio e mi trema la voce, ha notato? Sarà l'emozione.
 
@@ -822,7 +822,7 @@ Da `Assets/src/Core/DiscorsiDati.cs`. Tono: R rassicura, D dubbio, C chiesa, S s
 **nives_marito** — Mio marito è stato tra i primi chiamati. Dico a tutti che è felice. Ho bisogno che lo sia, capisce?
 
 - [R] Capisco, anch'io aspetto qualcuno. → Allora non mi tolga questo. Mi resta solo da apparecchiare bene.
-- [D] E se non lo fosse? → ...Avrei portato io gli altri alla stessa porta. Non lo ripeta.
+- [D] E se non lo fosse? → ...Allora alla stessa porta gli altri ce li ho portati io.
 - [T] (Resti in silenzio con lei.) → Lei almeno non mi consola. Grazie.
 
 **nives_bolle** — Guardi queste bolle: sessanta persone, merce per seicento. Il fornitore non sbaglia mai i conti. Li fa per quando saremo di più, o di meno?

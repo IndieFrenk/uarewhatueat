@@ -231,7 +231,7 @@ public static class StoryTexts
         },
         new[] {
             "(Sigla. Il conduttore tossisce e riprende.)\n\nSciopero dei treni di otto ore, disagi per i pendolari. Bollette in aumento. Nello spettacolo: la serata del sabato ha battuto ogni record, dodici milioni di spettatori.\n\nEconomia: boom dei prodotti confezionati, calo del fresco specie nei mercati rionali. «Ormai si compra quello che dura», dice un esperto in studio.",
-            "Il gruppo industriale annuncia consegne straordinarie ai negozi delle località isolate: sconti fino al quaranta per cento su dolciumi e bevande, «per sostenere i piccoli esercenti».\n\n(Il segnale va via. Resta il fruscio. Poi, per un attimo, una voce di donna che non è quella del TG: «...non guardare...». Poi il notiziario ricomincia, come se niente fosse.)",
+            "Il gruppo industriale annuncia consegne straordinarie ai negozi delle località isolate: sconti fino al quaranta per cento su dolciumi e bevande, «per sostenere i piccoli esercenti».\n\n(Il segnale va via. Resta il fruscio. Poi, per un attimo, una voce di donna che non è quella del TG: «...non guardare...». Poi riprende il notiziario.)",
         },
         new[] {
             "(Sigla. L'immagine è più scura del solito.)\n\nIn primo piano le tasse sulla casa. Poi i consumi: dolci in confezione in crescita del dodici per cento. «Mangiamo sempre più in fretta», commenta un esperto, «e sempre meno cose che marciscono».\n\nIn Europa niente di nuovo. A Roma, polemiche sul Festival.",
@@ -242,8 +242,8 @@ public static class StoryTexts
             "Industria. Il gruppo conferma che per tutte le feste le forniture ai piccoli negozi saranno aumentate: «quantità doppie, a prezzi di favore». L'inviato chiede: «Ma perché tanta generosità?» Risposta del portavoce, a mezza voce: «Perché ci conviene che tutti...»\n\n(Il segnale cade proprio qui. Il resto della frase non si sente.)",
         },
         new[] {
-            "(Sigla. Edizione ridotta per un guasto al ripetitore.)\n\nGoverno: fiducia incassata. Lira stabile. Sport: la Nazionale vince due a uno, e nei bar di città si applaude. Da voi, immagino, no.\n\n(Il conduttore si corregge, sorride a metà. «Da voi» non era nel copione.)",
-            "Un appello: «chi avesse notizie di familiari residenti nei comuni interni è pregato di rivolgersi alla prefettura, telefonando al numero...» (Il suono si spegne a metà cifra. L'immagine resta, senza voce, per un lungo minuto. Poi tornano le previsioni, come se nessuno avesse parlato.)",
+            "(Sigla. Edizione ridotta per un guasto al ripetitore.)\n\nGoverno: fiducia incassata. Lira stabile. Sport: la Nazionale vince due a uno, e nei bar di città si applaude. Da voi, immagino, no.\n\n(Il conduttore si corregge: «...nei centri minori».)",
+            "Un appello: «chi avesse notizie di familiari residenti nei comuni interni è pregato di rivolgersi alla prefettura, telefonando al numero...» (Il suono si spegne a metà cifra. L'immagine resta muta per un minuto. Poi le previsioni.)",
         },
         new[] {
             "(Sigla. In studio c'è un albero di Natale con le luci spente.)\n\nDomenica di acquisti in tutta Italia. Record per i dolci confezionati: «quest'anno nessuno cucina», sorride l'inviata davanti a un carrello pieno.",
@@ -255,10 +255,10 @@ public static class StoryTexts
         },
         new[] {
             "(Sigla con le campanelle, stonata.)\n\nÈ la Vigilia. Code nelle pescherie, capitone e baccalà a prezzi record. Il Papa prepara la messa di mezzanotte.",
-            "Dalle province: nei comuni isolati le funzioni religiose sono «sconsigliate». In un paese, riferisce una nota, un parroco ha risposto suonando le campane per un'ora.\n\n(La nota si interrompe. Il resto del foglio il conduttore lo gira dall'altra parte.)",
+            "Dalle province: nei comuni isolati le funzioni religiose sono «sconsigliate». In un paese, riferisce una nota, un parroco ha risposto suonando le campane per un'ora.\n\n(La nota si interrompe. Il conduttore volta foglio.)",
         },
         new[] {
-            "(Ultimo notiziario. La sigla parte storta, senza musica.)\n\nA reti unificate: la situazione nei comuni interni è «sotto controllo». Nessun cittadino segnalato come disperso. Le autorità ringraziano la popolazione per la collaborazione.\n\n(Il conduttore guarda un punto fuori inquadratura. Poi guarda te. Ti sembra che guardi proprio te.)",
+            "(Ultimo notiziario. La sigla parte storta, senza musica.)\n\nA reti unificate: la situazione nei comuni interni è «sotto controllo». Nessun cittadino segnalato come disperso. Le autorità ringraziano la popolazione per la collaborazione.\n\n(Il conduttore guarda un punto fuori inquadratura. Poi dritto in camera, a lungo.)",
             "«Buon appetito.»\n\nIl segnale cade. Rimane la neve sullo schermo. Spegni la TV.",
         },
     };

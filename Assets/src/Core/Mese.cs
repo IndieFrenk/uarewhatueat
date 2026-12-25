@@ -73,7 +73,7 @@ public static class Calendario
         "Sabato 21. Il camion arriva scortato: il doppio dei panettoni e niente verdura.",
         "Domenica 22. Sul sagrato avanzano sedie. Dall'ex cinema arrivano risate.",
         "Lunedì 23. In piazza bruciano i vecchi ricettari: «zavorre», li chiamano.",
-        "Martedì 24, la Vigilia. Nevica. Le finestre accese si contano in fretta.",
+        "Martedì 24, la Vigilia. Nevica. Poche finestre accese.",
         "Mercoledì 25. Natale. Le campane suonano anche per chi non c'è.",
     };
 
