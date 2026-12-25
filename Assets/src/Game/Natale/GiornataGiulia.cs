@@ -58,7 +58,10 @@ public class GiornataGiulia : MonoBehaviour
         if (s == null) return;
         if (cartella) cartella.SetActive(Giornata.AspettaScuola(s));
         var dove = Giornata.DoveGiulia(s);
-        if (s.Day == giorno && s.Phase == fase && dove == posto) return;
+        // lasciata in giro la sera: quando rientri è già a casa
+        bool rientra = figlia && !PerMano.Tenuta && Giornata.Serale(s.Phase) && ScenaViva.Dentro(Luogo.Casa)
+            && GameFlow.LuogoDi(figlia.transform.position) != Luogo.Casa;
+        if (s.Day == giorno && s.Phase == fase && dove == posto && !rientra) return;
         giorno = s.Day; fase = s.Phase; posto = dove;
         bool giorni = s.Phase != GamePhase.Night && s.Phase != GamePhase.Evening && s.Phase != GamePhase.Bar;
         for (int i = 0; i < bambini.Length; i++) bambini[i].SetActive(giorni && s.Day <= Giulia.Bambini[i].Ultimo
@@ -81,6 +84,7 @@ public class GiornataGiulia : MonoBehaviour
         foreach (var r in figlia.GetComponentsInChildren<Renderer>(true)) r.enabled = qui;
         foreach (var c in figlia.GetComponentsInChildren<Collider>(true)) c.enabled = qui;
         if (PerMano.Tenuta) return;
+        PerMano.Raddrizza();
         var casa = WorldAnchors.HomeSpawn;
         figlia.transform.position = posto == Giulia.Posto.Bottega ? WorldAnchors.ShopSpawn.position + new Vector3(-1f, 0, .5f)
             : posto == Giulia.Posto.Strada ? WorldAnchors.ShopEntrance.position + new Vector3(1.4f, 0, -2.4f)

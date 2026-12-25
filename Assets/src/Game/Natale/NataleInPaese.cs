@@ -98,8 +98,7 @@ public sealed class NataleInPaese : MonoBehaviour
         var p = WorldAnchors.Player;
         if (s == null || !p) return;
         neve.transform.position = p.position + Vector3.up * 8;
-        bool dentro = BottegheScena.DaScena(Botteghe.Chiesa, out var chiesa, out _, out _, out _, out _) && Mathf.Abs(p.position.x - chiesa.x) < 30
-            || WorldAnchors.HomeSpawn && Mathf.Abs(p.position.x - WorldAnchors.HomeSpawn.position.x) < 30;
+        bool dentro = p.position.x > 3000; // tutte le stanze sono isole oltre il terreno (GameFlow.LuogoDi)
         var e = neve.emission;
         e.rateOverTime = dentro ? 0 : (60 + 25 * Mathf.Min(s.Day, Natale.UltimoGiorno)) * Tormenta;
         if (dentro && neve.particleCount > 0) neve.Clear();

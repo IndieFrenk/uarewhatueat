@@ -74,7 +74,7 @@ public static class Foto
     public static void Cornice(Transform padre, string modello, Villager v, Vector3 pos, float yaw = 180)
     {
         var verso = Quaternion.Euler(0, yaw, 0) * Vector3.back;
-        NataleModelli.Metti(modello, padre, pos, new Vector3(.19f, .25f, .02f), new Color(.3f, .2f, .1f), yaw);
-        Quadro(padre, v, pos + Vector3.up * .125f + verso * .015f, yaw);
+        NataleModelli.Metti(modello, padre, pos, new Vector3(.19f, .25f, .02f), new Color(.3f, .2f, .1f), yaw + 180); // il modello guarda verso +Z, il piedino resta dietro
+        Quadro(padre, v, pos + Vector3.up * .125f + verso * .02f, yaw);
     }
 }

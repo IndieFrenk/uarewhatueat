@@ -39,7 +39,7 @@ public static class Indizi
         I("c_scuro", Strada.Corpo, Verita.CiboLoCambia, 4, "Allo specchio con Giulia: dopo le cene vere il segno sulla sua fronte è scuro, netto.", "Col sugo di casa, il segno è scuro."),
         I("c_chiaro", Strada.Corpo, Verita.CiboLoCambia, 4, "Allo specchio: il segno di Giulia si vede appena. La confezione di ieri è ancora sul tavolo.", "Dopo le buste, il segno più chiaro."),
         I("c_luce", Strada.Corpo, Verita.SegnoProtegge, 5, "Stanotte la luce si è fermata sul tuo cortile, ha sfiorato la fronte di Giulia alla finestra ed è passata oltre.", "La luce le ha guardato la fronte. Se n'è andata."),
-        I("c_grasso", Strada.Corpo, Verita.ChiamatiMangiati, 6, "La divisa di Giulia tira sui bottoni. Nives, passando, le pizzica la guancia: «Che bella. Quasi.»", "Nives le ha pizzicato la guancia: «Quasi»."),
+        I("c_grasso", Strada.Corpo, Verita.ChiamatiMangiati, 6, "La cinta va un buco più in là. Il camionista scarica le casse e ti guarda la pancia: «Bene. Quasi.»", "Il camionista ti ha guardato la pancia: «Quasi»."),
         // chi sparisce e cosa resta
         I("a_incarti", Strada.Assenze, Verita.CiboLoCambia, 4, "Nella casa vuota: il letto fatto e, in cucina, incarti, lattine, vassoi di plastica. Nessuna pentola sporca.", "Casa vuota: solo incarti."),
         I("a_nonna", Strada.Assenze, Verita.SegnoProtegge, 4, "Nonna Caterina è al suo posto, come ogni mattina, col segno nero e il suo pane duro. Lei non l'hanno mai cercata.", "La nonna è sempre lì. Pane duro."),

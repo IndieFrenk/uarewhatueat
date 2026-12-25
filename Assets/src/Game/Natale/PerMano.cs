@@ -53,11 +53,19 @@ public sealed class PerMano : MonoBehaviour
         Regia.Mano(io.Figura);
     }
 
+    /// <summary>Prima di portarla altrove: se era rimasta seduta, si alza.</summary>
+    public static void Raddrizza()
+    {
+        if (!io || !io.seduta) return;
+        io.seduta = false;
+        io.Figura.Seated = false;
+    }
+
     public static void Lascia()
     {
         if (!io || !io.tenuta) return;
         io.tenuta = false;
-        io.Sella(false);
+        if (io.inSella) io.Sella(false); // sulla panca resta seduta
         Regia.Mano(io.Figura, false);
         io.GetComponent<Collider>().isTrigger = false;
     }
