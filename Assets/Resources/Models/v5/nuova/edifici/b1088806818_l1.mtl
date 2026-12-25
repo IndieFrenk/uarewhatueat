@@ -1,6 +1,6 @@
-newmtl intonaco_edif_d6bd74
+newmtl intonaco_largo_d6bd74
 Kd 0.839 0.741 0.455
-map_Kd texture/intonaco_edif.png
+map_Kd texture/intonaco_largo.png
 newmtl pietra_85807a
 Kd 0.522 0.502 0.478
 map_Kd texture/pietra.png
