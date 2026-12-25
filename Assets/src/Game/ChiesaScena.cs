@@ -8,7 +8,7 @@ public sealed partial class BottegheScena
     const int Candele = 12;
     static readonly int[] TagliOfferta = { 9, 0, 2, 3 }; // 500, 1.000, 5.000, 10.000 (indici di Cassa.Tagli)
 
-    readonly GameObject[] fiamme = new GameObject[Candele];
+    readonly GameObject[] fiamme = new GameObject[Candele], spente = new GameObject[Candele];
     Light luceCandele;
     Stanza stanzaMoneta;
     Transform moneta; // in mano
@@ -43,8 +43,8 @@ public sealed partial class BottegheScena
         var cassetta = Cassetta(p, s, "Cassetta delle offerte", nuda, lire => S.Botteghe.Offri(S, lire));
 
         var leggio = WorldBuilder.Group("Registro delle offerte", p);
-        leggio.position = cassetta + Vector3.back * .55f;
-        CounterTools.Part(leggio, "Libro", Vector3.zero, new Vector3(.32f, .05f, .42f), new Color(.75f, .7f, .55f));
+        leggio.position = nuda ? cassetta + Vector3.back * .55f : s.Qui("registro");
+        if (nuda) CounterTools.Part(leggio, "Libro", Vector3.zero, new Vector3(.32f, .05f, .42f), new Color(.75f, .7f, .55f));
         CounterSpot.Add(leggio, Vector3.zero, new Vector3(.36f, .16f, .46f), () => "Leggi il registro delle offerte", Registro);
 
         // candele
@@ -53,9 +53,18 @@ public sealed partial class BottegheScena
             int n = i;
             var c = WorldBuilder.Group("Candela " + (i + 1), p);
             c.position = Alto(s, "candela_" + (i + 1));
-            CounterTools.Part(c, "Cera", new Vector3(0, .06f, 0), new Vector3(.04f, .12f, .04f), new Color(.92f, .88f, .76f));
-            var fiamma = CounterTools.Part(c, "Fiamma", new Vector3(0, .145f, 0), new Vector3(.022f, .045f, .022f), Color.white);
-            fiamma.GetComponent<Renderer>().sharedMaterial = WorldBuilder.Mat(new Color(1f, .62f, .2f), true);
+            Transform fiamma;
+            if (nuda)
+            {
+                CounterTools.Part(c, "Cera", new Vector3(0, .06f, 0), new Vector3(.04f, .12f, .04f), new Color(.92f, .88f, .76f));
+                fiamma = CounterTools.Part(c, "Fiamma", new Vector3(0, .145f, 0), new Vector3(.022f, .045f, .022f), Color.white);
+                fiamma.GetComponent<Renderer>().sharedMaterial = WorldBuilder.Mat(new Color(1f, .62f, .2f), true);
+            }
+            else
+            {
+                spente[i] = WorldBuilder.Model("candela_spenta", c, c.position);
+                fiamma = WorldBuilder.Model("candela_accesa", c, c.position).transform;
+            }
             fiamme[i] = fiamma.gameObject;
             CounterSpot.Add(c, new Vector3(0, .1f, 0), new Vector3(.12f, .24f, .12f),
                 () => S.Botteghe.Candele.Contains(n) ? null : $"Accendi una candela  (L. {HUD.Lire(GlobalConfig.Instance.candelaPrezzo)})",
@@ -73,14 +82,14 @@ public sealed partial class BottegheScena
     }
 
     // Cassetta e borsellino: servono in chiesa e dalla setta.
-    Vector3 Cassetta(Transform p, Stanza s, string nome, bool colonnina, System.Func<int, bool> dove)
+    Vector3 Cassetta(Transform p, Stanza s, string nome, bool nuda, System.Func<int, bool> dove)
     {
         var cassetta = Alto(s, "offerte");
         var cosa = WorldBuilder.Group(nome, p);
         cosa.position = cassetta;
-        CounterTools.Part(cosa, "Cassetta", new Vector3(0, -.02f, 0), new Vector3(.3f, .22f, .3f), Legno);
-        CounterTools.Part(cosa, "Fessura", new Vector3(0, .095f, 0), new Vector3(.03f, .012f, .18f), Color.black);
-        if (colonnina) CounterTools.Part(cosa, "Colonnina", new Vector3(0, -cassetta.y / 2 - .06f, 0), new Vector3(.12f, cassetta.y - .12f, .12f), Pietra);
+        if (nuda) CounterTools.Part(cosa, "Cassetta", new Vector3(0, -.02f, 0), new Vector3(.3f, .22f, .3f), Legno);
+        if (nuda) CounterTools.Part(cosa, "Fessura", new Vector3(0, .095f, 0), new Vector3(.03f, .012f, .18f), Color.black);
+        if (nuda) CounterTools.Part(cosa, "Colonnina", new Vector3(0, -cassetta.y / 2 - .06f, 0), new Vector3(.12f, cassetta.y - .12f, .12f), Pietra);
         CounterSpot.Add(cosa, Vector3.zero, new Vector3(.36f, .28f, .36f),
             () => moneta ? $"Infila L. {HUD.Lire(Cassa.Tagli[taglio])}" : nome, () => Infila(dove));
 
@@ -126,7 +135,7 @@ public sealed partial class BottegheScena
 
         var disco = WorldBuilder.Group("Giradischi", p);
         disco.position = Alto(s, "giradischi");
-        CounterTools.Part(disco, "Piatto", new Vector3(0, 0, 0), new Vector3(.4f, .07f, .34f), new Color(.1f, .08f, .07f));
+        if (nuda) CounterTools.Part(disco, "Piatto", new Vector3(0, 0, 0), new Vector3(.4f, .07f, .34f), new Color(.1f, .08f, .07f));
         musica = disco.gameObject.AddComponent<AudioSource>();
         musica.clip = Brano();
         musica.loop = true;
@@ -138,8 +147,8 @@ public sealed partial class BottegheScena
         // il catino è un gesto: non tocca il marchio, la regola resta il cibo
         var catino = WorldBuilder.Group("Catino", p);
         catino.position = Alto(s, "catino");
-        CounterTools.Part(catino, "Smalto", Vector3.zero, new Vector3(.42f, .12f, .42f), new Color(.9f, .9f, .92f));
-        CounterTools.Part(catino, "Acqua", new Vector3(0, .062f, 0), new Vector3(.34f, .005f, .34f), new Color(.45f, .25f, .35f));
+        if (nuda) CounterTools.Part(catino, "Smalto", Vector3.zero, new Vector3(.42f, .12f, .42f), new Color(.9f, .9f, .92f));
+        if (nuda) CounterTools.Part(catino, "Acqua", new Vector3(0, .062f, 0), new Vector3(.34f, .005f, .34f), new Color(.45f, .25f, .35f));
         CounterSpot.Add(catino, Vector3.zero, new Vector3(.48f, .24f, .48f), () => "Lavati la fronte", () =>
             UIKit.Toast(S.Botteghe.Segna(S.Day, "catino") ? BottegheTesti.Lavato : BottegheTesti.Catino, 6));
     }
@@ -221,7 +230,11 @@ public sealed partial class BottegheScena
     // Quello che cambia: fiamme accese, un lumino per ogni chiamato, la predica.
     void VivaChiesa(Stanza s, float ora)
     {
-        for (int i = 0; i < Candele; i++) fiamme[i].SetActive(S.Botteghe.Candele.Contains(i));
+        for (int i = 0; i < Candele; i++)
+        {
+            fiamme[i].SetActive(S.Botteghe.Candele.Contains(i));
+            if (spente[i]) spente[i].SetActive(!fiamme[i].activeSelf);
+        }
         luceCandele.intensity = .12f * S.Botteghe.Candele.Count;
 
         var chiamati = S.Villagers.Where(v => v.Taken).OrderBy(v => v.TakenOnDay).ToList();

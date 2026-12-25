@@ -2,13 +2,8 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// Unico punto che legge Resources/Models/v5/interni/interni.json (generato con i modelli). Coordinate di stanza:
-/// origine nell'angolo sud-ovest, y = 0 pavimento, x est, z nord. Campi accettati:
-///   { "chiesa": { "larghezza", "profondita", "altezza", "porta": x | {"x"}, "comparsa": {"x","z","yaw"} | [x,z,yaw],
-///       "collisioni": [ {"x","y","z","w","h","d"} (centro e misure) | {"min":[x,y,z],"max":[x,y,z]} | [x0,y0,z0,x1,y1,z1] ],
-///       "punti": { "nome": {"x","y","z","yaw"} | [x,y,z,yaw] } | [ {"nome", ...} ],
-///       "luci": [ {"x","y","z","intensita","raggio"} ] } }
-/// (le stanze possono stare anche sotto "stanze"). Se manca qualcosa valgono i ripieghi qui sotto.
+/// Unico punto che legge Resources/Models/v5/interni/interni.json (formato in testa a design/modelli-3d/strumenti/interni_paese.py).
+/// Coordinate di stanza: origine nell'angolo sud-ovest, y = 0 pavimento, x est, z nord. Se manca qualcosa valgono i ripieghi qui sotto.
 /// </summary>
 public class Interni
 {
@@ -69,38 +64,19 @@ public class Interni
         if (testo == null) { Debug.Log($"Interni: manca Resources/{File}.json, {id} usa le misure di ripiego."); return r; }
         try
         {
-            var radice = (Dictionary<string, object>)Canolo.Mini.Parse(testo.text);
-            if (radice.TryGetValue("stanze", out var s)) radice = (Dictionary<string, object>)s;
-            if (!radice.TryGetValue(id, out var o) && !radice.TryGetValue(id + "_interno", out o))
-            {
-                Debug.Log($"Interni: {id} non è nel json, uso le misure di ripiego.");
-                return r;
-            }
-            var d = (Dictionary<string, object>)o;
+            var stanze = (List<object>)((Dictionary<string, object>)Canolo.Mini.Parse(testo.text))["stanze"];
+            var d = (Dictionary<string, object>)stanze.Find(o => (string)((Dictionary<string, object>)o)["chiave"] == id);
+            if (d == null) { Debug.Log($"Interni: {id} non è nel json, uso le misure di ripiego."); return r; }
             r.larghezza = N(d, "larghezza", r.larghezza);
             r.profondita = N(d, "profondita", r.profondita);
             r.altezza = N(d, "altezza", r.altezza);
-            r.porta = r.larghezza / 2;
-            if (d.TryGetValue("porta", out var porta)) r.porta = porta is Dictionary<string, object> pd ? N(pd, "x", r.porta) : (float)(double)porta;
-            r.comparsa = P(r.porta, 0, 1.1f);
-            if (d.TryGetValue("comparsa", out var c)) r.comparsa = c is List<object> l
-                ? P((float)(double)l[0], 0, (float)(double)l[1], l.Count > 2 ? (float)(double)l[2] : 0)
-                : Leggi((Dictionary<string, object>)c);
-            if (d.TryGetValue("collisioni", out var col))
-                foreach (var b in (List<object>)col) r.collisioni.Add(Scatola(b));
-            if (d.TryGetValue("punti", out var pt))
-            {
-                if (pt is List<object> lista)
-                    foreach (Dictionary<string, object> p in lista) r.punti[(string)p["nome"]] = Leggi(p);
-                else
-                    foreach (var kv in (Dictionary<string, object>)pt)
-                        r.punti[kv.Key] = kv.Value is List<object> a
-                            ? P((float)(double)a[0], (float)(double)a[1], (float)(double)a[2], a.Count > 3 ? (float)(double)a[3] : 0)
-                            : Leggi((Dictionary<string, object>)kv.Value);
-            }
-            if (d.TryGetValue("luci", out var luci))
-                foreach (Dictionary<string, object> p in (List<object>)luci)
-                    r.luci.Add((Leggi(p).pos, N(p, "intensita", -1), N(p, "raggio", -1)));
+            r.porta = N((Dictionary<string, object>)d["porta"], "x", r.larghezza / 2);
+            r.comparsa = Leggi((Dictionary<string, object>)d["spawn"]);
+            foreach (Dictionary<string, object> b in (List<object>)d["scatole"])
+                r.collisioni.Add(new Bounds(new Vector3(N(b, "cx", 0), N(b, "cy", 0), N(b, "cz", 0)), new Vector3(N(b, "dx", 0), N(b, "dy", 0), N(b, "dz", 0))));
+            foreach (Dictionary<string, object> p in (List<object>)d["punti"]) r.punti[(string)p["nome"]] = Leggi(p);
+            foreach (Dictionary<string, object> p in (List<object>)d["luci"])
+                r.luci.Add((Leggi(p).pos, N(p, "intensita", -1), N(p, "raggio", -1)));
             r.daJson = true;
         }
         catch (System.Exception e) { Debug.LogWarning($"Interni: {id} illeggibile nel json ({e.Message}), uso i ripieghi."); }
@@ -109,19 +85,5 @@ public class Interni
 
     static float N(Dictionary<string, object> d, string k, float def) => d.TryGetValue(k, out var v) && v is double n ? (float)n : def;
 
-    static Punto Leggi(Dictionary<string, object> d) => P(N(d, "x", 0), N(d, "y", 0), N(d, "z", 0), N(d, "yaw", N(d, "orientamento", 0)));
-
-    static Bounds Scatola(object o)
-    {
-        var b = new Bounds();
-        if (o is Dictionary<string, object> d)
-        {
-            if (d.TryGetValue("min", out var mn)) b.SetMinMax(V((List<object>)mn, 0), V((List<object>)d["max"], 0));
-            else b = new Bounds(new Vector3(N(d, "x", 0), N(d, "y", 0), N(d, "z", 0)), new Vector3(N(d, "w", 0), N(d, "h", 0), N(d, "d", 0)));
-        }
-        else b.SetMinMax(V((List<object>)o, 0), V((List<object>)o, 3));
-        return b;
-    }
-
-    static Vector3 V(List<object> l, int i) => new Vector3((float)(double)l[i], (float)(double)l[i + 1], (float)(double)l[i + 2]);
+    static Punto Leggi(Dictionary<string, object> d) => P(N(d, "x", 0), N(d, "y", 0), N(d, "z", 0), N(d, "rot", 0));
 }
