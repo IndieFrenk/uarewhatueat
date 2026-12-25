@@ -112,7 +112,7 @@ def blocchi(seme, righe, lati, giunto, scuro, storto=0.018):
 
 
 def pietra():
-    return blocchi(60, 7, (3, 7), 0.010, 0.55, 0.07)  # pietrame a corsi storti, non blocchetti
+    return blocchi(60, 7, (3, 7), 0.010, 0.55, 0.03)  # pietrame a corsi storti, non blocchetti
 
 
 def selciato():
