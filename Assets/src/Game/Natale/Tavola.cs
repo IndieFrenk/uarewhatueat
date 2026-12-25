@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 /// <summary>La tavola di Natale: per due, col posto di Anna apparecchiato, la sua foto e lo scialle sulla sedia.</summary>
 public static class Tavola
@@ -16,7 +16,7 @@ public static class Tavola
         NataleModelli.Cosa(root, Centro + Vector3.up * .81f, new Vector3(1.8f, .04f, 1.05f), new Color(.93f, .9f, .85f));
         foreach (var posto in new[] { Padre, Giulia, Anna }) Coperto(root, Davanti(posto));
         NataleModelli.Metti(NataleModelli.SediaScialle, root, Anna, new Vector3(.42f, .95f, .06f), new Color(.5f, .25f, .3f));
-        Foto.Cornice(root, NataleModelli.FotoAnna, Foto.Anna, NataleModelli.Posto("foto_anna", new Vector3(4.8f, Piano, 2.8f)));
+        Foto.Cornice(root, NataleModelli.FotoAnna, Foto.Anna, NataleModelli.Posto("foto_anna", new Vector3(4.8f, Piano, 2.8f)), 110); // girata verso di te
     }
 
     public static void Coperto(Transform root, Vector3 dove)
@@ -31,7 +31,9 @@ public static class Tavola
         var dove = NataleModelli.Posto("piatto_" + (i + 1), new Vector3(3.9f + .3f * i, Piano, 3.2f));
         if (!p.Presente) return dove;
         string modello = NataleModelli.Piatto(p.Nome, i);
-        if (tipo == Portata.Confezionata && NataleModelli.Prova(modello + "_confezionato", root, dove) || NataleModelli.Prova(modello, root, dove)) return dove;
+        // il pranzo comprato: vaschette, buste e scatole al posto dei piatti di Anna
+        if (tipo == Portata.Confezionata) modello = "tavola/" + new[] { "lasagne_vaschetta", "tortellini_busta", "panettone_scatola", "merendine", "cioccolatini" }[i % 5];
+        if (NataleModelli.Prova(modello, root, dove)) return dove;
         Coperto(root, dove);
         if (tipo == Portata.Confezionata)
             NataleModelli.Cosa(root, dove + Vector3.up * .045f, new Vector3(.15f, .06f, .11f), Color.HSVToRGB(i * .23f % 1, .8f, .9f), true);
