@@ -17,7 +17,18 @@ public static class Suono
     static readonly Dictionary<string, AudioClip[]> clip = new Dictionary<string, AudioClip[]>();
     static readonly Dictionary<string, int> ultimo = new Dictionary<string, int>();
 
-    static AudioMixer Mixer => mixer ? mixer : mixer = Resources.Load<AudioMixer>("Audio/Mixer");
+    static readonly System.Random caso = new System.Random(); // i suoni non toccano la simulazione
+    static float Tra(float a, float b) => a + (b - a) * (float)caso.NextDouble();
+
+    static AudioMixer Mixer
+    {
+        get
+        {
+            if (!mixer && (mixer = Resources.Load<AudioMixer>("Audio/Mixer")))
+                mixer.updateMode = AudioMixerUpdateMode.UnscaledTime; // gli snapshot devono muoversi anche a gioco fermo
+            return mixer;
+        }
+    }
 
     public static float Volume(Canale c) => PlayerPrefs.GetFloat("vol_" + c, predefiniti[(int)c]);
 
@@ -40,11 +51,78 @@ public static class Suono
     /// <summary>Cursore 0..1 in decibel: a metà corsa si sente circa la metà, a zero è muto.</summary>
     public static float Decibel(float v) => v <= .001f ? -80 : 33.2f * Mathf.Log10(v);
 
+    static readonly AudioMixerGroup[] gruppi = new AudioMixerGroup[6];
+
     public static AudioMixerGroup Gruppo(Canale c)
     {
+        if (gruppi[(int)c]) return gruppi[(int)c];
         if (!Mixer) return null;
         var g = Mixer.FindMatchingGroups(c == Canale.Principale ? "Master" : c.ToString());
-        return g.Length > 0 ? g[0] : null;
+        return gruppi[(int)c] = g.Length > 0 ? g[0] : null;
+    }
+
+    /// <summary>Manda una sorgente già esistente nel suo gruppo.</summary>
+    public static AudioSource Instrada(AudioSource a, Canale c) { a.outputAudioMixerGroup = Gruppo(c); return a; }
+
+    public static bool Ha(string id) => Varianti(id).Length > 0;
+
+    /// <summary>Una variante precisa (conta da zero, gira se sono poche). Null se il suono manca.</summary>
+    public static AudioClip Variante(string id, int n)
+    {
+        var v = Varianti(id);
+        return v.Length == 0 ? null : v[n % v.Length];
+    }
+
+    /// <summary>Come Fai, ma con la variante scelta da chi chiama.</summary>
+    public static AudioSource Fai(string id, int variante, Vector3? dove, float volume = 1, float portata = 14)
+    {
+        var a = Fai(id, dove, volume, portata);
+        if (a) { a.clip = Variante(id, variante); a.Play(); }
+        return a;
+    }
+
+    /// <summary>Di che cosa è fatta la confezione: il suono quando la si prende o la si posa.</summary>
+    public static string Materiale(Product p)
+    {
+        switch (p?.Id)
+        {
+            case "olio_oliva": case "passata": case "latte": case "vino_rosso": case "vino_sfuso":
+            case "birra": case "amaro": case "spumante": return "vetro";
+            case "bibite": case "cacao": return "latta";
+            case "castagne": case "farina": case "zucchero": case "patatine": case "tortellini":
+            case "biscotti": case "caramelle": return "sacchetto";
+            case "pane_forno": case "mortadella": case "prosciutto": case "formaggio_malga": case "lievito": return "fresco";
+            default: return "cartone";
+        }
+    }
+
+    // ---------------------------------------------------------------- stato del mix
+
+    static string stato = "Normale";
+    static bool conSnapshot;
+
+    /// <summary>"Normale", "Dialogo", "Menu", "Silenzio": passa allo snapshot del mixer, se c'è.</summary>
+    public static void Stato(string nome)
+    {
+        if (nome == stato) return;
+        stato = nome;
+        var s = Mixer ? Mixer.FindSnapshot(nome) : null;
+        conSnapshot = s;
+        if (s) s.TransitionTo(nome == "Normale" ? .6f : .08f);
+    }
+
+    /// <summary>Quanto abbassare a mano un canale quando il mixer non ha lo snapshot dello stato.</summary>
+    public static float Fattore(Canale c)
+    {
+        if (conSnapshot) return 1;
+        bool musica = c == Canale.Musica;
+        switch (stato)
+        {
+            case "Dialogo": return musica ? .5f : .7f;
+            case "Menu": return .5f;
+            case "Silenzio": return musica ? 0 : .3f;
+            default: return 1;
+        }
     }
 
     /// <summary>Le varianti di un suono ("ui/conferma"). Vuoto se manca: il gioco va avanti in silenzio.</summary>
@@ -61,7 +139,7 @@ public static class Suono
     {
         var v = Varianti(id);
         if (v.Length == 0) return null;
-        int prima = ultimo.TryGetValue(id, out int p) ? p : -1, n = Random.Range(0, v.Length);
+        int prima = ultimo.TryGetValue(id, out int p) ? p : -1, n = caso.Next(v.Length);
         if (n == prima) n = (n + 1) % v.Length;
         ultimo[id] = n;
         return v[n];
@@ -78,6 +156,7 @@ public static class Suono
             Object.DontDestroyOnLoad(interfaccia.gameObject);
             interfaccia.playOnAwake = false;
             interfaccia.ignoreListenerPause = true;
+            interfaccia.bypassReverbZones = true;
             interfaccia.outputAudioMixerGroup = Gruppo(Canale.Interfaccia);
         }
         interfaccia.PlayOneShot(c);
@@ -92,6 +171,12 @@ public static class Suono
     /// <summary>Il canale di un suono, dalla sua cartella.</summary>
     public static Canale CanaleDi(string id)
     {
+        switch (id) // le eccezioni della mappa: il canale non è quello della cartella
+        {
+            case "bottega/neon_ronzio": case "bottega/frigo": case "casa/tv_tg": case "casa/stufa": return Canale.Ambiente;
+            case "cucina/momento": return Canale.Interfaccia;
+            case "chiesa/risposta_fedeli": return Canale.Voci;
+        }
         switch (id.Substring(0, Mathf.Max(0, id.IndexOf('/'))))
         {
             case "ui": return Canale.Interfaccia;
@@ -114,7 +199,7 @@ public static class Suono
         for (int i = sorgenti.Count - 1; i >= 0; i--)
         {
             if (!sorgenti[i]) { sorgenti.RemoveAt(i); cosaSuona.RemoveAt(i); if (posto > i) posto--; continue; } // scena ricaricata
-            if (!sorgenti[i].isPlaying && !UIKit.MenuOpen) { libera = sorgenti[i]; posto = i; }
+            if (!sorgenti[i].isPlaying && (Time.timeScale > 0 || sorgenti[i].time == 0)) { libera = sorgenti[i]; posto = i; }
             else if (cosaSuona[i] == id) uguali++;
         }
         if (uguali >= StessoSuono) return null;
@@ -131,8 +216,9 @@ public static class Suono
         Distanza(libera, portata);
         libera.outputAudioMixerGroup = Gruppo(CanaleDi(id));
         libera.clip = c;
-        libera.pitch = tono * Random.Range(.96f, 1.04f);
-        libera.volume = volume * Random.Range(.84f, 1f);
+        libera.ignoreListenerPause = Time.timeScale == 0; // voluto da un foglio aperto: si sente anche a gioco fermo
+        libera.pitch = tono * Tra(.96f, 1.04f);
+        libera.volume = volume * Tra(.84f, 1f);
         libera.Play();
         return libera;
     }
@@ -147,7 +233,7 @@ public static class Suono
         a.spatialBlend = portata > 0 ? 1 : 0;
         if (portata > 0) Distanza(a, portata);
         a.outputAudioMixerGroup = Gruppo(CanaleDi(id));
-        if (a.clip) { a.time = Random.Range(0, a.clip.length * .9f); a.Play(); }
+        if (a.clip) { a.time = Tra(0, a.clip.length * .9f); a.Play(); }
         return a;
     }
 
