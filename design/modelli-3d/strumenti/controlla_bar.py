@@ -208,7 +208,7 @@ def controlla(nome, solidi):
     return len(peggio)
 
 
-def complanari(nome, solidi):
+def complanari(nome, solidi, visibile=None):
     """z-fighting: facce allineate agli assi, stesso piano e stesso verso, di solidi diversi, con area comune > 20 cm2 e non coperte da un terzo solido."""
     facce = []   # (asse, verso, quota, lo2, hi2, solido)
     for s in solidi:
@@ -236,6 +236,8 @@ def complanari(nome, solidi):
                 pt = np.insert((lo + hi) / 2, ax, q + verso * .001)
                 if nome == 'interno' and not (0 < pt[0] < iv.BW and 0 < pt[2] < iv.BD and pt[1] < iv.BH):
                     continue    # fuori dalla stanza: non si vede
+                if visibile and not visibile(pt):
+                    continue
                 if any(s is not a[5] and s is not b[5] and np.all(pt > s.lo + 1e-4) and np.all(pt < s.hi - 1e-4) for s in solidi):
                     continue
                 k = (a[5].riga, b[5].riga, 'xyz'[ax], verso, q)

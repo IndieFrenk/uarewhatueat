@@ -946,8 +946,9 @@ def main():
     casa(), bar()
     USCITA.mkdir(parents=True, exist_ok=True)
     UNITY.mkdir(parents=True, exist_ok=True)
-    for f in list(USCITA.glob('*.obj')) + list(USCITA.glob('*.mtl')) + list(UNITY.glob('*.obj')) + list(UNITY.glob('*.mtl')):
-        f.unlink()
+    for d in (USCITA, UNITY):                                                   # solo i propri: gli altri interni li scrive interni_paese.py
+        for f in ('casa_interno.obj', 'casa_interno.mtl', 'bar_interno.obj', 'bar_interno.mtl'):
+            (d / f).unlink(missing_ok=True)
     for nome, (W, D, H) in (('casa_interno', (CW, CD, CH)), ('bar_interno', (BW, BD, BH))):
         xs, ys, zs = zip(*(p for _, v, _ in tutte_le_parti(nome) for p in v))
         # controllo: tutto dentro la stanza (+ spessore dei vani 0,2 m e antenna/cornici); un pezzo fuori posto fa fallire il generatore

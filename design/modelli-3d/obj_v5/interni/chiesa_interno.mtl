@@ -1,0 +1,306 @@
+newmtl cemento_5a5248
+Kd 0.353 0.322 0.282
+map_Kd texture/cemento.png
+newmtl pietra_b4ad9c
+Kd 0.706 0.678 0.612
+map_Kd texture/pietra.png
+newmtl pietra_8a8478
+Kd 0.541 0.518 0.471
+map_Kd texture/pietra.png
+newmtl tessuto_8a6a30
+Kd 0.541 0.416 0.188
+map_Kd texture/tessuto.png
+newmtl tessuto_6a2226
+Kd 0.416 0.133 0.149
+map_Kd texture/tessuto.png
+newmtl pietra_b8b09c
+Kd 0.722 0.690 0.612
+map_Kd texture/pietra.png
+newmtl pietra_d8d2c0
+Kd 0.847 0.824 0.753
+map_Kd texture/pietra.png
+newmtl pietra_muro_b0a488
+Kd 0.690 0.643 0.533
+map_Kd texture/pietra.png
+newmtl intonaco_d8ccae
+Kd 0.847 0.800 0.682
+map_Kd texture/intonaco.png
+newmtl mattone_9a5a44
+Kd 0.604 0.353 0.267
+map_Kd texture/mattone.png
+newmtl intonaco_c9bc9a
+Kd 0.788 0.737 0.604
+map_Kd texture/intonaco.png
+newmtl metallo_1b1a18
+Kd 0.106 0.102 0.094
+map_Kd texture/metallo.png
+newmtl vetro_8a6a1e_e
+Kd 0.541 0.416 0.118
+map_Kd texture/vetro.png
+Ke 0.541 0.416 0.118
+newmtl vetro_5a2a6a_e
+Kd 0.353 0.165 0.416
+map_Kd texture/vetro.png
+Ke 0.353 0.165 0.416
+newmtl vetro_7a2a30_e
+Kd 0.478 0.165 0.188
+map_Kd texture/vetro.png
+Ke 0.478 0.165 0.188
+newmtl vetro_2a4a7a_e
+Kd 0.165 0.290 0.478
+map_Kd texture/vetro.png
+Ke 0.165 0.290 0.478
+newmtl vetro_2a6a48_e
+Kd 0.165 0.416 0.282
+map_Kd texture/vetro.png
+Ke 0.165 0.416 0.282
+newmtl mattone_b0745a
+Kd 0.690 0.455 0.353
+map_Kd texture/mattone.png
+newmtl pietra_a89c80
+Kd 0.659 0.612 0.502
+map_Kd texture/pietra.png
+newmtl intonaco_e0d4b6
+Kd 0.878 0.831 0.714
+map_Kd texture/intonaco.png
+newmtl pietra_c4bca6
+Kd 0.769 0.737 0.651
+map_Kd texture/pietra.png
+newmtl legno_5a3e26
+Kd 0.353 0.243 0.149
+map_Kd texture/legno.png
+newmtl legno_3a2616
+Kd 0.227 0.149 0.086
+map_Kd texture/legno.png
+newmtl legno_32200f
+Kd 0.196 0.125 0.059
+map_Kd texture/legno.png
+newmtl legno_4a3018
+Kd 0.290 0.188 0.094
+map_Kd texture/legno.png
+newmtl metallo_2a2624
+Kd 0.165 0.149 0.141
+map_Kd texture/metallo.png
+newmtl legno_4a2c18
+Kd 0.290 0.173 0.094
+map_Kd texture/legno.png
+newmtl legno_6b4426
+Kd 0.420 0.267 0.149
+map_Kd texture/legno.png
+newmtl legno_5a3820
+Kd 0.353 0.220 0.125
+map_Kd texture/legno.png
+newmtl metallo_b0903c
+Kd 0.690 0.565 0.235
+map_Kd texture/metallo.png
+newmtl legno_3a2414
+Kd 0.227 0.141 0.078
+map_Kd texture/legno.png
+newmtl vetro_8a2a30_e
+Kd 0.541 0.165 0.188
+map_Kd texture/vetro.png
+Ke 0.541 0.165 0.188
+newmtl vetro_2a4a8a_e
+Kd 0.165 0.290 0.541
+map_Kd texture/vetro.png
+Ke 0.165 0.290 0.541
+newmtl vetro_8a4a2a_e
+Kd 0.541 0.290 0.165
+map_Kd texture/vetro.png
+Ke 0.541 0.290 0.165
+newmtl vetro_b88a20_e
+Kd 0.722 0.541 0.125
+map_Kd texture/vetro.png
+Ke 0.722 0.541 0.125
+newmtl intonaco_b8c4cc
+Kd 0.722 0.769 0.800
+map_Kd texture/intonaco.png
+newmtl intonaco_3a5070
+Kd 0.227 0.314 0.439
+map_Kd texture/intonaco.png
+newmtl cartone_8a7452
+Kd 0.541 0.455 0.322
+map_Kd texture/cartone.png
+newmtl liscio_e4dcc4
+Kd 0.894 0.863 0.769
+newmtl pietra_c9c2ae
+Kd 0.788 0.761 0.682
+map_Kd texture/pietra.png
+newmtl liscio_e4dfd2
+Kd 0.894 0.875 0.824
+newmtl liscio_b0903c
+Kd 0.690 0.565 0.235
+newmtl tessuto_2e4a7a
+Kd 0.180 0.290 0.478
+map_Kd texture/tessuto.png
+newmtl liscio_d8ac88
+Kd 0.847 0.675 0.533
+newmtl liscio_2a1a14
+Kd 0.165 0.102 0.078
+newmtl liscio_d8c14a
+Kd 0.847 0.757 0.290
+newmtl liscio_e8dcc0
+Kd 0.910 0.863 0.753
+newmtl liscio_ffc040_e
+Kd 1.000 0.753 0.251
+Ke 1.000 0.753 0.251
+newmtl liscio_d8ceb0
+Kd 0.847 0.808 0.690
+newmtl liscio_c49a74
+Kd 0.769 0.604 0.455
+newmtl liscio_3a2414
+Kd 0.227 0.141 0.078
+newmtl tessuto_ded6c2
+Kd 0.871 0.839 0.761
+map_Kd texture/tessuto.png
+newmtl metallo_2a2a2a
+Kd 0.165 0.165 0.165
+map_Kd texture/metallo.png
+newmtl metallo_c9a850
+Kd 0.788 0.659 0.314
+map_Kd texture/metallo.png
+newmtl metallo_6a4a1a
+Kd 0.416 0.290 0.102
+map_Kd texture/metallo.png
+newmtl vetro_9a2a20_e
+Kd 0.604 0.165 0.125
+map_Kd texture/vetro.png
+Ke 0.604 0.165 0.125
+newmtl pietra_muro_a89c80
+Kd 0.659 0.612 0.502
+map_Kd texture/pietra.png
+newmtl tessuto_e8e4d6
+Kd 0.910 0.894 0.839
+map_Kd texture/tessuto.png
+newmtl tessuto_b0903c
+Kd 0.690 0.565 0.235
+map_Kd texture/tessuto.png
+newmtl legno_4a2f1c
+Kd 0.290 0.184 0.110
+map_Kd texture/legno.png
+newmtl liscio_efe8d4
+Kd 0.937 0.910 0.831
+newmtl cemento_c9c2ae
+Kd 0.788 0.761 0.682
+map_Kd texture/cemento.png
+newmtl terra_3f2d1f
+Kd 0.247 0.176 0.122
+map_Kd texture/terra.png
+newmtl erba_46602c
+Kd 0.275 0.376 0.173
+map_Kd texture/erba.png
+newmtl erba_3f6a30
+Kd 0.247 0.416 0.188
+map_Kd texture/erba.png
+newmtl liscio_8a5aa8
+Kd 0.541 0.353 0.659
+newmtl erba_5f8a3a
+Kd 0.373 0.541 0.227
+map_Kd texture/erba.png
+newmtl erba_73994a
+Kd 0.451 0.600 0.290
+map_Kd texture/erba.png
+newmtl liscio_d8d4c8
+Kd 0.847 0.831 0.784
+newmtl legno_5a3a22
+Kd 0.353 0.227 0.133
+map_Kd texture/legno.png
+newmtl legno_80603a
+Kd 0.502 0.376 0.227
+map_Kd texture/legno.png
+newmtl tessuto_4a2a5a
+Kd 0.290 0.165 0.353
+map_Kd texture/tessuto.png
+newmtl gomma_1b1b1b
+Kd 0.106 0.106 0.106
+map_Kd texture/gomma.png
+newmtl cemento_8a5a38
+Kd 0.541 0.353 0.220
+map_Kd texture/cemento.png
+newmtl liscio_d8a93a
+Kd 0.847 0.663 0.227
+newmtl erba_4f7a34
+Kd 0.310 0.478 0.204
+map_Kd texture/erba.png
+newmtl liscio_c96a3a
+Kd 0.788 0.416 0.227
+newmtl pelle_6a2a26
+Kd 0.416 0.165 0.149
+map_Kd texture/pelle.png
+newmtl pelle_2a1a14
+Kd 0.165 0.102 0.078
+map_Kd texture/pelle.png
+newmtl liscio_d8d0b8
+Kd 0.847 0.816 0.722
+newmtl vetro_3a5a60
+Kd 0.227 0.353 0.376
+map_Kd texture/vetro.png
+newmtl liscio_e8e0c8
+Kd 0.910 0.878 0.784
+newmtl liscio_3a3a5a
+Kd 0.227 0.227 0.353
+newmtl liscio_1b1b3a
+Kd 0.106 0.106 0.227
+newmtl tessuto_4a2050
+Kd 0.290 0.125 0.314
+map_Kd texture/tessuto.png
+newmtl metallo_8a5a38
+Kd 0.541 0.353 0.220
+map_Kd texture/metallo.png
+newmtl tessuto_2a1c2a
+Kd 0.165 0.110 0.165
+map_Kd texture/tessuto.png
+newmtl liscio_787068
+Kd 0.471 0.439 0.408
+newmtl liscio_c0a084
+Kd 0.753 0.627 0.518
+newmtl liscio_3a2a1c
+Kd 0.227 0.165 0.110
+newmtl liscio_3a4a3a
+Kd 0.227 0.290 0.227
+newmtl liscio_4a4038
+Kd 0.290 0.251 0.220
+newmtl liscio_b0a080
+Kd 0.690 0.627 0.502
+newmtl liscio_2a1c14
+Kd 0.165 0.110 0.078
+newmtl liscio_2a2a32
+Kd 0.165 0.165 0.196
+newmtl liscio_8a8a80
+Kd 0.541 0.541 0.502
+newmtl liscio_4a3228
+Kd 0.290 0.196 0.157
+newmtl liscio_6a2a2a
+Kd 0.416 0.165 0.165
+newmtl liscio_9a9490
+Kd 0.604 0.580 0.565
+newmtl liscio_a89878
+Kd 0.659 0.596 0.471
+newmtl tessuto_101010
+Kd 0.063 0.063 0.063
+map_Kd texture/tessuto.png
+newmtl vetro_7a2a24
+Kd 0.478 0.165 0.141
+map_Kd texture/vetro.png
+newmtl liscio_ffb040_e
+Kd 1.000 0.690 0.251
+Ke 1.000 0.690 0.251
+newmtl metallo_3a3430
+Kd 0.227 0.204 0.188
+map_Kd texture/metallo.png
+newmtl liscio_08080a
+Kd 0.031 0.031 0.039
+newmtl liscio_2a2014
+Kd 0.165 0.125 0.078
+newmtl pietra_c4b89c
+Kd 0.769 0.722 0.612
+map_Kd texture/pietra.png
+newmtl pietra_8a7a60
+Kd 0.541 0.478 0.376
+map_Kd texture/pietra.png
+newmtl pietra_a89880
+Kd 0.659 0.596 0.502
+map_Kd texture/pietra.png
+newmtl liscio_ffd080_e
+Kd 1.000 0.816 0.502
+Ke 1.000 0.816 0.502
