@@ -31,7 +31,7 @@ import canolo_v5 as c5
 import canolo_geo as cg
 import edifici_v5 as ed5  # noqa: F401
 from edifici_v4 import comignolo
-from edifici_v5 import FONT
+from edifici_v5 import piatta
 from geo import MATERIALI, MI, REG, Mod, _orienta, caja, conta_tri, cross, dot, piano, sub, tubo, prisma
 from viale_europa_nuova import falda, hexa
 
@@ -509,21 +509,7 @@ def sm_civico(testo):
     px = h / 7
     tot = len(testo) * 6 * px - px
     m.add('liscio', '#e6e1d2', *caja(-tot / 2 - 0.06, 0, 0.0, tot / 2 + 0.06, h + 0.12, 0.025))
-    x = -tot / 2
-    for ch in testo:
-        for r, riga in enumerate(FONT[ch].split()):
-            c = 0
-            while c < 5:
-                if riga[c] != '1':
-                    c += 1
-                    continue
-                c1 = c
-                while c1 + 1 < 5 and riga[c1 + 1] == '1':
-                    c1 += 1
-                y0, y1 = 0.06 + (6 - r) * px, 0.06 + (7 - r) * px
-                m.add('liscio', '#2a2a30', *piano((x + c * px, y0, 0.028), (x + (c1 + 1) * px, y0, 0.028), (x + (c1 + 1) * px, y1, 0.028), (x + c * px, y1, 0.028), (0, 0, 1)))
-                c = c1 + 1
-        x += 6 * px
+    piatta(m, testo, -tot / 2, 0.06, 0.028, px, '#2a2a30')
     return m
 
 
