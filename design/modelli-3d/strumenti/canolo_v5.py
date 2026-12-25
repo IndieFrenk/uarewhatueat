@@ -106,7 +106,7 @@ def fin_cache(w, h, persiane, tenda=None, cassetta=False, lamelle=True, luce='#d
 cn.fin_cache = fin_cache   # crea_edificio la cerca tra i globali del suo modulo
 
 
-def scrivi(nome, cartella, tr, dec=2):
+def scrivi(nome, cartella, tr, dec=2, uv_giro=0.0):
     """.obj compatto: vertici unificati a 10^-dec m (dec=2: 1 cm; i generatori *_nuova usano dec=3 perche' a 1 cm i dettagli da pochi mm collassano: facce degeneri e z-fighting), UV (proiezione sull'asse dominante, come geo.scrivi_obj) senza duplicati."""
     mtl, usati, facce = [], set(), {}   # un solo oggetto con un submesh per materiale: Unity crea un MeshFilter solo
     vi, vv, vts, vtv = {}, [], {}, []
@@ -125,15 +125,18 @@ def scrivi(nome, cartella, tr, dec=2):
         righe = facce.setdefault(nm, [])
         for a, b, c in t:
             A, B, C = v[a], v[b], v[c]
-            n = cross(sub(B, A), sub(C, A))
+            # uv_giro (rad): modello ruotato rispetto ai suoi muri (chiesa): si proietta nel frame dei muri, senno' la texture si stira
+            cg, sg = math.cos(uv_giro), math.sin(uv_giro)
+            P = [(x * cg - z * sg, y, x * sg + z * cg) for x, y, z in (A, B, C)]
+            n = cross(sub(P[1], P[0]), sub(P[2], P[0]))
             ax = max(range(3), key=lambda i: abs(n[i]))
             f = []
-            for p in (A, B, C):
+            for p, pu in zip((A, B, C), P):
                 q = tuple(round(x, dec) for x in p)
                 if q not in vi:
                     vi[q] = len(vv) + 1
                     vv.append(q)
-                uv = (p[2], p[1]) if ax == 0 else (p[0], p[2]) if ax == 1 else (p[0], p[1])
+                uv = (pu[2], pu[1]) if ax == 0 else (pu[0], pu[2]) if ax == 1 else (pu[0], pu[1])
                 u = (round(uv[0] / sc, 3), round(uv[1] / sc, 3))
                 if u not in vts:
                     vts[u] = len(vtv) + 1

@@ -79,10 +79,27 @@ public static partial class Canolo
     static void MuroArredo(string m, Vector3 pos, Quaternion rot, float scala)
     {
         if (m.Contains("piazzale_chiesa")) { Platea(m, pos, rot, scala); return; }
-        if (Contiene(m, "cordolo", "prato_bordo", "area_picnic", "parco_giochi", "scalinata")) return;   // bassi o calpestabili
+        if (Contiene(m, "chiesa_", "panificio", "area_picnic")) { Esatto(m, pos, rot, scala); return; }   // si passa sotto il portico e fra i tavoli
+        if (Contiene(m, "cordolo", "prato_bordo", "parco_giochi", "scalinata")) return;   // bassi o calpestabili
         if (Contiene(m, "cedro", "pino", "castagno", "ulivo")) { Tronco(pos.x, pos.z, .3f); return; }
         var h = Inviluppo(m);
         if (h != null) Muro(Posata(System.Array.ConvertAll(h, q => q * scala), pos, rot));
+    }
+
+    // Collider con la forma vera del modello: solo per i pochi luoghi con portici e rientranze.
+    static void Esatto(string nome, Vector3 pos, Quaternion rot, float scala)
+    {
+        var parti = Veg(nome);
+        if (parti == null) return;
+        var mondo = Matrix4x4.TRS(pos, rot, Vector3.one * scala);
+        var vs = new List<Vector3>();
+        var ts = new List<int>();
+        foreach (var p in parti)
+        {
+            var v = p.mesh.vertices;
+            foreach (int i in p.mesh.GetTriangles(p.sub)) { ts.Add(vs.Count); vs.Add((mondo * p.local).MultiplyPoint3x4(v[i])); }
+        }
+        Solido("Muri " + nome.Substring(nome.LastIndexOf('/') + 1), vs, ts, 2);
     }
 
     static Vector2[] Inviluppo(string nomi)

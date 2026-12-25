@@ -2,6 +2,8 @@
 """Luoghi notevoli di Canolo Nuova fuori da bottega e bar: chiesa Madonna della Neve, panificio, fontanella, area picnic, prati, alberi.
 
 Dopo la generazione: blender_rifinitura.py (pulizia, normali, controlli, copia in Assets) e blender_render.py (contact sheet); vedi i loro docstring.
+Chiesa, piazzale, panificio, fontanella e picnic seguono il pendio (suolo.py) e sono gia' orientati: blender_rifinitura.py va lanciato con
+--verso-originale. Chiesa e muratura in chiesa_nuova.py e muratura.py.
 Uso: python3 luoghi_nuova.py  ->  design/modelli-3d/obj_v5/nuova/luoghi/{*.obj,*.mtl,luoghi.json}
                                   (texture in nuova/texture/, aggiunte solo se mancano; mtl punta a ../texture/)
                                   + copia in Assets/Resources/Models/v5/nuova/luoghi (le .meta le crea l'editor)
@@ -22,6 +24,9 @@ from pathlib import Path
 
 import bottega_nuova as bn
 import canolo_v5 as c5
+import suolo
+from chiesa_nuova import chiesa_locale
+from muratura import colatura, crepa, falda_coppi, giro, poli, scatola, scritta_piatta, telaio
 import edifici_v5 as e5
 from edifici_v4 import comignolo, tenda
 from edifici_v5 import finestra, scritta, insegna5, vaso
@@ -73,41 +78,6 @@ def muro(m, mat, tinta, asse, a0, a1, y0, y1, c0, c1, buchi=()):
             m.add(mat, tinta, *box(a, ya, c0, b, yb, c1))
 
 
-PF, MF = '#9d968a', '#a86a4e'      # chiesa vera (foto 06): fasce orizzontali di pietra grigia (0.35 m) e mattone (0.12 m)
-
-
-def parete(m, asse, a0, a1, y0, y1, c0, c1, buchi=()):
-    """Come muro ma a fasce alternate pietra/mattone dal basso (la facciata e i fianchi della chiesa vera)."""
-    y, k = y0, 0
-    while y < y1 - 1e-6:
-        yb = min(y1, y + (0.35 if k % 2 == 0 else 0.12))
-        muro(m, 'cemento' if k % 2 == 0 else 'mattone', PF if k % 2 == 0 else MF, asse, a0, a1, y, yb, c0, c1, buchi)
-        y, k = yb, k + 1
-
-
-def arco(m, mat, tinta, cx, cy, r0, r1, z0, z1, n=6):
-    """Arco a tutto sesto (semicerchio, da +x a -x passando per l'alto) di conci: anello tra r0 e r1, spesso z0..z1 (z1 > z0, fronte +z)."""
-    for i in range(n):
-        a, b = math.pi * i / n, math.pi * (i + 1) / n
-        pts = [(cx + r0 * math.cos(a), cy + r0 * math.sin(a)), (cx + r0 * math.cos(b), cy + r0 * math.sin(b)),
-               (cx + r1 * math.cos(b), cy + r1 * math.sin(b)), (cx + r1 * math.cos(a), cy + r1 * math.sin(a))]
-        v = [(x, y, z0) for x, y in pts] + [(x, y, z1) for x, y in pts]
-        m.add(mat, tinta, *hexa(v))
-
-
-def lunetta(m, mat, tinta, cx, cy, r, z, n=8, e=0):
-    """Semidisco piatto (faccia +z) a quota z, per il vetro delle finestre ad arco."""
-    v = [(cx, cy, z)] + [(cx + r * math.cos(math.pi * i / n), cy + r * math.sin(math.pi * i / n), z) for i in range(n + 1)]
-    m.add(mat, tinta, v, [(0, i + 1, i + 2) for i in range(n)], e=e)
-
-
-def anello(m, mat, tinta, cx, cy, z, R, r, n=16):
-    """Anello (cerchio di aste quadre, 8 triangoli ciascuna) nel piano xy a quota z: cornice di rosoni e orologi."""
-    for i in range(n):
-        a, b = 2 * math.pi * i / n, 2 * math.pi * (i + 1) / n
-        m.add(mat, tinta, *asta((cx + R * math.cos(a), cy + R * math.sin(a), z), (cx + R * math.cos(b), cy + R * math.sin(b), z), r))
-
-
 def costole(m, tinta, x0, x1, za, ya, zb, yb, passo=0.4, r=0.028):
     """Coppi a rilievo: aste lungo la falda (da (za, ya) a (zb, yb), faccia alta), una ogni 'passo' in x."""
     n = max(2, int((x1 - x0) / passo))
@@ -115,50 +85,6 @@ def costole(m, tinta, x0, x1, za, ya, zb, yb, passo=0.4, r=0.028):
     for i in range(n):
         x = x0 + (i + 0.5) * (x1 - x0) / n
         m.add('tegole', rng_tinta(rng, tinta, 10), *asta((x, ya + r, za), (x, yb + r, zb), r))
-
-
-def scritta_piatta(m, testo, cx, y0, z, h, tinta):
-    """Come edifici_v5.scritta ma a quad piatti (2 triangoli per tratto, faccia +z): lettere leggibili da +z a z, 12 volte piu' leggere."""
-    from geo import piano
-    px = h / 7
-    x = cx - (len(testo) * 6 * px - px) / 2
-    for ch in testo:
-        if ch != ' ':
-            for r, riga in enumerate(e5.FONT[ch].split()):
-                c = 0
-                while c < 5:
-                    if riga[c] != '1':
-                        c += 1
-                        continue
-                    c1 = c
-                    while c1 + 1 < 5 and riga[c1 + 1] == '1':
-                        c1 += 1
-                    ya, yb = y0 + (6 - r) * px, y0 + (7 - r) * px
-                    m.add('liscio', tinta, *piano((x + c * px, ya, z), (x + (c1 + 1) * px, ya, z), (x + (c1 + 1) * px, yb, z), (x + c * px, yb, z), (x, ya, z + 1)))
-                    c = c1 + 1
-        x += 6 * px
-
-
-# --------------------------------------------------------------------------- finestra ad arco (chiesa)
-def finestra_arco(w, h, vetro='#1d2730', e=0, pietra='#a39b8a'):
-    """Apertura ad arco a tutto sesto, muro in z=0, fronte +z: vetro scuro (spiovente di 0.5 cm fuori dal muro), cornice in pietra, davanzale,
-    stipiti, concio in chiave. Altezza totale h (compreso l'arco di raggio w/2)."""
-    nome = 'ch_fin_%d_%d_%s' % (int(w * 100), int(h * 100), vetro[1:])
-    if nome in REG:
-        return REG[nome]
-    m = Mod(nome)
-    r = w / 2
-    ys = h - r
-    m.add('vetro', vetro, *caja(-r, 0, 0.004, r, ys, 0.012), e=e)
-    lunetta(m, 'vetro', vetro, 0, ys, r, 0.012, 8, e)
-    m.add('pietra', pietra, *caja(-r - 0.16, -0.08, -0.02, r + 0.16, 0.0, 0.2))            # davanzale
-    for s in (-1, 1):
-        m.add('pietra', pietra, *caja(min(s * r, s * (r + 0.14)), 0.0, -0.02, max(s * r, s * (r + 0.14)), ys, 0.08))
-    arco(m, 'pietra', pietra, 0, ys, r, r + 0.14, -0.02, 0.1, 6)
-    m.add('pietra', '#b3ab9a', *caja(-0.07, ys + r + 0.04, -0.02, 0.07, ys + r + 0.2, 0.12))   # chiave
-    m.add('pietra', pietra, *caja(-0.018, 0.0, 0.0, 0.018, ys, 0.045))                          # montante centrale
-    m.add('pietra', pietra, *caja(-r, ys * 0.45, 0.0, r, ys * 0.45 + 0.035, 0.045))
-    return m
 
 
 # --------------------------------------------------------------------------- chiesa
@@ -189,179 +115,12 @@ def sagoma_chiesa():
     return (cx, cz), math.degrees(math.atan2(s, c)), loc, abs(A)
 
 
-def chiesa_locale():
-    """Chiesa nel frame locale (assi lungo la sagoma): facciata a z = +12.93 verso +z locale, navata larga 12.4 su x in [-5.95, 6.46],
-    presbiterio piu' stretto e basso a z in [-14.3, -10.4]. Campanile a pianta quadrata incassato nell'angolo destro della facciata."""
-    _, _, loc, _ = sagoma_chiesa()
-    XL, XR, ZF, ZB, ZN, X2 = loc[0][0], loc[5][0], loc[0][1], loc[1][1], loc[3][1], loc[2][0]
-    assert abs(XL + 5.95) < 0.1 and abs(XR - 6.46) < 0.1 and abs(ZF - 12.93) < 0.1 and abs(ZB + 14.3) < 0.1, loc
-    T, HN, HP, XC = 0.55, 6.3, 5.0, (XL + XR) / 2
-    m = Mod('ch_locale')
-    I, IS, Z = '#bdb5a2', '#a39b89', '#8a8374'          # intonaco, intonaco ombra (colature), pietra scura
-    PI = '#a79f8d'
-    rng = random.Random(1952)
-    # --- muri
-    parete(m, 'x', XL, XR, 0, HN, ZF - T, ZF, [(XC - 1.0, XC + 1.0, 0, 3.1)])             # facciata con il varco della porta
-    parete(m, 'z', ZN, ZF - T, 0, HN, XL, XL + T)                                           # fianco sinistro (navata)
-    parete(m, 'z', ZB, ZN, 0, HP, XL, XL + T)                                               # fianco sinistro (presbiterio)
-    parete(m, 'z', loc[4][1], ZF - T, 0, HN, XR - T, XR)                                     # fianco destro (navata)
-    parete(m, 'x', XL + T, X2, 0, HP, ZB, ZB + T)                                            # fondo del presbiterio
-    parete(m, 'z', ZB + T, ZN, 0, HP, X2 - T, X2)                                            # presbiterio, lato destro
-    # lato obliquo tra il presbiterio e la navata (spigolo vero della sagoma): V3 -> V4 -> V5
-    (xa, za), (xb, zb) = loc[3], loc[4]
-    dx, dz = xb - xa, zb - za
-    ln = math.hypot(dx, dz)
-    nx, nz = -dz / ln * T, dx / ln * T       # verso l'interno (z locale crescente)
-    if nz < 0:
-        nx, nz = -nx, -nz
-    m.add('cemento', PF, *hexa([(xa, 0, za), (xb, 0, zb), (xb + nx, 0, zb + nz), (xa + nx, 0, za + nz),
-                               (xa, HN, za), (xb, HN, zb), (xb + nx, HN, zb + nz), (xa + nx, HN, za + nz)]))
-    # frontoni in intonaco (facciata e retro navata sopra il presbiterio)
-    ri = 0.5      # pendenza (rapporto) del tetto
-    apice = HN + (XR - XL) / 2 * ri - 0.2
-    for z0, z1 in ((ZF - T, ZF), (ZN - 0.25, ZN + 0.25)):
-        v = [(XL, HN - 0.02, z0), (XR, HN - 0.02, z0), (XC, apice, z0), (XL, HN - 0.02, z1), (XR, HN - 0.02, z1), (XC, apice, z1)]
-        m.add('cemento', PF, v, _orienta(v, [(0, 2, 1), (3, 4, 5), (0, 1, 4), (0, 4, 3), (1, 2, 5), (1, 5, 4), (2, 0, 3), (2, 3, 5)]))
-    # --- zoccolo in pietra e cornice marcapiano
-    zocc = [(XL - 0.05, ZF + 0.05, 'x'), (XL - 0.05, ZB - 0.05, 'zl'), (XR + 0.05, ZF + 0.05, 'zr')]
-    m.add('pietra', Z, *caja(XL - 0.05, 0, ZF, XR + 0.05, 1.0, ZF + 0.05))
-    m.add('pietra', Z, *caja(XL - 0.05, 0, ZN, XL, 1.0, ZF))
-    m.add('pietra', Z, *caja(XL - 0.05, 0, ZB - 0.05, XL, 0.9, ZN))
-    m.add('pietra', Z, *caja(XL - 0.05, 0, ZB - 0.05, X2 + 0.05, 0.9, ZB))
-    m.add('pietra', Z, *caja(X2, 0, ZB, X2 + 0.05, 0.9, ZN))
-    m.add('pietra', Z, *caja(XR, 0, loc[4][1], XR + 0.05, 1.0, ZF))
-    m.add('pietra', '#7c766a', *caja(XL - 0.08, 1.0, ZF - 0.02, XR + 0.08, 1.07, ZF + 0.08))      # fascia sopra lo zoccolo, facciata
-    # --- portale: scalini, stipiti e arco in pietra, porta di legno arretrata, lunetta
-    xp = XC
-    # pronao ad arco 5 x 3 m davanti al portale (foto 06): pavimento con gradino, 4 pilastri, arco ribassato sul fronte, trave sui lati, falda in coppi
-    PW, PD, HS = 5.0, 3.0, 2.2
-    px0, px1, zf1 = xp - PW / 2, xp + PW / 2, ZF + PD
-    m.add('pietra', '#9a9382', *caja(px0 - 0.1, 0, ZF, px1 + 0.1, 0.17, zf1 + 0.2))
-    m.add('pietra', '#9a9382', *caja(px0 - 0.4, 0, zf1 + 0.2, px1 + 0.4, 0.09, zf1 + 0.7))
-    for x in (px0, px1):
-        m.add('pietra', PI, *caja(x - 0.25, 0.17, zf1 - 0.5, x + 0.25, HS, zf1))          # pilastri frontali
-        m.add('pietra', PI, *caja(x - 0.25, 0.17, ZF, x + 0.25, HS + 0.6, ZF + 0.5))       # lesene contro la facciata
-        m.add('pietra', PI, *caja(x - 0.2, HS, ZF + 0.5, x + 0.2, HS + 0.6, zf1 - 0.5))    # trave laterale
-        m.add('pietra', PI, *caja(x - 0.25, HS, zf1 - 0.5, x + 0.25, HS + 0.6, zf1))
-    arco(m, 'pietra', PI, xp, HS, PW / 2 - 0.25, PW / 2 + 0.05, zf1 - 0.5, zf1, 8)
-    m.add('pietra', '#b3ab9a', *caja(px0 - 0.25, HS + 2.55, zf1 - 0.5, px1 + 0.25, HS + 2.7, zf1 + 0.05))   # architrave sopra la chiave
-    m.add('tegole', '#8c4c3a', *falda(px0 - 0.3, px1 + 0.3, ZF, zf1 + 0.4, 5.5, 5.0, 0.12))
-    for k in range(10):
-        x = px0 - 0.15 + k * (PW + 0.3) / 9
-        m.add('tegole', '#8c4c3a', *asta((x, 5.5 + 0.03, ZF), (x, 5.0 + 0.03, zf1 + 0.4), 0.03))
-    m.ins(bn.ed4.porta('ch_porta', 1.8, 3.0, '#33221a', soglia=False), xp, 0, ZF - 0.38)
-    m.add('liscio', '#1b1612', *caja(xp - 0.9, 0.2, ZF - 0.8, xp + 0.9, 3.0, ZF - 0.6))
-    for s in (-1, 1):
-        m.add('pietra', PI, *caja(min(s * 1.0, s * 1.35) + xp, 0, ZF - 0.02, max(s * 1.0, s * 1.35) + xp, 3.1, ZF + 0.2))
-    m.add('pietra', PI, *caja(xp - 1.35, 3.1, ZF - 0.02, xp + 1.35, 3.3, ZF + 0.24))
-    m.add('pietra', '#b3ab9a', *caja(xp - 1.5, 3.3, ZF - 0.02, xp + 1.5, 3.42, ZF + 0.28))      # cornice
-    lunetta(m, 'vetro', '#1d2730', xp, 3.42, 1.0, ZF + 0.012, 10)
-    arco(m, 'pietra', PI, xp, 3.42, 1.0, 1.3, ZF - 0.02, ZF + 0.14, 8)
-    m.add('pietra', '#b3ab9a', *caja(xp - 0.09, 4.8, ZF - 0.02, xp + 0.09, 4.98, ZF + 0.16))     # chiave dell'arco
-    # --- rosone: anello di pietra, raggi, vetro appena acceso (ambra spenta)
-    yr = 6.9
-    m.add('vetro', '#6a3a1e', *tubo((xp, yr, ZF + 0.005), (xp, yr, ZF + 0.03), 0.82, 0.82, 16), e=1)
-    anello(m, 'pietra', PI, xp, yr, ZF + 0.07, 0.95, 0.07, 16)
-    anello(m, 'pietra', PI, xp, yr, ZF + 0.07, 0.38, 0.05, 10)
-    for i in range(8):
-        g = i * math.pi / 4
-        m.add('pietra', PI, *asta((xp + 0.38 * math.cos(g), yr + 0.38 * math.sin(g), ZF + 0.07), (xp + 0.95 * math.cos(g), yr + 0.95 * math.sin(g), ZF + 0.07), 0.035))
-    # --- finestre alla facciata e nicchia con la Madonna
-    nx0 = XC + 3.9      # nicchia con la Madonna, a destra del pronao (a sinistra c'e' il campanile)
-    m.add('pietra', PI, *caja(nx0 - 0.5, 2.2, ZF - 0.02, nx0 + 0.5, 2.3, ZF + 0.18))
-    m.add('liscio', '#2a241e', *caja(nx0 - 0.4, 2.3, ZF + 0.004, nx0 + 0.4, 3.5, ZF + 0.014))
-    lunetta(m, 'liscio', '#2a241e', nx0, 3.5, 0.4, ZF + 0.014, 8)
-    arco(m, 'pietra', PI, nx0, 3.5, 0.4, 0.52, ZF - 0.02, ZF + 0.12, 6)
-    for s in (-1, 1):
-        m.add('pietra', PI, *caja(min(s * 0.4, s * 0.52) + nx0, 2.3, ZF - 0.02, max(s * 0.4, s * 0.52) + nx0, 3.5, ZF + 0.12))
-    m.add('pietra', '#d8d3c4', *prisma(nx0, ZF + 0.1, 2.3, 3.05, 0.2, 0.09, 8))                # statua: veste
-    m.add('pietra', '#d8d3c4', *esfera(nx0, 3.2, ZF + 0.1, 0.075, 0.09, 0.075, 6, 4))           # testa
-    m.add('pietra', '#c4bfb0', *caja(nx0 - 0.22, 3.0, ZF + 0.02, nx0 + 0.22, 3.04, ZF + 0.16))   # mantello
-    # --- fianchi: finestre ad arco e contrafforti
-    fin = finestra_arco(0.95, 2.4)
-    for zc in (8.3, 4.1, -0.1, -4.3):
-        m.ins(fin, XR, 2.0, zc, rot=90)
-    for zc in (8.3, 4.1, -0.1, -4.3, -8.0):
-        m.ins(fin, XL, 2.0, zc, rot=-90)
-    m.ins(finestra_arco(0.9, 2.0), XL, 1.7, -12.0, rot=-90)
-    m.ins(finestra_arco(0.9, 2.0), X2, 1.7, -12.4, rot=90)
-    m.ins(finestra_arco(0.6, 0.6, vetro='#1d2730'), 0.5 * (XL + X2), 3.2, ZB, rot=180)         # oculo sul fondo
-    for zc in (6.2, 2.0, -2.2, -6.4):
-        for x0, s in ((XR, 1), (XL, -1)):
-            xa, xb = (x0, x0 + 0.5) if s > 0 else (x0 - 0.5, x0)
-            m.add('pietra', '#99917f', *caja(xa, 0, zc - 0.28, xb, 4.4, zc + 0.28))
-            m.add('pietra', '#99917f', *obliquo(xa, 4.4, zc - 0.28, xb, 5.4, zc + 0.28, -0.5 * s, 0))
-    # --- tetti: navata (frontoni a z), presbiterio piu' basso. Sub-modelli con colmo lungo x, ruotati di 90 gradi (sub x -> -z, sub z -> +x)
-    sp = 0.2
-    nav = Mod('ch_tetto_nave')
-    ye = HN + 0.02
-    half = (XR - XL) / 2 + 0.5
-    yr_n = ye + half * ri
-    zm_n = XC
-    bn.tetto_v(nav, -(ZF + 0.6), -(ZN - 0.45), XL - 0.5, XR + 0.5, ye, yr_n, '#8c4c3a', '#6d392c', sp=sp, fascia='#4a3a30', grondaia='#5a5a58')
-    costole(nav, '#9a5640', -(ZF + 0.6), -(ZN - 0.45), XL - 0.5, ye, zm_n, yr_n)
-    costole(nav, '#9a5640', -(ZF + 0.6), -(ZN - 0.45), XR + 0.5, ye, zm_n, yr_n)
-    m.ins(nav, 0, 0, 0, rot=90)
-    pres = Mod('ch_tetto_pres')
-    xlp, xrp = XL - 0.45, X2 + 0.45
-    hp = (xrp - xlp) / 2
-    yr_p = HP + 0.02 + hp * ri
-    bn.tetto_v(pres, -(ZN + 0.9), -(ZB - 0.5), xlp, xrp, HP + 0.02, yr_p, '#85473a', '#673428', sp=sp, fascia='#4a3a30', grondaia='#5a5a58')
-    costole(pres, '#955240', -(ZN + 0.9), -(ZB - 0.5), xlp, HP + 0.02, (xlp + xrp) / 2, yr_p)
-    costole(pres, '#955240', -(ZN + 0.9), -(ZB - 0.5), xrp, HP + 0.02, (xlp + xrp) / 2, yr_p)
-    m.ins(pres, 0, 0, 0, rot=90)
-    # frontoncino sul fondo del presbiterio
-    v = [(XL, HP, ZB), (X2, HP, ZB), ((XL + X2) / 2, yr_p - 0.35, ZB), (XL, HP, ZB + T), (X2, HP, ZB + T), ((XL + X2) / 2, yr_p - 0.35, ZB + T)]
-    m.add('cemento', PF, v, _orienta(v, [(0, 2, 1), (3, 4, 5), (0, 1, 4), (0, 4, 3), (1, 2, 5), (1, 5, 4), (2, 0, 3), (2, 3, 5)]))
-    # croce di ferro sul colmo della facciata e comignolo del presbiterio
-    cx_, cz_ = xp, ZF + 0.2
-    m.add('metallo', '#2a2a2a', *caja(cx_ - 0.04, yr_n - 0.2, cz_ - 0.04, cx_ + 0.04, yr_n + 1.5, cz_ + 0.04))
-    m.add('metallo', '#2a2a2a', *caja(cx_ - 0.4, yr_n + 0.95, cz_ - 0.04, cx_ + 0.4, yr_n + 1.05, cz_ + 0.04))
-    comignolo(m, X2 - 1.2, yr_p - 0.9, ZB + 1.3, 1.3)
-    # --- campanile snello nell'angolo SINISTRO della facciata (guardandola), 14.8 m in tutto, cella aperta su 4 lati con la campana
-    tx0, tx1, tz0, tz1 = XL - 0.06, XL + 3.1, 9.7, ZF + 0.17
-    tcx, tcz = (tx0 + tx1) / 2, (tz0 + tz1) / 2
-    HF, HC = 7.4, 10.4                                  # cima del fusto, cima della cella
-    m.add('pietra', Z, *caja(tx0 - 0.05, 0, tz0 - 0.05, tx1 + 0.05, 1.3, tz1 + 0.05))
-    m.add('intonaco', '#b3ab98', *caja(tx0, 1.3, tz0, tx1, HF, tz1))
-    m.add('pietra', PI, *caja(tx0 - 0.08, 4.6, tz0 - 0.08, tx1 + 0.08, 4.78, tz1 + 0.08))
-    m.add('pietra', PI, *caja(tx0 - 0.15, HF, tz0 - 0.15, tx1 + 0.15, HF + 0.25, tz1 + 0.15))
-    for (zq, rotq, xq) in ((tz1, 0, tcx), (tz0, 180, tcx)):
-        m.add('liscio', '#14110e', *caja(xq - 0.08, 5.3, zq + (0.0 if rotq == 0 else -0.012), xq + 0.08, 6.1, zq + (0.012 if rotq == 0 else 0.0)))
-    m.add('liscio', '#14110e', *caja(tx0 - 0.012, 5.3, tcz - 0.08, tx0, 6.1, tcz + 0.08))
-    m.ins(finestra_arco(0.8, 2.0), tcx, 2.2, tz1)
-    m.ins(finestra_arco(0.8, 2.0), tx0, 2.2, tcz, rot=-90)
-    # orologio fermo sulla facciata del campanile (le 3 e 33: un tocco)
-    cy_ = 6.1
-    m.add('liscio', '#d9d5c6', *tubo((tcx, cy_, tz1 + 0.005), (tcx, cy_, tz1 + 0.03), 0.5, 0.5, 20))
-    anello(m, 'metallo', '#2a2a2a', tcx, cy_, tz1 + 0.04, 0.52, 0.035, 20)
-    for i in range(12):
-        g = i * math.pi / 6
-        m.add('liscio', '#2a2a2a', *caja(tcx + 0.42 * math.cos(g) - 0.02, cy_ + 0.42 * math.sin(g) - 0.02, tz1 + 0.03, tcx + 0.42 * math.cos(g) + 0.02, cy_ + 0.42 * math.sin(g) + 0.02, tz1 + 0.05))
-    for ang, ln in ((math.radians(90 - 3 * 30 - 33 * 0.5 + 0), 0.24), (math.radians(90 - 33 * 6), 0.4)):
-        m.add('metallo', '#1c1c1c', *asta((tcx, cy_, tz1 + 0.05), (tcx + ln * math.cos(ang), cy_ + ln * math.sin(ang), tz1 + 0.05), 0.02))
-    # cella campanaria APERTA: quattro pilastrini d'angolo, architravi, dentro si vede la campana
-    for (px_, pz_) in ((tx0, tz0), (tx1 - 0.35, tz0), (tx0, tz1 - 0.35), (tx1 - 0.35, tz1 - 0.35)):
-        m.add('intonaco', '#b3ab98', *caja(px_, HF + 0.25, pz_, px_ + 0.35, HC, pz_ + 0.35))
-    for z0_, z1_ in ((tz1 - 0.35, tz1), (tz0, tz0 + 0.35)):
-        m.add('intonaco', '#b3ab98', *caja(tx0 + 0.35, HC - 0.4, z0_, tx1 - 0.35, HC, z1_))
-    for x0_, x1_ in ((tx0, tx0 + 0.35), (tx1 - 0.35, tx1)):
-        m.add('intonaco', '#b3ab98', *caja(x0_, HC - 0.4, tz0 + 0.35, x1_, HC, tz1 - 0.35))
-    m.add('metallo', '#7a6a3a', *tubo((tcx - 0.3, HF + 1.2, tcz), (tcx + 0.3, HF + 1.2, tcz), 0.28, 0.28, 8))      # campana
-    m.add('metallo', '#4a4a44', *caja(tcx - 0.34, HF + 1.5, tcz - 0.04, tcx + 0.34, HF + 1.56, tcz + 0.04))
-    m.add('pietra', PI, *caja(tx0 - 0.2, HC, tz0 - 0.2, tx1 + 0.2, HC + 0.25, tz1 + 0.2))
-    hx, hz = (tx1 - tx0) / 2 + 0.25, (tz1 - tz0) / 2 + 0.25
-    m.add('tegole', '#7d4535', *prisma(tcx, tcz, HC + 0.25, HC + 2.6, 1.0, 0, 4, math.pi / 4, ex=hx * math.sqrt(2), ez=hz * math.sqrt(2)))
-    m.add('metallo', '#7a6a3a', *esfera(tcx, HC + 2.7, tcz, 0.14, 0.14, 0.14, 8, 4))
-    m.add('metallo', '#2a2a2a', *caja(tcx - 0.04, HC + 2.8, tcz - 0.04, tcx + 0.04, HC + 4.0, tcz + 0.04))
-    m.add('metallo', '#2a2a2a', *caja(tcx - 0.3, HC + 3.5, tcz - 0.04, tcx + 0.3, HC + 3.6, tcz + 0.04))
-    return m
-
-
 def chiesa():
     m = Mod('chiesa_madonna_della_neve')
-    _, rot, _, _ = sagoma_chiesa()
-    m.ins(chiesa_locale(), 0, 0, 0, rot=rot)
+    _, rot, loc, _ = sagoma_chiesa()
+    h = suolo.dislivello(m.nome)
+    c, s = math.cos(math.radians(rot)), math.sin(math.radians(rot))
+    m.ins(chiesa_locale(loc, lambda x, z: h(x * c + z * s, -x * s + z * c)), 0, 0, 0, rot=rot)
     return m
 
 
@@ -406,61 +165,215 @@ def _orecchie(P):
     return out
 
 
+def _taglia(poligono, x0, z0, x1, z1):
+    """Ritaglia un poligono al rettangolo (Sutherland-Hodgman)."""
+    for asse, lim, verso in ((0, x0, 1), (0, x1, -1), (1, z0, 1), (1, z1, -1)):
+        fuori = []
+        for i, b in enumerate(poligono):
+            a = poligono[i - 1]
+            da, db = (a[asse] - lim) * verso, (b[asse] - lim) * verso
+            if (da < 0) != (db < 0):
+                t = da / (da - db)
+                fuori.append((a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t))
+            if db >= 0:
+                fuori.append(b)
+        poligono = fuori
+        if not poligono:
+            break
+    return poligono
+
+
 def piazzale_chiesa():
-    """Piazzale pavimentato a masselli chiari (selciato #b9b6ae), 5 cm sopra il suolo, con gonna fino a -0.8 m (quota del terreno non nota: copre i dislivelli), cordolo
-    di cemento sui lati A-B, B-C, C-D, D-E, 15 paracarri (cilindro r 0.18 h 0.7, fascia rossa, cappello a cupola) ogni 3 m sul lato D-E con catena che cala di 15 cm.
-    Pivot = media dei vertici della sagoma, quota 0 = bordo del piazzale; yaw 0: i vertici sono gia' nel frame metrico (Unity x = x_m - cx, z = z_m - cz)."""
+    """Sagrato e Piazza XXV Aprile: selciato che SEGUE il terreno (+5 cm: prima il piano alla quota media finiva sotto il prato), vialetto di lastre
+    davanti al portone, fascia di bordo, cordolo su A-B, B-C, C-D, D-E, muretto con varchi sui lati B-C e C-D, panchine di pietra, aiuole, erba tra le
+    fughe, 15 paracarri con catena sul lato D-E. Nessun gradino oltre 15 cm. Pivot = media dei vertici della sagoma; yaw 0: i vertici sono gia' nel
+    frame metrico. Il terreno viene da suolo.py (posa 'fpm' di canolo_nuova.json)."""
     pts = sagoma_piazzale()
     cx, cz = sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts)
     P = [(x - cx, -(z - cz)) for x, z in pts]                   # frame Python
     m = Mod('piazzale_chiesa')
-    YT, YG = 0.05, -0.8
-    v = [(x, YT, z) for x, z in P]
-    m.add('selciato', '#b9b6ae', v, [_su(t, v) for t in _orecchie(P)])
-    # lati esterni: gonna verticale e cordolo; ordine dei vertici in Python (z invertita): il piazzale sta a sinistra/destra a seconda del verso, il centro dice il lato
+    H = suolo.dislivello(m.nome)
+    _, mondo, _ = suolo.posa(m.nome)
+    rng = random.Random(1951)
+
+    def al_modello(X, Z):
+        """Punto del mondo di gioco -> (x, z) del modello."""
+        o, ax, az = mondo(0, 0), mondo(1, 0), mondo(0, 1)
+        dx, dz = X - o[0], Z - o[1]
+        return dx * (ax[0] - o[0]) + dz * (ax[1] - o[1]), -(dx * (az[0] - o[0]) + dz * (az[1] - o[1]))
+
+    def su(x, z, d):
+        return (x, H(x, z) + d, z)
+
+    def stendi(poligono, mat, tinta, d, passo=2.4):
+        """Poligono semplice adagiato sul terreno a quota +d, a celle di 'passo' metri."""
+        for t in _orecchie(poligono):
+            tri = [poligono[i] for i in t]
+            xs, zs = [p[0] for p in tri], [p[1] for p in tri]
+            for i in range(int(math.floor(min(xs) / passo)), int(math.ceil(max(xs) / passo))):
+                for j in range(int(math.floor(min(zs) / passo)), int(math.ceil(max(zs) / passo))):
+                    q = _taglia(tri, i * passo, j * passo, (i + 1) * passo, (j + 1) * passo)
+                    if len(q) >= 3:
+                        poli(m, mat, tinta, [su(x, z, d) for x, z in q], (0, 1, 0))
+
+    def striscia(a, b, largo, mat, tinta, d, passo=2.0):
+        ln = math.dist(a, b)
+        ux, uz = (b[0] - a[0]) / ln, (b[1] - a[1]) / ln
+        n = max(1, int(ln / passo))
+        for k in range(n):
+            t0, t1 = k * ln / n, (k + 1) * ln / n
+            q = [(a[0] + ux * t - uz * w, a[1] + uz * t + ux * w) for t, w in ((t0, -largo / 2), (t1, -largo / 2), (t1, largo / 2), (t0, largo / 2))]
+            poli(m, mat, tinta, [su(x, z, d) for x, z in q], (0, 1, 0))
+
+    def cordone(a, b, largo, alto, mat, tinta, passo=2.0, sotto=0.1):
+        """Muretto o cordolo da a a b che segue il terreno (conci di 'passo' metri, cima e fianchi)."""
+        ln = math.dist(a, b)
+        ux, uz = (b[0] - a[0]) / ln, (b[1] - a[1]) / ln
+        ox, oz = -uz * largo / 2, ux * largo / 2
+        n = max(1, int(ln / passo))
+        for k in range(n):
+            p = [(a[0] + ux * ln * t, a[1] + uz * ln * t) for t in (k / n, (k + 1) / n)]
+            for sg in (-1, 1):
+                q = [su(p[0][0] + ox * sg, p[0][1] + oz * sg, -sotto), su(p[1][0] + ox * sg, p[1][1] + oz * sg, -sotto),
+                     su(p[1][0] + ox * sg, p[1][1] + oz * sg, alto), su(p[0][0] + ox * sg, p[0][1] + oz * sg, alto)]
+                poli(m, mat, tinta, q, (ox * sg, 0, oz * sg))
+            poli(m, mat, tinta, [su(p[0][0] + ox, p[0][1] + oz, alto), su(p[1][0] + ox, p[1][1] + oz, alto),
+                                 su(p[1][0] - ox, p[1][1] - oz, alto), su(p[0][0] - ox, p[0][1] - oz, alto)], (0, 1, 0))
+        for (x, z), s in ((a, -1), (b, 1)):
+            poli(m, mat, tinta, [su(x + ox, z + oz, -sotto), su(x - ox, z - oz, -sotto), su(x - ox, z - oz, alto), su(x + ox, z + oz, alto)], (ux * s, 0, uz * s))
+
+    stendi(P, 'selciato', '#948e81', 0.05)
     gx, gz = sum(p[0] for p in P) / len(P), sum(p[1] for p in P) / len(P)
-    for i in range(4):                                           # A-B, B-C, C-D, D-E
+
+    def dentro_di(a, b, q):
+        """Vettore di modulo q perpendicolare ad a-b, verso il centro."""
+        ln = math.dist(a, b)
+        nx, nz = -(b[1] - a[1]) / ln, (b[0] - a[0]) / ln
+        s = q if (gx - a[0]) * nx + (gz - a[1]) * nz > 0 else -q
+        return nx * s, nz * s
+
+    for i in range(4):                                           # A-B, B-C, C-D, D-E: cordolo e fascia di bordo
         a, b = P[i], P[i + 1]
-        dx, dz = b[0] - a[0], b[1] - a[1]
-        ln = math.hypot(dx, dz)
-        nx, nz = -dz / ln, dx / ln
-        if (gx - a[0]) * nx + (gz - a[1]) * nz < 0:
-            nx, nz = -nx, -nz                                    # verso l'interno
-        w = 0.22
-        q = [(a[0], YG, a[1]), (b[0], YG, b[1]), (b[0] + nx * w, YG, b[1] + nz * w), (a[0] + nx * w, YG, a[1] + nz * w)]
-        m.add('cemento', '#a9a69d', *hexa(q + [(x, 0.17, z) for x, _, z in q]))
+        nx, nz = dentro_di(a, b, 0.11)
+        cordone((a[0] + nx, a[1] + nz), (b[0] + nx, b[1] + nz), 0.22, 0.14, 'cemento', '#9d998e')
+        nx, nz = dentro_di(a, b, 0.55)
+        striscia((a[0] + nx, a[1] + nz), (b[0] + nx, b[1] + nz), 0.6, 'pietra', '#8f8778', 0.066 + 0.004 * i)
+    # vialetto di lastre dal portone verso ponente, con i due orli; soglia del portico
+    lastre = [al_modello(*p) for p in ((111.2, -29.7), (96.5, -29.7), (96.5, -32.5), (111.2, -32.5))]
+    stendi(lastre, 'pietra', '#a19988', 0.078, 1.6)
+    for z in (-29.6, -32.6):
+        striscia(al_modello(111.2, z), al_modello(96.5, z), 0.18, 'cemento', '#b0a994', 0.086)
+    for x in (108.9, 100.0, 96.6):
+        striscia(al_modello(x, -29.72), al_modello(x, -32.48), 0.16, 'cemento', '#b0a994', 0.09)
+    # muretto basso (45 cm, con copertina) sui lati B-C e C-D, con tre varchi per lato
+    for i in (1, 2):
+        a, b = P[i], P[i + 1]
+        nx, nz = dentro_di(a, b, 0.5)
+        ln = math.dist(a, b)
+        punto = lambda t: (a[0] + (b[0] - a[0]) * t / ln + nx, a[1] + (b[1] - a[1]) * t / ln + nz)
+        # conci da 1,4 m; si salta dove passano i paesani e ogni 7 m si lascia un varco
+        t, inizio = 1.0, None
+        while inizio is not None or t + 1.4 < ln - 1.0:
+            libero = t + 1.4 < ln - 1.0 and (t - 1.0) % 10.2 < 7.0 and _lontano(punto(t + 0.7), [al_modello(*p) for p in PERCORSO_PAESANI], 1.8)
+            if libero and inizio is None:
+                inizio = t
+            elif not libero and inizio is not None:
+                cordone(punto(inizio), punto(t), 0.34, 0.42, 'pietra_muro', '#948a74', 1.4)
+                cordone(punto(inizio - 0.04), punto(t + 0.04), 0.42, 0.49, 'cemento', '#aca693', 1.4, -0.42)
+                inizio = None
+            t += 1.4
+    # panchine di pietra (seduta a 45 cm), fuori dai percorsi dei paesani
+    for X, Z in ((101.0, -22.0), (101.0, -44.0), (93.0, -26.0)):
+        x, z = al_modello(X, Z)
+        y = H(x, z) + 0.05
+        ux, uz = al_modello(X + 1, Z)[0] - x, al_modello(X + 1, Z)[1] - z
+        rot = math.atan2(-uz, ux)
+        c, s_ = math.cos(rot), math.sin(rot)
+        for lx, a_, h0, h1, d, tinta in ((-0.68, 0.11, -0.1, 0.38, 0.19, '#8a8272'), (0.68, 0.11, -0.1, 0.38, 0.19, '#8a8272'), (0.0, 0.95, 0.38, 0.47, 0.25, '#a8a18e')):
+            q = [(x + (lx + i_ * a_) * c + j * d * s_, z - (lx + i_ * a_) * s_ + j * d * c) for i_, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+            m.add('pietra_muro', tinta, *hexa([(p, y + h0, q_) for p, q_ in q] + [(p, y + h1, q_) for p, q_ in q]))
+    # aiuole: cordolo di pietra (14 cm), terra, cespi secchi e qualche fiore
+    for X, Z, w, d in ((107.0, -22.5, 3.0, 1.4), (107.0, -40.0, 3.0, 1.4), (90.0, -36.0, 2.0, 2.0)):
+        ang = [al_modello(X + a_ * w / 2, Z + b_ * d / 2) for a_, b_ in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+        for i in range(4):
+            cordone(ang[i], ang[(i + 1) % 4], 0.18, 0.15 + 0.002 * (i % 2), 'cemento', '#a29c8a', 1.0)
+        stendi(ang, 'terra', '#5b4632', 0.1, 1.5)
+        for _ in range(int(w * d * 6)):
+            x, z = al_modello(X + rng.uniform(-w / 2 + 0.2, w / 2 - 0.2), Z + rng.uniform(-d / 2 + 0.2, d / 2 - 0.2))
+            y = H(x, z) + 0.09
+            if rng.random() < 0.22:
+                m.add('erba', '#55703a', *prisma(x, z, y, y + 0.2, 0.012, 0.008, 3))
+                m.add('tessuto', rng.choice(['#8c3b34', '#c9c2a8', '#8c3b34']), *esfera(x, y + 0.22, z, 0.045, 0.035, 0.045, 5, 3))
+            else:
+                m.add('erba', rng.choice(['#55703a', '#6c7a40', '#7d7648']), *sasso_blob(x, y + 0.07, z, 0.11, 0.1, 0.11, rng, 5, 3, 0.35))
+    # erba tra le fughe: ciuffetti piccoli, piu' fitti lungo i bordi e al fondo
+    messi = 0
+    xs, zs = [p[0] for p in P], [p[1] for p in P]
+    while messi < 110:
+        x, z = rng.uniform(min(xs), max(xs)), rng.uniform(min(zs), max(zs))
+        if not _nel(P, x, z):
+            continue
+        messi += 1
+        col = rng.choice(['#55703a', '#6c7a40', '#69683c'])
+        for _ in range(2):
+            dx, dz = rng.uniform(-0.09, 0.09), rng.uniform(-0.09, 0.09)
+            y = H(x + dx, z + dz)
+            m.add('erba', col, *prisma(x + dx, z + dz, y + 0.03, y + rng.uniform(0.08, 0.14), 0.022, 0.001, 3, rng.uniform(0, 3)))
     # paracarri sul lato D-E (viale): ogni 3 m, rientrati di 0.5 m
     a, b = P[3], P[4]
-    dx, dz = b[0] - a[0], b[1] - a[1]
-    ln = math.hypot(dx, dz)
-    ux, uz = dx / ln, dz / ln
-    nx, nz = -uz, ux
-    if (gx - a[0]) * nx + (gz - a[1]) * nz < 0:
-        nx, nz = -nx, -nz
+    ln = math.dist(a, b)
+    ux, uz = (b[0] - a[0]) / ln, (b[1] - a[1]) / ln
+    nx, nz = dentro_di(a, b, 0.5)
     n = int(ln // 3.0)
     col = []
     for k in range(n):
         t = 1.5 + k * (ln - 3.0) / max(1, n - 1)
-        x, z = a[0] + ux * t + nx * 0.5, a[1] + uz * t + nz * 0.5
-        col.append((x, z))
-        m.add('cemento', '#a9a69d', *prisma(x, z, YT, YT + 0.7, 0.18, 0.17, 10))
-        m.add('liscio', '#a8322c', *prisma(x, z, YT + 0.38, YT + 0.5, 0.185, 0.185, 10))
-        m.add('cemento', '#8d8a82', *esfera(x, YT + 0.7, z, 0.18, 0.08, 0.18, 8, 3))
-    for (x0, z0), (x1, z1) in zip(col, col[1:]):
-        prv = (x0, YT + 0.55, z0)
-        for s in (1, 2, 3):
-            f = s / 3
-            nxt = (x0 + (x1 - x0) * f, YT + 0.55 - 0.15 * math.sin(math.pi * f), z0 + (z1 - z0) * f)
+        x, z = a[0] + ux * t + nx, a[1] + uz * t + nz
+        y = H(x, z) + 0.05
+        col.append((x, y, z))
+        m.add('cemento', '#a9a69d', *prisma(x, z, y - 0.1, y + 0.7, 0.18, 0.17, 10))
+        m.add('liscio', '#a8322c', *prisma(x, z, y + 0.38, y + 0.5, 0.185, 0.185, 10))
+        m.add('cemento', '#8d8a82', *esfera(x, y + 0.7, z, 0.18, 0.08, 0.18, 8, 3))
+    for (x0, y0, z0), (x1, y1, z1) in zip(col, col[1:]):
+        prv = (x0, y0 + 0.55, z0)
+        for s_ in (1, 2, 3):
+            f = s_ / 3
+            nxt = (x0 + (x1 - x0) * f, y0 + (y1 - y0) * f + 0.55 - 0.15 * math.sin(math.pi * f), z0 + (z1 - z0) * f)
             m.add('metallo', '#3a3c3e', *tubo(prv, nxt, 0.012, 0.012, 4))
             prv = nxt
     return m, (cx, cz)
+
+
+# dove passano e stanno i paesani (Assets/src/Core/VillageRoutine.cs, coordinate di gioco): niente ingombri li'
+PERCORSO_PAESANI = [(61.15, -8.5), (61.15, -11.65), (64, -11.7), (77, -11.7), (81, -19), (96, -32), (103, -37), (108, -33), (110.4, -31.1)]
+
+
+def _lontano(p, linea, quanto):
+    for (ax, az), (bx, bz) in zip(linea, linea[1:]):
+        dx, dz = bx - ax, bz - az
+        t = max(0.0, min(1.0, ((p[0] - ax) * dx + (p[1] - az) * dz) / (dx * dx + dz * dz)))
+        if math.dist(p, (ax + t * dx, az + t * dz)) < quanto:
+            return False
+    return True
+
+
+def _nel(P, x, z):
+    d = False
+    for i, (bx, bz) in enumerate(P):
+        ax, az = P[i - 1]
+        if (az > z) != (bz > z) and x < (bx - ax) * (z - az) / (bz - az) + ax:
+            d = not d
+    return d
 
 
 # --------------------------------------------------------------------------- panificio
 def panificio():
     """«Pane Amore e Fantasia»: forno di paese a due piani (negozio a piano terra, abitazione sopra), 6,4 x 7,0 m, colmo a 8,1 m.
     Pivot = centro della porta sul fronte, a quota 0; fronte verso +z Python (= -z Unity), corpo verso il retro (z Python da 0 a -7)."""
-    m = Mod('panificio_pane_amore_fantasia')
+    posato = Mod('panificio_pane_amore_fantasia')
+    H = suolo.dislivello(posato.nome)
+    soglia = H(0.0, 0.3)                     # soglia: terreno davanti alla porta (il pivot e' al punto piu' basso dell'impronta)
+    m = Mod('pan_corpo')
     X0, X1, D, HS, HT = -2.2, 4.2, 7.0, 3.5, 6.6
     T = 0.3
     CR, ZOC = '#e0c98f', '#8a8374'
@@ -468,14 +381,15 @@ def panificio():
     buchi = [(-0.55, 0.55, 0, 2.4), (0.95, 3.75, 0.75, 2.55), (-1.7, -0.95, 1.1, 2.2)]
     for xb in (-1.0, 1.0, 3.0):
         buchi.append((xb - 0.45, xb + 0.45, 4.3, 5.5))
-    muro(m, 'intonaco', CR, 'x', X0, X1, 0, HT, -T, 0, buchi)
+    # 6 mm piu' stretti degli infissi: senno' i fianchi dei telai sono complanari con le spalle del muro
+    muro(m, 'intonaco', CR, 'x', X0, X1, 0, HT, -T, 0, [(a + 0.006, b - 0.006, c + (0.006 if c else 0), d - 0.006) for a, b, c, d in buchi])
     muro(m, 'intonaco', CR, 'x', X0 + T, X1 - T, 0, HT, -D, -D + T)
     muro(m, 'intonaco', CR, 'z', -D + T, -T, 0, HT, X0, X0 + T)
     muro(m, 'intonaco', CR, 'z', -D + T, -T, 0, HT, X1 - T, X1)
     # pavimento e interno visibile dalla vetrina: fondo caldo luminoso e banco
     m.add('piastrelle', '#b9a98c', *caja(X0 + T, 0.0, -D + T, X1 - T, 0.05, -T))
-    m.add('liscio', '#f2dca0', *caja(0.9, 0.75, -1.9, 3.8, 2.6, -1.85), e=1)           # fondo illuminato (parete del retro)
-    m.add('liscio', '#f2dca0', *caja(-1.75, 1.1, -1.9, -0.9, 2.25, -1.85), e=1)
+    m.add('liscio', '#c9a96c', *caja(0.9, 0.75, -1.9, 3.8, 2.6, -1.85), e=1)           # fondo illuminato (parete del retro)
+    m.add('liscio', '#c9a96c', *caja(-1.75, 1.1, -1.9, -0.9, 2.25, -1.85), e=1)
     m.add('legno', '#6a4a2e', *caja(0.95, 0.05, -1.7, 3.75, 0.75, -1.0))                # banco di vendita
     m.add('pietra', '#d9d3c4', *caja(0.9, 0.75, -1.75, 3.8, 0.8, -0.95))
     # sopra il banco: ripiani con pani, baguette e cesti
@@ -495,8 +409,20 @@ def panificio():
     # davanzale e telaio della vetrina, montanti, cornice
     for (x0, x1, y0, y1) in ((0.95, 3.75, 0.7, 0.8), (0.95, 3.75, 2.5, 2.6), (0.88, 0.95, 0.7, 2.6), (3.75, 3.82, 0.7, 2.6), (2.33, 2.37, 0.8, 2.5)):
         m.add('legno', '#4a3426', *caja(x0, y0, -0.03, x1, y1, 0.05))
-    m.add('vetro', '#cfe0d8', *caja(0.95, 0.8, -0.04, 2.33, 2.5, -0.03), e=0)
-    m.add('vetro', '#cfe0d8', *caja(2.37, 0.8, -0.04, 3.75, 2.5, -0.03), e=0)
+    # niente lastra: i vetri in gioco sono opachi e coprivano il pane. Restano i riflessi sugli angoli del telaio.
+    for x in (0.97, 2.39):
+        m.add('vetro', '#cfe0d8', *asta((x + 0.03, 2.1, -0.02), (x + 0.33, 2.46, -0.02), 0.008))
+        m.add('vetro', '#cfe0d8', *asta((x + 0.03, 1.85, -0.02), (x + 0.43, 2.33, -0.02), 0.006))
+    # pane in bella vista sul davanzale interno: pagnotte, filoni, un cesto
+    for i in range(7):
+        x = 1.14 + i * 0.39
+        if i % 3 == 2:
+            m.add('crosta', '#b87636', *tubo((x - 0.13, 0.86, -0.2), (x + 0.13, 0.86, -0.12), 0.055, 0.055, 7))
+        else:
+            m.add('crosta', ['#c58a46', '#d09a58', '#a8682f'][i % 3], *esfera(x, 0.88, -0.17, 0.15, 0.09, 0.12, 8, 4))
+    m.add('legno', '#8a6438', *prisma(3.45, -0.42, 0.8, 1.02, 0.17, 0.23, 9))
+    for i in range(5):
+        m.add('crosta', '#c58a46', *tubo((3.4 + 0.03 * i, 0.9, -0.42), (3.3 + 0.08 * i, 1.38, -0.44), 0.035, 0.035, 6))
     m.add('pietra', '#9a9382', *caja(0.8, 0.62, -0.02, 3.9, 0.7, 0.16))
     # porta a vetri con stipiti, soglia
     m.add('legno', '#4a3426', *caja(-0.55, 0, -0.03, 0.55, 2.4, 0.06))
@@ -521,7 +447,7 @@ def panificio():
     # La tenda sale a 3,08 m contro il muro. Lascia libera la staffa della spiga a sinistra.
     ix0, ix1, iy0, iy1 = X0 + 1.0, X1 - 0.15, 3.24, 3.98
     m.add('legno', '#3a261c', *caja(ix0 - 0.08, iy0 - 0.08, z, ix1 + 0.08, iy1 + 0.08, z + 0.1))
-    m.add('insegna', '#efe6c8', *caja(ix0, iy0, z + 0.1, ix1, iy1, z + 0.115))
+    m.add('intonaco', '#efe6c8', *caja(ix0, iy0, z + 0.1, ix1, iy1, z + 0.115))
     scritta_piatta(m, 'PANE AMORE', (ix0 + ix1) / 2, 3.51, z + 0.12, 0.38, '#a8362d')
     scritta_piatta(m, 'E FANTASIA', (ix0 + ix1) / 2, 3.29, z + 0.12, 0.17, '#4a3420')
     tenda(m, 0.8, 3.95, 2.58, 1.1, '#a8362d', '#efe6d0', 12)
@@ -532,15 +458,45 @@ def panificio():
     for i, (dx, dy) in enumerate(((0, -0.18), (-0.08, -0.04), (0.08, -0.04), (-0.08, 0.1), (0.08, 0.1), (0, 0.22))):
         m.add('crosta', '#c58a46', *esfera(X0 + 0.5 + dx, 3.7 + dy, 0.965, 0.045, 0.06, 0.02, 5, 3))
     # tetto a falde con colmo lungo x
-    tt = bn.tetto_v(m, X0 - 0.3, X1 + 0.3, 0.45, -D - 0.3, HT + 0.02, HT + 2.0, '#9a4a36', '#7a3a2c', sp=0.2, fascia='#4a3a30', grondaia='#5a5a58')
+    zc, yg = (0.45 - D - 0.3) / 2, HT + 0.02
+    for zg, seme in ((0.45, 61), (-D - 0.3, 62)):
+        falda_coppi(m, (X0 - 0.3, yg, zg), (X1 + 0.3, yg, zg), (X0 - 0.3, HT + 2.0, zc), (X1 + 0.3, HT + 2.0, zc), ['#a55a44', '#9a4a36', '#ad6650', '#8e4434'], seme=seme)
+        m.add('metallo', '#5a5a58', *tubo((X0 - 0.3, yg - 0.09, zg), (X1 + 0.3, yg - 0.09, zg), 0.06, 0.06, 8))
+    m.add('tegole', '#7a3a2c', *tubo((X0 - 0.32, HT + 2.05, zc), (X1 + 0.32, HT + 2.05, zc), 0.1, 0.1, 8))
     for xa, xb in ((X0, X0 + T), (X1 - T, X1)):    # frontoni pieni sotto le falde: i muri laterali arrivavano solo a HT e il tetto restava aperto
         m.add('intonaco', CR, *tetto(xa, -D, xb, 0, HT, HT + 1.75, 'x'))
-    costole(m, '#a55a44', X0 - 0.3, X1 + 0.3, 0.45, HT + 0.02, tt, HT + 2.0)
-    costole(m, '#a55a44', X0 - 0.3, X1 + 0.3, -D - 0.3, HT + 0.02, tt, HT + 2.0)
     # camino del forno a legna, alto e in mattoni
     m.add('mattone', '#8a4a38', *caja(X1 - 1.6, HT - 0.4, -4.6, X1 - 0.8, HT + 3.0, -3.8))
     m.add('mattone', '#7a3f30', *caja(X1 - 1.7, HT + 3.0, -4.7, X1 - 0.7, HT + 3.15, -3.7))
     m.add('metallo', '#2a2a2a', *caja(X1 - 1.5, HT + 3.15, -4.5, X1 - 0.9, HT + 3.3, -3.9))
+    # retro finito: porta del forno, finestre, grondaie con pluviali, legnaia, contatore
+    FR_ = telaio((0, 0, -D), (1, 0, 0), (0, 0, -1))
+    scatola(m, 'legno', '#4a3426', FR_, -0.6, 0.45, 0.0, 2.15, 0.0, 0.06)
+    for k in range(5):
+        scatola(m, 'legno', '#5a4430', FR_, -0.56 + 0.2 * k, -0.56 + 0.2 * k + 0.18, 0.06, 2.08, 0.06, 0.075)
+    scatola(m, 'metallo', '#2a2a2a', FR_, 0.25, 0.32, 1.0, 1.1, 0.075, 0.11)
+    scatola(m, 'pietra', '#a39b89', FR_, -0.75, 0.6, 2.15, 2.32, 0.0, 0.14)
+    for x, y in ((2.6, 1.2), (-1.0, 4.3), (2.6, 4.3)):
+        m.ins(finestra('pan_r%d%d' % (int(x * 10) + 20, int(y)), 0.8, 1.15, persiane='#3f5a45', luce=e5.SPENTO, e=0, lamelle=False), x, y, -D - 0.045, rot=180)
+    scatola(m, 'metallo', '#8d8f8a', FR_, 1.0, 1.45, 1.1, 1.7, 0.0, 0.13)
+    for r in range(4):
+        for k in range(9 - r):
+            x = 1.75 + k * 0.19 + r * 0.095
+            m.add('corteccia', rng.choice(['#6a4a30', '#75563a', '#5c402a']), *tubo((x, 0.1 + r * 0.165, -D - 0.06), (x, 0.1 + r * 0.165, -D - 0.55), 0.09, 0.09, 7))
+            m.add('legno', '#c8a473', *tubo((x, 0.1 + r * 0.165, -D - 0.553), (x, 0.1 + r * 0.165, -D - 0.563), 0.068, 0.068, 7))
+    for x, z in ((X0 - 0.09, -0.3), (X1 + 0.09, -0.3), (X0 - 0.09, -D + 0.3), (X1 + 0.09, -D + 0.3)):
+        m.add('metallo', '#5a5a58', *tubo((x, 0.25, z), (x, HT - 0.1, z), 0.045, 0.045, 7))
+        for y in (1.2, 3.6, 5.8):
+            m.add('metallo', '#2a2a2a', *caja(x - 0.055, y, z - 0.055, x + 0.055, y + 0.04, z + 0.055))
+    # sporco sotto davanzali e marcapiano, una crepa
+    FF = telaio((0, 0, 0), (1, 0, 0), (0, 0, 1))
+    FL_ = telaio((X0, 0, 0), (0, 0, 1), (-1, 0, 0))
+    FD_ = telaio((X1, 0, 0), (0, 0, 1), (1, 0, 0))
+    for F_, u0_, u1_, v_, n_ in ((FF, -1.9, 4.0, 4.2, 9), (FR_, -1.9, 4.0, 4.2, 7), (FL_, -6.6, -0.4, HT - 0.1, 6), (FD_, -6.6, -0.4, HT - 0.1, 6),
+                                (FL_, -6.6, -0.4, HS, 4), (FD_, -6.6, -0.4, HS, 4)):
+        for _ in range(n_):
+            colatura(m, F_, rng.uniform(u0_, u1_), v_, rng.uniform(0.3, 0.9), rng.uniform(0.07, 0.16), '#a89870', rng, 0.007)
+    crepa(m, FD_, [(-4.0, 0.6), (-3.8, 1.2), (-4.1, 1.8), (-3.9, 2.5)], 0.015, '#4a4030', 0.009)
     # lavagna a cavalletto, cassa di pane e sacco di farina davanti al negozio
     for s in (-1, 1):
         m.add('legno', '#6a4a2e', *asta((4.0 + 0.45 * s * 0.0 + s * 0.28, 0.0, 1.1 + 0.2), (4.0 + s * 0.18, 0.95, 0.85), 0.025))
@@ -549,37 +505,61 @@ def panificio():
     m.add('legno', '#7a5634', *caja(-1.85, 0.0, 0.6, -1.05, 0.3, 1.0))
     for i in range(4):
         m.add('crosta', rng.choice(['#c58a46', '#b87636']), *esfera(-1.75 + i * 0.2, 0.36, 0.8, 0.12, 0.09, 0.16, 6, 3))
-    return m
+    posato.ins(m, 0, soglia, 0)
+    # fondazione fino al pivot (sul lato a valle) e marciapiede di lastre che segue il terreno davanti al negozio
+    for (x0_, z0_, x1_, z1_) in ((X0, -D, X1, -D + 0.05), (X0, -0.05, X1, 0), (X0, -D + 0.05, X0 + 0.05, -0.05), (X1 - 0.05, -D + 0.05, X1, -0.05)):
+        posato.add('pietra', ZOC, *caja(x0_, -0.05, z0_, x1_, soglia, z1_))
+    for i in range(8):
+        x0_, x1_ = X0 + i * 0.8, X0 + (i + 1) * 0.8
+        for z0_, z1_ in ((0.03, 0.7), (0.7, 1.45)):
+            poli(posato, 'piastrelle', '#9d968a', [(x, H(x, z) + 0.04, z) for x, z in ((x0_, z0_), (x1_, z0_), (x1_, z1_), (x0_, z1_))], (0, 1, 0))
+    return posato
 
 
 # --------------------------------------------------------------------------- fontanella in ghisa
 def fontanella():
-    """Fontanella a colonna in ghisa verde scuro su basamento di pietra, con vaschetta di scolo; alta 1,35 m, 0,9 x 1,0 m. Beccuccio verso +z Python."""
+    """Fontanella di ghisa verde su basamento ottagonale di pietra, con vasca tonda, mascherone di ottone, filo d'acqua e pozza; alta 1,45 m. Beccuccio verso +z Python."""
     m = Mod('fontanella')
-    G, G2 = '#27352e', '#314239'
-    m.add('pietra', '#8d8a7e', *caja(-0.4, 0, -0.4, 0.4, 0.16, 0.4))
-    m.add('pietra', '#9a9689', *caja(-0.3, 0.16, -0.3, 0.3, 0.26, 0.3))
-    # vaschetta di scolo davanti: bordo di pietra, acqua, griglia
-    for (x0, z0, x1, z1) in ((-0.38, 0.4, 0.38, 0.5), (-0.38, 0.9, 0.38, 1.0), (-0.38, 0.5, -0.28, 0.9), (0.28, 0.5, 0.38, 0.9)):
-        m.add('pietra', '#8d8a7e', *caja(x0, 0, z0, x1, 0.16, z1))
-    m.add('acqua', '#4f6f78', *caja(-0.28, 0.02, 0.5, 0.28, 0.07, 0.9))
+    G, G2, OT = '#2b3d33', '#3a5044', '#8a7a4a'
+    rng = random.Random(12)
+    giro(m, 'pietra_muro', '#8d8a7e', 0, 0, [(-0.35, 0.56), (0.09, 0.56), (0.12, 0.52), (0.12, 0.42), (0.23, 0.42), (0.25, 0.39), (0.25, 0.001)], 8)
+    # colonna: collare, fusto scanalato, anelli, testa con cupola e pigna
+    giro(m, 'metallo', G2, 0, 0, [(0.25, 0.24), (0.29, 0.245), (0.33, 0.18), (0.38, 0.2), (0.42, 0.16)], 16)
+    giro(m, 'metallo', G, 0, 0, [(0.42, 0.14), (0.86, 0.112)], 16)
+    for i in range(12):
+        a = 2 * math.pi * i / 12
+        m.add('metallo', G2, *asta((0.142 * math.cos(a), 0.44, 0.142 * math.sin(a)), (0.114 * math.cos(a), 0.84, 0.114 * math.sin(a)), 0.012))
+    giro(m, 'metallo', G2, 0, 0, [(0.86, 0.112), (0.88, 0.17), (0.91, 0.175), (0.94, 0.135), (0.96, 0.15)], 16)
+    giro(m, 'metallo', G, 0, 0, [(0.96, 0.15), (1.14, 0.14)], 16)
+    giro(m, 'metallo', G2, 0, 0, [(1.14, 0.14), (1.16, 0.19), (1.2, 0.185), (1.25, 0.15), (1.31, 0.09), (1.34, 0.035), (1.36, 0.05), (1.4, 0.055), (1.46, 0.001)], 16)
+    # mascherone e cannella
+    m.add('metallo', OT, *tubo((0, 1.05, 0.135), (0, 1.05, 0.165), 0.085, 0.07, 14))
+    for x in (-0.028, 0.028):
+        m.add('metallo', '#3a3120', *esfera(x, 1.077, 0.167, 0.014, 0.011, 0.008, 8, 4))
+    m.add('metallo', OT, *esfera(0, 1.055, 0.172, 0.014, 0.022, 0.014, 8, 4))
+    m.add('metallo', OT, *tubo((0, 1.025, 0.16), (0, 1.03, 0.29), 0.022, 0.019, 8))
+    m.add('metallo', OT, *tubo((0, 1.03, 0.29), (0, 0.975, 0.33), 0.019, 0.017, 8))
+    prv = (0, 0.97, 0.333)
+    for k in range(1, 8):                       # filo d'acqua in caduta
+        t = k / 7
+        p = (0, 0.97 - 0.69 * t * t, 0.333 + 0.22 * t)
+        m.add('acqua', '#9ab8bc', *tubo(prv, p, 0.011, 0.009, 6))
+        prv = p
+    m.add('metallo', OT, *tubo((0.135, 1.02, 0), (0.2, 1.02, 0), 0.032, 0.032, 10))
+    m.add('metallo', '#3a3a3a', *tubo((0.2, 1.02, 0), (0.225, 1.02, 0), 0.027, 0.027, 10))
+    # vasca tonda ai piedi, con griglia, acqua e muschio
+    giro(m, 'pietra_muro', '#9a9689', 0, 0.62, [(-0.35, 0.37), (0.17, 0.37), (0.22, 0.4), (0.22, 0.29), (0.07, 0.27), (0.07, 0.001)], 14)
+    giro(m, 'acqua', '#4f6f78', 0, 0.62, [(0.13, 0.278), (0.131, 0.001)], 14)
     for i in range(5):
-        m.add('metallo', '#1c1c1c', *caja(-0.27 + i * 0.12, 0.07, 0.5, -0.23 + i * 0.12, 0.1, 0.9))
-    # colonna: collare, fusto ottagonale rastremato con anelli, rigonfio, testa con cupola e ananas
-    m.add('metallo', G2, *prisma(0, 0, 0.26, 0.4, 0.22, 0.17, 8))
-    m.add('metallo', G, *prisma(0, 0, 0.4, 0.46, 0.19, 0.19, 8))
-    m.add('metallo', G, *prisma(0, 0, 0.46, 0.85, 0.15, 0.115, 8))
-    m.add('metallo', G2, *prisma(0, 0, 0.85, 0.91, 0.17, 0.17, 8))
-    m.add('metallo', G, *prisma(0, 0, 0.91, 1.02, 0.17, 0.13, 8))
-    m.add('metallo', G2, *prisma(0, 0, 1.02, 1.08, 0.15, 0.15, 8))
-    m.add('metallo', G, *esfera(0, 1.1, 0, 0.14, 0.12, 0.14, 8, 4))
-    m.add('metallo', '#7a6a3a', *prisma(0, 0, 1.2, 1.3, 0.04, 0.02, 6))
-    m.add('metallo', '#7a6a3a', *esfera(0, 1.33, 0, 0.05, 0.06, 0.05, 6, 3))
-    # beccuccio curvo di ottone e pulsante
-    m.add('metallo', '#8a7a4a', *tubo((0, 1.05, 0.1), (0, 1.07, 0.26), 0.03, 0.026, 6))
-    m.add('metallo', '#8a7a4a', *tubo((0, 1.07, 0.26), (0, 0.98, 0.31), 0.026, 0.024, 6))
-    m.add('metallo', '#7a6a3a', *tubo((0.13, 1.0, 0.0), (0.2, 1.0, 0.0), 0.035, 0.035, 8))
-    m.add('metallo', '#3a3a3a', *tubo((0.2, 1.0, 0.0), (0.22, 1.0, 0.0), 0.03, 0.03, 8))
+        x = -0.18 + i * 0.09
+        m.add('metallo', '#1c1c1c', *caja(x - 0.012, 0.15, 0.4, x + 0.012, 0.165, 0.84))
+    for _ in range(14):
+        a = rng.uniform(0, 6.28)
+        m.add('erba', rng.choice(['#4a6030', '#5a6c38']), *sasso_blob(0.39 * math.cos(a), 0.215, 0.62 + 0.39 * math.sin(a), 0.05, 0.018, 0.05, rng, 5, 3, 0.4))
+    # erba attorno al basamento
+    for _ in range(26):
+        a, r = rng.uniform(0, 6.28), rng.uniform(0.58, 0.68)
+        m.add('erba', rng.choice(['#55703a', '#6c7a40']), *prisma(r * math.cos(a), r * math.sin(a), -0.05, rng.uniform(0.07, 0.16), 0.018, 0.001, 3, a))
     return m
 
 
@@ -637,10 +617,10 @@ def barbecue_pietra():
     m.add('pietra', '#a39d90', *caja(-1.06, 0.9, -0.44, -0.34, 0.97, 0.44))       # piani di lavoro in lastra
     m.add('pietra', '#a39d90', *caja(0.34, 0.9, -0.44, 1.06, 0.97, 0.44))
     pietre(-0.4, 0.4, 0.0, 0.28, -0.4, 0.4)       # base del focolare
-    m.add('mattone', '#5a3a30', *caja(-0.4, 0.28, -0.4, 0.4, 0.5, -0.1))            # refrattario di fondo
-    m.add('liscio', '#1a1613', *caja(-0.38, 0.28, -0.38, 0.38, 0.31, 0.38))         # brace spenta
+    m.add('mattone', '#5a3a30', *caja(-0.39, 0.28, -0.39, 0.39, 0.5, -0.1))            # refrattario di fondo
+    m.add('liscio', '#1a1613', *caja(-0.33, 0.287, -0.37, 0.33, 0.31, 0.36))         # brace spenta
     for s in (-1, 1):
-        m.add('mattone', '#5a3a30', *caja(min(s * 0.4, s * 0.34), 0.28, -0.4, max(s * 0.4, s * 0.34), 0.9, 0.4))
+        m.add('mattone', '#5a3a30', *caja(min(s * 0.392, s * 0.34), 0.287, -0.385, max(s * 0.392, s * 0.34), 0.893, 0.385))
     m.add('pietra', '#8d867a', *caja(-0.4, 0.78, -0.4, 0.4, 0.9, 0.4))               # architrave sopra l'apertura
     for i in range(9):      # griglia di ferro a livello 0.6
         m.add('metallo', '#2a2a2a', *caja(-0.36 + i * 0.09, 0.58, -0.34, -0.34 + i * 0.09, 0.6, 0.38))
@@ -648,7 +628,7 @@ def barbecue_pietra():
         m.add('metallo', '#2a2a2a', *caja(-0.37, 0.57, z, 0.37, 0.6, z + 0.02))
     m.add('metallo', '#2a2a2a', *asta((-0.36, 0.55, 0.34), (-0.36, 0.28, 0.34), 0.02))   # puntelli
     # cappa e canna fumaria in pietra, rastremata
-    m.add('pietra', '#8d867a', *caja(-0.5, 0.9, -0.42, 0.5, 1.3, 0.4))
+    m.add('pietra', '#8d867a', *caja(-0.5, 0.905, -0.42, 0.5, 1.3, 0.4))
     for k, (y0, y1, w) in enumerate(((1.3, 1.7, 0.42), (1.7, 2.3, 0.3))):
         pietre(-w, w, y0, y1, -0.4 + (0.1 if k else 0.0), 0.36 - (0.1 if k else 0.0), h=0.3)
     m.add('pietra', '#a39d90', *caja(-0.4, 2.3, -0.32, 0.4, 2.4, 0.28))
@@ -677,20 +657,74 @@ def cestino():
 
 
 def area_picnic():
-    """«Pineta Canolo Nuovo» (tourism=picnic_site): due tavoli con panche, barbecue in pietra, cestino e cartello. Circa 9 x 8 m, pivot al centro, fronte +z."""
+    """«Pineta Canolo Nuovo» (tourism=picnic_site): due tavoli con panche, barbecue in pietra, cerchio di pietre per il fuoco con ceppi, legnaia,
+    cestino e bacheca col tettuccio. Circa 10 x 8 m, pivot al centro, fronte +z. Ogni pezzo sta sul terreno (suolo.py): il prato e' in pendenza."""
     m = Mod('area_picnic')
+    H = suolo.dislivello(m.nome)
+    rng = random.Random(64)
     t = tavolo_picnic()
-    m.ins(t, -2.6, 0, 0.8, rot=8)
-    m.ins(t, 2.7, 0, 0.3, rot=-14)
-    m.ins(barbecue_pietra(), 0.3, 0, -3.2)
-    m.ins(cestino(), 4.8, 0, -2.2)
-    # cartello di legno su due pali (leggibile da +z Python)
+    for x, z, rot in ((-2.6, 0.8, 8), (2.7, 0.3, -14)):
+        m.ins(t, x, H(x, z) - 0.02, z, rot=rot)
+        for dx in (-0.75, 0.75):
+            for dz in (-0.78, 0.78):
+                c, s_ = math.cos(math.radians(rot)), math.sin(math.radians(rot))
+                px, pz = x + dx * c + dz * s_, z - dx * s_ + dz * c
+                m.add('pietra', '#8d867a', *sasso_blob(px, H(px, pz), pz, 0.14, 0.07, 0.14, rng, 6, 3, 0.2))
+        # tovaglia di giornale, una bottiglia dimenticata
+        y = H(x, z) + 0.75
+        m.add('vetro', '#3c5a34', *tubo((x + 0.35, y, z), (x + 0.35, y + 0.22, z), 0.04, 0.04, 8))
+        m.add('vetro', '#3c5a34', *tubo((x + 0.35, y + 0.22, z), (x + 0.35, y + 0.31, z), 0.03, 0.013, 8))
+    y = H(0.3, -3.2)
+    m.ins(barbecue_pietra(), 0.3, y, -3.2)
+    m.add('pietra', '#7f796d', *caja(-0.72, y - 0.6, -3.62, 1.32, y, -2.78))
+    m.ins(cestino(), 4.8, H(4.8, -2.2), -2.2)
+    # cerchio del fuoco con cenere e tizzoni, tre ceppi per sedersi
+    fx, fz = -0.2, 1.9
+    for i in range(11):
+        a = 2 * math.pi * i / 11
+        x, z = fx + 0.55 * math.cos(a), fz + 0.55 * math.sin(a)
+        m.add('pietra', rng_tinta(rng, '#8d867a'), *sasso_blob(x, H(x, z) + 0.06, z, 0.15, 0.11, 0.15, rng, 6, 4, 0.22))
+    y = H(fx, fz)
+    giro(m, 'terra', '#3c3834', fx, fz, [(y - 0.05, 0.47), (y + 0.035, 0.42), (y + 0.075, 0.001)], 12)
+    for i in range(5):
+        a = i * 1.3
+        m.add('corteccia', '#2a2018', *tubo((fx + 0.28 * math.cos(a), y + 0.1, fz + 0.28 * math.sin(a)), (fx - 0.1 * math.cos(a), y + 0.13, fz - 0.1 * math.sin(a)), 0.04, 0.03, 6))
+    for x, z, a in ((-1.45, 2.1, 1.45), (1.05, 2.25, -1.3), (-0.25, 3.0, 0.05)):
+        ux, uz = math.cos(a) * 0.55, -math.sin(a) * 0.55
+        p0, p1 = (x - ux, H(x - ux, z - uz) + 0.19, z - uz), (x + ux, H(x + ux, z + uz) + 0.19, z + uz)
+        m.add('corteccia', '#6a5038', *tubo(p0, p1, 0.2, 0.19, 10))
+        for p, q in ((p0, p1), (p1, p0)):
+            v = tuple((p[i] - q[i]) / math.dist(p, q) for i in range(3))
+            m.add('legno', '#c4a070', *tubo(tuple(p[i] + v[i] * 0.004 for i in range(3)), tuple(p[i] + v[i] * 0.012 for i in range(3)), 0.15, 0.15, 10))
+    # legnaia tra due paletti
+    for r in range(4):
+        for k in range(7 - r // 2):
+            x = -4.3 + k * 0.2 + (r % 2) * 0.1
+            yy = H(x, -2.8) + 0.1 + r * 0.17
+            m.add('corteccia', rng.choice(['#6a4a30', '#75563a', '#5c402a']), *tubo((x, yy, -3.05), (x, yy, -2.5), 0.095, 0.095, 8))
+            m.add('legno', '#c8a473', *tubo((x, yy, -2.497), (x, yy, -2.487), 0.072, 0.072, 8))
+    for x in (-4.47, -2.9):
+        m.add('legno', '#4a3426', *caja(x - 0.05, H(x, -2.8) - 0.3, -2.83, x + 0.05, H(x, -2.8) + 0.85, -2.73))
+    # bacheca di legno su due pali con tettuccio (leggibile da +z Python)
+    y = H(0, 3.9)
     for x in (-1.2, 1.2):
-        m.add('legno', '#4a3426', *caja(x - 0.07, 0, 3.25, x + 0.07, 1.9, 3.39))
-    m.add('legno', '#3a2a1e', *caja(-1.5, 1.25, 3.2, 1.5, 1.95, 3.3))
-    m.add('legno', '#d9cfa8', *caja(-1.42, 1.32, 3.3, 1.42, 1.88, 3.315))
-    scritta_piatta(m, 'PINETA', 0, 1.6, 3.32, 0.2, '#3a2415')
-    scritta_piatta(m, 'CANOLO NUOVO', 0, 1.36, 3.32, 0.15, '#3a2415')
+        m.add('legno', '#4a3426', *caja(x - 0.07, y - 0.5, 3.72, x + 0.07, y + 2.1, 3.86))
+    m.add('legno', '#3a2a1e', *caja(-1.5, y + 1.2, 3.86, 1.5, y + 1.95, 3.93))
+    m.add('legno', '#d9cfa8', *caja(-1.42, y + 1.27, 3.93, 1.42, y + 1.88, 3.945))
+    scritta_piatta(m, 'PINETA', 0, y + 1.6, 3.95, 0.2, '#3a2415')
+    scritta_piatta(m, 'CANOLO NUOVO', 0, y + 1.36, 3.95, 0.15, '#3a2415')
+    for zg, seme in ((4.12, 71), (3.46, 72)):
+        falda_coppi(m, (-1.6, y + 2.08, zg), (1.6, y + 2.08, zg), (-1.6, y + 2.34, 3.79), (1.6, y + 2.34, 3.79), ['#9a4a36', '#a55a44', '#8e4434'], tratto=0.45, seme=seme, spess=0.05)
+    # aghi di pino e sassi sparsi
+    for _ in range(140):
+        x, z = rng.uniform(-5.2, 5.4), rng.uniform(-4.2, 4.2)
+        yy = H(x, z)
+        if rng.random() < 0.2:
+            m.add('pietra', rng_tinta(rng, '#8d867a'), *sasso_blob(x, yy + 0.02, z, 0.08, 0.05, 0.07, rng, 5, 3, 0.3))
+        else:
+            for _k in range(3):
+                dx, dz = rng.uniform(-0.1, 0.1), rng.uniform(-0.1, 0.1)
+                m.add('erba', rng.choice(['#55703a', '#6c7a40', '#7d7648']), *prisma(x + dx, z + dz, yy - 0.02, yy + rng.uniform(0.07, 0.17), 0.016, 0.001, 3, rng.uniform(0, 3)))
     return m
 
 
@@ -850,7 +884,8 @@ def main():
     piaz, cpz = piazzale_chiesa()
     mods = [chiesa(), piaz, panificio(), fontanella(), area_picnic(), pr, pino_giovane(), castagno(), ulivo()]
     for m in mods:
-        c5.scrivi(m.nome, USCITA, ROT, dec=3)
+        giro = math.radians(sagoma_chiesa()[1]) if m.nome == 'chiesa_madonna_della_neve' else 0.0
+        c5.scrivi(m.nome, USCITA, ROT, dec=3, uv_giro=giro)
     # mtl: le texture stanno in ../texture (nuova/texture)
     usate = set()
     for f in USCITA.glob('*.mtl'):
@@ -875,7 +910,7 @@ def main():
     alberi = [('castagno', (27.07, -26.10), 20), ('pino_giovane', (49.51, -41.69), 110), ('ulivo', (55.45, -38.26), 250), ('castagno', (59.99, -31.29), 300)]
     pose = [
         dict(oggetto='chiesa_madonna_della_neve', file='chiesa_madonna_della_neve.obj', centro=[round(cch[0], 2), round(cch[1], 2)], yaw_deg=0,
-             nota='sagoma vera OSM (place_of_worship): vertici gia\' nel frame; il pivot e\' il baricentro d\'area. Facciata a fasce pietra/mattone verso SE (0.73,-0.68) con pronao ad arco, campanile snello (14.8 m) all\'angolo SINISTRO della facciata guardandola (lato SO).'),
+             nota='sagoma vera OSM (place_of_worship): vertici gia\' nel frame; il pivot e\' il baricentro d\'area. Facciata in pietra listata verso SE (0.73,-0.68) con rosone e portico ad archi; campanile arretrato a sinistra, dietro la navata (come nella foto).'),
         dict(oggetto='panificio_pane_amore_fantasia', file='panificio_pane_amore_fantasia.obj', centro=[round(bak[0], 2), round(bak[1] + D_PAN / 2, 2)], yaw_deg=180,
              fronte=[0, 1], nota='nessuna sagoma OSM sotto il punto shop=bakery (%.2f, %.2f): modulo pianoterra completo 6.4 x 7.0 m. Pivot = centro porta; con yaw 180 il fronte guarda +z (nord, verso Via San Francesco di Paola a ~12 m) e il corpo si estende 7 m a sud: il pivot e\' 3.5 m a nord del punto OSM cosi\' il corpo e\' centrato sul punto.' % bak),
         dict(oggetto='fontanella', file='fontanella.obj', centro=[round(v, 2) for v in metri(16.162024, 38.329591)], yaw_deg=0, nota='drinking_water #1'),
