@@ -20,6 +20,7 @@ public static class SeraScena
 
         Spot(root, o + new Vector3(2.65f, 1.15f, .14f), new Vector3(.45f, .7f, .12f), new Color(.55f, .12f, .16f), "Prendi il cappotto di Giulia (Novena)", () => scelta = Sera.Novena);
         Spot(root, o + new Vector3(4.45f, 1.25f, .14f), new Vector3(.5f, .75f, .12f), new Color(.2f, .2f, .18f), "Prendi giacca e chiavi (bar)", () => scelta = Sera.Bar);
+        Spot(root, o + new Vector3(3.55f, 1.0f, .14f), new Vector3(.3f, .3f, .12f), new Color(.85f, .75f, .55f), "Resta a casa con Giulia", () => scelta = Sera.Giulia);
         if (volantino)
             Spot(root, o + new Vector3(1.4f, 1.03f, .28f), new Vector3(.2f, .015f, .28f), new Color(.95f, .85f, .5f), "Prendi il volantino (ex cinema)", () => scelta = Sera.ExCinema);
         VillageSound.ChurchBell(o + new Vector3(3.5f, 6, 20));
@@ -33,7 +34,8 @@ public static class SeraScena
         UnityEngine.Object.Destroy(root.gameObject);
         Braccia.Fai(Gesto.Prendi);
         Natale.ScegliSera(s, scelta.Value);
-        if (scelta == Sera.Novena) NovenaScena.Avvia(aCasa);
+        if (scelta == Sera.Giulia) GiornataGiulia.Scegli(aCasa);
+        else if (scelta == Sera.Novena) NovenaScena.Avvia(aCasa);
         else if (scelta == Sera.Bar) alBar();
         else yield return ExCinema(aCasa);
     }

@@ -58,15 +58,15 @@ public class GiornataGiulia : MonoBehaviour
     }
 
     /// <summary>La scelta di cosa fare con lei. Serve anche la sera, al posto del bar o dell'ex cinema.</summary>
-    public static void Scegli()
+    public static void Scegli(System.Action fine = null)
     {
         var s = GameState.Current;
         var possibili = Giulia.Tutte.Where(a => !a.Cucina || Giulia.Manca(s, a.Id) == null).ToArray();
         UIKit.Choices("Con Giulia", "«Davvero hai chiuso? Allora cosa facciamo?»", possibili.Select(a => a.Nome).ToArray(), i =>
         {
             UIKit.CloseMenu();
-            CucinaInsieme.Avvia(possibili[i].Id);
-        }, UIKit.Page.Book, UIKit.CloseMenu);
+            CucinaInsieme.Avvia(possibili[i].Id, fine);
+        }, UIKit.Page.Book, () => { UIKit.CloseMenu(); fine?.Invoke(); });
     }
 
     void Update()

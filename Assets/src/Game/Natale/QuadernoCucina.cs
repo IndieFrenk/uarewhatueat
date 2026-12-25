@@ -16,12 +16,14 @@ public static class QuadernoCucina
     {
         var s = GameState.Current;
         var daFare = Natale.Quaderno.Where(r => !s.Clues.Contains("piatto:" + r.Id)).ToList();
-        var pronte = daFare.Where(r => Natale.SiPuoFare(s, r.Id)).ToList();
+        var pronte = daFare.Where(r => Giulia.Manca(s, r.Id) == null).Select(r => (r.Id, r.Nome)).ToList();
+        if (Giulia.Manca(s, "zeppole") == null) pronte.Add(("zeppole", "Zeppole della Vigilia"));
         string testo = string.Join("\n", Natale.Quaderno.Select(r =>
             (daFare.Contains(r) ? "• " : "✓ ") + r.Nome + (daFare.Contains(r) ? " — " + Stato(s, r) : "") + "\n<i>" + r.Nota + "</i>"));
+        testo = Giulia.NotaFarina(s) + "\n" + testo;
         UIKit.Choices("Il quaderno di Anna", testo, pronte.Select(r => "Cucina: " + r.Nome).Append("Chiudi").ToArray(), i =>
         {
-            if (i < pronte.Count) Cucina(s, pronte[i], pos);
+            if (i < pronte.Count) { UIKit.CloseMenu(); Cucina(pronte[i].Id, pos); }
         }, UIKit.Page.Book, UIKit.CloseMenu);
     }
 
@@ -31,14 +33,14 @@ public static class QuadernoCucina
         if (s.Clues.Contains("dispensa:" + r.Id)) return r.Ingrediente + ": in dispensa";
         var v = s.Find(r.Chi);
         if (v == null || v.Taken) return "manca " + r.Ingrediente + ": " + (v?.Name ?? "chi l'aveva") + " non c'è più";
-        return "manca " + r.Ingrediente + ": da " + v.Name + (Natale.SiPuoFare(s, r.Id) ? "" : ", che ancora non si fida");
+        if (Natale.SiPuoFare(s, r.Id)) return Giulia.Manca(s, r.Id) ?? r.Ingrediente + ": da " + v.Name;
+        return "manca " + r.Ingrediente + ": da " + v.Name + ", che ancora non si fida";
     }
 
-    // L'unico punto in cui si cucina: qui si aggancia il minigioco (CucinaInsieme.Avvia).
-    static void Cucina(GameState s, Ricetta r, Vector3 pos)
+    // L'unico punto in cui si cucina.
+    static void Cucina(string id, Vector3 pos)
     {
-        Natale.AggiungiPiatto(s, r.Id);
         Braccia.Fai(Gesto.Posa, pos + Vector3.up * .1f);
-        UIKit.Toast(r.Nome + ": pronta per Natale.", 5f);
+        CucinaInsieme.Avvia(id);
     }
 }

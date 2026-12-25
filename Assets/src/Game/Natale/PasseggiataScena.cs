@@ -41,6 +41,7 @@ public static partial class PasseggiataScena
         var via = new List<Vector3>(Percorso);
         Vector3 Dir(float m) { var d = Lungo(via, m + .5f) - Lungo(via, m); d.y = 0; return d.sqrMagnitude > 0 ? d.normalized : Vector3.forward; }
         var giulia = Regia.Figura(root, s.Daughter, Lungo(via, 0), 0);
+        PrologoMusica.SuonaTemaLento(root);
         float metri = 0, passo = 0;
 
         void Passo()

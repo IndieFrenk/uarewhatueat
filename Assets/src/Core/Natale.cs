@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-public enum Sera { Novena, Bar, ExCinema }
+public enum Sera { Novena, Bar, ExCinema, Giulia }
 public enum Portata { Confezionata, Povera, Vera }
 public enum Finale { Passeggiata, PrimoDellaLista, Tavola, TavolaLunga }
 
@@ -52,6 +52,7 @@ public static class Natale
     {
         if (SeraDi(s, s.Day) != null) return;
         s.Clues.Add($"sera:{s.Day}:{(int)sera}");
+        if (sera == Sera.Giulia) return; // a casa con lei
         if (sera != Sera.Novena) { s.NightsDaughterAlone++; return; }
         // alla Novena ci si vede: chi c'è si fida un poco di più
         foreach (var id in AllaNovena(s, s.Day))
@@ -63,7 +64,7 @@ public static class Natale
 
     public static Sera? SeraDi(GameState s, int giorno)
     {
-        for (int i = 0; i < 3; i++)
+        for (int i = 0; i < 4; i++)
             if (s.Clues.Contains($"sera:{giorno}:{i}")) return (Sera)i;
         return null;
     }
@@ -78,7 +79,7 @@ public static class Natale
         for (int g = 1; g <= s.Day; g++)
         {
             var sera = SeraDi(s, g);
-            if (sera == Sera.Novena) u = Math.Min(2, Math.Max(0, u) + 1); // basta andarci insieme una volta
+            if (sera == Sera.Novena || sera == Sera.Giulia) u = Math.Min(2, Math.Max(0, u) + 1); // basta andarci insieme una volta
             else if (sera != null) u = Math.Max(-2, u - 1);
         }
         return u;

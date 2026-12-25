@@ -29,7 +29,7 @@ public class GameFlow : MonoBehaviour
         Enter(GamePhase.Morning);
         if (MorningSave.Loaded != null) ResumeMenu();
         else if (MorningSave.ReadError) UIKit.Toast(MorningSave.Vecchio ? "La partita salvata era di una versione più lunga (28 giorni). Si ricomincia dal 16 dicembre." : "Salvataggio illeggibile. Si ricomincia dal 16 dicembre.",8);
-        if (MorningSave.Loaded == null) Prologo.Avvia(() => Enter(GamePhase.Morning)); // solo a partita nuova
+        if (MorningSave.Loaded == null) { s.PrologoVisto = true; Prologo.Avvia(() => Enter(GamePhase.Morning)); } // solo a partita nuova
     }
 
     void ResumeMenu()
@@ -198,7 +198,7 @@ public class GameFlow : MonoBehaviour
     void CenaPoi(System.Action dopo)
     {
         Teleport(WorldAnchors.HomeSpawn); // dall'ex cinema si torna a casa
-        var frase = Natale.SeraDi(s, s.Day) is Sera sera ? Indizi.Serata(s, sera) : null;
+        var frase = Natale.SeraDi(s, s.Day) is Sera sera && sera != Sera.Giulia ? Indizi.Serata(s, sera) : null;
         CenaPoi(frase == null ? "" : "\n\n" + frase.Testo, dopo);
     }
 
