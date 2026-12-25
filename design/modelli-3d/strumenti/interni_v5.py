@@ -873,10 +873,10 @@ def bar():
     # arredi
     ins = lambda p, x, z, rot=0, y=0, s=1: m.ins(p, x, y, z, rot, s)
     ins(bancone(), BAN_X, .7, 180)                                    # dietro il vano: il lato clienti guarda il piazzale (-z)
-    ins(mensole(), BAN_X, D - .15, 180)
+    ins(mensole(), BAN_X, D - .19, 180)                                # davanti al battiscopa alto (sporge 4 cm)
     m.ins(insegna_bar(), 5.4, 2.5, D - .01, 0, 1)
     # banchetto a muro (muro nord) con 2 sgabelli alti
-    B(m, 'legno', '#5a3a22', 4.3, .86, D - .4, 6.5, .92, D)
+    B(m, 'legno', '#5a3a22', 4.3, .86, D - .4, 6.5, .92, D - .012)
     for x in (4.4, 6.4):
         B(m, 'legno', '#3a2a1c', x - .03, 0, D - .35, x + .03, .86, D - .05)
     sg = sgabello_bar()
@@ -888,7 +888,7 @@ def bar():
         ins(tv, 6.1, z)
         ins(seg, 5.3, z, 90)
         ins(seg, 6.9, z, 270)
-    ins(flipper(), 7.1, D - .62, 180)                                 # angolo nord-est, testata contro il muro
+    ins(flipper(), 7.1, D - .66, 180)                                 # angolo nord-est, testata contro il muro
     ins(frigo_gelati(), 7.2, .5, 0)                                   # muro sud, a destra della vetrina
     m.ins(tv_bar(), W - .4, 2.1, 2.05, 270, 1)
     lamp = lampada_bar()
