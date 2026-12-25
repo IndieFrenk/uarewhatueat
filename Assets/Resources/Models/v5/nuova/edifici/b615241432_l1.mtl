@@ -1,12 +1,12 @@
-newmtl intonaco_edif_d8d2c2
+newmtl intonaco_largo_d8d2c2
 Kd 0.847 0.824 0.761
-map_Kd texture/intonaco_edif.png
+map_Kd texture/intonaco_largo.png
 newmtl pietra_85807a
 Kd 0.522 0.502 0.478
 map_Kd texture/pietra.png
-newmtl intonaco_edif_c99a8e
+newmtl intonaco_largo_c99a8e
 Kd 0.788 0.604 0.557
-map_Kd texture/intonaco_edif.png
+map_Kd texture/intonaco_largo.png
 newmtl cemento_6f6e69
 Kd 0.435 0.431 0.412
 map_Kd texture/cemento.png

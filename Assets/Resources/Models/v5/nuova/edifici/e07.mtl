@@ -7,9 +7,9 @@ map_Kd texture/pietra.png
 newmtl pietra_9a9484
 Kd 0.604 0.580 0.518
 map_Kd texture/pietra.png
-newmtl intonaco_edif_aaa79b
+newmtl intonaco_largo_aaa79b
 Kd 0.667 0.655 0.608
-map_Kd texture/intonaco_edif.png
+map_Kd texture/intonaco_largo.png
 newmtl legno_2a1d16
 Kd 0.165 0.114 0.086
 map_Kd texture/legno.png

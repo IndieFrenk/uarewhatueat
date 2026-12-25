@@ -38,6 +38,11 @@ from viale_europa_nuova import falda, hexa
 # intonaco degli edifici: texture quasi uniforme (macchie localizzate, tiling 4.5 m) al posto di 'intonaco' (nuvole che si ripetono ogni 1.4 m)
 MATERIALI.append(('intonaco_edif', 'intonaco_edif', 4.5, 0.04, 0.3))
 MI['intonaco_edif'] = len(MATERIALI) - 1
+# intonaco senza macchie tonde, tiling 9 m: tutto tranne le case del centro (che restano su intonaco_edif)
+MATERIALI.append(('intonaco_largo', 'intonaco_largo', 9.0, 0.04, 0.3))
+MI['intonaco_largo'] = len(MATERIALI) - 1
+CENTRO = (-62, -100, 58, 14)   # zona Unity intoccabile (xmin, zmin, xmax, zmax)
+INTONACO = 'intonaco_edif'     # materiale in cui snap_palette fa confluire gli intonaci
 
 AQUI = Path(__file__).resolve().parent
 RADICE = AQUI.parent
@@ -63,6 +68,7 @@ ZOCCOLI = ['#85807a', '#8d867a', '#7a766e']
 PALETTE = {
     'intonaco_edif': [c for _, c in INTONACI] + ['#76746c'],          # 7 intonaci + 'sporco' (colate, umidita'): 8
     'intonaco': [c for _, c in INTONACI] + ['#76746c'],
+    'intonaco_largo': [c for _, c in INTONACI] + ['#76746c'],
     'metallo': ['#1c1c1e', '#2d4a3a', '#3a2c26', '#5a5e62', '#8a8d8f', '#c9a227'],
     'legno': ['#2a1d16', '#4a3326', '#5a3d2b', '#704c35', '#2f5b3a', '#d9d0b8'],
     'tegole': ['#94472f', '#a9553a', '#b8654a', '#7a5a4a'],
@@ -90,8 +96,8 @@ def snap_palette():
         _SNAPPATI.add(nm)
         nuove = {}
         for (mat, tinta, e, tag), (v, t) in m.parti.items():
-            if inv.get(mat) == 'intonaco':
-                mat = MI['intonaco_edif']
+            if inv.get(mat) in ('intonaco', 'intonaco_edif'):
+                mat = MI[INTONACO]
             pal = PALETTE.get(inv.get(mat))
             if pal and not e:
                 tinta = _vicino(tinta, pal)
@@ -137,6 +143,76 @@ def texture_intonaco_edif():
     base = ImageChops.subtract(base, mac)
     TEX_SRC.mkdir(parents=True, exist_ok=True)
     Image.merge('RGB', (base, base.point(lambda v: v - 1), base.point(lambda v: v - 4))).save(TEX_SRC / 'intonaco_edif.png')
+
+
+def texture_intonaco_largo():
+    """1024 px senza giunture (9 m): rumore a tre scale poco contrastato e colature sottili; nessuna macchia riconoscibile, quindi non si vede il passo."""
+    from PIL import Image, ImageChops, ImageDraw, ImageFilter
+    N = 1024
+    rng = random.Random(1991)
+
+    def rumore(celle, ampiezza):   # rumore di valore: griglia piccola ripetuta 3x3, ingrandita, ritaglio centrale
+        g = Image.frombytes('L', (celle, celle), rng.randbytes(celle * celle))
+        big = Image.new('L', (3 * celle, 3 * celle))
+        for i in range(3):
+            for j in range(3):
+                big.paste(g, (i * celle, j * celle))
+        im = big.resize((3 * N, 3 * N), Image.BICUBIC).crop((N, N, 2 * N, 2 * N))
+        return im.point(lambda v: 128 + round((v - 128) * ampiezza / 256))
+
+    def blur_wrap(im, r):
+        big = Image.new('L', (3 * N, 3 * N))
+        for i in range(3):
+            for j in range(3):
+                big.paste(im, (i * N, j * N))
+        return big.filter(ImageFilter.GaussianBlur(r)).crop((N, N, 2 * N, 2 * N))
+
+    base = Image.new('L', (N, N), 241)
+    for celle, amp in ((7, 14), (23, 10), (90, 8), (512, 14)):
+        base = ImageChops.add(base, rumore(celle, amp), 1.0, -128)
+    col = Image.new('L', (N, N), 0)
+    d = ImageDraw.Draw(col)
+    for _ in range(45):
+        x, y, w, h = rng.randrange(N), rng.randrange(N), rng.randrange(2, 9), rng.randrange(40, 280)
+        for dy in (-N, 0):
+            d.rectangle((x, y + dy, x + w, y + dy + h), fill=rng.randrange(5, 14))
+    base = ImageChops.subtract(base, blur_wrap(col, 4))
+    TEX_SRC.mkdir(parents=True, exist_ok=True)
+    Image.merge('RGB', (base, base.point(lambda v: max(0, v - 1)), base.point(lambda v: max(0, v - 4)))).save(TEX_SRC / 'intonaco_largo.png')
+
+
+def intonaco_largo(obj):
+    """Passa un .obj gia' generato (e il suo .mtl) da intonaco_edif a intonaco_largo, riscalando solo le UV delle sue facce. Geometria invariata."""
+    k = MATERIALI[MI['intonaco_edif']][2] / MATERIALI[MI['intonaco_largo']][2]
+    righe = obj.read_text().split('\n')
+    vt = [l for l in righe if l.startswith('vt ')]
+    nuove, visti, mat = [], {}, ''
+    for i, l in enumerate(righe):
+        if l.startswith('usemtl '):
+            mat = l[7:]
+            righe[i] = l.replace('intonaco_edif_', 'intonaco_largo_')
+        elif l.startswith('f ') and mat.startswith('intonaco_edif_'):
+            f = []
+            for c in l.split()[1:]:
+                p = c.split('/')
+                if p[1] not in visti:
+                    u, v = vt[int(p[1]) - 1].split()[1:]
+                    nuove.append('vt {:g} {:g}'.format(round(float(u) * k, 3), round(float(v) * k, 3)))
+                    visti[p[1]] = str(len(vt) + len(nuove))
+                p[1] = visti[p[1]]
+                f.append('/'.join(p))
+            righe[i] = 'f ' + ' '.join(f)
+    if not nuove:
+        return
+    ultima = max(i for i, l in enumerate(righe) if l.startswith('vt '))
+    righe[ultima + 1:ultima + 1] = nuove
+    obj.write_text('\n'.join(righe))
+    mtl = obj.with_suffix('.mtl')
+    mtl.write_text(mtl.read_text().replace('intonaco_edif', 'intonaco_largo'))
+
+
+def in_centro(x, z):
+    return CENTRO[0] <= x <= CENTRO[2] and CENTRO[1] <= z <= CENTRO[3]
 
 
 def sposta_uv(path, seed):
@@ -582,7 +658,7 @@ class Padre:
 def costruisci(P, pezzo, det, dati):
     """P = Padre, pezzo = dict(id, pts (OSM CCW), u0, k (unita' del pezzo)). Restituisce (Mod, h, info)."""
     pts = pezzo['pts']
-    ps = posa(pts, dati.strade)
+    ps = pezzo.get('posa') or posa(pts, dati.strade)
     cx, cz, th, Lf, Dd = ps['cx'], ps['cz'], ps['th'], ps['Lf'], ps['Dd']
     c, s = math.cos(th), math.sin(th)
 
@@ -667,6 +743,9 @@ def costruisci(P, pezzo, det, dati):
             g = unita_at((O[0] + u[0] * sa - n[0] * 0.5, O[1] + u[1] * sa - n[1] * 0.5))
             if last is not None and g != last and sa - cuts[-1] > 1.0:
                 cuts.append(round(sa, 1))
+                # ponytail: senza questo la corsa si spezza ogni metro (muri ciechi); attivo solo per il resto del paese, per non cambiare le case nuove gia' approvate
+                if 'sfrangiata' in pezzo:
+                    last = g
             last = g if last is None or sa - cuts[-1] > 1.0 else last
         cuts.append(L)
         for a, b in zip(cuts, cuts[1:]):
@@ -871,11 +950,18 @@ def costruisci(P, pezzo, det, dati):
                 ingressi.append([round(v, 4) for v in (pp[0], -pp[1], r['n'][0], -r['n'][1])])
             m.ins(sm_porta(kind, tinta, det), pp[0], 0.0, pp[1], rot=rot)
             occ.append((s_door - 1.3, s_door + 1.3, 0.0, 3.0))
+            if FONDO < -1.0:   # terreno in pendenza: gradini sotto la soglia
+                for k in range(3):
+                    ya, o1 = FONDO * (k + 1) / 3, 0.42 + 0.25 * k
+                    w2 = 1.3 if kind == 'serranda' else 0.65
+                    banda(r, s_door - w2, s_door + w2, ya, ya - FONDO / 3, o1, 'pietra', '#9a9484')
             if kind != 'serranda':
                 if un['pens'] and Lr >= 3.4 and ok(s_door, 1.3) and det <= 2:
                     m.ins(sm_pensilina(det), pp[0], 0.0, pp[1], rot=rot)
                 if det <= 1:
                     civ = str(rng2.randrange(1, 90))
+                    if 'civico' in pezzo:
+                        civ = pezzo['civico'](r['g'])
                     sc = s_door + (-1.0 if un['lato'] > 0 else 1.0) * 0.0 + (-0.95 if s_door - r['s0'] > 1.9 else 0.95)
                     cp = pt(r, sc)
                     m.ins(sm_civico(civ), cp[0], 1.55, cp[1], rot=rot)
@@ -889,6 +975,8 @@ def costruisci(P, pezzo, det, dati):
             nb = max(1, int((Lr - 0.8) / 2.9))
         else:
             nb = int((Lr - 0.8) / 4.2)
+            if 'sfrangiata' in pezzo and Lr >= 3.5:
+                nb = max(1, nb)   # nessun fianco cieco su edifici avvicinabili da ogni lato
         if nb <= 0:
             nb = 0
         sb_ = None
@@ -937,7 +1025,13 @@ def costruisci(P, pezzo, det, dati):
                 sb2 = min(r['s1'], sa + rng.uniform(0.5, 1.6))
                 yt = rng.uniform(0.95, 1.9)
                 if libero_st(sa, sb2, 0.76, yt):
-                    quad_muro(r, sa, sb2, 0.76, yt, 0.014, 'muffa', '#a09e92')
+                    if not pezzo.get('sfrangiata'):
+                        quad_muro(r, sa, sb2, 0.76, yt, 0.014, 'muffa', '#a09e92')
+                        continue
+                    ys = [0.8] + [0.76 + (yt - 0.76) * rng.uniform(0.15, 0.75) for _ in range(5)] + [0.8]   # bordo frastagliato, non un rettangolo
+                    for k in range(6):
+                        x0, x1 = sa + (sb2 - sa) * k / 6, sa + (sb2 - sa) * (k + 1) / 6
+                        m.add('muffa', '#a09e92', *piano(p3(r, x0, 0.76, 0.014), p3(r, x1, 0.76, 0.014), p3(r, x1, ys[k + 1], 0.014), p3(r, x0, ys[k], 0.014), p3(r, x0, 1.0, 5.014)))
             for _ in range(int(Lr / 3.0) + 1):
                 sa = rng.uniform(r['s0'] + 0.1, max(r['s0'] + 0.1, r['s1'] - 0.3))
                 yb = rng.uniform(H - 0.5, H - 0.1)
@@ -1009,6 +1103,7 @@ def main():
         solo = [a for a in sys.argv[sys.argv.index('--solo') + 1:] if not a.startswith('--')]
     USCITA.mkdir(parents=True, exist_ok=True)
     texture_intonaco_edif()
+    texture_intonaco_largo()
     if not solo:
         for f in list(USCITA.glob('b*.obj')) + list(USCITA.glob('b*.mtl')):
             f.unlink()
@@ -1067,6 +1162,9 @@ def main():
                 px, pz_ = lp[0], -lp[1]
                 ex, ez = ux + px * cy + pz_ * sy, uz - px * sy + pz_ * cy
                 assert math.hypot(ex - wx, ez - wz) < 0.25, (pz['id'], ex - wx, ez - wz)
+            if not in_centro(ux, uz):
+                intonaco_largo(USCITA / (pz['id'] + '.obj'))
+                intonaco_largo(USCITA / (m1.nome + '.obj'))
             elenco.append(dict(id=pz['id'], osm=P.f['osm'], cx=round(cx, 2), cz=round(-cz, 2), r=round(math.degrees(math.atan2(math.sin(th), -math.cos(th))), 2),
                                w=round(info['Lf'], 2), d=round(info['Dd'], 2), h=info['h'], piani=info['piani'], tipo=info['tipo'],
                                unity=dict(x=round(ux, 2), z=round(uz, 2), yaw=round(yaw, 2)), tri=tri, lod=det, tri_lod1=tri1, lod1=pz['id'] + '_l1',
