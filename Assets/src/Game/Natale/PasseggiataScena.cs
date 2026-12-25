@@ -25,8 +25,8 @@ public static partial class PasseggiataScena
     {
         var pos = p + Vector3.Cross(Vector3.up, avanti) * lato + Vector3.up * .03f;
         float yaw = Quaternion.LookRotation(avanti).eulerAngles.y;
-        var m = NataleModelli.Prova(NataleModelli.Impronta, root, pos, yaw);
-        if (m) { if (piccola) m.transform.localScale *= .7f; return; }
+        var m = NataleModelli.Prova($"impronta_{(piccola ? "bambina" : "adulto")}_{(lato % 1 > 0 ? "dx" : "sx")}", root, pos, yaw);
+        if (m) return;
         var c = NataleModelli.Cosa(root, pos, piccola ? new Vector3(.08f, .008f, .16f) : new Vector3(.12f, .008f, .27f), new Color(.45f, .5f, .62f));
         c.transform.rotation = Quaternion.Euler(0, yaw, 0);
     }

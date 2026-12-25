@@ -26,7 +26,7 @@ public static class NovenaScena
         musica.volume = .7f;
         Regia.Avvia(Musica.Suona(musica));
         var presepePos = new Vector3(P("ambone").x - .4f, o.y + .12f, P("ambone").z + 1.2f);
-        NataleModelli.Metti(NataleModelli.Presepe, root, presepePos, new Vector3(.9f, .5f, .5f), new Color(.5f, .35f, .2f), 180);
+        NataleModelli.Metti(NataleModelli.PresepeChiesa, root, presepePos, new Vector3(.9f, .5f, .5f), new Color(.5f, .35f, .2f), 180);
         for (int i = 1; i <= 15; i++)
             NataleModelli.Cosa(root, P("candela_" + i) + Vector3.up * .08f, new Vector3(.02f, .04f, .02f), new Color(1f, .75f, .3f), true);
 
