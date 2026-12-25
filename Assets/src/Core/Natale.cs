@@ -83,7 +83,7 @@ public static class Natale
         return u;
     }
 
-    public static bool Indisposta(GameState s) => Umore(s) < 0;
+    public static bool Indisposta(GameState s) => Umore(s) < 0 && !Giulia.FattoOggi(s); // un pomeriggio insieme le ridà appetito
 
     /// <summary>La cena di stasera. Ritorna cosa succede a tavola.</summary>
     public static string Cenare(GameState s, Cena cena)

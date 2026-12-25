@@ -17,6 +17,7 @@ static class Program
             BottegheTests.Run();
             BalanceTests.Run();
             NataleTests.Run();
+            GiuliaTests.Run();
             MezziTests.Run();
             DialoghiTests.Run();
             Console.WriteLine("=== Tutti i test passati ===");
