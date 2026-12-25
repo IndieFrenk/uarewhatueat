@@ -175,6 +175,24 @@ public sealed class VillageFigure : MonoBehaviour
         if(prop.gameObject.activeSelf!=on) prop.gameObject.SetActive(on);
     }
 
+    // i passi di clienti, paesani e Giulia: solo vicino, al massimo tre per volta
+    float daPasso;
+    static readonly float[] piede = new float[3];
+    
+    void Calpesta(float d, float away, float dt)
+    {
+        if (away > 64 || d <= 0 || d > dt * 3 || Regia.InScena || Mezzo.Guidato) return;
+        if ((daPasso += d) < .7f) return;
+        daPasso = 0;
+        for (int i = 0; i < piede.Length; i++)
+        {
+            if (Time.time < piede[i] && piede[i] - Time.time < 1) continue;
+            piede[i] = Time.time + .25f;
+            Suono.Fai("passi/altri", transform.position, .8f, 8);
+            return;
+        }
+    }
+    
     void LateUpdate()
     {
         var player=WorldAnchors.Player;
@@ -189,6 +207,7 @@ public sealed class VillageFigure : MonoBehaviour
         float distance=Vector3.Distance(previous,transform.position);
         previous=transform.position;
         if(distance>1) distance=0; // teletrasporto
+        Calpesta(distance,away,dt);
         // falcata proporzionale allo spazio percorso: i piedi non pattinano
         amount=Mathf.MoveTowards(amount,Mathf.Clamp01(distance/dt/.8f),dt*4);
         var a=aspetto;
