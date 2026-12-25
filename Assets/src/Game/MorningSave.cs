@@ -35,6 +35,7 @@ internal sealed class MorningSave
     [SerializeField] Item[] items;
     [SerializeField] Order[] orders;
     [SerializeField] Order[] prices; // listino; assente nei salvataggi vecchi
+    public Mezzo.Salvato[] mezzi;    // dove sono i mezzi (il carico e' tra gli items); assente nei salvataggi vecchi
 
     internal static MorningSave Loaded { get; private set; }
     internal static bool ReadError { get; private set; }
@@ -48,6 +49,7 @@ internal sealed class MorningSave
             var daughter = UnityEngine.Object.FindAnyObjectByType<Daughter>();
             var customers = UnityEngine.Object.FindAnyObjectByType<NPCManager>();
             var save = new MorningSave {
+                mezzi=Mezzo.Stato(),
                 version=Version, day=s.Day, news=news, seed=s.Rng.Next(),
                 starting=s.Money.StartingSavings, savings=s.Money.Savings,
                 fragments=s.SymbolFragments, clues=s.Clues.ToArray(), met=s.MetConspiracist,

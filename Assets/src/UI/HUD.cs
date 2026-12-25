@@ -99,6 +99,7 @@ public class HUD : MonoBehaviour
         var item=inHand ? inHand : PlayerInteraction.FindGrabbable(player.playerCamera,player.grabDistance);
         var target=PlayerInteraction.Looking;
         bool interact=item ? !inHand : target && target.CanInteract;
+        interact&=!Mezzo.Guidato;
         Show(action,interact);
         Show(held,inHand);
         dot.color=interact || item ? Gold : Milk;

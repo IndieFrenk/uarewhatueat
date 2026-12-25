@@ -386,7 +386,7 @@ public sealed class Fumetto : MonoBehaviour
         foreach (var f in FindObjectsByType<VillageFigure>(FindObjectsSortMode.None))
         {
             float d = (f.Testa.position - occhio.transform.position).sqrMagnitude;
-            if (d >= vicino || f.Persona.Taken || f.GetComponent<Customer>() || !SiVede(occhio, f)) continue;
+            if (d >= vicino || f.Persona.Taken || f.Persona.Id.StartsWith("agente") || f.GetComponent<Customer>() || !SiVede(occhio, f)) continue;
             if (f.TryGetComponent<Daughter>(out var figlia) && !figlia.CanInteract) continue;
             vicino = d;
             scelto = f;

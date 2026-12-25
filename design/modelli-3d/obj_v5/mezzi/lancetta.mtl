@@ -1,0 +1,5 @@
+newmtl liscio_a8261f
+Kd 0.659 0.149 0.122
+newmtl metallo_222325
+Kd 0.133 0.137 0.145
+map_Kd texture/metallo.png

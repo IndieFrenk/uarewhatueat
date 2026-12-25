@@ -1,0 +1,55 @@
+newmtl intonaco_8fb3ad
+Kd 0.561 0.702 0.678
+map_Kd texture/intonaco.png
+newmtl metallo_a9a394
+Kd 0.663 0.639 0.580
+map_Kd texture/metallo.png
+newmtl crosta_7b4526
+Kd 0.482 0.271 0.149
+map_Kd texture/crosta.png
+newmtl crosta_56331f
+Kd 0.337 0.200 0.122
+map_Kd texture/crosta.png
+newmtl terra_6b5a43
+Kd 0.420 0.353 0.263
+map_Kd texture/terra.png
+newmtl liscio_222325
+Kd 0.133 0.137 0.145
+newmtl metallo_b9bcbd
+Kd 0.725 0.737 0.741
+map_Kd texture/metallo.png
+newmtl intonaco_739790
+Kd 0.451 0.592 0.565
+map_Kd texture/intonaco.png
+newmtl gomma_1d1d1f
+Kd 0.114 0.114 0.122
+map_Kd texture/gomma.png
+newmtl metallo_7d8082
+Kd 0.490 0.502 0.510
+map_Kd texture/metallo.png
+newmtl pelle_3a2a22
+Kd 0.227 0.165 0.133
+map_Kd texture/pelle.png
+newmtl tessuto_6b5443
+Kd 0.420 0.329 0.263
+map_Kd texture/tessuto.png
+newmtl gomma_d8cfae
+Kd 0.847 0.812 0.682
+map_Kd texture/gomma.png
+newmtl vetro_9a2620
+Kd 0.604 0.149 0.125
+map_Kd texture/vetro.png
+newmtl liscio_e9e4d2
+Kd 0.914 0.894 0.824
+newmtl metallo_222325
+Kd 0.133 0.137 0.145
+map_Kd texture/metallo.png
+newmtl metallo_4a4744
+Kd 0.290 0.278 0.267
+map_Kd texture/metallo.png
+newmtl metallo_3a3836
+Kd 0.227 0.220 0.212
+map_Kd texture/metallo.png
+newmtl metallo_55585a
+Kd 0.333 0.345 0.353
+map_Kd texture/metallo.png

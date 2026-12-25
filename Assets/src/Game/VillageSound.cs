@@ -105,7 +105,7 @@ public sealed class VillageSound : MonoBehaviour
         float rate=Time.unscaledDeltaTime*.55f;
         wind.volume=Mathf.MoveTowards(wind.volume,mix*(inside?.085f:.58f),rate);
         room.volume=Mathf.MoveTowards(room.volume,mix*(shop?.68f:house?.48f:0),rate);
-        if(paused || FPSController.InputBlocked || moved>1.8f || !body.isGrounded)
+        if(paused || FPSController.InputBlocked || Mezzo.Guidato || moved>1.8f || !body.isGrounded)
         {
             distance=0;
             return;

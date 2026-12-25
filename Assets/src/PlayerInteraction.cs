@@ -143,7 +143,8 @@ public class PlayerInteraction : MonoBehaviour
             targetPlaceRotation = (slot ? slot.rotation : Quaternion.identity)*Quaternion.Euler(0f,currentRotation,0f);
             
             // Check if position is valid (not overlapping other objects)
-            canPlace = !Physics.CheckBox(targetPlacePosition,half*.995f,targetPlaceRotation,~0,QueryTriggerInteraction.Ignore);
+            canPlace = !Physics.CheckBox(targetPlacePosition,half*.995f,targetPlaceRotation,~0,QueryTriggerInteraction.Ignore)
+                && !Mezzo.Pieno(targetPlacePosition); // cassone e portapacchi hanno una capienza
             
             if (showPreview)
             {

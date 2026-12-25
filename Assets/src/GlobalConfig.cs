@@ -385,4 +385,14 @@ public class GlobalConfig : MonoBehaviour
     [Tooltip("Secondi tra una battuta spontanea e l'altra: il paese deve restare silenzioso")]
     public float chiacchiereMin = 25f;
     public float chiacchiereMax = 60f;
+
+    [Header("=== MEZZI (Mezzi.cs) ===")]
+    public float vespinaVelocita = 8.3f;   // m/s, circa 30 km/h
+    public float apecarVelocita = 6.9f;    // circa 25 km/h
+    public float vespinaSpunto = 3.2f;     // accelerazione, m/s2
+    public float apecarSpunto = 2.0f;
+    public float mezziFreno = 6f;
+    [Range(0f, 1f), Tooltip("Inclinazione della visuale in curva con lo scooter: 0 = ferma del tutto")]
+    public float mezziInclinazioneVisuale = .12f;
+    [Range(0f, 1f)] public float motoreVolume = .22f;
 }
