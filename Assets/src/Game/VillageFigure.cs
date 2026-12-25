@@ -114,12 +114,12 @@ public sealed class VillageFigure : MonoBehaviour
     {
         young=child;
         bool grey=id=="vecchia"||id=="parroco"||id=="salvatore";
-        bool longHair=child||id=="anna"||id=="fioraia"||id=="lucia"||id=="rosa"||id=="concetta"||id=="vecchia";
+        bool longHair=child||id=="fioraia"||id=="lucia"||id=="rosa"||id=="concetta"||id=="vecchia";
         int coat=id switch {
             "figlia"=>0x8c3741,"anna"=>0x9a5a4a,"parroco"=>0x24242b,"macellaio"=>0x795141,"fioraia"=>0x725072,
             "vittorio"=>0x535b39,"vecchia"=>0x3e373c,"lucia"=>0x446577,"mimmo"=>0x385169,
             "rosa"=>0x854a36,"concetta"=>0x4c5b52,"oste"=>0x6a453f,_=>0x484441 };
-        int hair=grey?0x8a8275:id=="rosa"||child?0x48271d:0x2a211e;
+        int hair=grey?0x8a8275:id=="anna"?0x5e3620:id=="rosa"||child?0x48271d:0x2a211e;
         int skin=child?0xe5ac85:grey?0xbe896a:0xc38b65;
         const int dark=0x251d1b, wool=0xeee0bf, denim=0x303743;
         foreach(char letter in id) offset=(offset*17+letter)%101;
@@ -137,6 +137,14 @@ public sealed class VillageFigure : MonoBehaviour
         if(id=="macellaio"||id=="oste") Part(torso,"Grembiule",0xcdbb99,0,.026f,.113f,.361f,.73f,.086f,-36);
         else for(int i=0;i<4;i++) Part(torso,"Bottone",0xb69765,0,.13f+.1f*i,.135f,.024f,.024f,.014f);
         head=Joint(torso,"Testa",0,.58f,.012f);
+        if(id=="anna") // capelli raccolti, vestito a fiori, scialle: lo stesso aspetto in tutto il gioco
+        {
+            Part(head,"Chignon",hair,0,.2f,-.16f,.15f,.14f,.12f);
+            Part(torso,"Gonna",coat,0,-.13f,0,.52f,.52f,.36f,-50);
+            for(int i=0;i<16;i++) Part(torso,"Fiore",i%2==0?0xf3e3b0:0xe89aa0,-.15f+.1f*(i%4),-.3f+.2f*(i/4)+.05f*(i%2),.18f,.028f,.028f,.012f);
+            Part(torso,"Scialle",0xd79a3c,0,.42f,-.015f,.47f,.13f,.31f,-30);
+            Part(torso,"Scialle",0xd79a3c,0,.3f,-.15f,.28f,.3f,.05f,60);
+        }
         if(child) head.localScale=Vector3.one*1.13f;
         Part(head,"Viso",skin,0,.144f,0,.249f,.293f,.231f,22);
         Part(head,"Capelli",hair,0,.272f,-.017f,.288f,.108f,.275f,-20);

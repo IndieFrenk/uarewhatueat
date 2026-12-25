@@ -89,7 +89,8 @@ public class UIKit : MonoBehaviour
         string checkpoint=saved>0 ? $"Ultimo risveglio salvato   ·   giorno {saved}"
             : s.Day==1 ? "Il primo salvataggio avviene al prossimo risveglio." : "Nessun risveglio salvato.";
         Choices("Pausa",$"Risparmi   L. {HUD.Lire(s.Money.Savings)}\n{checkpoint}",
-            new[]{"Riprendi","Comandi","Esci dal gioco"}, i=>{
+            new[]{"Riprendi","Comandi","Esci dal gioco","Rivedi il prologo"}, i=>{
+                if(i==3) { CloseMenu(); Prologo.Vai(); return; }
                 if(i==2) Choices("Esci dal gioco?",saved>0
                     ? $"Ripartirai dal mattino del giorno {saved}.\nI progressi successivi andranno persi."
                     : "Non hai ancora un salvataggio.\nUscendo perderai questa partita.",
