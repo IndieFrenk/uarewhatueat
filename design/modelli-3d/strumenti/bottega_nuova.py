@@ -687,7 +687,7 @@ def main():
     tex.mkdir(exist_ok=True)
     TETTO = {'bottega_esterno': 19, 'bottega_arredo': 19, 'casa_ocra': 19, 'casa_grigia': 19}   # materiali Unity (= renderer) per modello
     for n in nomi:
-        prima, dopo = riduci_tinte(n, TETTO[n], proteggi=(VERDE, MARRONE))
+        prima, dopo = riduci_tinte(n, TETTO[n], proteggi=(VERDE, MARRONE, '#f6ecd0'))
         print('{:18s} tinte {} -> {}'.format(n, prima, dopo))
         scrivi_specchiato(n, USCITA)
     usate = set()
