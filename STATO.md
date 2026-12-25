@@ -81,4 +81,4 @@ L'agente «Rifinitura scene di Natale» usa Unity e committa direttamente su `ma
 
 ## Scene a giocatore libero (25/12/2026)
 
-Novena, messa della domenica, ex cinema e pranzo di Natale non sono più filmati: niente `Regia.Inizia`, si usa `ScenaViva` (in `NovenaScena.cs`) e `Cose.Panca` per sedersi. Restano guidati la passeggiata finale, gli epiloghi e il prologo. **Da provare in Unity:** altezza della vista da seduti, posti liberi sulle panche, piatti portati dalla cucina, uscita di casa dopo il pranzo, sottotitoli sopra il prompt [E].
+Novena, messa della domenica, ex cinema e pranzo di Natale non sono più filmati: niente `Regia.Inizia`, si usa `ScenaViva` (in `NovenaScena.cs`) e `Cose.Panca` per sedersi. Restano guidati la passeggiata finale, gli epiloghi e il prologo. **Provati in Unity il 25/12** (azioni chiamate da codice, non con tastiera e mouse): Novena dall'ingresso all'uscita, ex cinema da seduti, pranzo fino alla passeggiata. **Non provati:** messa della domenica, uscita e rientro a messa in corso, arrivo in ritardo, mezzanotte. I test si dividono in gruppi: `LogicTests.dll Balance`, `LogicTests.dll Natale Giornata`.

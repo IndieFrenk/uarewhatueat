@@ -18,8 +18,8 @@ public static class Foto
         var cam = new GameObject("Obiettivo").AddComponent<Camera>();
         cam.transform.SetParent(root);
         Vector3 testa = figura.Testa.position + Vector3.up * .08f;
-        cam.transform.position = testa + new Vector3(.08f, 0, 1.1f);
-        cam.transform.LookAt(testa - Vector3.up * .08f);
+        cam.transform.position = testa + new Vector3(.88f, .08f, .95f); // di tre quarti: si vedono i capelli raccolti
+        cam.transform.LookAt(testa + Vector3.up * .03f);
         cam.fieldOfView = 30; cam.nearClipPlane = .1f; cam.farClipPlane = 4;
         cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = new Color(.45f, .55f, .6f);
         cam.enabled = false;
@@ -42,7 +42,7 @@ public static class Foto
         {
             int x = i % 192, y = i / 192;
             float g = (px[i].r * .3f + px[i].g * .59f + px[i].b * .11f) / 255f;
-            var c = Color.Lerp(px[i], new Color(g * 1.08f, g * .98f, g * .82f), .65f);
+            var c = Color.Lerp(px[i], new Color(g * 1.08f, g * .98f, g * .82f), .45f);
             c = Color.Lerp(c, new Color(.82f, .76f, .64f), .18f); // sbiadita
             if (x < 10 || x > 181 || y < 30 || y > 245) c = new Color(.93f, .9f, .82f); // bordo bianco
             c.a = 1; px[i] = c;

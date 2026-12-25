@@ -42,6 +42,10 @@ public static class NovenaScena
         root.position = P("altare");
         Regia.Avvia(Musica.Suona(musica));
 
+        // accesa a festa: altare e navata
+        WorldBuilder.Lamp(root, P("altare") + new Vector3(0, 2.6f, -1.6f), new Color(1f, .82f, .55f), 1.6f, 9);
+        WorldBuilder.Lamp(root, new Vector3(P("altare").x, o.y + 3.4f, P("panca_3_3").z), new Color(1f, .82f, .55f), 1.3f, 10);
+
         var figlia = UnityEngine.Object.FindAnyObjectByType<Daughter>();
         var giulia = figlia ? figlia.GetComponent<VillageFigure>() : null;
 
@@ -56,7 +60,7 @@ public static class NovenaScena
         VillageFigure don = null;
         if (s.Find("parroco") is Villager v && !v.Taken)
         {
-            don = Regia.Figura(root, v, P("altare") + new Vector3(0, 0, -.9f), 180, false, Gesture.Prega);
+            don = Regia.Figura(root, v, P("altare"), 180, false, Gesture.Prega);
             Voce(don, () => finita ? "Saluta Don Mario" : null, () => don.Parla("Buonanotte. Portala a casa, che fa freddo."));
         }
 

@@ -21,6 +21,15 @@ public static class Prove
         Door.TeleportPlayer(dentro); // la messa comincia perché si è arrivati, come nel gioco
     }
 
+    public static void ExCinema(int giorno = 6)
+    {
+        Sera(giorno);
+        if (!BottegheScena.DaScena(Botteghe.Setta, out _, out _, out var dentro, out _, out _)) return;
+        GameState.Current.SetPhase(GamePhase.Evening);
+        PerMano.Lascia();
+        Door.TeleportPlayer(dentro);
+    }
+
     /// <summary>presenti = quante delle cinque ricette sono riuscite.</summary>
     public static void Pranzo(int presenti = 3, Finale? finale = null)
     {
@@ -41,6 +50,7 @@ public static class Prove
     [UnityEditor.MenuItem(M + "Sera")] static void A() { if (Application.isPlaying) Sera(); }
     [UnityEditor.MenuItem(M + "Novena giorno 1")] static void B() { if (Application.isPlaying) Novena(); }
     [UnityEditor.MenuItem(M + "Novena mezzanotte")] static void C() { if (Application.isPlaying) Novena(9); }
+    [UnityEditor.MenuItem(M + "Ex cinema giorno 6")] static void I() { if (Application.isPlaying) ExCinema(); }
     [UnityEditor.MenuItem(M + "Pranzo")] static void D() { if (Application.isPlaying) Pranzo(); }
     [UnityEditor.MenuItem(M + "Passeggiata (persa)")] static void E() { if (Application.isPlaying) Passeggiata(); }
     [UnityEditor.MenuItem(M + "Passeggiata (tavola)")] static void F() { if (Application.isPlaying) Passeggiata(Finale.Tavola); }
