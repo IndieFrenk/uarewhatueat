@@ -31,7 +31,7 @@ import canolo_v5 as c5
 import canolo_geo as cg
 import edifici_v5 as ed5  # noqa: F401
 from edifici_v4 import comignolo
-from edifici_v5 import FONT
+from edifici_v5 import piatta
 from geo import MATERIALI, MI, REG, Mod, _orienta, caja, conta_tri, cross, dot, piano, sub, tubo, prisma
 from viale_europa_nuova import falda, hexa
 
@@ -456,6 +456,12 @@ def sm_porta(kind, tinta, det):
             m.add('legno', scuro(tinta, 1.25), *caja(-w / 2 + 0.1, y0, 0.05, w / 2 - 0.1, y1, 0.07))
     m.add('metallo', '#c9a227', *caja(w / 2 - 0.16, 1.0, 0.05, w / 2 - 0.12, 1.12, 0.09))
     m.add('pietra', '#9a9484', *caja(-w / 2 - 0.12, 0, -0.035, w / 2 + 0.12, 0.12, 0.4))
+    if det <= 1:   # usura: soglia lisciata dai passi, borchia lucida sotto la maniglia, legno scalciato in basso
+        def toppa(mat, pts, z):
+            m.add(mat, pts[0], *piano(*[(x, y, z) for x, y in pts[1]], (0, 0.5, z + 5)))
+        m.add('liscio', '#c4bda9', *piano((-0.3, 0.122, 0.12), (0.22, 0.122, 0.08), (0.34, 0.122, 0.398), (-0.26, 0.122, 0.398), (0, 2, 0.2)))
+        toppa('liscio', ('#e6cc7a', [(w / 2 - 0.19, 0.9), (w / 2 - 0.09, 0.9), (w / 2 - 0.09, 1.2), (w / 2 - 0.19, 1.2)]), 0.074)
+        toppa('liscio', ('#6e5446', [(-w / 2 + 0.03, 0.12), (w / 2 - 0.05, 0.12), (w / 2 - 0.22, 0.19), (-w / 2 + 0.3, 0.25)]), 0.078)
     return m
 
 
@@ -509,21 +515,7 @@ def sm_civico(testo):
     px = h / 7
     tot = len(testo) * 6 * px - px
     m.add('liscio', '#e6e1d2', *caja(-tot / 2 - 0.06, 0, 0.0, tot / 2 + 0.06, h + 0.12, 0.025))
-    x = -tot / 2
-    for ch in testo:
-        for r, riga in enumerate(FONT[ch].split()):
-            c = 0
-            while c < 5:
-                if riga[c] != '1':
-                    c += 1
-                    continue
-                c1 = c
-                while c1 + 1 < 5 and riga[c1 + 1] == '1':
-                    c1 += 1
-                y0, y1 = 0.06 + (6 - r) * px, 0.06 + (7 - r) * px
-                m.add('liscio', '#2a2a30', *piano((x + c * px, y0, 0.028), (x + (c1 + 1) * px, y0, 0.028), (x + (c1 + 1) * px, y1, 0.028), (x + c * px, y1, 0.028), (0, 0, 1)))
-                c = c1 + 1
-        x += 6 * px
+    piatta(m, testo, -tot / 2, 0.06, 0.028, px, '#2a2a30')
     return m
 
 
@@ -1017,6 +1009,11 @@ def costruisci(P, pezzo, det, dati):
             if det <= 1:
                 for yy in (0.8, 2.4):
                     m.add('metallo', '#2a201c', *tubo((pp[0], yy, pp[1]), (pp[0], yy + 0.05, pp[1]), 0.06, 0.06, 5))
+        # spigolo sbeccato: lo zoccolo ha perso un pezzo e sopra affiora il laterizio
+        if det <= 1 and r['fine0'] and r['strada'] and r['s0'] <= 0.01:
+            for o, tinta, pts in ((0.063, '#c4bda9', ((0.0, 0.42), (0.11, 0.55), (0.2, 0.76), (0.0, 0.76))),
+                                  (0.02, '#6e5446', ((0.0, 0.92), (0.07, 1.04), (0.12, 1.22), (0.0, 1.38)))):
+                m.add('liscio', tinta, *piano(*[p3(r, s_, y_, o) for s_, y_ in pts], p3(r, 0.05, 1.0, o + 5)))
         # usura: macchie di umidita' alla base, colate, intonaco scrostato
         if det <= 1:
             sc_ = SPORCO

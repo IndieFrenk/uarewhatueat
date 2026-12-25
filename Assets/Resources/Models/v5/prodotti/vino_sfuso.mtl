@@ -1,5 +1,5 @@
 newmtl vetro_6a1a1a
-Kd 0.416 0.102 0.102
+Kd 0.416 0.116 0.116
 map_Kd texture/vetro.png
 newmtl cartone_c9a45c
 Kd 0.788 0.643 0.361
@@ -7,6 +7,6 @@ map_Kd texture/cartone.png
 newmtl cartone_b89048
 Kd 0.722 0.565 0.282
 map_Kd texture/cartone.png
-newmtl legno_a88a5a
+newmtl legno_chiaro_a88a5a
 Kd 0.659 0.541 0.353
-map_Kd texture/legno.png
+map_Kd texture/legno_chiaro.png

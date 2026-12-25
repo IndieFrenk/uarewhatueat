@@ -270,23 +270,8 @@ def giro(m, mat, tinta, cx, cz, profilo, n=10, e=0):
 
 
 def scritta_piatta(m, testo, cx, y0, z, h, tinta):
-    """Come edifici_v5.scritta ma a quad piatti (2 triangoli per tratto, faccia +z): lettere leggibili da +z a z, 12 volte piu' leggere."""
-    from edifici_v5 import FONT
-    from geo import piano
+    """Lettere dipinte piatte sul piano z, leggibili da +z."""
+    from edifici_v5 import piatta
     px = h / 7
-    x = cx - (len(testo) * 6 * px - px) / 2
-    for ch in testo:
-        if ch != ' ':
-            for r, riga in enumerate(FONT[ch].split()):
-                c = 0
-                while c < 5:
-                    if riga[c] != '1':
-                        c += 1
-                        continue
-                    c1 = c
-                    while c1 + 1 < 5 and riga[c1 + 1] == '1':
-                        c1 += 1
-                    ya, yb = y0 + (6 - r) * px, y0 + (7 - r) * px
-                    m.add('liscio', tinta, *piano((x + c * px, ya, z), (x + (c1 + 1) * px, ya, z), (x + (c1 + 1) * px, yb, z), (x + c * px, yb, z), (x, ya, z + 1)))
-                    c = c1 + 1
-        x += 6 * px
+    piatta(m, testo, cx - (len(testo) * 6 * px - px) / 2, y0, z, px, tinta)
+

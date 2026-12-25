@@ -1,12 +1,12 @@
 newmtl cemento_a8522e
-Kd 0.659 0.322 0.180
+Kd 0.659 0.325 0.185
 map_Kd texture/cemento.png
 newmtl cemento_8a3e22
-Kd 0.541 0.243 0.133
+Kd 0.541 0.256 0.151
 map_Kd texture/cemento.png
 newmtl tessuto_f0ead8
 Kd 0.941 0.918 0.847
 map_Kd texture/tessuto.png
 newmtl tessuto_a8262e
-Kd 0.659 0.149 0.180
+Kd 0.659 0.185 0.213
 map_Kd texture/tessuto.png

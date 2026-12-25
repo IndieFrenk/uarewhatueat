@@ -1,18 +1,18 @@
-newmtl pietra_85807a
+newmtl pietra_conci_85807a
 Kd 0.522 0.502 0.478
-map_Kd texture/pietra.png
-newmtl pietra_b8b2a0
+map_Kd texture/pietra_conci.png
+newmtl pietra_conci_b8b2a0
 Kd 0.722 0.698 0.627
-map_Kd texture/pietra.png
-newmtl pietra_9a9484
+map_Kd texture/pietra_conci.png
+newmtl pietra_conci_9a9484
 Kd 0.604 0.580 0.518
-map_Kd texture/pietra.png
-newmtl intonaco_largo_aaa79b
+map_Kd texture/pietra_conci.png
+newmtl intonaco_calce_aaa79b
 Kd 0.667 0.655 0.608
-map_Kd texture/intonaco_largo.png
-newmtl legno_2a1d16
+map_Kd texture/intonaco_calce.png
+newmtl legno_trave_2a1d16
 Kd 0.165 0.114 0.086
-map_Kd texture/legno.png
+map_Kd texture/legno_trave.png
 newmtl mattone_a35d46
 Kd 0.639 0.365 0.275
 map_Kd texture/mattone.png

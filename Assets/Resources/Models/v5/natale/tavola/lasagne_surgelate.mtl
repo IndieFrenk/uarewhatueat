@@ -1,5 +1,5 @@
 newmtl liscio_e82a1a
-Kd 0.910 0.165 0.102
+Kd 0.910 0.306 0.255
 newmtl liscio_ffffff
 Kd 1.000 1.000 1.000
 newmtl liscio_a0e8ff
@@ -7,6 +7,6 @@ Kd 0.627 0.910 1.000
 newmtl liscio_f8d050
 Kd 0.973 0.816 0.314
 newmtl liscio_c8481c
-Kd 0.784 0.282 0.110
+Kd 0.784 0.364 0.220
 newmtl liscio_d8f4ff
 Kd 0.847 0.957 1.000

@@ -142,7 +142,7 @@ vt -0.364 0.818
 vt 0.364 0.818
 vt 0.364 0.891
 vt -0.364 0.891
-usemtl legno_5a6a7a
+usemtl legno_verniciato_5a6a7a
 f 1/1 2/2 3/3
 f 1/1 4/4 2/2
 f 5/1 6/3 7/2

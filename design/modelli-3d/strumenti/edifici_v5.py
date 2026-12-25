@@ -44,26 +44,61 @@ FONT = {
 }
 
 
+# lettere dipinte a tratti (griglia x 0..2, y 0..4): stesso ingombro del carattere a pixel 5x7, leggibili da vicino
+TRATTI = {
+    'A': '00-03-14-23-20 02-22', 'B': '00-04-14-23-12-02 12-21-10-00', 'C': '24-14-03-01-10-20', 'D': '00-04-14-23-21-10-00',
+    'E': '24-04-00-20 02-12', 'F': '24-04-00 02-12', 'G': '24-14-03-01-10-21-22-12', 'H': '00-04 20-24 02-22', 'I': '10-14 00-20 04-24',
+    'K': '00-04 24-02-20', 'L': '04-00-20', 'M': '00-04-12-24-20', 'N': '00-04-20-24', 'O': '01-03-14-23-21-10-01',
+    'P': '00-04-14-23-12-02', 'Q': '01-03-14-23-21-10-01 11-20', 'R': '00-04-14-23-12-02 12-20', 'S': '23-14-04-03-12-21-10-00-01',
+    'T': '04-24 14-10', 'U': '04-01-10-21-24', 'V': '04-10-24', 'Z': '04-24-00-20',
+    '0': '01-03-14-23-21-10-01', '1': '03-14-10', '2': '03-14-23-22-00-20', '3': '04-24-12-21-10-00', '4': '20-24-02-22',
+    '5': '24-04-02-12-21-10-00', '6': '24-14-02-01-10-21-12-02', '7': '04-24-10', '8': '00-04-24-20-00 02-22', '9': '22-02-04-24-21-10-00',
+    '.': '10-11', '-': '02-22', "'": '14-13',
+}
+
+
+def tratti(ch, x, y0, px):
+    """Quadrilateri (4 punti x, y antiorari visti da +z) del carattere ch con l'angolo in basso a sinistra in (x, y0)."""
+    s = px * 0.5
+    for linea in TRATTI[ch].split():
+        p = [(x + px * (0.5 + 2 * int(q[0])), y0 + px * (0.5 + 1.5 * int(q[1]))) for q in linea.split('-')]
+        for (u0, v0), (u1, v1) in zip(p, p[1:]):
+            n = math.hypot(u1 - u0, v1 - v0)
+            du, dv = (u1 - u0) / n * s, (v1 - v0) / n * s
+            u0, v0, u1, v1 = u0 - du * 0.6, v0 - dv * 0.6, u1 + du * 0.6, v1 + dv * 0.6
+            yield [(u0 + dv, v0 - du), (u1 + dv, v1 - du), (u1 - dv, v1 + du), (u0 - dv, v0 + du)]
+
+
 def scritta(m, testo, cx, y0, z, h, tinta, e=0, spessore=0.025):
-    """Lettere a rilievo (blocchi) centrate su cx, alte h, leggibili da +Z. Restituisce la larghezza."""
+    """Lettere dipinte in rilievo centrate su cx, alte h, leggibili da +Z. Restituisce la larghezza."""
     px = h / 7
     tot = len(testo) * 6 * px - px
     x = cx - tot / 2
     for ch in testo:
-        if ch != ' ':
+        if ch in TRATTI:
+            for q in tratti(ch, x, y0, px):
+                v = [(u, w, z) for u, w in q] + [(u, w, z + spessore) for u, w in q]
+                t = [(4, 5, 6), (4, 6, 7), (0, 2, 1), (0, 3, 2)]
+                for i in range(4):
+                    j = (i + 1) % 4
+                    t += [(i, j, j + 4), (i, j + 4, i + 4)]
+                m.add('liscio', tinta, v, t, e=e)
+        elif ch != ' ':
             for r, riga in enumerate(FONT[ch].split()):
-                c = 0
-                while c < 5:
-                    if riga[c] != '1':
-                        c += 1
-                        continue
-                    c1 = c
-                    while c1 + 1 < 5 and riga[c1 + 1] == '1':
-                        c1 += 1
-                    m.add('liscio', tinta, *caja(x + c * px, y0 + (6 - r) * px, z, x + (c1 + 1) * px, y0 + (7 - r) * px, z + spessore), e=e)
-                    c = c1 + 1
+                for c in range(5):
+                    if riga[c] == '1':
+                        m.add('liscio', tinta, *caja(x + c * px, y0 + (6 - r) * px, z, x + (c + 1) * px, y0 + (7 - r) * px, z + spessore), e=e)
         x += 6 * px
     return tot
+
+
+def piatta(m, testo, x, y0, z, px, tinta):
+    """Come scritta ma a soli quad sul piano z (2 triangoli per tratto), da x verso destra."""
+    for ch in testo:
+        if ch != ' ':
+            for q in tratti(ch, x, y0, px):
+                m.add('liscio', tinta, [(u, w, z) for u, w in q], [(0, 1, 2), (0, 2, 3)])
+        x += 6 * px
 
 
 def insegna5(m, testo, cx, y0, y1, z, larg, tavola, cornice, ink, e=0, h=None, ganci=True):

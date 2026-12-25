@@ -1,11 +1,11 @@
 newmtl cemento_9a4a2a
-Kd 0.604 0.290 0.165
+Kd 0.604 0.293 0.169
 map_Kd texture/cemento.png
 newmtl cemento_a8522e
-Kd 0.659 0.322 0.180
+Kd 0.659 0.325 0.185
 map_Kd texture/cemento.png
 newmtl cemento_8a3e22
-Kd 0.541 0.243 0.133
+Kd 0.541 0.256 0.151
 map_Kd texture/cemento.png
 newmtl liscio_b89858
 Kd 0.722 0.596 0.345
