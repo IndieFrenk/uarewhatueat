@@ -21,7 +21,7 @@ internal static class CounterTools
         m.transform.SetParent(parent,false);
         m.transform.localPosition=pos;
         m.font=UIKit.DefaultFont;
-        m.GetComponent<Renderer>().sharedMaterial=m.font.material;
+        Testo.Apply(m);
         m.color=new Color(.65f,.91f,.65f);
         m.anchor=TextAnchor.MiddleCenter;
         m.alignment=TextAlignment.Center;

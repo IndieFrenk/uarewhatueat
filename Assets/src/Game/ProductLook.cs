@@ -184,7 +184,7 @@ public static class ProductLook
             tm.transform.localPosition = new Vector3(0, y, s * (zOff + .003f));
             tm.transform.localRotation = Quaternion.Euler(0, s < 0 ? 0 : 180, 0); // TextMesh si legge da -z
             tm.font = f;
-            tm.GetComponent<MeshRenderer>().sharedMaterial = f.material;
+            Testo.Apply(tm);
             tm.text = l.Label;
             tm.color = dark ? Color.black : Color.white;
             tm.anchor = TextAnchor.MiddleCenter;

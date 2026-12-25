@@ -195,7 +195,7 @@ public sealed class Sentiero : MonoBehaviour
         tm.transform.localPosition=new Vector3(0,1.44f,-.1f);
         tm.transform.localRotation=Quaternion.identity;
         tm.font=UIKit.DefaultFont;
-        tm.GetComponent<MeshRenderer>().sharedMaterial=tm.font.material;
+        Testo.Apply(tm);
         tm.anchor=TextAnchor.MiddleCenter; tm.alignment=TextAlignment.Center;
         tm.fontSize=64; tm.characterSize=.013f; tm.text=title; tm.color=BottegaUI.Paper;
     }

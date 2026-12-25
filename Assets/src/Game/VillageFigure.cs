@@ -55,6 +55,7 @@ public sealed class VillageFigure : MonoBehaviour
     Vector3 previous;
     float stride, amount, offset;
     float sit, kneel, lastTime, greetUntil, nextGreet;
+    static float anyGreet;
     Transform bag, broom, cup, cigarette, tray;
 
     // Cosa fa da fermo (la borsa si porta anche camminando); chi lo muove li imposta, il modello resta indipendente.
@@ -167,7 +168,7 @@ public sealed class VillageFigure : MonoBehaviour
         var act=still || Gesto==Gesture.Borsa ? Gesto : Gesture.Nessuno;
         if(still && Partner && t%14<8 && act!=Gesture.Prega) act=Gesture.Parla;
 
-        float look=0,pitch=2+breath, turn=0;
+        float look=0,pitch=2+breath;
         if(player && act!=Gesture.Fissa)
         {
             Vector3 local=transform.InverseTransformPoint(player.position);
@@ -178,9 +179,9 @@ public sealed class VillageFigure : MonoBehaviour
             if(near && young) pitch-=Mathf.Clamp(26-local.magnitude*5,0,22);
             // un saluto quando passa il giocatore
             float reach=GlobalConfig.Instance.villageSaluteDistance;
-            if(!young && now>nextGreet && away<reach*reach && away>2 && Vector3.Dot(transform.forward,player.position-transform.position)>0)
+            if(!young && now>nextGreet && now>anyGreet && away<reach*reach && away>2 && Vector3.Dot(transform.forward,player.position-transform.position)>0)
             {
-                greetUntil=now+1.6f; nextGreet=now+45;
+                greetUntil=now+1.6f; nextGreet=now+45; anyGreet=now+4; // uno alla volta
             }
         }
 

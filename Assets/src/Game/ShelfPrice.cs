@@ -22,7 +22,7 @@ public sealed class ShelfPrice : MonoBehaviour
         t.SetParent(slot,false);
         t.SetPositionAndRotation(paper.transform.position+outward*.004f,paper.transform.rotation);
         tag.label.font=UIKit.DefaultFont;
-        tag.label.GetComponent<MeshRenderer>().sharedMaterial=tag.label.font.material;
+        Testo.Apply(tag.label);
         tag.label.anchor=TextAnchor.MiddleCenter;
         tag.label.fontStyle=FontStyle.Bold;
         tag.label.fontSize=64;
