@@ -38,7 +38,7 @@ public static class NovenaScena
         Vector3 P(string n) => o + dati[n].pos;
 
         var musica = root.gameObject.AddComponent<AudioSource>();
-        musica.volume = .6f;
+        musica.volume = .8f;
         musica.spatialBlend = .6f; musica.rolloffMode = AudioRolloffMode.Linear; musica.minDistance = 6; musica.maxDistance = 40; // fuori non si sente
         root.position = P("altare");
         Suono.Instrada(musica, Canale.Musica).ignoreListenerPause = true;

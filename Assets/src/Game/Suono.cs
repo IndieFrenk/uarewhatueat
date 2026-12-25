@@ -12,6 +12,8 @@ public enum Canale { Principale, Musica, Effetti, Ambiente, Voci, Interfaccia }
 public static class Suono
 {
     static readonly float[] predefiniti = { .8f, .7f, 1, .9f, 1, .8f };
+    // dB: ai volumi predefiniti il gioco sta attorno a -23 LUFS (misurato dal vivo, Docs/Audio/04_verifica.md)
+    static readonly float[] guadagno = { 6, 6, 0, 1.5f, 0, 3 };
     static AudioMixer mixer;
     static AudioSource interfaccia;
     static readonly Dictionary<string, AudioClip[]> clip = new Dictionary<string, AudioClip[]>();
@@ -45,7 +47,7 @@ public static class Suono
 
     static void Applica(Canale c)
     {
-        if (Mixer) Mixer.SetFloat("vol_" + c, Decibel(Volume(c)));
+        if (Mixer) Mixer.SetFloat("vol_" + c, Volume(c) <= .001f ? -80 : Decibel(Volume(c)) + guadagno[(int)c]);
     }
 
     /// <summary>Cursore 0..1 in decibel: a metà corsa si sente circa la metà, a zero è muto.</summary>

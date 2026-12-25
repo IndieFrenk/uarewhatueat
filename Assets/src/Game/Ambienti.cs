@@ -76,7 +76,7 @@ public sealed class Ambienti : MonoBehaviour
 
         bool ferma = Time.timeScale == 0; // i suoni del mondo si fermano; ambienti e musica ignorano la pausa
         if (AudioListener.pause != ferma) AudioListener.pause = ferma;
-        Suono.Stato(MusicaGioco.Zitta ? "Silenzio" : Fumetto.Parlando || Blocchi.Parlando ? "Dialogo" : UIKit.MenuOpen ? "Menu" : "Normale");
+        Suono.Stato(MusicaGioco.NelMenu ? "Normale" : MusicaGioco.Zitta ? "Silenzio" : Fumetto.Parlando || Blocchi.Parlando ? "Dialogo" : UIKit.MenuOpen ? "Menu" : "Normale");
 
         bool secondo = Time.unscaledTime >= prossimo; // le ricerche costose, ogni mezzo secondo
         if (secondo)
@@ -89,7 +89,8 @@ public sealed class Ambienti : MonoBehaviour
             vivi = s.Villagers.Count == 0 ? 1 : n / (float)s.Villagers.Count;
         }
 
-        var qui = orecchio ? orecchio.position : WorldAnchors.Player.position;
+        var qui = MusicaGioco.NelMenu ? new Vector3(10.5f, 2, -8.5f) // davanti alla bottega, dove guarda il menu
+            : orecchio ? orecchio.position : WorldAnchors.Player.position;
         var luogo = GameFlow.LuogoDi(qui);
         bool fuori = qui.x < 3000;
         bool bottega = qui.x > 0 && qui.x < 6 && qui.z > 0 && qui.z < 11.5f;

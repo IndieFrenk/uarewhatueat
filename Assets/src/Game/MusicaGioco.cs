@@ -28,6 +28,7 @@ public sealed class MusicaGioco : MonoBehaviour
     public static void Silenzio(float secondi) => zittaFino = Time.unscaledTime + secondi;
 
     /// <summary>Il tema del menu principale e del registro di famiglia.</summary>
+    public static bool NelMenu => nelMenu;
     public static void Menu(bool acceso)
     {
         nelMenu = acceso;

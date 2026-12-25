@@ -55,9 +55,13 @@ static class CreaMixer
             Chiama(mixer, "AddChildToParent", regia[i], master);
             gruppo[i] = Chiama(mixer, "CreateNewGroup", Canali[i], false);
             Chiama(mixer, "AddChildToParent", gruppo[i], regia[i]);
-            Chiama(mixer, "AddGroupToCurrentView", regia[i]);
-            Chiama(mixer, "AddGroupToCurrentView", gruppo[i]);
         }
+
+        // limitatore di sicurezza: lavora solo sui picchi quando molti suoni si sommano
+        var limite = Activator.CreateInstance(tipo("AudioMixerEffectController"), "Compressor");
+        Chiama(limite, "PreallocateGUIDs");
+        AssetDatabase.AddObjectToAsset((UnityEngine.Object)limite, Percorso);
+        Chiama(master, "InsertEffect", limite, 1);
 
         // volumi del giocatore
         var via = tipo("AudioGroupParameterPath");
@@ -87,6 +91,9 @@ static class CreaMixer
             ((UnityEngine.Object)istantanee[s]).name = Stati[s].nome;
             for (int i = 0; i < regia.Length; i++) Chiama(regia[i], "SetValueForVolume", mixer, istantanee[s], Stati[s].db[i]);
         }
+        foreach (var ist in istantanee)
+            foreach (var (nome, valore) in new[] { ("Threshold", -8f), ("Attack", 5f), ("Release", 120f), ("Make up gain", 0f) })
+                Chiama(limite, "SetValueForParameter", mixer, ist, nome, valore);
         mixer.GetType().GetProperty("TargetSnapshot", Tutto).SetValue(mixer, istantanee[0]);
         mixer.GetType().GetProperty("startSnapshot", Tutto)?.SetValue(mixer, istantanee[0]);
         EditorUtility.SetDirty((UnityEngine.Object)mixer);

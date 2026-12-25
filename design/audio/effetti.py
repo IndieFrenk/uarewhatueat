@@ -98,7 +98,7 @@ def _(c):
     return passo(c, affondo(95, .13), affondo(70, .12), .1)
 @suono('passi/selciato', 6, -29)
 def _(c):
-    k = lambda f: somma((corpo(c, .09, c.var(f, .1), 'scatola', 'pietra', .9, .06), 0, 1), (tonfo(c, .08, c.var(120, .1), .7, .02), 0, .6), (grani(c, .05, 12, 1800, 6500), 0, .3))
+    k = lambda f: somma((corpo(c, .09, c.var(f, .1), 'scatola', 'pietra', .9, .06), 0, 1), (tonfo(c, .08, c.var(120, .1), .7, .02), 0, .6), (grani(c, .06, 22, 1800, 7000), 0, .75))
     return passo(c, k(620), k(820))
 @suono('passi/terra', 5, -31)
 def _(c):
