@@ -83,6 +83,83 @@ public static class Suono
         interfaccia.PlayOneShot(c);
     }
 
+    // ---------------------------------------------------------------- suoni nel mondo
+
+    const int Voci3D = 24, StessoSuono = 4;
+    static readonly List<AudioSource> sorgenti = new List<AudioSource>();
+    static readonly List<string> cosaSuona = new List<string>();
+
+    /// <summary>Il canale di un suono, dalla sua cartella.</summary>
+    public static Canale CanaleDi(string id)
+    {
+        switch (id.Substring(0, Mathf.Max(0, id.IndexOf('/'))))
+        {
+            case "ui": return Canale.Interfaccia;
+            case "musica": return Canale.Musica;
+            case "voci": return Canale.Voci;
+            case "ambiente": case "meteo": case "paese": case "animali": return Canale.Ambiente;
+            default: return Canale.Effetti;
+        }
+    }
+
+    /// <summary>
+    /// Un suono breve. dove = punto nel mondo (null: in testa al giocatore, non spaziale); portata = metri oltre cui non si sente.
+    /// Varianti a caso, tono ±4%, volume ±1,5 dB, al massimo quattro uguali insieme. A gioco fermo (menu) i suoni nel mondo si fermano.
+    /// </summary>
+    public static AudioSource Fai(string id, Vector3? dove = null, float volume = 1, float portata = 14, float tono = 1)
+    {
+        var c = Una(id);
+        if (!c) return null;
+        AudioSource libera = null; int uguali = 0, posto = -1;
+        for (int i = sorgenti.Count - 1; i >= 0; i--)
+        {
+            if (!sorgenti[i]) { sorgenti.RemoveAt(i); cosaSuona.RemoveAt(i); if (posto > i) posto--; continue; } // scena ricaricata
+            if (!sorgenti[i].isPlaying && !UIKit.MenuOpen) { libera = sorgenti[i]; posto = i; }
+            else if (cosaSuona[i] == id) uguali++;
+        }
+        if (uguali >= StessoSuono) return null;
+        if (!libera)
+        {
+            if (sorgenti.Count >= Voci3D) return null;
+            libera = new GameObject("Suono").AddComponent<AudioSource>();
+            libera.playOnAwake = false; libera.dopplerLevel = 0;
+            sorgenti.Add(libera); cosaSuona.Add(id); posto = sorgenti.Count - 1;
+        }
+        cosaSuona[posto] = id;
+        libera.transform.position = dove ?? Vector3.zero;
+        libera.spatialBlend = dove == null ? 0 : 1;
+        Distanza(libera, portata);
+        libera.outputAudioMixerGroup = Gruppo(CanaleDi(id));
+        libera.clip = c;
+        libera.pitch = tono * Random.Range(.96f, 1.04f);
+        libera.volume = volume * Random.Range(.84f, 1f);
+        libera.Play();
+        return libera;
+    }
+
+    /// <summary>Un suono continuo attaccato a qualcosa (padre null: ovunque). Parte da volume 0 se sfumato: lo alza chi lo usa.</summary>
+    public static AudioSource Continuo(string id, Transform padre, float volume = 1, float portata = 0)
+    {
+        var a = new GameObject("Continuo " + id).AddComponent<AudioSource>();
+        if (padre) a.transform.SetParent(padre, false);
+        a.clip = Una(id);
+        a.loop = true; a.playOnAwake = false; a.dopplerLevel = 0; a.volume = volume;
+        a.spatialBlend = portata > 0 ? 1 : 0;
+        if (portata > 0) Distanza(a, portata);
+        a.outputAudioMixerGroup = Gruppo(CanaleDi(id));
+        if (a.clip) { a.time = Random.Range(0, a.clip.length * .9f); a.Play(); }
+        return a;
+    }
+
+    // cala in fretta vicino e dolcemente lontano, e a "portata" è zero davvero
+    static void Distanza(AudioSource a, float portata)
+    {
+        a.rolloffMode = AudioRolloffMode.Custom;
+        a.maxDistance = portata;
+        a.SetCustomCurve(AudioSourceCurveType.CustomRolloff, new AnimationCurve(
+            new Keyframe(0, 1, 0, 0), new Keyframe(.08f, 1, 0, -4), new Keyframe(.3f, .42f, -1.1f, -1.1f), new Keyframe(1, 0, -.2f, 0)));
+    }
+
     // SetFloat sul mixer non vale prima del primo frame: si applica a gioco avviato
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Avvio()
