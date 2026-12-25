@@ -16,6 +16,9 @@ public class ShopItem : MonoBehaviour
     public string productId = "";
     public string itemName = "Prodotto";
     public int assignedPrice = 0; // lire, 0 = nessun prezzo
+    public int arrivedDay = 1; // giorno di consegna, per le scadenze
+
+    public Freschezza Freschezza => Scorte.Stato(Product, arrivedDay, GameState.Current?.Day ?? arrivedDay);
 
     [Header("State")]
     public bool isBeingHeld = false;
@@ -66,6 +69,7 @@ public class ShopItem : MonoBehaviour
         var item = go.AddComponent<ShopItem>();
         item.productId = p.Id;
         item.itemName = p.Name;
+        item.arrivedDay = GameState.Current?.Day ?? 1;
         return item;
     }
 

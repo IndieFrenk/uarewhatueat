@@ -13,15 +13,14 @@ public class HUD : MonoBehaviour
         return $"{Days[index]}, giorno {s.Day}";
     }
 
-    RectTransform root, action, advance, receipt, ticket, held;
+    RectTransform root, action, advance, held;
     Orologio clock;
-    Text date, savings, income, prompt, next, nameTag, priceTag, controls, till;
+    Text date, prompt, next, controls, till;
     Image dot;
     PlayerInteraction player;
     NPCManager customers;
     GameState state;
-    int lastDay=-1, lastIncome=-1, lastBalance=-1, lastPrice=-1;
-    ShopItem lastItem;
+    int lastDay=-1;
     GamePhase lastPhase=(GamePhase)(-1);
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
@@ -44,15 +43,7 @@ public class HUD : MonoBehaviour
         date=Shadowed(Print(root,"",27,Milk,161,29,395,52,TextAnchor.MiddleLeft,Serif));
         Box(root,C(0xf0dfbc,.7f),149,39,2,34);
 
-        receipt=Rect(root,"Scontrino",-40,-14,276,150,TR);
-        receipt.localEulerAngles=Vector3.forward*-1.4f;
-        Sheet(receipt,Paper);
-        Print(receipt,"ALIMENTARI STILO",21,Ink,12,26,252,31,TextAnchor.MiddleCenter,Type,true);
-        for(int i=0;i<24;i++) Box(receipt,Ink,19+10*i,59,6,2);
-        savings=Print(receipt,"",32,Ink,15,62,243,40,TextAnchor.MiddleRight,Type,true);
-        Print(receipt,"INCASSO",19,Red,18,102,90,30,TextAnchor.MiddleLeft,Type,true);
-        income=Print(receipt,"",20,Red,102,102,156,30,TextAnchor.MiddleRight,Type,true);
-        var queue=Rect(root,"In attesa",-44,148,420,42,TR);
+        var queue=Rect(root,"In attesa",-44,32,420,42,TR);
         till=Shadowed(Print(queue,"",24,Milk,0,0,420,42,TextAnchor.MiddleRight,Serif,true));
 
         var journal=Rect(root,"Quaderno",43,-33,225,44,BL);
@@ -70,15 +61,8 @@ public class HUD : MonoBehaviour
         action=Rect(root,"Azione",0,-32,300,46,bottom);
         Key(action,"E",0,6);
         prompt=Shadowed(Print(action,"",26,Milk,49,0,520,46,TextAnchor.MiddleLeft,Serif,true));
-        ticket=Rect(root,"Cartellino",0,-25,568,66,bottom);
-        Sheet(ticket,Paper,false);
-        Box(ticket,Red,7,5,4,56);
-        nameTag=Print(ticket,"",26,Ink,26,6,345,54,TextAnchor.MiddleLeft,Serif,true);
-        nameTag.resizeTextForBestFit=true; nameTag.resizeTextMinSize=18; nameTag.resizeTextMaxSize=26;
-        priceTag=Print(ticket,"",25,Red,375,6,175,54,TextAnchor.MiddleRight,Type,true);
-        held=Rect(root,"Comandi prodotto",0,-99,770,42,bottom);
-        Box(held,C(0x0b0908,.7f),0,0,770,42);
-        controls=Shadowed(Print(held,"",22,Milk,0,0,770,42,TextAnchor.MiddleCenter,Type,true));
+        held=Rect(root,"Comandi prodotto",0,-32,770,42,bottom);
+        controls=Shadowed(Print(held,"",22,Milk,0,0,770,42,TextAnchor.MiddleCenter,Serif,true));
         state.Message+=Message;
     }
 
@@ -104,40 +88,37 @@ public class HUD : MonoBehaviour
             next.text=GameFlow.PromptFor(lastPhase);
             Show(advance,next.text.Length>0);
         }
-        bool trading=NPCManager.Open;
-        Show(receipt,trading || lastPhase==GamePhase.Lunch);
-        if(lastBalance!=state.Money.Savings) savings.text="L. "+Lire(lastBalance=state.Money.Savings);
-        if(lastIncome!=state.Money.EarnedToday) income.text="L. "+Lire(lastIncome=state.Money.EarnedToday);
-        var first=trading && customers && customers.Queue.Count>0 ? customers.Queue[0] : null;
-        bool waiting=first && !first.Paid && first.AtFront && !(PlayerInteraction.Looking is CashRegister);
+        var first=NPCManager.Open && customers && customers.Queue.Count>0 ? customers.Queue[0] : null;
+        // solo da lontano: al banco parla il visore della cassa
+        bool waiting=first && !first.Paid && first.AtFront && WorldAnchors.Register &&
+            (WorldAnchors.Player.position-WorldAnchors.Register.position).sqrMagnitude>9;
         Show(till.rectTransform,waiting);
         if(waiting) till.text=first.V.Name+" aspetta alla cassa";
 
         var inHand=player.GetHeldItem();
         var item=inHand ? inHand : PlayerInteraction.FindGrabbable(player.playerCamera,player.grabDistance);
         var target=PlayerInteraction.Looking;
-        bool interact=!item && target && target.CanInteract;
+        bool interact=item ? !inHand : target && target.CanInteract;
         Show(action,interact);
-        Show(ticket,item);
         Show(held,inHand);
         dot.color=interact || item ? Gold : Milk;
-        if(interact && prompt.text!=target.Prompt)
+        if(interact)
         {
-            prompt.text=target.Prompt;
-            action.sizeDelta=new Vector2(49+Mathf.Min(520,prompt.preferredWidth),46);
+            string label=item ? item.itemName+(item.HasPrice() ? "  L. "+Lire(item.assignedPrice) : "")+Expiry(item) : target.Prompt;
+            if(prompt.text!=label)
+            {
+                prompt.text=label;
+                action.sizeDelta=new Vector2(49+Mathf.Min(520,prompt.preferredWidth),46);
+            }
         }
-        if(!item) return;
-        if(lastItem!=item || lastPrice!=item.assignedPrice)
-        {
-            lastItem=item;
-            lastPrice=item.assignedPrice;
-            nameTag.text=item.itemName;
-            priceTag.text=item.HasPrice() ? "L. "+Lire(lastPrice) : "Da prezzare";
-        }
-        if(!inHand && !nameTag.text.StartsWith("[E]")) nameTag.text="[E]  "+item.itemName;
-        else if(inHand && nameTag.text!=item.itemName) nameTag.text=item.itemName;
-        controls.text=player.CanPlace()
-            ? "[SX] Posa    [R] Ruota    [P] Prezzo    [DX] Lancia"
-            : "Cerca un ripiano    [R] Ruota    [P] Prezzo    [DX] Lancia";
+        if(!inHand) return;
+        controls.text=(player.CanPlace() ? "[SX] Posa   " : "")+"[P] Prezzo"
+            +(inHand.Freschezza!=Freschezza.Buono ? "   [X] Butta" : "")+Expiry(inHand);
+    }
+
+    static string Expiry(ShopItem item)
+    {
+        var f=item.Freschezza;
+        return f==Freschezza.Scaduto ? "  · scaduto" : f==Freschezza.InScadenza ? "  · in scadenza" : "";
     }
 }

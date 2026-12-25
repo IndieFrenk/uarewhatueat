@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 internal static class CounterTools
@@ -28,116 +29,335 @@ internal static class CounterTools
         m.characterSize=scale;
         return m;
     }
+
+    /// <summary>Modello del banco (genera_cassa.py) sotto un nodo vuoto.</summary>
+    internal static Transform Model(string name,Transform parent,Vector3 pos)
+    {
+        var t=new GameObject(name).transform;
+        t.SetParent(parent,false);
+        t.localPosition=pos;
+        var prefab=Resources.Load<GameObject>("Models/v5/cassa/"+name);
+        if(prefab) Object.Instantiate(prefab,t,false);
+        return t;
+    }
+
+    /// <summary>Un pezzo di lire, col valore stampato.</summary>
+    internal static Transform Money(Transform parent,int cut,Vector3 pos)
+    {
+        bool paper=cut<Cassa.Banconote;
+        int value=Cassa.Tagli[cut];
+        var t=Model((paper?"banconota_":"moneta_")+value,parent,pos);
+        var text=Display(t,new Vector3(paper?-.02f:0,paper?.002f:.0024f,0),paper?.0022f:.0017f);
+        text.transform.localRotation=Quaternion.LookRotation(Vector3.down,Vector3.right);
+        text.color=BottegaUI.Ink;
+        text.fontStyle=FontStyle.Bold;
+        text.text=HUD.Lire(value);
+        return t;
+    }
 }
 
+/// <summary>Qualcosa sul banco che si usa con E.</summary>
+public sealed class CounterSpot : Interactable
+{
+    internal System.Func<string> Label;
+    internal System.Action Use;
+    public override string Prompt => Label();
+    public override bool CanInteract => Label()!=null;
+    public override void Interact() => Use();
+
+    internal static CounterSpot Add(Transform t,Vector3 center,Vector3 size,System.Func<string> label,System.Action use)
+    {
+        var box=t.gameObject.AddComponent<BoxCollider>();
+        box.isTrigger=true;
+        box.center=center;
+        box.size=size;
+        var spot=t.gameObject.AddComponent<CounterSpot>();
+        spot.Label=label;
+        spot.Use=use;
+        return spot;
+    }
+}
+
+// La cassa meccanica: il cliente posa le lire, si ripongono, si prende il resto, si chiude. Le regole stanno in Core/Cassa.cs.
 public sealed class TillDrawer : MonoBehaviour
 {
+    static TillDrawer instance;
+    /// <summary>C'è una vendita aperta sul banco.</summary>
+    internal static bool Busy => instance && instance.sale!=null;
+
     NPCManager manager;
     Customer buyer;
-    Transform tray,notes;
-    int phase,change;
-    int shown=-1, lastPhase=-1, lastChange=-1;
-    TextMesh readout;
-    readonly int[] cuts={500,100,50,10};
-    readonly Transform[] coins=new Transform[4];
-    readonly int[] counts=new int[4];
-    int Remaining => buyer ? (1000-buyer.Due%1000)%1000/10*10-change : 0;
-    void ResetSale(Customer next)
-    {
-        phase=change=0;
-        buyer=next;
-        shown=-1;
-        System.Array.Clear(counts,0,counts.Length);
-    }
-    void Select(int slot)
-    {
-        if(phase!=3 || !buyer || buyer!=Front || cuts[slot]>Remaining)return;
-        change+=cuts[slot];
-        counts[slot]++;
-    }
-    void Update()
-    {
-        if(phase!=3 || FPSController.InputBlocked || UIKit.MenuOpen || !buyer)return;
-        if((WorldAnchors.Player.position-tray.position).sqrMagnitude>9)return;
-        for(int i=0;i<4;i++)if(Input.GetKeyDown(KeyCode.Alpha1+i))Select(i);
-        if(Input.GetKeyDown(KeyCode.Backspace)){change=0;System.Array.Clear(counts,0,4);}
-    }
+    Vendita sale;
+    bool open, protested, dirty;
     float slide;
-    Customer Front => manager && manager.Queue.Count>0 && manager.Queue[0] && manager.Queue[0].AtFront && !manager.Queue[0].Paid ? manager.Queue[0] : null;
-    public string Prompt => !Front ? "Leggi il giornale di cassa" : phase==0 ? "Prendi le lire" : phase==1 ? "Apri il cassetto" : phase==2 ? "Riponi le lire" : Remaining>0 ? "Resto L. "+Remaining+"   ·   1/2/3/4   500/100/50/10" : "Chiudi e incassa";
+    Transform drawer, contents, table, inHand;
+    TextMesh readout;
+    readonly BoxCollider[] bins=new BoxCollider[Cassa.Tagli.Length];
+    BoxCollider front;
+
+    static Cassa Box => GameState.Current.Cassa;
+    Customer First => manager && manager.Queue.Count>0 && manager.Queue[0] && manager.Queue[0].AtFront && !manager.Queue[0].Paid ? manager.Queue[0] : null;
+
+    public string Prompt => !First ? "Registro di cassa" : open ? "Chiudi il cassetto" : "Apri il cassetto";
+
+    static Vector3 BinPosition(int cut) => cut<Cassa.Banconote
+        ? new Vector3(.057f,.006f,.235f-.47f*(cut+.5f)/6)
+        : new Vector3(-.101f,.003f,.235f-.47f*(cut-Cassa.Banconote+.5f)/4);
 
     void Awake()
     {
+        instance=this;
         manager=GetComponent<NPCManager>();
-        tray=new GameObject("Cassetto").transform;
-        tray.SetParent(transform,false);
-        var metal=new Color(.18f,.19f,.17f);
-        CounterTools.Part(tray,"Fondo",Vector3.zero,new Vector3(.32f,.022f,.47f),BottegaUI.Ink);
-        CounterTools.Part(tray,"Frontale",new Vector3(-.16f,.034f,0),new Vector3(.023f,.105f,.49f),metal);
-        CounterTools.Part(tray,"Maniglia",new Vector3(-.19f,.035f,0),new Vector3(.04f,.022f,.15f),BottegaUI.Gold);
-        for(int i=-2;i<=2;i++) CounterTools.Part(tray,"Divisorio",new Vector3(0,.036f,i*.115f),new Vector3(.31f,.054f,.008f),metal);
+        drawer=CounterTools.Model("cassetto",transform,new Vector3(1.265f,.84f,1.1f));
+        contents=new GameObject("Contenuto").transform;
+        contents.SetParent(drawer,false);
+        for(int i=0;i<bins.Length;i++)
+        {
+            int cut=i;
+            var bin=new GameObject("Scomparto "+Cassa.Tagli[i]).transform;
+            bin.SetParent(drawer,false);
+            bin.localPosition=BinPosition(i);
+            var size=i<Cassa.Banconote ? new Vector3(.19f,.03f,.072f) : new Vector3(.10f,.03f,.11f);
+            bins[i]=(BoxCollider)CounterSpot.Add(bin,Vector3.up*.008f,size,()=>BinLabel(cut),()=>UseBin(cut)).GetComponent<BoxCollider>();
+        }
+        var handle=new GameObject("Frontale").transform;
+        handle.SetParent(drawer,false);
+        handle.localPosition=new Vector3(-.19f,.02f,0);
+        CounterSpot.Add(handle,Vector3.zero,new Vector3(.04f,.09f,.50f),()=>open?"Chiudi il cassetto":null,CloseDrawer);
+        front=handle.GetComponent<BoxCollider>();
+
+        table=new GameObject("Soldi sul banco").transform;
+        table.SetParent(transform,false);
+        inHand=new GameObject("Soldi in mano").transform;
+
         var panel=new GameObject("Visore cassa").transform;
         panel.SetParent(transform,false);
         panel.SetPositionAndRotation(new Vector3(1.52f,1.405f,.84f),Quaternion.Euler(14,79,0));
-        CounterTools.Part(panel,"Cornice",Vector3.zero,new Vector3(.41f,.145f,.055f),BottegaUI.Ink);
-        CounterTools.Part(panel,"Piede",new Vector3(0,-.116f,0),new Vector3(.052f,.09f,.048f),metal);
-        readout=CounterTools.Display(panel,new Vector3(0,0,-.031f),.0046f);
-        for(int i=0;i<4;i++)
-        {
-            var coin=GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            coin.GetComponent<Collider>().enabled=false;
-            coin.transform.SetParent(tray,false);
-            coin.GetComponent<Renderer>().sharedMaterial=i%2==0?WorldBuilder.Mat(new Color(.65f,.68f,.65f)):WorldBuilder.Mat(BottegaUI.Gold);
-            coins[i]=coin.transform;
-            coins[i].localPosition=new Vector3(-.103f,.027f,(i-1.5f)*.115f);
-        }
-        notes=new GameObject("Contante").transform;
-        notes.SetParent(transform,false);
-        for(int i=0;i<3;i++){
-            CounterTools.Part(notes,"Banconota",new Vector3(.008f*i,.003f*i,0),new Vector3(.165f,.002f,.081f),i==1?BottegaUI.Paper:new Color(.46f,.58f,.44f));
-        }
-        CounterTools.Part(notes,"Filigrana",new Vector3(.06f,.008f,0),new Vector3(.014f,.001f,.078f),BottegaUI.Paper);
-        notes.gameObject.SetActive(false);
+        CounterTools.Part(panel,"Cornice",Vector3.zero,new Vector3(.43f,.19f,.055f),BottegaUI.Ink);
+        CounterTools.Part(panel,"Piede",new Vector3(0,-.13f,0),new Vector3(.052f,.08f,.048f),new Color(.18f,.19f,.17f));
+        readout=CounterTools.Display(panel,new Vector3(0,0,-.031f),.0042f);
+        dirty=true;
     }
+
+    void Start() => GameState.Current.DayEnding+=AutoClose;
+
+    void OnDestroy()
+    {
+        if(GameState.Current!=null) GameState.Current.DayEnding-=AutoClose;
+        if(inHand) Destroy(inHand.gameObject);
+    }
+
+    // chi va a dormire senza contare: la quadratura si fa lo stesso
+    void AutoClose()
+    {
+        Cancel();
+        Apply(Box.Chiudi());
+    }
+
+    static void Apply(int difference)
+    {
+        if(difference>0) GameState.Current.Money.Earn(difference);
+        else GameState.Current.Money.Spend(-difference);
+    }
+
+    void Cancel()
+    {
+        sale?.Annulla();
+        sale=null;
+        buyer=null;
+        open=false;
+        dirty=true;
+    }
+
+    void Update()
+    {
+        var now=First;
+        if(sale!=null && !ReferenceEquals(now,buyer)) Cancel(); // se n'è andato: soldi restituiti, cassetto com'era
+        if(sale==null && now)
+        {
+            buyer=now;
+            protested=false;
+            int due=Cassa.Arrotonda(now.Due);
+            sale=new Vendita(Box,due,Cassa.Pagamento(due,GameState.Current.Rng));
+            dirty=true;
+        }
+
+        if(sale!=null && !FPSController.InputBlocked && !UIKit.MenuOpen && Near)
+        {
+            if(open && Input.GetKeyDown(KeyCode.R))
+            {
+                if(!sale.RestoGiusto()) UIKit.Toast("Non ci sono i tagli per il resto giusto.",2.5f);
+                dirty=true;
+            }
+            if(Input.GetKeyDown(KeyCode.Backspace)){sale.Rimetti();dirty=true;}
+        }
+
+        slide=Mathf.MoveTowards(slide,open?1:0,Time.deltaTime*4);
+        drawer.position=new Vector3(1.265f-slide*.37f,.84f,1.1f);
+        bool usable=open && slide>.9f;
+        foreach(var bin in bins) bin.enabled=usable;
+        front.enabled=usable;
+        contents.gameObject.SetActive(slide>0);
+    }
+
+    bool Near => WorldAnchors.Player && (WorldAnchors.Player.position-drawer.position).sqrMagnitude<9;
+
     void LateUpdate()
     {
-        var front=Front;
-        if(front!=buyer || (!front && (phase!=0 || !ReferenceEquals(buyer,null))))ResetSale(front);
-        int value=front?front.Due:GameState.Current.Money.EarnedToday;
-        if(shown!=value || lastPhase!=phase || lastChange!=change){
-            lastPhase=phase;lastChange=change;
-            readout.text=front?"L. "+HUD.Lire(value)+"\n"+(phase==3?"RESTO "+Remaining:"DATI "+HUD.Lire(value+Remaining)):"INCASSO\n"+HUD.Lire(value);
-            shown=value;
+        var view=Camera.main;
+        if(view)
+        {
+            inHand.SetPositionAndRotation(view.transform.position,view.transform.rotation);
+            inHand.gameObject.SetActive(!UIKit.MenuOpen && sale!=null && Near);
         }
-        for(int i=0;i<4;i++)coins[i].localScale=new Vector3(.062f,Mathf.Max(.002f,.014f-counts[i]*.002f),.062f);
-        slide=Mathf.MoveTowards(slide,phase>=2?1:0,Time.deltaTime*4);
-        tray.position=new Vector3(1.265f-slide*.32f,.84f,1.1f);
-        notes.gameObject.SetActive(front!=null);
-        if(!front)return;
-        var view=Camera.main.transform;
-        notes.position=phase==0?front.transform.position+new Vector3(-.31f,1.13f,0):
-            phase==3?tray.position+new Vector3(.04f,.019f,.057f):view.TransformPoint(.19f,-.15f,.46f);
-        notes.rotation=phase==1||phase==2?view.rotation*Quaternion.Euler(-28,0,0):Quaternion.identity;
+        if(dirty) Redraw();
     }
+
+    static void Clear(Transform t)
+    {
+        for(int i=t.childCount-1;i>=0;i--) Destroy(t.GetChild(i).gameObject);
+    }
+
+    // ponytail: ricostruisce i pezzi a ogni mossa, sono qualche decina al massimo
+    void Redraw()
+    {
+        dirty=false;
+        Clear(contents); Clear(table); Clear(inHand);
+        for(int i=0;i<Cassa.Tagli.Length;i++)
+        {
+            float step=i<Cassa.Banconote?.0016f:.0028f;
+            for(int k=0;k<Mathf.Min(Box.Cassetto[i],6);k++)
+                CounterTools.Money(contents,i,BinPosition(i)+new Vector3(k*.001f,k*step,0));
+        }
+        if(sale!=null && !sale.Chiusa)
+        {
+            int placed=0;
+            var fan=new int[2];
+            for(int i=0;i<Cassa.Tagli.Length;i++)
+            {
+                int cut=i;
+                bool paper=i<Cassa.Banconote;
+                for(int k=0;k<sale.Banco[i];k++,placed++)
+                {
+                    var piece=CounterTools.Money(table,i,new Vector3(paper?1.56f+.14f*(placed%2):1.45f,
+                        1.002f+.002f*(placed/12),1.22f+.075f*(placed/2%6)));
+                    CounterSpot.Add(piece,Vector3.up*.006f,paper?new Vector3(.13f,.016f,.066f):new Vector3(.05f,.016f,.05f),
+                        ()=>"Prendi L. "+HUD.Lire(Cassa.Tagli[cut]),()=>{sale.Prendi(cut);dirty=true;});
+                }
+                // in mano: a destra i soldi del cliente, a sinistra il resto
+                for(int side=0;side<2;side++)
+                for(int k=0;k<(side==0?sale.Mano:sale.Resto)[i];k++)
+                {
+                    int n=fan[side]++;
+                    var piece=CounterTools.Money(inHand,i,new Vector3((side==0?.17f:-.17f)+.012f*(n%6),-.14f+.014f*(n%6)-.03f*(n/6),.44f-.002f*n));
+                    piece.localRotation=Quaternion.Euler(-72,0,0)*Quaternion.Euler(0,90,0);
+                    piece.localScale=Vector3.one*.75f;
+                }
+            }
+        }
+        readout.text=sale==null ? "INCASSO\nL. "+HUD.Lire(GameState.Current.Money.EarnedToday)
+            : "DA PAGARE "+HUD.Lire(sale.Dovuto)+"\nDATI "+HUD.Lire(sale.Pagato)+"\nRESTO "+HUD.Lire(sale.DaRendere)
+              +(sale.RestoDato ? "  DATO" : "\nIN MANO "+HUD.Lire(Cassa.Valore(sale.Resto))+(open?"\n[R] giusto":""));
+    }
+
+    string BinLabel(int cut)
+    {
+        if(sale==null) return null;
+        string value="L. "+HUD.Lire(Cassa.Tagli[cut]);
+        if(sale.Mano[cut]>0) return "Riponi "+value;
+        return !sale.RestoDato && sale.DaRendere>0 && Box.Cassetto[cut]>0 ? "Resto "+value+"  ("+Box.Cassetto[cut]+")" : null;
+    }
+
+    void UseBin(int cut){sale?.Scomparto(cut);dirty=true;}
+
+    /// <summary>E sul banco: apre, chiude o sfoglia il registro.</summary>
     public void Use()
     {
-        var front=Front;
-        if(!front){
-            var money=GameState.Current.Money;
-            int units=0,capital=0,retail=0;
-            foreach(var item in ShopItem.All){
-                if(!item || item.Product==null || !item.isPlaced)continue;
-                units++;
-                capital+=TruckOrders.UnitCost(item.Product);
-                retail+=item.assignedPrice;
-            }
-            UIKit.Choices("Giornale di cassa",$"Entrate oggi     L. {HUD.Lire(money.EarnedToday)}\nUscite oggi      L. {HUD.Lire(money.SpentToday)}\n\nPezzi esposti    {units}\nRiacquisto       L. {HUD.Lire(capital)}\nPrezzi esposti   L. {HUD.Lire(retail)}\nMargine teorico  L. {HUD.Lire(retail-capital)}",
-                new[]{"Riponi il registro"},null,UIKit.Page.Ledger,UIKit.CloseMenu);
-            return;
+        if(sale==null){Ledger();return;}
+        if(open) CloseDrawer();
+        else{open=true;dirty=true;}
+    }
+
+    void CloseDrawer()
+    {
+        if(sale==null || slide<.9f) return;
+        if(!sale.Chiudi()){UIKit.Toast(sale.Manca,2f);return;}
+        open=false;
+        dirty=true;
+        var customer=buyer;
+        sale=null;
+        buyer=null;
+        customer.Pay();
+    }
+
+    internal static string ChangeFor(Customer c)
+    {
+        var t=instance;
+        if(!t || t.sale==null || t.buyer!=c || !t.open || t.sale.RestoDato || t.sale.DaRendere<=0) return null;
+        return "Porgi il resto  L. "+HUD.Lire(Cassa.Valore(t.sale.Resto));
+    }
+
+    internal static bool HandChange(Customer c)
+    {
+        if(ChangeFor(c)==null) return false;
+        var t=instance;
+        switch(t.sale.Porgi(GlobalConfig.Instance.tolleranzaResto))
+        {
+            case EsitoResto.Poco:
+                c.Say("Ehi, qui mancano dei soldi!");
+                if(!t.protested){t.protested=true;t.manager.RegisterComplaint();}
+                break;
+            case EsitoResto.Troppo: c.Say("Grazie mille, arrivederci!"); break;
+            default: c.Say("Giusto, grazie."); break;
         }
-        if(front!=buyer)ResetSale(front);
-        if(phase==2 && slide<.95f)return;
-        if(phase==3 && Remaining>0){UIKit.Toast("1   500 L.     2   100 L.     3   50 L.     4   10 L.     Backspace   ricomincia");return;}
-        if(++phase==4){front.Pay();ResetSale(null);}
+        t.dirty=true;
+        return true;
+    }
+
+    // --- registro e quadratura, sulla carta ---
+
+    static void Ledger()
+    {
+        var s=GameState.Current;
+        var lines=new List<string>{
+            "Risparmi        L. "+HUD.Lire(s.Money.Savings),
+            "Entrate oggi    L. "+HUD.Lire(s.Money.EarnedToday),
+            "Uscite oggi     L. "+HUD.Lire(s.Money.SpentToday),
+            "Merce buttata   L. "+HUD.Lire(s.Cassa.Scarti),""};
+        int retail=0,capital=0;
+        lines.Add("Prodotto                Scaf. Mag.  Scade");
+        foreach(var p in Catalog.All)
+        {
+            int shelf=0,other=0,old=0;
+            foreach(var item in ShopItem.All)
+            {
+                if(item.productId!=p.Id) continue;
+                if(ShopStock.OnSale(item)){shelf++;retail+=item.assignedPrice;capital+=TruckOrders.UnitCost(p);}
+                else other++;
+                if(item.Freschezza!=Freschezza.Buono) old++;
+            }
+            if(shelf+other>0) lines.Add($"{p.Name,-24}{shelf,4}{other,5}{(old>0?old.ToString():""),6}");
+        }
+        lines.Add("\nMargine teorico a scaffale  L. "+HUD.Lire(retail-capital));
+        UIKit.Choices("Giornale di cassa",string.Join("\n",lines),new[]{"Conta la cassa","Riponi il registro"},
+            i=>{if(i==0)Count();else UIKit.CloseMenu();},UIKit.Page.Ledger,UIKit.CloseMenu);
+    }
+
+    static void Count()
+    {
+        var box=Box;
+        var lines=new List<string>();
+        for(int i=0;i<Cassa.Tagli.Length;i++)
+            lines.Add($"{HUD.Lire(Cassa.Tagli[i]),8} x {box.Cassetto[i],3}  =  {HUD.Lire(Cassa.Tagli[i]*box.Cassetto[i]),9}");
+        int counted=Cassa.Valore(box.Cassetto), diff=counted-box.Atteso;
+        lines.Add("\nContato    L. "+HUD.Lire(counted));
+        lines.Add("Atteso     L. "+HUD.Lire(box.Atteso)+"   (fondo + vendite)");
+        lines.Add(diff==0 ? "La cassa quadra." : (diff<0?"AMMANCO    L. ":"ECCEDENZA  L. ")+HUD.Lire(Mathf.Abs(diff)));
+        UIKit.Choices("Chiusura di cassa",string.Join("\n",lines),new[]{"Versa e lascia il fondo","Non ora"},
+            i=>
+            {
+                if(i==0){Apply(box.Chiudi());instance.dirty=true;}
+                UIKit.CloseMenu();
+            },UIKit.Page.Ledger,UIKit.CloseMenu);
     }
 }

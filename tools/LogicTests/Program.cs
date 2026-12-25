@@ -11,6 +11,7 @@ static class Program
             DataTests.Run();
             EndingsTests.Run();
             PriceTests.Run();
+            CassaTests.Run();
             WeekTests.Run();
             Console.WriteLine("=== Tutti i test passati ===");
             return 0;
