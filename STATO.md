@@ -8,30 +8,25 @@ Aggiornato il 25/12/2026. Serve a ripartire senza la conversazione. La storia st
 - **`master` locale**: come sopra, più la trama del Natale. L'integratore può portarci `integrazione` per provarla in Unity.
 - **`integrazione`** (worktree `.claude/worktrees/integrazione`): il Natale di dieci giorni, in corso di innesto e prova. NON pubblicare finché i quattro finali non funzionano in Unity.
 
-## Rami da unire, in quest'ordine
+## Rami
 
-| Ramo | Contenuto | Stato |
-|---|---|---|
-| `worktree-agent-a5548f3bbc477ff40` | Prologo «Anna», nove quadri | affidato all'integratore |
-| `worktree-agent-aac5894cfd26425cc` | Giornata di Giulia, chiusura anticipata, ricette giocabili | affidato all'integratore |
-| `worktree-agent-a6d6e03d7e694195d` | Modelli di Natale, tavola, macelleria aliena | affidato all'integratore |
-| `worktree-agent-a180853392b2724df` | Testi riscritti (anti-slop), `TRAMA.md` ripulita | finito, unire dopo la consegna dell'integratore |
-| `worktree-agent-a8a3fc7d5eab8aac2` | Interfaccia: scontrino, televideo, comunicati col timbro | finito, unire dopo |
-| `worktree-agent-afa2832bb07d5b86c` | Texture, insegne, usura | in corso: interni accettati, muri esterni da rifare |
-| `worktree-agent-ad5d389b663d3e1ac` | Personaggi differenziati (`Aspetto.cs`) | in corso |
+Già in `integrazione`: logica e scene del Natale, prologo, tempo con Giulia, modelli di Natale, testi rivisti, interfaccia nuova. Partita giocata in Unity senza errori fino a tre finali su quattro (manca «La tavola lunga»).
 
-Alla fusione di `TRAMA.md` tenere la versione ripulita e aggiungere quanto manca dalle decisioni qui sotto.
+Da unire quando consegnano:
 
-## Agenti attivi
+| Ramo | Contenuto |
+|---|---|
+| `worktree-agent-afa2832bb07d5b86c` | Texture, insegne, usura. Guardare i muri esterni prima di accettarli |
+| `worktree-agent-ad5d389b663d3e1ac` | Personaggi differenziati (`Aspetto.cs`) |
+| agente «Spostamenti fisici» | Fasi senza tasto N né teletrasporti, Giulia per mano |
 
-- Integratore `ad1713a098be1fc61`: unico a usare Unity. Innesta le scene in `GameFlow.cs`, unisce i primi tre rami, prova prologo e finali.
-- Modelli 3D `afa2832bb07d5b86c`, personaggi `ad5d389b663d3e1ac`.
+L'agente «Rifinitura scene di Natale» usa Unity e committa direttamente su `master` locale, poi riallinea `integrazione`.
 
 ## Prossimi passi
 
-1. Consegna dell'integratore: partita dal prologo ai quattro finali senza errori.
-2. **Spostamenti fisici** (agente nuovo, vedi sotto).
-3. Unire testi, interfaccia, personaggi, modelli. Poi «Cuoci il mondo nella scena», committare i `.meta` nuovi.
+1. Unire spostamenti, personaggi e modelli in `integrazione`, poi in `master`.
+2. «Cuoci il mondo nella scena», committare i `.meta` nuovi.
+3. Prova completa: dieci giorni a piedi e coi mezzi, quattro finali, salvataggi a metà e vecchi.
 4. Guardare in Unity: prologo, Novena, pranzo, passeggiata, macello, finali, cartellini a 1 m, scontrino del mattino, personaggi nelle sedute.
 5. Pubblicare su `master`.
 
