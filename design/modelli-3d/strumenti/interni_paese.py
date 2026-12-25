@@ -1098,7 +1098,7 @@ def registro():
 
 
 def angolo_scomparsi():
-    """Tavolo con tovaglia scura e lumini; sopra, la bacheca con le foto di chi e' stato chiamato al cielo. Fronte +z, retro a z=0; largo 1,2."""
+    """Tavolo con tovaglia scura e lumini; sopra, la bacheca coi biglietti (niente volti: la lista con le foto sta solo nel finale). Fronte +z, retro a z=0; largo 1,2."""
     m, rng = Mod('ch_scomparsi'), random.Random(67)
     for x in (-.52, .52):
         for z in (.05, .37):
@@ -1114,13 +1114,8 @@ def angolo_scomparsi():
             if (i, j) in ((4, 0), (2, 2)):
                 continue
             x, y = -.46 + i * .23 + rng.uniform(-.015, .015), 1.12 + j * .32 + rng.uniform(-.015, .015)
-            fondo = rng.choice(['#a89878', '#8a8a80', '#b0a080', '#787068'])
             z = .032
             B(m, 'liscio', '#e4dcc4', x - .085, y, z, x + .085, y + .24, z + .006)
-            B(m, 'liscio', fondo, x - .07, y + .045, z + .006, x + .07, y + .225, z + .009)
-            Sf(m, 'liscio', '#c0a084', x, y + .155, z + .01, .03, .038, .004, 8, 4)
-            Sf(m, 'liscio', rng.choice(['#2a1c14', '#3a2a1c', '#9a9490']), x, y + .182, z + .0105, .033, .022, .004, 8, 4)
-            B(m, 'liscio', rng.choice(['#2a2a32', '#4a3228', '#3a4a3a', '#6a2a2a']), x - .048, y + .045, z + .009, x + .048, y + .11, z + .012)
             B(m, 'liscio', '#4a4038', x - .05, y + .018, z + .006, x + .02 + (k % 3) * .012, y + .028, z + .008)
             Sf(m, 'metallo', ORO, x, y + .232, z + .012, .009, .009, .008, 5, 3)
             k += 1

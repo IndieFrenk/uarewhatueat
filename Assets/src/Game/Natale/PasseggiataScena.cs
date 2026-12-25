@@ -46,10 +46,11 @@ public static partial class PasseggiataScena
         var root = new GameObject("Passeggiata di Natale").transform;
         var via = new List<Vector3>(Percorso);
         Vector3 Dir(float m) { var d = Lungo(via, m + .5f) - Lungo(via, m); d.y = 0; return d.sqrMagnitude > 0 ? d.normalized : Vector3.forward; }
+        VillageDay.Deserto = true;
         // nessuno in giro: i paesani spariscono finché dura la passeggiata
         var nascosti = new List<Renderer>();
-        foreach (var f in UnityEngine.Object.FindObjectsByType<VillageFigure>(FindObjectsSortMode.None))
-            foreach (var r in f.GetComponentsInChildren<Renderer>()) if (r.enabled) { r.enabled = false; nascosti.Add(r); }
+        foreach (var f in UnityEngine.Object.FindObjectsByType<VillageFigure>(FindObjectsInactive.Include, FindObjectsSortMode.None)) // anche chi è in casa e uscirebbe a metà scena
+            foreach (var r in f.GetComponentsInChildren<Renderer>(true)) if (r.enabled) { r.enabled = false; nascosti.Add(r); }
         foreach (var r in UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None)) // le zolle dell'orto finiscono in mezzo alla strada
             if (r.enabled && r.name == "Zolla") { r.enabled = false; nascosti.Add(r); }
         var giulia = Regia.Figura(root, s.Daughter, Lungo(via, 0), 0);
@@ -113,6 +114,7 @@ public static partial class PasseggiataScena
         else yield return Salvi(giulia, Lungo(via, metri + 2.5f) - Vector3.Cross(Vector3.up, avanti) * .45f, avanti, luce, disco, finale == Finale.Tavola);
 
         yield return Regia.Sfuma(Color.black, 2.5f);
+        VillageDay.Deserto = false;
         UnityEngine.Object.Destroy(root.gameObject); foreach (var r in nascosti) if (r) r.enabled = true;
         Braccia.Reggi(0, null, Vector3.zero);
         NataleInPaese.Tormenta = 1;

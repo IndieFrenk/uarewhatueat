@@ -130,7 +130,7 @@ public class GameFlow : MonoBehaviour
     /// <summary>La serata comincia qui: l'unico posto in cui si registra arrivando.</summary>
     void Serata(Sera sera)
     {
-        bool tardi = Ora > Campana + Giornata.RitardoMessa;
+        bool tardi = Ora > Campana + Giornata.RitardoMessa && s.Day != Natale.UltimoGiorno - 1; // alla messa di mezzanotte non si arriva tardi
         bool conLei = PerMano.Tenuta;
         Natale.ScegliSera(s, sera, conLei, tardi);
         if (sera == Sera.Novena) NovenaScena.Avvia(tardi);

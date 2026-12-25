@@ -5,7 +5,9 @@ using System.Collections.Generic;
 public sealed class VillageDay : MonoBehaviour
 {
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
-    static void Hook()=>GameBootstrap.Ready+=()=>new GameObject("Vita del paese").AddComponent<VillageDay>();
+    static void Hook()=>GameBootstrap.Ready+=()=>{ Deserto=false; new GameObject("Vita del paese").AddComponent<VillageDay>(); };
+    /// <summary>Nessuno in giro (passeggiata di Natale): i paesani restano spenti, con quello che hanno in mano.</summary>
+    internal static bool Deserto;
 
     class Walk
     {
@@ -125,7 +127,7 @@ public sealed class VillageDay : MonoBehaviour
             if(!w.active)continue;
             if(w.person.Taken){ Leave(w); continue; }
             float away=(player-w.actor.position).sqrMagnitude;
-            bool shown=away<hide && !InShop(w.person);
+            bool shown=!Deserto && away<hide && !InShop(w.person);
             if(w.actor.gameObject.activeSelf!=shown)w.actor.gameObject.SetActive(shown);
             if(w.index>=w.path.Count)
             {

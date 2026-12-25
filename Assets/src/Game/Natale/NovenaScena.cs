@@ -12,6 +12,7 @@ public static class NovenaScena
 {
     /// <summary>La funzione è in corso (anche se sei uscito un momento).</summary>
     public static bool InCorso { get; private set; }
+    const float OraMezzanotte = 22.5f;
     static bool pace, finita;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
@@ -80,6 +81,7 @@ public static class NovenaScena
             });
         }
 
+        if (mezzanotte && Ora() < OraMezzanotte) TimeManager.SetClock(OraMezzanotte); // si aspetta in chiesa, e finisce a mezzanotte
         // l'orologio porta avanti la funzione: chi arriva tardi ne ha già persa un pezzo
         float inizio = Ora() - (tardi ? .4f : 0), durata = Giornata.DurataMessa(inizio, mezzanotte);
         float Avanti() => (Ora() - inizio) / durata;

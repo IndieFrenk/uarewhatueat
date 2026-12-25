@@ -291,7 +291,7 @@ public static class Natale
     /// <summary>All'ex cinema, sera per sera (apre il 19): le intenzioni, sempre un poco più scoperte.</summary>
     static readonly string[] exCinema =
     {
-        "Nives ti riempie il bicchiere.\n\nNives: «Bevi, che sei teso. Qui ti puoi lasciare andare.»",
+        "Qualcuno ti riempie il bicchiere. Dal palco, Nives alza il suo.\n\nNives: «Bevi, che sei teso. Qui ti puoi lasciare andare.»",
         "Elia: «Il corpo è un tempio: spalancate le porte!»\n\nRidono tutti e stappano.",
         "Nives: «Chi si tiene a dieta si tiene il segno. E chi ha il segno resta giù.»\n\nLo dice come una disgrazia.",
         "Alle pareti, una tabella coi nomi e accanto: «pronto», «quasi». Elia la copre col cappotto.",

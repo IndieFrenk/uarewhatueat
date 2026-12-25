@@ -380,7 +380,7 @@ public sealed class Fumetto : MonoBehaviour
             }
             return;
         }
-        if (Regia.InScena || NovenaScena.InCorso || Time.time < prossima) return; // nelle scene parla solo chi è in copione
+        if (Regia.InScena || NovenaScena.InCorso || ScenaViva.Dentro(global::Luogo.Chiesa) || Time.time < prossima) return; // nelle scene parla solo chi è in copione
         var cfg = GlobalConfig.Instance;
         prossima = Time.time + Mathf.Lerp(cfg.chiacchiereMin, cfg.chiacchiereMax, (float)caso.NextDouble());
         var occhio = Camera.main;
