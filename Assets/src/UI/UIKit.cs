@@ -122,7 +122,7 @@ public class UIKit : MonoBehaviour
                         Application.Quit();
 #endif
                     },Page.Book,Pause);
-                if(i==1) Choices("Comandi","WASD    Cammina\nMaiusc  Corri\nE       Interagisci o prendi\nJ       Quaderno\nN       Apri o passa alla fase successiva\n\nCon un prodotto in mano\nSX      Posa     DX    Lancia\nR       Ruota    P     Prezzatrice\nFrecce e Invio    Regola e stampa\nCassa   E per incassare, 1–4 per il resto",
+                if(i==1) Choices("Comandi","WASD    Cammina\nMaiusc  Corri\nE       Interagisci o prendi\nJ       Quaderno\nT       Da seduti, fa passare il tempo\n\nCon un prodotto in mano\nSX      Posa     DX    Lancia\nR       Ruota    P     Prezzatrice\nFrecce e Invio    Regola e stampa\nCassa   E per incassare, 1–4 per il resto",
                     new[]{"Indietro"},_=>Pause(),Page.Book,Pause);
             },Page.Book,CloseMenu);
     }

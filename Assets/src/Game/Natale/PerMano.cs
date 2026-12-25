@@ -161,7 +161,7 @@ public sealed class PerMano : MonoBehaviour
             casco.SetParent(Figura.Testa, false);
             casco.localPosition = new Vector3(0, .1f, -.015f);
             casco.localScale = new Vector3(.27f, .2f, .29f);
-            casco.GetComponent<Renderer>().material.color = new Color(.72f, .1f, .09f);
+            casco.GetComponent<Renderer>().sharedMaterial = WorldBuilder.Mat(new Color(.72f, .1f, .09f));
         }
         if (casco) casco.gameObject.SetActive(si);
     }

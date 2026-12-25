@@ -31,6 +31,7 @@ public class GiornataGiulia : MonoBehaviour
         Destroy(corda.GetComponent<Collider>());
         corda.transform.SetPositionAndRotation(strada + new Vector3(2.4f, .02f, -2.6f), Quaternion.Euler(0, 30, 90));
         corda.transform.localScale = new Vector3(.02f, .5f, .02f);
+        corda.GetComponent<Renderer>().sharedMaterial = WorldBuilder.Mat(new Color(.72f, .6f, .42f)); // il materiale delle primitive nella build non c'è: viola
 
         var barattolo = WorldBuilder.Group("Barattolo del lievito", transform);
         barattolo.position = casa.position + casa.forward * 1.2f + Vector3.up;
@@ -69,7 +70,8 @@ public class GiornataGiulia : MonoBehaviour
         corda.SetActive(s.Day > Giulia.Bambini[1].Ultimo);
 
         if (!figlia) figlia = FindAnyObjectByType<Daughter>();
-        if (!figlia || s.Daughter == null || s.Daughter.Taken) return;
+        if (!figlia) { giorno = 0; return; } // nel prologo non c'è: si riprova
+        if (s.Daughter == null || s.Daughter.Taken) return;
         if (!cartella)
         {
             cartella = GameObject.CreatePrimitive(PrimitiveType.Cube);
@@ -78,7 +80,7 @@ public class GiornataGiulia : MonoBehaviour
             cartella.transform.SetParent(figlia.transform, false);
             cartella.transform.localPosition = new Vector3(0, .72f, -.15f);
             cartella.transform.localScale = new Vector3(.22f, .24f, .09f);
-            cartella.GetComponent<Renderer>().material.color = new Color(.16f, .28f, .42f);
+            cartella.GetComponent<Renderer>().sharedMaterial = WorldBuilder.Mat(new Color(.16f, .28f, .42f));
         }
         bool qui = posto != Giulia.Posto.Scuola;
         foreach (var r in figlia.GetComponentsInChildren<Renderer>(true)) r.enabled = qui;

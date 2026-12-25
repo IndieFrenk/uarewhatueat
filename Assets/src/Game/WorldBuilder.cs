@@ -12,7 +12,7 @@ using UnityEngine;
 /// </summary>
 public static class WorldBuilder
 {
-    const float ShopW = 6f, ShopD = 11.5f;
+    internal const float ShopW = 6f, ShopD = 11.5f;
     static readonly Color Cream = new Color(.85f, .8f, .7f), Wood = new Color(.45f, .33f, .2f), Grey = new Color(.4f, .4f, .42f);
     static readonly Color Warm = new Color(1f, .9f, .7f), Glass = new Color(.6f, .8f, .9f);
 

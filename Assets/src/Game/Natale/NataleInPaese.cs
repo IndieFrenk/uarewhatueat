@@ -136,6 +136,7 @@ public sealed class NataleInPaese : MonoBehaviour
             {
                 int k = i * nz + j;
                 float x = x0 + i * passo, z = z0 + j * passo;
+                if (x > -.2f && x < WorldBuilder.ShopW + .2f && z > -.1f && z < WorldBuilder.ShopD + .2f) continue; // la bottega è nel paese: dentro non nevica
                 // chiazze larghe più un bordo frastagliato
                 float n = .65f * Mathf.PerlinNoise(x * .33f + 11, z * .33f + 7) + .35f * Mathf.PerlinNoise(x * 1.25f, z * 1.25f);
                 uv[k] = new Vector2(.5f + (n - soglia) * 3.5f, Mathf.PerlinNoise(x * .9f + 40, z * .9f)); // u copertura, v ombre leggere

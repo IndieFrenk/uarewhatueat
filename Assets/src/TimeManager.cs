@@ -153,7 +153,6 @@ public class TimeManager : MonoBehaviour
             hasWokenUp = true;
             config.playerIsAwake = true;
             OnWakeUp?.Invoke();
-            Debug.Log($"Good morning! Today is {config.GetDayName()}");
         }
 
         // Morning shop opening
