@@ -1,0 +1,122 @@
+// La giornata a spostamenti fisici: orologio, cartello, sera nel posto dove si arriva, dieci giorni senza stalli.
+using System;
+using System.Linq;
+
+static class GiornataTests
+{
+    const float Pranzo = 12.5f, Riapertura = 15.5f, Chiusura = 20f;
+    static void Check(bool ok, string msg) { if (!ok) throw new Exception("Giornata: " + msg); }
+
+    static GameState Nuova()
+    {
+        var s = new GameState(7, 500000);
+        Roster.Populate(s);
+        return s;
+    }
+
+    public static void Run()
+    {
+        Console.WriteLine("=== GiornataTests ===");
+        SeraUnaVoltaPerLuogo();
+        ChiNonFaNulla();
+        CartelloEScuola();
+        DieciGiorni();
+        Console.WriteLine("Giornata: ok");
+    }
+
+    static void SeraUnaVoltaPerLuogo()
+    {
+        var casi = new[] { (Luogo.Chiesa, true, Sera.Novena), (Luogo.Bar, false, Sera.Bar), (Luogo.ExCinema, false, Sera.ExCinema) };
+        foreach (var (luogo, conLei, attesa) in casi)
+        {
+            var s = Nuova(); s.Day = 5; s.Phase = GamePhase.Evening;
+            Check(Giornata.SeraDelLuogo(s, Luogo.Fuori, conLei) == null, "per strada non comincia niente");
+            var sera = Giornata.SeraDelLuogo(s, luogo, conLei);
+            Check(sera == attesa, "sera sbagliata in " + luogo);
+            Natale.ScegliSera(s, sera.Value, conLei);
+            int sole = s.NightsDaughterAlone, segni = s.Clues.Count;
+            foreach (Luogo altro in Enum.GetValues(typeof(Luogo)))
+                Check(Giornata.SeraDelLuogo(s, altro, conLei) == null, "seconda sera dopo " + luogo);
+            Natale.ScegliSera(s, Sera.Bar);
+            Check(s.NightsDaughterAlone == sole && s.Clues.Count == segni && Natale.SeraDi(s, 5) == attesa, "registrata due volte " + luogo);
+            Check(Giornata.Rifiuto(s, luogo, false) == null, "ci si può rientrare: " + luogo);
+            Check(Giornata.Rifiuto(s, luogo == Luogo.Bar ? Luogo.Chiesa : Luogo.Bar, false) != null, "gli altri chiudono");
+            Check(Giornata.Rifiuto(s, Luogo.Casa, false) == null, "casa è sempre aperta");
+        }
+        var t = Nuova(); t.Day = 5; t.Phase = GamePhase.Evening;
+        Check(Giornata.SeraDelLuogo(t, Luogo.Chiesa, false) == null, "Novena senza Giulia");
+        Check(Giornata.SeraDelLuogo(t, Luogo.ExCinema, true) == null && Giornata.Rifiuto(t, Luogo.ExCinema, true) != null, "Giulia all'ex cinema");
+        Check(Giornata.SeraDelLuogo(t, Luogo.Casa, true) == null, "passare da casa a prenderla non è la serata");
+        Natale.ScegliSera(t, Sera.Bar, conLei: true);
+        Check(t.NightsDaughterAlone == 0, "al bar con lei non è sola");
+        t.Phase = GamePhase.Morning; t.Day = 6;
+        Check(Giornata.SeraDelLuogo(t, Luogo.Bar, false) == null, "di mattina niente serata");
+    }
+
+    // nessuno tocca il cartello: la sera arriva lo stesso e il letto si apre
+    static void ChiNonFaNulla()
+    {
+        var p = GamePhase.Morning;
+        for (float ora = 7; ora < 24; ora += .05f) p = Giornata.Scadenza(p, 3, ora, Pranzo, Riapertura, Chiusura);
+        Check(p == GamePhase.Evening, "senza aprire si resta in " + p);
+        Check(Giornata.Scadenza(GamePhase.ShopMorning, 3, 16, Pranzo, Riapertura, Chiusura) == GamePhase.ShopAfternoon, "pranzo saltato");
+        Check(Giornata.Scadenza(GamePhase.ShopAfternoon, 3, 19, Pranzo, Riapertura, 18.5f) == GamePhase.Evening, "chiusura di quarantena");
+        Check(Giornata.Scadenza(GamePhase.Morning, GameState.LastDay, 23, Pranzo, Riapertura, Chiusura) == GamePhase.Morning, "il 25 si aspetta la tavola");
+        Check(Giornata.Ritmo(GamePhase.Bar, 3, Giornata.FineOrologio, false) == 0, "il giorno cambia solo a letto");
+        Check(Giornata.Ritmo(GamePhase.Morning, 3, 8, false) < Giornata.Ritmo(GamePhase.ShopMorning, 3, 8, true), "respiro lento");
+    }
+
+    static void CartelloEScuola()
+    {
+        Check(Giornata.Cartello(GamePhase.Morning, false, 1) == GamePhase.ShopMorning, "apre");
+        Check(Giornata.Cartello(GamePhase.ShopMorning, true, 1) == GamePhase.Lunch, "pranzo");
+        Check(Giornata.Cartello(GamePhase.Lunch, false, 1) == GamePhase.ShopAfternoon, "riapre");
+        Check(Giornata.Cartello(GamePhase.ShopAfternoon, true, 1) == GamePhase.ShopAfternoon, "chiusura anticipata");
+        Check(Giornata.Cartello(GamePhase.Evening, false, 1) == null && Giornata.Cartello(GamePhase.Morning, false, GameState.LastDay) == null, "chiuso");
+
+        var s = Nuova(); s.Phase = GamePhase.Morning;
+        float f = s.Daughter.Fiducia;
+        Check(Giornata.AspettaScuola(s) && Giornata.DoveGiulia(s) == Giulia.Posto.Casa, "aspetta a casa");
+        s.Phase = GamePhase.ShopMorning;
+        Check(Giornata.DoveGiulia(s) == Giulia.Posto.Casa, "aspetta ancora");
+        Check(Giornata.VaAScuola(s, true) && !Giornata.VaAScuola(s, false), "a scuola una volta");
+        Check(Giornata.DoveGiulia(s) == Giulia.Posto.Scuola && s.Daughter.Fiducia < f + .001f, "da sola, delusa");
+        s.Day = 7;
+        Check(!Giornata.AspettaScuola(s), "domenica niente scuola");
+
+        s.Phase = GamePhase.ShopAfternoon;
+        Check(Giulia.Chiudi(s) && Giulia.Chiuso(s), "chiude");
+        Giulia.Riapri(s);
+        Check(!Giulia.Chiuso(s), "riapre");
+    }
+
+    static void DieciGiorni()
+    {
+        for (int stile = 0; stile < 4; stile++)
+        {
+            var s = Nuova();
+            while (s.Day < GameState.LastDay)
+            {
+                s.Phase = GamePhase.Morning;
+                float ora = 7;
+                while (s.Phase != GamePhase.Evening && ora < 24)
+                {
+                    s.Phase = Giornata.Scadenza(s.Phase, s.Day, ora, Pranzo, Riapertura, Chiusura);
+                    ora += .25f;
+                }
+                Check(s.Phase == GamePhase.Evening, "giorno " + s.Day + " senza sera");
+                var luogo = stile == 0 ? Luogo.Casa : stile == 1 ? Luogo.Chiesa : stile == 2 ? Luogo.Bar : Luogo.ExCinema;
+                if (Giornata.SeraDelLuogo(s, luogo, stile < 2) is Sera sera) Natale.ScegliSera(s, sera, stile < 2);
+                if (stile == 1) Giornata.Cenare(s, Cena.Vera);
+                Giornata.Coricarsi(s);
+                Check(Giornata.Cenato(s) && Natale.SeraDi(s, s.Day) != null, "giorno " + s.Day + " senza cena o sera");
+                Check(Giornata.Cenare(s, Cena.Vera) == null, "due cene");
+                Check(s.Clues.Count(c => c.StartsWith($"sera:{s.Day}:")) == 1, "due sere il giorno " + s.Day);
+                Night.Resolve(s);
+                if (s.Protagonist.Taken) break;
+                s.Day++;
+            }
+            Check(s.Day == GameState.LastDay || s.Protagonist.Taken, "non si arriva al 25, stile " + stile);
+        }
+    }
+}
