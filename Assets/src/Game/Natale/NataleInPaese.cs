@@ -12,6 +12,9 @@ public sealed class NataleInPaese : MonoBehaviour
     /// <summary>Moltiplica la nevicata (la passeggiata la alza).</summary>
     public static float Tormenta = 1;
 
+    /// <summary>Il prologo vuole la neve alta anche il primo giorno.</summary>
+    public static float? Coperta;
+    float posata = -1;
     ParticleSystem neve;
     readonly Dictionary<string, GameObject> luminarie = new Dictionary<string, GameObject>();
     int giorno = -1;
@@ -107,15 +110,16 @@ public sealed class NataleInPaese : MonoBehaviour
             bool accesa = v == null || !v.Taken;
             if (kv.Value.activeSelf != accesa) kv.Value.SetActive(accesa);
         }
-        if (giorno != s.Day) { giorno = s.Day; StartCoroutine(Posa(Mathf.Clamp01(giorno / (float)Natale.UltimoGiorno))); }
+        float quanta = Coperta ?? Mathf.Clamp01(s.Day / (float)Natale.UltimoGiorno);
+        if (giorno != s.Day || quanta != posata) { bool nuovo = giorno != s.Day; giorno = s.Day; posata = quanta; StartCoroutine(Posa(quanta, nuovo)); }
     }
 
     // ponytail: un solo manto a griglia posato con raggi dall'alto (non shader sul Terrain):
     // sui tetti dipende dai collider. Per una copertura vera serve uno shader di neve nei materiali.
-    IEnumerator Posa(float quanta)
+    IEnumerator Posa(float quanta, bool avvisa)
     {
         yield return null; yield return null;
-        if (giorno == Natale.UltimoGiorno) UIKit.Toast("È Natale, la bottega resta chiusa. [N] siediti a tavola.", 12f, true);
+        if (avvisa && giorno == Natale.UltimoGiorno) UIKit.Toast("È Natale, la bottega resta chiusa. [N] siediti a tavola.", 12f, true);
         var centro = WorldAnchors.ShopEntrance ? WorldAnchors.ShopEntrance.position : Vector3.zero;
         if (manto) Destroy(manto.gameObject);
         manto = WorldBuilder.Group("Manto di neve", transform);
@@ -166,7 +170,7 @@ public sealed class NataleInPaese : MonoBehaviour
         r.sharedMaterial = Bianco();
     }
 
-    static Material Fiocco()
+    internal static Material Fiocco()
     {
         var t = new Texture2D(32, 32) { wrapMode = TextureWrapMode.Clamp };
         for (int i = 0; i < 32; i++)
