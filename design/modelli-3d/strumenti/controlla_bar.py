@@ -12,6 +12,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import geo
 
+MATERIALE = {}   # (modello, indice del pezzo) -> materiale
 PEZZI = {}   # nome modello -> [(riga del generatore, funzione, vertici, triangoli)]
 _add = geo.Mod.add
 
@@ -21,6 +22,7 @@ def add(self, mat, tinta, v, t, e=0, tag=''):
     while g and g.f_code.co_name not in ('chiosco_bar', 'bar'):     # riga nel modello principale, non nell'aiutante
         g = g.f_back
     f = g or f
+    MATERIALE[self.nome, len(PEZZI.get(self.nome, []))] = mat
     PEZZI.setdefault(self.nome, []).append((f.f_lineno, f.f_code.co_name, [tuple(p) for p in v], list(t)))
     _add(self, mat, tinta, v, t, e, tag)
 
@@ -160,6 +162,33 @@ def paesani(solidi):
     return n
 
 
+def facciata():
+    """Macchie, intonaco scrostato e zoccoli (crosta/cemento a filo di un muro) che coprono porte, finestre, banco o targhe del chiosco.
+    Per ogni faccia: asse normale al muro, quota del muro, aperture (u0, y0, u1, y1) con u lungo il muro."""
+    facce = {'fronte': (2, 0.0, [(-0.65, 0, 0.65, 2.25), (-4.08, 0.93, -0.82, 2.28), (-4.5, 1.4, -4.1, 2.75), (0.66, 1.55, 0.9, 1.77),
+                                 (1.0, 1.12, 1.75, 1.87), (2.2, 1.05, 2.85, 1.95), (0.9, 1.98, 2.95, 2.88)]),
+             'fianco': (0, -4.6, [(0.35, 1.45, 1.35, 2.1), (1.95, 1.15, 2.85, 2.35)]),
+             'retro': (2, 4.2, [(-4.4, 1.25, -3.6, 2.35), (1.0, 1.25, 1.8, 2.35)]),
+             'ripostiglio': (2, 5.8, [(-2.43, 0, -1.57, 2.0)])}
+    n = 0
+    for i, (riga, fn, v, t) in enumerate(PEZZI['chiosco_bar']):
+        if MATERIALE['chiosco_bar', i] not in ('crosta', 'cemento'):
+            continue
+        v = np.array(v)
+        lo, hi = v.min(0), v.max(0)
+        for nome, (asse, q, buchi) in facce.items():
+            if not (lo[asse] < q + .05 and hi[asse] > q - .05 and min(hi[asse] - q, q - lo[asse]) > -.05 and hi[asse] - lo[asse] < .1 + 2 * (nome == 'ripostiglio')):
+                continue
+            u = 2 if asse == 0 else 0
+            for a, b, c, d in buchi:
+                w, h = min(hi[u], c) - max(lo[u], a), min(hi[1], d) - max(lo[1], b)
+                if w > .011 and h > .011:
+                    n += 1
+                    print('  r.{} {} copre l\'apertura u {}..{} y {}..{} ({:.0f} x {:.0f} cm)'.format(riga, nome, a, c, b, d, w * 100, h * 100))
+    print('== facciata: {} decorazioni sopra porte, vetrine o targhe'.format(n))
+    return n
+
+
 def controlla(nome, solidi):
     peggio = {}
     for i, a in enumerate(solidi):
@@ -221,6 +250,8 @@ if __name__ == '__main__':
     for nome, f in (('esterno', esterno), ('interno', interno)):
         s = f()
         n += controlla(nome, s)
+        if nome == 'esterno':
+            n += facciata()
         if nome == 'interno':
             n += paesani(s)
         if '--z' in sys.argv:

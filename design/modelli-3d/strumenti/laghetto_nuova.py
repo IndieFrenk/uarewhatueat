@@ -111,6 +111,21 @@ def pluviale_gronda(m, x, zg, yg, tinta='#5a4a40'):
     bn.pluviale(m, x, -0.07, 0.2, yg - 0.35, tinta)
 
 
+def ritaglia(u0, y0, u1, y1, buchi):
+    """Rettangolo di facciata meno le aperture (u0, y0, u1, y1): macchie e intonaco scrostato non passano su porte, vetrine e targhe."""
+    pezzi = [(u0, y0, u1, y1)]
+    for a, b, c, d in buchi:
+        nuovi = []
+        for p, q, r, s in pezzi:
+            if r <= a or p >= c or s <= b or q >= d:
+                nuovi.append((p, q, r, s))
+                continue
+            m0, m1 = max(p, a), min(r, c)
+            nuovi += [t for t in ((p, q, a, s), (c, q, r, s), (m0, q, m1, b), (m0, d, m1, s)) if t[2] - t[0] > 0.01 and t[3] - t[1] > 0.01]
+        pezzi = nuovi
+    return pezzi
+
+
 def chiosco_bar():
     """Chiosco-bar di Canolo, a livello di dettaglio della bottega: ~10 x 6 m, un piano, colmo ~3,5 m.
     Fronte (-z) sul piano z=0: a sinistra il banco di mescita con tenda a strisce da sistemare, al centro la porta a vetri (pivot x=0), a destra insegna BAR, frigo dei gelati,
@@ -153,13 +168,22 @@ def chiosco_bar():
         m.add('cemento', '#a29e92', *caja(a, 0.45, -0.045, b, 0.5, 0.0))
     m.add('cemento', GRIGIO, *caja(X0 - 0.03, 0, 0, X0, 0.45, D))
     m.add('cemento', GRIGIO, *caja(X0 - 0.03, 0, D, X1 + 0.03, 0.45, D + 0.03))
+    # aperture e targhe del fronte: porta con stipiti, banco, targa GELATI, civico, bacheca, cartellone, insegna BAR
+    buchi = [(PORTA[0] - 0.1, 0, PORTA[1] + 0.1, PORTA[2] + 0.1), (WIN[0] - 0.08, WIN[2] - 0.12, WIN[1] + 0.08, WIN[3] + 0.08), (-4.5, 1.4, -4.1, 2.75),
+             (0.66, 1.55, 0.9, 1.77), (1.0, 1.12, 1.75, 1.87), (2.2, 1.05, 2.85, 1.95), (0.9, 1.98, 2.95, 2.88)]
+
+    def macchia(tinta, x0, y0, x1, y1, z):
+        for a, b, c, d in ritaglia(x0, y0, x1, y1, buchi):
+            m.add('crosta', tinta, *caja(a, b, z, c, d, 0.01))
+
     rng = random.Random(1994)
     for (x, w, h) in ((-4.45, 0.3, 1.2), (-0.8, 0.22, 0.9), (0.7, 0.2, 1.4), (2.55, 0.16, 0.8), (-2.2, 0.12, 0.5), (1.6, 0.14, 0.6)):
-        m.add('crosta', '#a8a28c', *caja(x, H - h, -0.01, x + w, H, 0.01))
+        macchia('#a8a28c', x, H - h, x + w, H, -0.01)
     for _ in range(8):
         x = rng.uniform(X0 + 0.1, X1 - 0.2)
-        m.add('crosta', '#9a9482', *caja(x, rng.uniform(0.5, 1.0), -0.013, x + rng.uniform(0.04, 0.12), rng.uniform(0.9, 1.4), 0.01))
-    m.add('crosta', '#8d8a78', *caja(X0 + 0.002, 0.5, -0.007, X1 - 0.002, 0.9, 0.01))         # risalita dell'umidita'
+        y0, x1, y1 = rng.uniform(0.5, 1.0), x + rng.uniform(0.04, 0.12), rng.uniform(0.9, 1.4)
+        macchia('#9a9482', x, y0, x1, y1, -0.013)
+    macchia('#8d8a78', X0 + 0.002, 0.5, X1 - 0.002, 0.9, -0.007)         # risalita dell'umidita'
 
     # ---- vano del banco: fondo scuro, ripiani con bottiglie, macchina del caffe', banco di legno che sporge, cornice
     xa, xb, ys, yt = WIN
@@ -177,7 +201,7 @@ def chiosco_bar():
     m.add('metallo', '#2a2a2a', *caja(xa + 0.8, 1.22, CAV - 0.64, xa + 0.85, 1.4, CAV - 0.6))
     m.add('legno', '#7a5634', *caja(xa - 0.08, ys, -0.32, xb + 0.08, ys + 0.06, CAV - 0.03))       # piano del banco
     m.add('legno', '#5c3f25', *caja(xa - 0.08, ys - 0.12, -0.32, xb + 0.08, ys, 0.0))              # fascia sotto il piano
-    m.add('liscio', '#a6a294', *caja(xa - 0.08, 0.0, -0.3, xb + 0.08, 0.04, 0.0))
+    m.add('cemento', GRIGIO, *caja(xa - 0.08, 0.0, -0.3, xb + 0.08, 0.08, -0.045))     # gradino di cemento sporco sotto il banco
     for a, b, c, d in ((xa - 0.08, ys + 0.06, xa + 0.02, yt + 0.08), (xb - 0.02, ys + 0.06, xb + 0.08, yt + 0.08), (xa - 0.08, yt - 0.02, xb + 0.08, yt + 0.08)):
         m.add('legno', '#5c3f25', *caja(a, b, -0.05, c, d, 0.0))      # cornice del vano
     # tendine a meta' vetrina, sui due lati (stoffa, con bacchetta)
@@ -278,7 +302,8 @@ def chiosco_bar():
     # ---- fianco sinistro: finestra con persiane e tin 'CAFFE'; retro: finestre e piccolo ripostiglio
     m.ins(bn.fin(0.9, 1.2, persiane=VERDE, luce='#1d2a26', e=0, lamelle=True), X0, 1.15, 2.4, rot=-90)
     for k in range(5):
-        m.add('crosta', '#a8a28c', *caja(X0 - 0.004, 0.9 + 0.2 * k, 0.8 + 0.35 * k, X0, 1.6 + 0.15 * k, 0.86 + 0.35 * k))
+        for a, b, c, d in ritaglia(0.8 + 0.35 * k, 0.9 + 0.2 * k, 0.86 + 0.35 * k, 1.6 + 0.15 * k, [(0.3, 1.4, 1.4, 2.15), (1.9, 1.1, 2.9, 2.4)]):   # targa e finestra del fianco
+            m.add('crosta', '#a8a28c', *caja(X0 - 0.004, b, a, X0, d, c))
     c = Mod('chiosco_caffe')     # targa di latta sul fianco sinistro: costruita come una facciata (fuori = -z) e ruotata di 90 gradi
     c.add('legno', '#4a3a2c', *caja(-0.5, -0.05, -0.05, 0.5, 0.6, 0.0))
     c.add('insegna', '#a84a38', *caja(-0.46, -0.01, -0.065, 0.46, 0.56, -0.05))
@@ -293,7 +318,8 @@ def chiosco_bar():
     m.add('legno', '#5a4636', *caja(-3.65, 2.28, D + 1.8, -0.35, 2.4, D + 1.84))
     m.add('metallo', '#6a5a50', *tubo((-3.6, 2.28, D + 1.88), (-0.4, 2.28, D + 1.88), 0.04, 0.04, 6))
     m.ins(ed4.porta('chiosco_porta_retro', 0.85, 2.0, '#4b3a2c', soglia=False), -2.0, 0, D + 1.6, rot=0)
-    m.add('cemento', GRIGIO, *caja(-3.53, 0, D, -0.47, 0.4, D + 1.63))
+    for a, b in ((-3.53, -2.5), (-1.5, -0.47)):       # zoccolo del ripostiglio interrotto alla porta
+        m.add('cemento', GRIGIO, *caja(a, 0, D, b, 0.4, D + 1.63))
     # un bidone del gas e qualche cassetta dietro
     m.add('metallo', '#b8412e', *prisma(-0.2, D + 0.7, 0, 0.7, 0.17, 0.17, 10))
 

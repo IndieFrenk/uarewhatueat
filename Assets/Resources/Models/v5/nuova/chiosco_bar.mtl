@@ -16,16 +16,16 @@ map_Kd texture/mattone.png
 newmtl cemento_8b877b
 Kd 0.545 0.529 0.482
 map_Kd texture/cemento.png
-newmtl crosta_938b78
-Kd 0.576 0.545 0.471
+newmtl crosta_918874
+Kd 0.569 0.533 0.455
 map_Kd texture/crosta.png
 newmtl liscio_342d2b
 Kd 0.204 0.176 0.169
 newmtl vetro_252f28
 Kd 0.145 0.184 0.157
 map_Kd texture/vetro.png
-newmtl liscio_dddbd1
-Kd 0.867 0.859 0.820
+newmtl liscio_e3e0d7
+Kd 0.890 0.878 0.843
 newmtl metallo_83898b
 Kd 0.514 0.537 0.545
 map_Kd texture/metallo.png
