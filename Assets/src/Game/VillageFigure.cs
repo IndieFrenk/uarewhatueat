@@ -67,6 +67,15 @@ public sealed class VillageFigure : MonoBehaviour
     /// <summary>Dice una cosa: nuvoletta, bocca e versetti.</summary>
     public void Parla(string testo) => Fumetto.Di(this,testo);
 
+    /// <summary>Si volta verso chi gli parla, anche a gioco fermo: il corpo se è in piedi, la testa se è seduto.</summary>
+    internal void Guarda(Vector3 dove)
+    {
+        var d=dove-transform.position; d.y=0;
+        if(d.sqrMagnitude<.01f) return;
+        if(!Seated) transform.rotation=Quaternion.LookRotation(d);
+        else head.localRotation=Quaternion.Euler(2,Mathf.Clamp(Vector3.SignedAngle(transform.forward,d,Vector3.up),-70,70),0);
+    }
+
     // lo chiama Fumetto, anche a gioco fermo (dialoghi); l'interno scuro resta appena davanti al viso
     internal void Bocca(float aperta)
     {
@@ -136,6 +145,7 @@ public sealed class VillageFigure : MonoBehaviour
         Part(head,"Labbra",0x783c36,0,.061f,.1045f,.063f,.009f,.012f);
         sign=Joint(head,"Marchio",0,.192f,.121f);
         InscriptionGlyphs.Forehead(sign);
+        sign.gameObject.SetActive(person.HasVisibleMark); // subito: nato a gioco fermo LateUpdate non lo spegne
         for(int i=0;i<2;i++)
         {
             int side=i*2-1;
@@ -181,6 +191,7 @@ public sealed class VillageFigure : MonoBehaviour
         // lontano si anima un fotogramma su tre
         if(away>900 && (Time.frameCount+(int)offset)%3!=0) return;
         float now=Time.time, dt=Mathf.Min(now-lastTime,.2f);
+        bool primo=lastTime==0; // appena nato: subito in posa (seduto), anche se si apre un menu
         lastTime=now;
         if(dt<=0) return;
 
@@ -213,7 +224,7 @@ public sealed class VillageFigure : MonoBehaviour
             }
         }
 
-        sit=Mathf.MoveTowards(sit,still && Seated?1:0,dt*1.6f);
+        sit=Mathf.MoveTowards(sit,still && Seated?1:0,primo?1:dt*1.6f);
         float prayer=t%16;
         kneel=Mathf.MoveTowards(kneel,act==Gesture.Prega && prayer>4 && prayer<8?1:0,dt*1.3f);
         figure.localPosition=Vector3.up*(-.39f*Mathf.SmoothStep(0,1,sit)-.4f*Mathf.SmoothStep(0,1,kneel))*figure.localScale.y;
@@ -254,7 +265,7 @@ public sealed class VillageFigure : MonoBehaviour
         float wave=0;
         if(now<greetUntil && act!=Gesture.Prega) { a1=-95; e1=-70; wave=18*Mathf.Sin(now*9); }
 
-        float k=1-Mathf.Exp(-9*dt);
+        float k=primo?1:1-Mathf.Exp(-9*dt);
         torso.localPosition=Vector3.up*(.89f+.004f*breath+.02f*amount*Mathf.Abs(Mathf.Cos(stride)));
         // da fermi il peso passa da una gamba all'altra
         float weight=still && !Seated && act!=Gesture.Fissa ? Mathf.Sin(t*.45f) : 0;

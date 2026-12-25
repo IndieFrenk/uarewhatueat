@@ -341,6 +341,9 @@ public sealed class Mezzo : Interactable
     public override bool CanInteract => Guida == null;
     public override void Interact() => Sali();
 
+    /// <summary>Dove stringe la mano (-1 sinistra, 1 destra) sul manubrio.</summary>
+    internal Vector3 Impugnatura(int s) => transform.TransformPoint(ape ? new Vector3(.17f*s,1f,1.03f) : new Vector3(.33f*s,1.08f,.38f));
+
     public void Sali()
     {
         if (Guida != null) return;

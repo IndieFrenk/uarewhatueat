@@ -112,10 +112,6 @@ public static class BarScene
         var figura = spawned.Find(g => g && g.GetComponent<BarPatron>().V == v)?.GetComponent<VillageFigure>();
         if (Discorsi.Prossima(s, v.Id) != null)
             opts.Insert(0, ("Parlate sul serio", () => { Parlata.Apri(v.Id, v.Name, figura); return null; }));
-        // i profeti passano al bar a sere alterne [proposta: finché non hanno un posto loro]
-        var (id, nome) = s.Day % 2 == 0 ? ("profeta_elia", "Fratello Elia") : ("profeta_nives", "Signora Nives");
-        if (Discorsi.Prossima(s, id) != null)
-            opts.Add(($"Un forestiero in bianco ti fa un cenno ({nome})", () => { Parlata.Apri(id, nome, null); return null; }));
         opts.Add(("Ordina da bere per te (alcol)", () => OwnDrink(s)));
         opts.Add(("Prendi un caffè", () => StoryTexts.Coffee));
         opts.Add(("Torna a casa", () => { s.RequestAdvance(); return null; }));

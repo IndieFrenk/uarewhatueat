@@ -96,6 +96,10 @@ public sealed partial class BottegheScena
         var vassoio = WorldBuilder.Group("Borsellino", p);
         vassoio.position = cassetta + Vector3.forward * .62f;
         CounterTools.Part(vassoio, "Vassoio", new Vector3(0, -.02f, 0), new Vector3(.24f, .02f, .74f), new Color(.3f, .1f, .08f));
+        // il tavolino sotto: il vassoio non sta per aria
+        float alto = vassoio.position.y - .03f;
+        for (int g = -1; g <= 1; g += 2)
+            CounterTools.Part(vassoio, "Gamba", new Vector3(0, -.03f - alto / 2, .32f * g), new Vector3(.04f, alto, .04f), Legno);
         for (int i = 0; i < TagliOfferta.Length; i++)
         {
             int t = TagliOfferta[i];
@@ -207,7 +211,10 @@ public sealed partial class BottegheScena
         for (int i = 0; i < predicatori.Length; i++)
         {
             string punto = i == 0 ? "predicatore" : "predicatore_2";
-            Persona(s, predicatori[i], s.Qui(punto), s.Verso(punto), Gesture.Parla, false, ParlaPredicatore);
+            int chi = i;
+            GameObject go = null;
+            go = Persona(s, predicatori[i], s.Qui(punto), s.Verso(punto), Gesture.Parla, false,
+                () => ParlaPredicatore(chi, go.GetComponent<VillageFigure>()));
         }
         if (UIKit.MenuOpen) return;
         if (Botteghe.PredicaSetta(S, Giorno, ora) && S.Botteghe.Segna(S.Day, "predica_setta"))
@@ -217,11 +224,13 @@ public sealed partial class BottegheScena
             UIKit.Toast(BottegheTesti.Festa, 6);
     }
 
-    void ParlaPredicatore()
+    // prima il discorso a scelte (il profeta ha il suo), se non ha altro da dire la solita predica
+    void ParlaPredicatore(int chi, VillageFigure figura)
     {
+        if (Parlata.Apri(chi == 0 ? "profeta_elia" : "profeta_nives", predicatori[chi].Name, figura)) return;
         int atto = Story.Act(S.Day);
         string testo = Botteghe.PredicaSetta(S, Giorno, Ora) ? BottegheTesti.PredicaSetta(atto) : BottegheTesti.Predicatore(atto);
-        UIKit.Choices(predicatori[0].Name, testo, new[] { "Annuisci", "Volta le spalle" }, _ => { }, UIKit.Page.Dialogue, UIKit.CloseMenu);
+        UIKit.Choices(predicatori[chi].Name, testo, new[] { "Annuisci", "Volta le spalle" }, _ => { }, UIKit.Page.Dialogue, UIKit.CloseMenu);
     }
 
     string FirmaChiesa(float ora) =>

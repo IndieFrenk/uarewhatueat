@@ -42,7 +42,10 @@ public sealed class Braccia : MonoBehaviour
     /// <summary>Un gesto verso un punto del mondo (senza punto: davanti a sé).</summary>
     public static void Fai(Gesto g,Vector3? dove=null)
     {
-        gesto=g; punto=dove; inizio=Time.unscaledTime;
+        gesto=g; inizio=Time.unscaledTime;
+        // tenuto rispetto alla camera: una porta sposta subito il giocatore e il punto nel mondo resterebbe indietro
+        var occhi=Camera.main;
+        punto=dove.HasValue && occhi ? occhi.transform.InverseTransformPoint(dove.Value) : null;
         durata=g switch {
             Gesto.Tasto=>.25f, Gesto.Lancia or Gesto.Soldi or Gesto.Riponi or Gesto.Prezzatrice=>.3f,
             Gesto.Tocca or Gesto.Prendi or Gesto.Posa=>.38f,
@@ -85,16 +88,17 @@ public sealed class Braccia : MonoBehaviour
 
     static float Liscio(float a,float b,float t) => Mathf.SmoothStep(0,1,Mathf.InverseLerp(a,b,t));
 
-    // il punto toccato portato alla lunghezza del braccio, senza entrare nei muri
+    // il punto toccato portato alla lunghezza del braccio e dentro l'inquadratura, senza entrare nei muri
     Vector3 Portata(int s)
     {
-        var p=punto.HasValue ? cam.transform.InverseTransformPoint(punto.Value) : new Vector3(.12f*s,-.08f,.5f);
-        p=p.normalized*Mathf.Min(p.magnitude,.58f);
-        p.z=Mathf.Max(p.z,.28f);
-        p+=new Vector3(.04f*s,-.09f,0); // il mirino resta libero
+        var p=punto ?? new Vector3(.12f*s,-.08f,.5f);
+        p=p.normalized*Mathf.Min(p.magnitude,.55f);
+        float z=Mathf.Clamp(p.z,.34f,.5f);
+        // sotto e di fianco al mirino, mai fuori dal bordo (le maniglie stanno in basso: la mano si vedeva solo così)
+        p=new Vector3(s*Mathf.Clamp(s*p.x/z,.16f,.6f)*z, Mathf.Clamp(p.y/z,-.4f,-.17f)*z, z);
         var mondo=cam.transform.TransformPoint(p)-cam.transform.position;
         if(Physics.Raycast(cam.transform.position,mondo,out var muro,mondo.magnitude+.1f,~0,QueryTriggerInteraction.Ignore))
-            p=p.normalized*Mathf.Max(.24f,Mathf.Min(p.magnitude,muro.distance-.07f));
+            p*=Mathf.Clamp((muro.distance-.07f)/mondo.magnitude,.5f,1);
         return p;
     }
 
@@ -111,12 +115,12 @@ public sealed class Braccia : MonoBehaviour
             case Gesto.Lancia: return Vector3.Lerp(new Vector3(.24f*s,-.1f,.28f),new Vector3(.14f*s,-.08f,.58f),Liscio(.15f,.55f,u));
             case Gesto.Tasto: case Gesto.TV: return Portata(s)+Vector3.down*(.025f*Mathf.Abs(Mathf.Sin(u*Mathf.PI*2)));
             case Gesto.Resto: return new Vector3(.06f*s,-.12f,.56f);
-            case Gesto.Scrivi: return new Vector3(.07f+.02f*Mathf.Sin(t*25),-.2f+.008f*Mathf.Sin(t*40),.44f);
+            case Gesto.Scrivi: return new Vector3(.08f+.02f*Mathf.Sin(t*25),-.13f+.008f*Mathf.Sin(t*40),.44f);
             case Gesto.Saluta: return new Vector3(.2f*s+.05f*Mathf.Sin(t*19),-.03f,.44f);
-            case Gesto.Caffe: return Vector3.Lerp(new Vector3(.18f*s,-.24f,.4f),new Vector3(.04f*s,-.11f,.22f),colpo);
+            case Gesto.Caffe: return Vector3.Lerp(new Vector3(.18f*s,-.24f,.4f),new Vector3(.05f*s,-.06f,.25f),colpo);
             case Gesto.Prezzatrice: return tenuta[s<0?0:1]+Vector3.forward*(.035f*colpo);
             // davanti al viso, per lo specchio
-            case Gesto.Fronte: return new Vector3(.07f*s+.015f*Mathf.Sin(t*11),.02f,.07f);
+            case Gesto.Fronte: return new Vector3(.06f*s+.015f*Mathf.Sin(t*11),.085f,.07f);
             case Gesto.Viso: return new Vector3(.035f*s,Mathf.Lerp(.02f,-.14f,Liscio(.2f,.8f,u)),.07f);
             case Gesto.Grembiule: return new Vector3(.11f*s,-.56f-.07f*Mathf.Sin(t*13),.12f);
             default: return Portata(s)+Vector3.forward*(.03f*colpo);
@@ -131,7 +135,7 @@ public sealed class Braccia : MonoBehaviour
         float dt=Time.unscaledDeltaTime, u=(Time.unscaledTime-inizio)/durata;
         bool attivo=u<1;
         // il lato del gesto: sinistra solo se il bersaglio sta chiaramente a sinistra o è la prezzatrice
-        float x=punto.HasValue ? cam.transform.InverseTransformPoint(punto.Value).x : 0;
+        float x=punto?.x ?? 0;
         int lato=gesto==Gesto.Prezzatrice || x<-.12f ? 0 : 1;
         bool viso=gesto==Gesto.Fronte || gesto==Gesto.Viso || gesto==Gesto.Grembiule;
 
@@ -160,10 +164,12 @@ public sealed class Braccia : MonoBehaviour
 
             bool vedi=totale>.01f && !Nascoste && !(usa && viso) && GlobalConfig.Instance.bracciaAttive;
             arti[i].radice.gameObject.SetActive(vedi);
+            var guida=!usa && !cosa ? Mezzo.Guida : null; // alla guida le mani stanno sul manubrio
+            if(guida) { meta=cam.transform.InverseTransformPoint(guida.Impugnatura(s)); vedi=GlobalConfig.Instance.bracciaAttive; arti[i].radice.gameObject.SetActive(vedi); }
             var palmo=usa && gesto==Gesto.Saluta ? Vector3.forward : usa && viso ? Vector3.back : Vector3.down;
             if(vedi)
             {
-                var spalla=new Vector3(.24f*s,-.32f,-.04f);
+                var spalla=new Vector3(.24f*s,-.32f,guida ? .14f : -.04f); // in sella il busto si sporge
                 var polso=meta-(meta-spalla).normalized*.085f;
                 arti[i].Posa(cam.transform.TransformPoint(spalla),cam.transform.TransformPoint(polso),
                     cam.transform.TransformDirection(s,-1,-.3f),cam.transform.TransformDirection(palmo),presa);

@@ -135,7 +135,8 @@ public class UIKit : MonoBehaviour
         bool journal=style==Page.Book;
         bool ledger=style==Page.Ledger;
         string head=end?"CANOLO NUOVA":ledger?"ALIMENTARI STILO":news?"TG   /   EDIZIONE LOCALE":"";
-        const float width=936, pad=68, inner=width-2*pad;
+        // il riquadro del dialogo sta tutto a sinistra del centro: non copre il volto di chi parla, anche seduto
+        float width=dialogue?660:936, pad=dialogue?40:68, inner=width-2*pad;
         float row=options.Length>6 ? 55 : 65;
         float choicesHeight=options.Length*row;
         if(dialogue) Shade(I.menu.transform,false,1200,1);

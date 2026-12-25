@@ -14,6 +14,7 @@ public static class Parlata
         if (s == null || UIKit.MenuOpen) return false;
         var c = Discorsi.Prossima(s, chi);
         if (c == null) return false;
+        if (figura && WorldAnchors.Player) figura.Guarda(WorldAnchors.Player.position);
         Mostra(s, c, nome, figura, c.Apertura);
         return true;
     }
