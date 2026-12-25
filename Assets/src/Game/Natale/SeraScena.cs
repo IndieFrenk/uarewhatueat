@@ -11,7 +11,7 @@ public static class SeraScena
         TimeManager.SetClock(Mathf.Max(21f, GlobalConfig.Instance.currentHour + GlobalConfig.Instance.currentMinute / 60f));
         string testo = Natale.ExCinema(sera);
         float entro = Time.time + 60;
-        Regia.Avvia(ScenaViva.Ascolta(Luogo.ExCinema, () => BottegheScena.InStanza(Botteghe.Setta, testo.Contains("Nives") ? "predicatore1" : "predicatore0"), testo,
+        Regia.Avvia(ScenaViva.Ascolta(Luogo.ExCinema, "Elia", chi => BottegheScena.InStanza(Botteghe.Setta, chi == "Nives" ? "predicatore1" : "predicatore0"), testo,
             () => Time.time > entro || s.Protagonist.EatenToday.Count() > preso,
             () => s == GameState.Current && s.Day == sera && Giornata.Serale(s.Phase)));
     }

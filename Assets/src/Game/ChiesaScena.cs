@@ -249,7 +249,7 @@ public sealed partial class BottegheScena
         if (Botteghe.PredicaSetta(S, Giorno, ora) && S.Botteghe.Segna(S.Day, "predica_setta"))
         {
             float entro = Time.time + 45;
-            StartCoroutine(ScenaViva.Ascolta(Luogo.ExCinema, () => InStanza(Botteghe.Setta, "predicatore0"),
+            StartCoroutine(ScenaViva.Ascolta(Luogo.ExCinema, predicatori[0].Name, _ => InStanza(Botteghe.Setta, "predicatore0"),
                 BottegheTesti.PredicaSetta(Story.Act(S.Day)) + "\n\n" + BottegheTesti.Rinfresco,
                 () => Time.time > entro, () => Botteghe.PredicaSetta(S, Giorno, Ora)));
         }
@@ -293,7 +293,7 @@ public sealed partial class BottegheScena
         }
 
         if (Botteghe.Messa(S, Giorno, ora) && !Botteghe.Preso(S, Botteghe.Chiesa) && !UIKit.MenuOpen && S.Botteghe.Segna(S.Day, "predica"))
-            StartCoroutine(ScenaViva.Ascolta(Luogo.Chiesa, () => InStanza(Botteghe.Chiesa, "parroco"), PredicaDiOggi(),
+            StartCoroutine(ScenaViva.Ascolta(Luogo.Chiesa, "Don Mario", _ => InStanza(Botteghe.Chiesa, "parroco"), PredicaDiOggi(),
                 () => Ora >= Botteghe.MetaMessa, () => Botteghe.Messa(S, Giorno, Ora)));
     }
 

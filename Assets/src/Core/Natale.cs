@@ -291,12 +291,12 @@ public static class Natale
     /// <summary>All'ex cinema, sera per sera (apre il 19): le intenzioni, sempre un poco più scoperte.</summary>
     static readonly string[] exCinema =
     {
-        "Nives ti riempie il bicchiere. «Bevi, che sei teso. Qui ti puoi lasciare andare.»",
-        "Elia, sul palco: «Il corpo è un tempio: spalancate le porte!» Ridono tutti e stappano.",
-        "«Chi si tiene a dieta si tiene il segno», dice Nives. «E chi ha il segno resta giù.» Lo dice come una disgrazia.",
+        "Nives ti riempie il bicchiere.\n\nNives: «Bevi, che sei teso. Qui ti puoi lasciare andare.»",
+        "Elia: «Il corpo è un tempio: spalancate le porte!»\n\nRidono tutti e stappano.",
+        "Nives: «Chi si tiene a dieta si tiene il segno. E chi ha il segno resta giù.»\n\nLo dice come una disgrazia.",
         "Alle pareti, una tabella coi nomi e accanto: «pronto», «quasi». Elia la copre col cappotto.",
-        "Elia prova il discorso a bassa voce: «...la purificazione completa prima della consegna.» Si corregge: «...della festa.»",
-        "«Per il pranzo di Natale mandiamo noi», dice Nives. «Tutto sigillato. Voi non dovete cucinare niente.»",
+        "Elia prova il discorso a bassa voce.\n\nElia: «...la purificazione completa prima della consegna.»\n\nElia: «...della festa.»",
+        "Nives: «Per il pranzo di Natale mandiamo noi. Tutto sigillato. Voi non dovete cucinare niente.»",
     };
     public static string ExCinema(int giorno) => exCinema[Math.Max(0, Math.Min(giorno - Fede.GiornoApertura, exCinema.Length - 1))];
 

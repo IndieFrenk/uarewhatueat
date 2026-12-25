@@ -118,7 +118,7 @@ public static class NovenaScena
                 yield return ScenaViva.Di(don, "Don Mario", "Regem venturum Dominum.", 3);
                 // risponde chi c'è: quando non c'è più nessuno, risponde solo lei
                 foreach (var f in fedeli) f.Parla("Venite, adoremus.");
-                if (fedeli.Count > 0) yield return ScenaViva.Di(null, "Le panche", "Venite, adoremus.", 3);
+                if (fedeli.Count > 0) yield return ScenaViva.Di(fedeli.OrderBy(f => (f.transform.position - WorldAnchors.Player.position).sqrMagnitude).First(), "Le panche", "Venite, adoremus.", 3);
                 else if (giulia && PerMano.Tenuta) yield return ScenaViva.Di(giulia, "Giulia", "Venite, adoremus.", 3);
             }
             else if (detta && !pace && !finita && a >= .8f)
@@ -169,22 +169,37 @@ public static class ScenaViva
 {
     public static bool Dentro(Luogo l) => WorldAnchors.Player && GameFlow.LuogoDi(WorldAnchors.Player.position) == l;
 
-    /// <summary>Una battuta con nuvoletta e sottotitolo. Non ferma nessuno; a menu aperto aspetta.</summary>
+    // la nuvoletta è attaccata a chi parla: si legge solo se lo stai guardando
+    static bool SiVede(VillageFigure chi)
+    {
+        var cam = Camera.main;
+        if (!chi || !cam) return false;
+        var v = cam.WorldToViewportPoint(chi.Testa.position);
+        return v.z > 0 && v.x > .05f && v.x < .95f && v.y > .05f && v.y < .95f;
+    }
+
+    /// <summary>Una battuta nella nuvoletta di chi parla. In basso, col nome, solo quando non lo si vede. Non ferma nessuno; a menu aperto aspetta.</summary>
     public static IEnumerator Di(VillageFigure chi, string nome, string testo, float secondi)
     {
         if (chi) chi.Parla(testo);
-        Regia.Didascalia(string.IsNullOrEmpty(nome) ? testo : nome + ": «" + testo + "»");
+        string sotto = string.IsNullOrEmpty(nome) ? testo : nome + ": «" + testo + "»", scritto = null;
         var qui = WorldAnchors.Player ? GameFlow.LuogoDi(WorldAnchors.Player.position) : Luogo.Fuori;
-        for (float t = 0; t < secondi && Dentro(qui) && !Regia.InScena;)
+        bool nuvoletta = Fumetto.Sta(chi); // da lontano non c'è: resta la scritta in basso
+        for (float t = 0; (t < secondi || t < secondi * 2 && Fumetto.Sta(chi)) && Dentro(qui) && !Regia.InScena;)
         {
+            string ora = nuvoletta && (SiVede(chi) || !Fumetto.Sta(chi)) ? "" : sotto;
+            if (ora != scritto) Regia.Didascalia(scritto = ora);
             yield return null;
             if (!UIKit.MenuOpen) t += Time.deltaTime;
         }
         if (!Regia.InScena) Regia.Didascalia("");
     }
 
-    /// <summary>Un discorso che arriva quando ti siedi, o quando «meta» dice che è ora. Vale finché «dura».</summary>
-    public static IEnumerator Ascolta(Luogo l, Func<VillageFigure> chi, string testo, Func<bool> meta, Func<bool> dura)
+    /// <summary>
+    /// Un discorso che arriva quando ti siedi, o quando «meta» dice che è ora. Vale finché «dura».
+    /// Una riga per capoverso: «...» la dice «nome», "Nives: «...»" la dice Nives, il resto è quello che si vede.
+    /// </summary>
+    public static IEnumerator Ascolta(Luogo l, string nome, Func<string, VillageFigure> chi, string testo, Func<bool> meta, Func<bool> dura)
     {
         float seduto = 0;
         while (seduto < 2 && !(Dentro(l) && meta()))
@@ -196,9 +211,12 @@ public static class ScenaViva
         foreach (var pagina in testo.Split(new[] { "\n\n" }, StringSplitOptions.RemoveEmptyEntries))
         {
             if (!Dentro(l)) yield break;
-            var f = chi();
-            if (f) Fumetto.Versi(f, pagina, false);
-            yield return Di(null, "", pagina, Mathf.Clamp(pagina.Length * .065f, 3.5f, 10));
+            float secondi = Mathf.Clamp(pagina.Length * .075f, 3.5f, 11);
+            int apre = pagina.IndexOf('«');
+            bool detta = pagina.EndsWith("»") && (apre == 0 || apre > 1 && pagina.Substring(apre - 2, 2) == ": ");
+            string parla = apre > 1 && detta ? pagina.Substring(0, apre - 2) : nome;
+            if (detta) yield return Di(chi(parla), parla, pagina.Substring(apre + 1, pagina.Length - apre - 2), secondi);
+            else yield return Di(null, "", pagina, secondi);
         }
     }
 }

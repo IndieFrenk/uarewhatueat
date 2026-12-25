@@ -32,7 +32,7 @@ public static class BottegheTesti
         string offerte = totaleOfferte == 0 ? "«La cassetta fa poco rumore. Non vi rimprovero.»"
             : totaleOfferte < 40000 ? "«Grazie a chi ha messo qualcosa. Il tetto non si ripara con le intenzioni.»"
             : "«Qualcuno è stato generoso. Il Signore vede, ma non si compra niente, qui: manco il perdono.»";
-        string setta = vistoDallaSetta ? "\n\nAlza gli occhi su di te. «E qualcuno porta le sue lire anche a chi predica il falso.»" : "";
+        string setta = vistoDallaSetta ? "\n\nAlza gli occhi su di te.\n\n«E qualcuno porta le sue lire anche a chi predica il falso.»" : "";
         return panche + "Don Mario posa le mani sul leggio.\n\n" + parola + "\n\n" + offerte + setta;
     }
 
