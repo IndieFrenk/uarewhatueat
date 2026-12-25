@@ -212,6 +212,7 @@ public sealed partial class BottegheScena : MonoBehaviour
                 s.lampione.SetActive(aperto);
             }
             if (s.Contiene(WorldAnchors.Player.position)) Qui = s.id;
+            if (s.id == Botteghe.Chiesa) Organo(s, s.Contiene(WorldAnchors.Player.position) && Botteghe.Messa(S, Giorno, ora) && !Botteghe.Preso(S, Botteghe.Chiesa));
             if (s.id == Botteghe.Setta) Musica(s.Contiene(WorldAnchors.Player.position) && Botteghe.Festa(S, Giorno, ora));
             if (s.Contiene(WorldAnchors.Player.position)) Riempi(s, ora);
             else if (s.firma != null) { Svuota(s.vivi); s.firma = null; }

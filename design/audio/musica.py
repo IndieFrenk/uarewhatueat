@@ -160,22 +160,44 @@ def zampogna_frase(c, note, q, f_trasp=0):
         i = z
     f[i:] = f[i - 1]; f = np.exp(basso(np.log(f) - np.log(f[0]), 45, 1)) * f[0]; return f
 
+# «Tu scendi dalle stelle», Alfonso Maria de' Liguori (1696-1787), pubblico dominio. Solo la melodia, da it.wikipedia.org
+# (li' in Mi bemolle), con i ritornelli gia' svolti. Notazione LilyPond relativa a do''.
+NATALE_A = "bes8 bes4 c8 bes4 as8 as g4 f8 g as bes bes as g f4. f4 g8"
+NATALE_R = "f4 g8 as4 g8 f4. c'4. bes8 c bes as g f"
+NATALE_B = "g8 as bes as4 as8 f g as g4 g8 g as bes as4 as8 f g as g4. g4 f8 g as bes bes as g f4. f4 g8"
+def natale():
+    riga = ' '.join([NATALE_A, NATALE_R, 'g4. g4 g8', NATALE_R, 'es4.', NATALE_B, NATALE_R, 'g4. g4 g8', NATALE_R, 'es2.'])
+    out = []; prec = 72; passo_prec = 0; ott = 5; gradi = 'cdefgab'; semi = [0, 2, 4, 5, 7, 9, 11]; dur = 1
+    for tok in riga.split():
+        i = 0; g = gradi.index(tok[0]); r = tok[1:]
+        alt = -1 if r.startswith('es') or (tok[:2] in ('es', 'as')) else 0
+        if alt: r = r[2:] if r.startswith('es') else r[1:]
+        d = g - passo_prec  # relativo: l'intervallo piu' vicino
+        if d > 3: ott -= 1
+        if d < -3: ott += 1
+        ott += r.count("'") - r.count(','); r = r.replace("'", '').replace(',', ''); passo_prec = g
+        if r: dur = {'8': 1, '4': 2, '4.': 3, '2.': 6}[r]
+        out.append((12 * (ott + 1) + semi[g] + alt - 1, dur))  # un semitono sotto: dal Mi bemolle al Re
+    return out
+
 def novena():
-    p = Pagina('novena', 84, 96, umano=0); c = p.c; q = p.q; s = 96 * q + .02; k = n(s)
-    fia = 1 + .06 * basso(c.bianco(s), .4)[:k] * 150  # il fiato nell'otre
+    """La novena degli zampognari sulla melodia che si usa da noi: zampogna sola, poi con la ciaramella."""
+    mel = natale(); q = .40; tot = sum(d for _, d in mel); p = Pagina('novena', 60 / q, tot * 2 + 3, umano=0); c = p.c; s = (tot * 2 + 3) * q; k = p.L
+    fia = 1 + .06 * basso(c.bianco(s), .4)[:k] * 150
     for m, g, pan, cent in ((38, 1.0, -.25, 0), (45, .7, .1, 3), (50, .6, -.1, -4)):
-        y = ancia(np.full(k, hz(m) * 2 ** (cent / 1200)), .22, 0, 5, c); y = formanti(y, [(380, 250, 1), (950, 500, .8), (2100, 900, .35)]); p.metti(y * g * .10 * fia, 0, pan, .5)
-    # melodia originale: due periodi di otto battute, il secondo sale
-    a = [(62, 1), (64, 1), (66, 1), (67, 2), (66, 1), (64, 1.5), (62, .5), (64, 1), (66, 3)]; b = [(69, 1), (67, 1), (66, 1), (64, 2), (66, 1), (64, 1), (60, 1), (64, 1), (62, 3)]
-    d = [(69, 2), (71, 1), (72, 1), (71, 1), (69, 1), (67, 1.5), (69, .5), (71, 1), (69, 3)]; e = [(67, 1), (69, 1), (67, 1), (66, 2), (64, 1), (62, 1), (64, 1), (60, 1), (62, 3)]
-    canto = (a + b + d + e) * 2; f = zampogna_frase(c, canto, q); f = np.pad(f, (0, max(0, k - len(f))), 'edge')[:k]
-    y = formanti(ancia(f, .2, 0, 5, c), [(700, 400, 1), (1500, 700, .9), (2700, 1000, .5)]); p.metti(y * .15 * fia, 0, 0, .5)
-    terza = [({62: 57, 64: 60, 66: 62, 67: 62, 69: 66, 71: 67, 72: 69, 60: 57}[m], t) for m, t in canto]; f2 = zampogna_frase(c, terza, q); f2 = np.pad(f2, (0, max(0, k - len(f2))), 'edge')[:k]
-    p.metti(formanti(ancia(f2, .24, 0, 5, c), [(500, 300, 1), (1200, 600, .6)]) * .09 * fia, 0, -.15, .5)
-    # ciaramella: entra nel secondo giro, un'ottava sopra, con respiri
-    f3 = zampogna_frase(c, a + b + d + e, q, 12); e3 = np.ones(len(f3))
-    for bat in range(4): i = n((12 * bat + 11.6) * q); e3[i:i + n(.35 * q)] = 0
-    y = formanti(ancia(f3, .13, .002, 5, c), [(1500, 600, 1), (2600, 900, .9), (3900, 1200, .3)]) * basso(e3, 14, 1); p.metti(y * .10, 48, .3, .7)
+        y = ancia(np.full(k, hz(m) * 2 ** (cent / 1200)), .22, 0, 5, c); y = formanti(y, [(380, 250, 1), (950, 500, .8), (2100, 900, .35)]); p.metti(y * g * .085 * fia, 0, pan, .5)
+    scala = [0, 2, 4, 5, 7, 9, 11]
+    def terza(m): d = m - 62; i = scala.index(d % 12) + 7 * (d // 12) - 2; return 62 + scala[i % 7] + 12 * (i // 7)
+    for giro in range(2):
+        b0 = giro * tot + 1.5
+        for note, liv, pan, forma, ris in ((mel, .15, 0, .2, [(700, 400, 1), (1500, 700, .9), (2700, 1000, .5)]), ([(terza(m), d) for m, d in mel], .09, -.15, .24, [(500, 300, 1), (1200, 600, .6)])):
+            f = zampogna_frase(c, note, q); y = formanti(ancia(f, forma, 0, 5, c), ris); g = min(n(.12), len(y)); y[:g] *= np.linspace(0, 1, g); y[-g:] *= np.linspace(1, 0, g); p.metti(y * liv * (.8 if giro else 1), b0, pan, .5)
+    # ciaramella nel secondo giro, un'ottava sopra: respira dopo le note lunghe
+    f = zampogna_frase(c, mel, q, 12); e = np.ones(len(f)); b = 0
+    for m, d in mel:
+        b += d
+        if d >= 3: e[max(0, n(b * q) - n(.28 * q)):n(b * q)] = 0
+    y = formanti(ancia(f, .13, .002, 5, c), [(1500, 600, 1), (2600, 900, .9), (3900, 1200, .3)]) * basso(e, 14, 1); p.metti(y * .10, tot + 1.5, .3, .7)
     return p.chiudi(2.4, 4500), -25
 
 def ballabile_disco():

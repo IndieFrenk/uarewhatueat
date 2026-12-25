@@ -33,7 +33,10 @@ public static class BottegheTesti
             : totaleOfferte < 40000 ? "«Grazie a chi ha messo qualcosa. Il tetto non si ripara con le intenzioni.»"
             : "«Qualcuno è stato generoso. Il Signore vede, ma non si compra niente, qui: manco il perdono.»";
         string setta = vistoDallaSetta ? "\n\nAlza gli occhi su di te.\n\n«E qualcuno porta le sue lire anche a chi predica il falso.»" : "";
-        return panche + "Don Mario posa le mani sul leggio.\n\n" + parola + "\n\n" + offerte + setta;
+        // Pr 23,3 e Gv 6,35 (Diodati, ammodernata)
+        string lettura = atto < 3 ? "«Dal Vangelo di Giovanni. Io sono il pane della vita: chi viene a me non avrà fame.»"
+            : "«Dai Proverbi. Non desiderare i suoi cibi: sono pane di menzogna.»";
+        return panche + "Don Mario posa le mani sul leggio.\n\n" + lettura + "\n\n" + parola + "\n\n" + offerte + setta;
     }
 
     public static string Parroco(int atto) =>

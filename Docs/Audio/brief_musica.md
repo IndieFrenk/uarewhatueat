@@ -10,7 +10,7 @@ I brani nel gioco sono composti e suonati per sintesi: note, accordatura, durata
 | sera | 68,57 s | battente, lira | strada vuota, Re dorico |
 | notte_casa | 51,43 s | battente sola | brandelli del tema di Anna che chi ascolta completa |
 | conti | 34,29 s | battente grave, legnetti | fare di conto a fine giornata |
-| novena | 68,57 s | zampogna, ciaramella dal secondo giro | melodia originale, mai «Tu scendi dalle stelle» |
+| novena | vedi file | zampogna, ciaramella dal secondo giro | «Tu scendi dalle stelle», come nella novena calabrese |
 | ballabile_disco | 32 s, 120 BPM | tastiera economica | La bemolle, allegro, identico a ogni giro: è fuori posto, non stonato |
 | menu | 60 s | battente, lira nel finale | tema di Anna con note mancanti |
 | anna_* (6) | varie | organetto, battente | il tema del prologo: vivace, ballo, ninna nanna, festa, lenta, due note |

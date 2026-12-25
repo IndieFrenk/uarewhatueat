@@ -286,6 +286,34 @@ public static class Natale
         "«Chi vi ingrassa a torroncini non vi sta facendo un regalo. Domandate a chi cresce il maiale.»",
         "«È nato. Se domani a tavola avete pane vostro, sedetevi vicini. Se avete un posto vuoto, lasciate il piatto.»",
     };
+    /// <summary>
+    /// La lettura di ogni sera, prima della predica che la commenta. Dalla Bibbia Diodati (1649, pubblico dominio), con la grafia
+    /// e poche parole ammodernate; la mezzanotte segue la Vulgata. Niente testo CEI: è protetto.
+    /// </summary>
+    static readonly (string libro, string testo)[] letture =
+    {
+        ("Dal Vangelo di Luca", "Ella partorì il suo figlio primogenito, e lo fasciò, e lo pose a giacere nella mangiatoia."),                 // Lc 2,7
+        ("Dal profeta Isaia", "Perché spendete denari in ciò che non è pane, e la vostra fatica in ciò che non può saziare?"),                 // Is 55,2
+        ("Dal Vangelo di Giovanni", "Il mercenario, se vede venire il lupo, abbandona le pecore e fugge."),                                    // Gv 10,12
+        ("Dalla lettera ai Corinzi", "Non sapete voi che il vostro corpo è tempio dello Spirito Santo che è in voi?"),                         // 1 Cor 6,19
+        ("Dal profeta Isaia", "Il popolo che camminava nelle tenebre ha veduto una gran luce."),                                               // Is 9,2
+        ("Dal Vangelo di Matteo", "Guardatevi dai falsi profeti, i quali vengono a voi in abito di pecore; ma dentro sono lupi rapaci."),      // Mt 7,15
+        ("Dal profeta Ezechiele", "Passa per mezzo la città, e fa' un segno sopra la fronte degli uomini che sospirano e gemono."),            // Ez 9,4
+        ("Dal profeta Ezechiele", "Voi mangiate il latte, vi vestite della lana, ammazzate ciò che è ingrassato, ma non pascete il gregge."),  // Ez 34,3
+        ("Dal Vangelo di Luca", "Gloria a Dio nell'alto dei cieli, e in terra pace agli uomini di buona volontà."),                            // Lc 2,14
+    };
+    public static (string libro, string testo) Lettura(int giorno) => letture[Math.Max(1, Math.Min(giorno, letture.Length)) - 1];
+
+    /// <summary>Quello che ti dice quando lo saluti, finita la messa.</summary>
+    public static string Congedo(int giorno) => giorno switch
+    {
+        2 => "«Non di solo pane vive l'uomo.» Ma il pane, che sia pane.",                                                      // Mt 4,4
+        4 => "«I tuoi figli saranno come piante d'olivo, intorno alla tua tavola.» Il salmo parla di voi due.",                // Sal 128,3
+        6 => "«Non desiderare i suoi cibi: sono pane di menzogna.» Proverbi. Rileggilo quando passa il camion.",              // Pr 23,3
+        8 => "«Meglio un pasto d'erbe dove c'è amore, che un bue ingrassato dove c'è odio.» Ricordatelo, a Natale.",          // Pr 15,17
+        _ => "Buonanotte. Portala a casa, che fa freddo.",
+    };
+
     public static string Predica(int giorno) => prediche[Math.Max(1, Math.Min(giorno, prediche.Length)) - 1];
 
     /// <summary>All'ex cinema, sera per sera (apre il 19): le intenzioni, sempre un poco più scoperte.</summary>

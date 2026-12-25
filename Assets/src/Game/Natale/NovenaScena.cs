@@ -65,7 +65,7 @@ public static class NovenaScena
         if (s.Find("parroco") is Villager v && !v.Taken)
         {
             don = Regia.Figura(root, v, P("altare"), 180, false, Gesture.Prega);
-            Voce(don, () => finita ? "Saluta Don Mario" : null, () => don.Parla("Buonanotte. Portala a casa, che fa freddo."));
+            Voce(don, () => finita ? "Saluta Don Mario" : null, () => don.Parla(Natale.Congedo(giorno), Regia.Sala));
         }
 
         var posti = new List<string>();
@@ -88,8 +88,10 @@ public static class NovenaScena
         // l'orologio porta avanti la funzione: chi arriva tardi ne ha già persa un pezzo
         float inizio = Ora() - (tardi ? .4f : 0), durata = Giornata.DurataMessa(inizio, mezzanotte);
         float Avanti() => (Ora() - inizio) / durata;
-        var ritornelli = new Queue<float>(new[] { .08f, .3f, .66f }.Where(x => x > Avanti()));
-        bool detta = false;
+        var ritornelli = new Queue<float>(new[] { .06f, .36f }.Where(x => x > Avanti()));
+        bool letta = false, detta = false, cantato = false;
+        AudioSource canto = null, coro = null;
+        float pieno = 0;
         float seduto = 0;
         int candele = s.Botteghe.Candele.Count;
 
@@ -107,10 +109,21 @@ public static class NovenaScena
             seduto = Cose.Seduto ? seduto + Time.deltaTime : 0;
             float a = Avanti();
 
+            // mentre si canta la zampogna tace, poi riprende piano; a mezzanotte il coro si riempie strada facendo
+            bool canta = canto && canto.isPlaying;
+            musica.volume = Mathf.MoveTowards(musica.volume, canta ? 0 : cantato ? .5f : .8f, Time.deltaTime * .4f);
+            if (coro) coro.volume = Mathf.MoveTowards(coro.volume, pieno, Time.deltaTime * .06f);
+
             if (s.Botteghe.Candele.Count > candele)
             {
                 candele = int.MaxValue; // lo dice una volta
                 if (giulia && PerMano.Tenuta) yield return ScenaViva.Di(giulia, "Giulia", "Questa è per la mamma.", 3.5f);
+            }
+            else if (!letta && (a >= .16f || Giornata.OraDellaFrase(a, seduto > 2)))
+            {
+                letta = true;
+                var (libro, testo) = Natale.Lettura(giorno);
+                yield return ScenaViva.Di(don, "Don Mario", libro + ". " + testo, 9);
             }
             else if (!detta && Giornata.OraDellaFrase(a, seduto > 2))
             {
@@ -127,7 +140,22 @@ public static class NovenaScena
                 if (fedeli.Count > 0) yield return ScenaViva.Di(fedeli.OrderBy(f => (f.transform.position - WorldAnchors.Player.position).sqrMagnitude).First(), "Le panche", "Venite, adoremus.", 3);
                 else if (giulia && PerMano.Tenuta) yield return ScenaViva.Di(giulia, "Giulia", "Venite, adoremus.", 3);
             }
-            else if (detta && !pace && !finita && a >= .8f)
+            else if (detta && !cantato && a >= (mezzanotte ? .55f : .6f))
+            {
+                cantato = true;
+                int voci = fedeli.Count + (giulia && PerMano.Tenuta ? 1 : 0);
+                if (mezzanotte)
+                {
+                    canto = Canta(root, "musica/mezzanotte_base", .9f);
+                    coro = Canta(root, "musica/mezzanotte_pieno", 0);
+                    pieno = Mathf.Clamp01(fedeli.Count / 9f); // chi hai tenuto qui, si sente
+                }
+                else if (voci > 0) canto = Canta(root, voci > 5 ? "musica/canto_pieno" : voci > 1 ? "musica/canto_pochi" : "musica/canto_solo", .9f);
+                string verso = mezzanotte ? "Adeste, fideles..." : "Veni, veni, Emmanuel...";
+                foreach (var f in fedeli) f.Parla(verso);
+                if (fedeli.Count == 0 && voci > 0) yield return ScenaViva.Di(giulia, "Giulia", verso, 3);
+            }
+            else if (detta && !pace && !finita && a >= .85f)
             {
                 pace = true;
                 yield return ScenaViva.Di(don, "Don Mario", "Scambiatevi un segno di pace.", 4);
@@ -144,6 +172,21 @@ public static class NovenaScena
         InCorso = pace = finita = false;
         if (root) UnityEngine.Object.Destroy(root.gameObject); // la gente resta a pregare finché non sei uscito
         BottegheScena.Aggiorna();
+    }
+
+    // chi canta sta sulle panche: la voce viene dalla navata
+    static AudioSource Canta(Transform root, string id, float volume)
+    {
+        var clip = Suono.Una(id);
+        if (!clip) return null;
+        var a = new GameObject("Canto").AddComponent<AudioSource>();
+        a.transform.SetParent(root, false);
+        a.transform.localPosition = new Vector3(0, 1, -8);
+        a.clip = clip; a.volume = volume;
+        a.spatialBlend = .5f; a.rolloffMode = AudioRolloffMode.Linear; a.minDistance = 8; a.maxDistance = 40;
+        Suono.Instrada(a, Canale.Musica).ignoreListenerPause = true;
+        a.PlayScheduled(AudioSettings.dspTime + .15); // i due strati della mezzanotte partono sullo stesso campione
+        return a;
     }
 
     static float Ora() => GlobalConfig.Instance.currentHour + GlobalConfig.Instance.currentMinute / 60f;

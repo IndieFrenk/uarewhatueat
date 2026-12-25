@@ -20,6 +20,7 @@ static class GiornataTests
         Check(Giornata.OraDellaFrase(0, true) && Giornata.OraDellaFrase(.5f, false) && !Giornata.OraDellaFrase(.49f, false), "la frase arriva da seduti o a metà");
         Check(Giornata.DurataMessa(20, false) == 1 && Giornata.DurataMessa(20, true) > 1, "durata della messa");
         Check(Giornata.DurataMessa(23.5f, true) + 23.5f < Giornata.FineOrologio && Giornata.DurataMessa(23.9f, false) > 0, "la messa finisce prima dell'orologio");
+        Check(Enumerable.Range(1, 9).Select(g => Natale.Lettura(g).testo).Distinct().Count() == 9, "una lettura diversa ogni sera");
         var s = Nuova();
         var quattro = s.Villagers.Take(4).ToList();
         foreach (var v in quattro) v.Fiducia = .5f;

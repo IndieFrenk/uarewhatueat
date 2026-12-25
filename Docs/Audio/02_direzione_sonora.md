@@ -29,7 +29,8 @@ Regola dura: mai un suono addosso a Giulia mentre le succede qualcosa. Nella pas
 - **Strati:** *base* (chitarra battente e bordone), *ritmo* (tamburello e organetto: bottega aperta e affollata), *tensione* (lira ad arco e ronzio a 50 Hz che batte col bordone: sere, sparizioni, marchio che sbiadisce).
 - **Modi:** misolidio di giorno, dorico la sera, frigio quando la tensione è alta. Cambia la terza o la seconda, il Re non si muove mai.
 - **Bottega:** la musica è rada. 51 s di musica, poi 40-90 s di soli ambienti. **Motivo:** fatica d'ascolto; nei gestionali il difetto più citato è il loop breve e continuo.
-- **Novena:** zampogna e ciaramella diegetiche, melodia originale. «Tu scendi dalle stelle» non si usa.
+- **Novena:** zampogna e ciaramella diegetiche su «Tu scendi dalle stelle»: da noi la novena fa quelle note (Francesco, 25/12/2026). Melodia di pubblico dominio, arrangiamento nostro.
+- **Chiesa:** organo sul «Rorate caeli» la domenica; i fedeli cantano «Veni, veni Emmanuel», sempre in meno; «Adeste fideles» a mezzanotte, che si riempie con chi hai salvato.
 - **Setta:** motivetto a 120 BPM esatti in La bemolle, allegro, da tastiera. Non è stonato: è fuori posto.
 - **Menu:** tema di Anna rallentato, con lunghi vuoti, sopra vento e neve.
 - **Macelleria aliena:** nessuna musica. Solo celle frigo, neon e gocce, tutto in La bemolle.

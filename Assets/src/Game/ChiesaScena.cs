@@ -273,6 +273,26 @@ public sealed partial class BottegheScena
     string FirmaChiesa(float ora) =>
         S.Botteghe.Candele.Count + "|" + S.Villagers.Count(v => v.Taken) + "|" + Botteghe.Messa(S, Giorno, ora) + Botteghe.Rosario(S, Giorno, ora);
 
+    AudioSource organo;
+
+    // la messa della domenica: l'organo, dal fondo; finita la messa sfuma
+    void Organo(Stanza s, bool suona)
+    {
+        if (!organo)
+        {
+            if (!suona || !(Suono.Una("musica/organo_domenica") is AudioClip c)) return;
+            organo = new GameObject("Organo").AddComponent<AudioSource>();
+            organo.transform.SetParent(s.root, false);
+            organo.transform.position = s.origine + new Vector3(s.dati.larghezza / 2, 3, 2);
+            organo.clip = c; organo.loop = true; organo.playOnAwake = false; organo.volume = 0;
+            organo.spatialBlend = .5f; organo.rolloffMode = AudioRolloffMode.Linear; organo.minDistance = 8; organo.maxDistance = 40;
+            Suono.Instrada(organo, Canale.Musica).ignoreListenerPause = true;
+        }
+        organo.volume = Mathf.MoveTowards(organo.volume, suona ? .8f : 0, .15f); // si passa di qui ogni mezzo secondo
+        if (suona && !organo.isPlaying) organo.Play();
+        else if (!suona && organo.isPlaying && organo.volume <= 0) organo.Stop();
+    }
+
     // Quello che cambia: fiamme accese, un lumino per ogni chiamato, la predica.
     void VivaChiesa(Stanza s, float ora)
     {

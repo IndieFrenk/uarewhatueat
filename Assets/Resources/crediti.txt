@@ -25,8 +25,14 @@ Licenza Unity Asset Store
 
 # Audio
 Effetti, ambienti e musiche originali, sintetizzati per il gioco
-Tema di Anna, «La novena», «Le sere» e gli altri brani: composti per il gioco
+Tema di Anna, «Le sere» e gli altri brani: composti per il gioco
 Nessun campione sonoro di terzi nei suoni nuovi
+
+# Canti e letture della chiesa
+«Tu scendi dalle stelle»: Alfonso Maria de' Liguori
+«Rorate caeli» e «Veni, veni Emmanuel»: gregoriano, trascrizioni GregoBase (CC0)
+«Adeste fideles»: John Francis Wade, spartito Mutopia Project (pubblico dominio)
+Letture dalla Bibbia Diodati e dalla Vulgata, con grafia ammodernata
 
 # Strumenti
 Unity 6 con Universal Render Pipeline
