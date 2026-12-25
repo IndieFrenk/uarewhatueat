@@ -1,0 +1,24 @@
+newmtl legno_5a321a
+Kd 0.353 0.196 0.102
+map_Kd texture/legno.png
+newmtl legno_2a180c
+Kd 0.165 0.094 0.047
+map_Kd texture/legno.png
+newmtl tessuto_b89868
+Kd 0.722 0.596 0.408
+map_Kd texture/tessuto.png
+newmtl legno_7a4a26
+Kd 0.478 0.290 0.149
+map_Kd texture/legno.png
+newmtl liscio_ffc860_e
+Kd 1.000 0.784 0.376
+Ke 1.000 0.784 0.376
+newmtl liscio_4a2a10
+Kd 0.290 0.165 0.063
+newmtl liscio_c81818
+Kd 0.784 0.094 0.094
+newmtl liscio_e8dcc0
+Kd 0.910 0.863 0.753
+newmtl metallo_c9a227
+Kd 0.788 0.635 0.153
+map_Kd texture/metallo.png

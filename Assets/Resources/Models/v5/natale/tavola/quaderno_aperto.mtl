@@ -1,0 +1,22 @@
+newmtl cartone_4a2e24
+Kd 0.290 0.180 0.141
+map_Kd texture/cartone.png
+newmtl liscio_eee2c0
+Kd 0.933 0.886 0.753
+newmtl liscio_8a1c1c
+Kd 0.541 0.110 0.110
+newmtl liscio_1c2a5a
+Kd 0.110 0.165 0.353
+newmtl liscio_d0b878
+Kd 0.816 0.722 0.471
+newmtl tessuto_8a1c1c
+Kd 0.541 0.110 0.110
+map_Kd texture/tessuto.png
+newmtl liscio_f4ecc8
+Kd 0.957 0.925 0.784
+newmtl liscio_3a3a4a
+Kd 0.227 0.227 0.290
+newmtl liscio_dce8f0
+Kd 0.863 0.910 0.941
+newmtl liscio_f0d8c8
+Kd 0.941 0.847 0.784

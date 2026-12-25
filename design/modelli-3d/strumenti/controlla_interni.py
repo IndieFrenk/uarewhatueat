@@ -18,7 +18,7 @@ _add = geo.Mod.add
 def add(self, mat, tinta, v, t, e=0, tag=''):
     _add(self, mat, tinta, v, t, e, tag)
     f = sys._getframe(1)
-    while f and not (f.f_code.co_filename.endswith('interni_paese.py') and f.f_code.co_name not in ('muro', 'spalle', 'riempi', 'trave')):
+    while f and not (f.f_code.co_filename.endswith(('interni_paese.py', 'macello.py')) and f.f_code.co_name not in ('muro', 'spalle', 'riempi', 'trave')):
         f = f.f_back
     if f:                                    # riga utile nel generatore nuovo, non nell'aiutante di interni_v5
         _, fn, vv, tt = cb.PEZZI[self.nome][-1]
@@ -142,7 +142,7 @@ def punti(st, ss):
 
 if __name__ == '__main__':
     n = 0
-    budget = dict(chiesa_interno=45000)
+    budget = dict(chiesa_interno=45000, macello_interno=30000)
     for st in ip.costruisci():
         ss = solidi(st)
         nt = geo.conta_tri(st.nome)

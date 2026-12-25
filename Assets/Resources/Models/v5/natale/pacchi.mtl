@@ -1,0 +1,21 @@
+newmtl cartone_b0202a
+Kd 0.690 0.125 0.165
+map_Kd texture/cartone.png
+newmtl tessuto_e8c030
+Kd 0.910 0.753 0.188
+map_Kd texture/tessuto.png
+newmtl cartone_1a6a3a
+Kd 0.102 0.416 0.227
+map_Kd texture/cartone.png
+newmtl tessuto_e8e4d4
+Kd 0.910 0.894 0.831
+map_Kd texture/tessuto.png
+newmtl cartone_2a4a9a
+Kd 0.165 0.290 0.604
+map_Kd texture/cartone.png
+newmtl cartone_d8a828
+Kd 0.847 0.659 0.157
+map_Kd texture/cartone.png
+newmtl tessuto_b0202a
+Kd 0.690 0.125 0.165
+map_Kd texture/tessuto.png

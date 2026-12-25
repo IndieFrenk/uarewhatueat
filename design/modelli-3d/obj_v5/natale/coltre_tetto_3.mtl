@@ -1,0 +1,9 @@
+newmtl intonaco_eef2f6
+Kd 0.933 0.949 0.965
+map_Kd texture/intonaco.png
+newmtl intonaco_d8e0ea
+Kd 0.847 0.878 0.918
+map_Kd texture/intonaco.png
+newmtl vetro_cfe4f4
+Kd 0.812 0.894 0.957
+map_Kd texture/vetro.png

@@ -1,0 +1,25 @@
+newmtl metallo_3a3c40
+Kd 0.227 0.235 0.251
+map_Kd texture/metallo.png
+newmtl metallo_55585e
+Kd 0.333 0.345 0.369
+map_Kd texture/metallo.png
+newmtl liscio_0c0a08
+Kd 0.047 0.039 0.031
+newmtl crosta_0e0a08
+Kd 0.055 0.039 0.031
+map_Kd texture/crosta.png
+newmtl crosta_1a120c
+Kd 0.102 0.071 0.047
+map_Kd texture/crosta.png
+newmtl crosta_2a1a0e
+Kd 0.165 0.102 0.055
+map_Kd texture/crosta.png
+newmtl gomma_1b1b1d
+Kd 0.106 0.106 0.114
+map_Kd texture/gomma.png
+newmtl liscio_141210
+Kd 0.078 0.071 0.063
+newmtl legno_a8814c
+Kd 0.659 0.506 0.298
+map_Kd texture/legno.png

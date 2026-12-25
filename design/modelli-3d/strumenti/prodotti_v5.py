@@ -211,6 +211,8 @@ def main():
     if UNITY.parent.exists():
         shutil.rmtree(UNITY, ignore_errors=True)
         shutil.copytree(USCITA, UNITY)
+    import natale                                  # panettone, torrone, spumante, bibita (la cartella e' stata svuotata)
+    natale.prodotti_da_scaffale()
     print('{} prodotti in {} (copia in {})'.format(len(ids), USCITA, UNITY))
 
 
