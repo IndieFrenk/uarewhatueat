@@ -8,20 +8,20 @@ newmtl liscio_ff60c0_e
 Kd 1.000 0.376 0.753
 Ke 1.000 0.376 0.753
 newmtl liscio_ff3a2a_e
-Kd 1.000 0.333 0.280
+Kd 1.000 0.227 0.165
 Ke 1.000 0.227 0.165
 newmtl liscio_ffc020_e
-Kd 1.000 0.797 0.280
+Kd 1.000 0.753 0.125
 Ke 1.000 0.753 0.125
 newmtl liscio_30d060_e
-Kd 0.228 0.816 0.404
+Kd 0.188 0.816 0.376
 Ke 0.188 0.816 0.376
 newmtl liscio_3090ff_e
-Kd 0.280 0.614 1.000
+Kd 0.188 0.565 1.000
 Ke 0.188 0.565 1.000
 newmtl tessuto_b0202a
-Kd 0.690 0.193 0.228
+Kd 0.690 0.125 0.165
 map_Kd texture/tessuto.png
 newmtl metallo_c9a227
-Kd 0.788 0.651 0.221
+Kd 0.788 0.635 0.153
 map_Kd texture/metallo.png

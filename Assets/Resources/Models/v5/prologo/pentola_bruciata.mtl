@@ -22,4 +22,4 @@ newmtl liscio_141210
 Kd 0.078 0.071 0.063
 newmtl legno_a8814c
 Kd 0.659 0.506 0.298
-map_Kd texture/legno_chiaro.png
+map_Kd texture/legno.png

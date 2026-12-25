@@ -7,7 +7,7 @@ map_Kd texture/intonaco.png
 newmtl tessuto_a8262e
 Kd 0.659 0.185 0.213
 map_Kd texture/tessuto.png
-newmtl legno_a8814c
+newmtl legno_chiaro_a8814c
 Kd 0.659 0.506 0.298
 map_Kd texture/legno_chiaro.png
 newmtl vetro_cfe0e4

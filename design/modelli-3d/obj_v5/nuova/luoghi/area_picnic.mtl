@@ -1,18 +1,18 @@
-newmtl pietra_8d867a
+newmtl pietra_conci_8d867a
 Kd 0.553 0.525 0.478
-map_Kd ../texture/pietra.png
+map_Kd ../texture/pietra_conci.png
 newmtl vetro_3c5a34
 Kd 0.235 0.353 0.204
 map_Kd ../texture/vetro.png
-newmtl pietra_7f796d
+newmtl pietra_conci_7f796d
 Kd 0.498 0.475 0.427
-map_Kd ../texture/pietra.png
-newmtl pietra_999286
+map_Kd ../texture/pietra_conci.png
+newmtl pietra_conci_999286
 Kd 0.600 0.573 0.525
-map_Kd ../texture/pietra.png
-newmtl pietra_817a6e
+map_Kd ../texture/pietra_conci.png
+newmtl pietra_conci_817a6e
 Kd 0.506 0.478 0.431
-map_Kd ../texture/pietra.png
+map_Kd ../texture/pietra_conci.png
 newmtl terra_3c3834
 Kd 0.235 0.220 0.204
 map_Kd ../texture/terra.png
@@ -22,41 +22,41 @@ map_Kd ../texture/corteccia.png
 newmtl corteccia_6a5038
 Kd 0.416 0.314 0.220
 map_Kd ../texture/corteccia.png
-newmtl legno_c4a070
+newmtl legno_chiaro_c4a070
 Kd 0.769 0.627 0.439
-map_Kd ../texture/legno.png
+map_Kd ../texture/legno_chiaro.png
 newmtl corteccia_75563a
 Kd 0.459 0.337 0.227
 map_Kd ../texture/corteccia.png
-newmtl legno_c8a473
+newmtl legno_chiaro_c8a473
 Kd 0.784 0.643 0.451
-map_Kd ../texture/legno.png
+map_Kd ../texture/legno_chiaro.png
 newmtl corteccia_5c402a
 Kd 0.361 0.251 0.165
 map_Kd ../texture/corteccia.png
 newmtl corteccia_6a4a30
 Kd 0.416 0.290 0.188
 map_Kd ../texture/corteccia.png
-newmtl legno_4a3426
+newmtl legno_castagno_4a3426
 Kd 0.290 0.204 0.149
-map_Kd ../texture/legno.png
-newmtl legno_3a2a1e
+map_Kd ../texture/legno_castagno.png
+newmtl legno_trave_3a2a1e
 Kd 0.227 0.165 0.118
-map_Kd ../texture/legno.png
-newmtl legno_d9cfa8
+map_Kd ../texture/legno_trave.png
+newmtl legno_verniciato_d9cfa8
 Kd 0.851 0.812 0.659
-map_Kd ../texture/legno.png
+map_Kd ../texture/legno_verniciato.png
 newmtl liscio_3a2415
 Kd 0.227 0.141 0.082
 newmtl tegole_8e4434
 Kd 0.557 0.267 0.204
 map_Kd ../texture/tegole.png
-newmtl legno_5a4332
+newmtl legno_castagno_5a4332
 Kd 0.353 0.263 0.196
-map_Kd ../texture/legno.png
-newmtl legno_4a3a30
+map_Kd ../texture/legno_castagno.png
+newmtl legno_castagno_4a3a30
 Kd 0.290 0.227 0.188
-map_Kd ../texture/legno.png
+map_Kd ../texture/legno_castagno.png
 newmtl tegole_a55a44
 Kd 0.647 0.353 0.267
 map_Kd ../texture/tegole.png
@@ -72,50 +72,50 @@ map_Kd ../texture/erba.png
 newmtl erba_55703a
 Kd 0.333 0.439 0.227
 map_Kd ../texture/erba.png
-newmtl legno_6e4d2e
+newmtl legno_castagno_6e4d2e
 Kd 0.431 0.302 0.180
-map_Kd ../texture/legno.png
-newmtl legno_836038
+map_Kd ../texture/legno_castagno.png
+newmtl legno_castagno_836038
 Kd 0.514 0.376 0.220
-map_Kd ../texture/legno.png
-newmtl legno_76532f
+map_Kd ../texture/legno_castagno.png
+newmtl legno_castagno_76532f
 Kd 0.463 0.325 0.184
-map_Kd ../texture/legno.png
-newmtl legno_6a4a2c
+map_Kd ../texture/legno_castagno.png
+newmtl legno_castagno_6a4a2c
 Kd 0.416 0.290 0.173
-map_Kd ../texture/legno.png
-newmtl legno_5e4026
+map_Kd ../texture/legno_castagno.png
+newmtl legno_castagno_5e4026
 Kd 0.369 0.251 0.149
-map_Kd ../texture/legno.png
-newmtl pietra_a69f92
+map_Kd ../texture/legno_castagno.png
+newmtl pietra_conci_a69f92
 Kd 0.651 0.624 0.573
-map_Kd ../texture/pietra.png
-newmtl pietra_8e877a
+map_Kd ../texture/pietra_conci.png
+newmtl pietra_conci_8e877a
 Kd 0.557 0.529 0.478
-map_Kd ../texture/pietra.png
-newmtl pietra_8b8579
+map_Kd ../texture/pietra_conci.png
+newmtl pietra_conci_8b8579
 Kd 0.545 0.522 0.475
-map_Kd ../texture/pietra.png
-newmtl pietra_a39d90
+map_Kd ../texture/pietra_conci.png
+newmtl pietra_conci_a39d90
 Kd 0.639 0.616 0.565
-map_Kd ../texture/pietra.png
-newmtl pietra_9a9386
+map_Kd ../texture/pietra_conci.png
+newmtl pietra_conci_9a9386
 Kd 0.604 0.576 0.525
-map_Kd ../texture/pietra.png
+map_Kd ../texture/pietra_conci.png
 newmtl mattone_5a3a30
 Kd 0.353 0.227 0.188
 map_Kd ../texture/mattone.png
 newmtl liscio_1a1613
 Kd 0.102 0.086 0.075
-newmtl metallo_2a2a2a
+newmtl metallo_grana_2a2a2a
 Kd 0.165 0.165 0.165
-map_Kd ../texture/metallo.png
-newmtl pietra_736d61
+map_Kd ../texture/metallo_grana.png
+newmtl pietra_conci_736d61
 Kd 0.451 0.427 0.380
-map_Kd ../texture/pietra.png
-newmtl metallo_2f4a38
+map_Kd ../texture/pietra_conci.png
+newmtl metallo_grana_2f4a38
 Kd 0.184 0.290 0.220
-map_Kd ../texture/metallo.png
+map_Kd ../texture/metallo_grana.png
 newmtl gomma_16181a
 Kd 0.086 0.094 0.102
 map_Kd ../texture/gomma.png

@@ -2,5 +2,5 @@ newmtl tessuto_c8b080
 Kd 0.784 0.690 0.502
 map_Kd texture/tessuto.png
 newmtl legno_b0202a
-Kd 0.690 0.193 0.228
-map_Kd texture/legno_verniciato.png
+Kd 0.690 0.125 0.165
+map_Kd texture/legno.png

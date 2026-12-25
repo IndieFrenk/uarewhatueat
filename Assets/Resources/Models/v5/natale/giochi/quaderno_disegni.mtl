@@ -1,29 +1,29 @@
 newmtl cartone_2a5a9a
-Kd 0.169 0.355 0.604
+Kd 0.165 0.353 0.604
 map_Kd texture/cartone.png
 newmtl liscio_f8f6ee
 Kd 0.973 0.965 0.933
 newmtl liscio_c8302a
-Kd 0.784 0.240 0.220
+Kd 0.784 0.188 0.165
 newmtl liscio_8a4a20
-Kd 0.541 0.306 0.151
+Kd 0.541 0.290 0.125
 newmtl liscio_2a4a9a
-Kd 0.169 0.293 0.604
+Kd 0.165 0.290 0.604
 newmtl liscio_e8b000
-Kd 0.910 0.752 0.255
+Kd 0.910 0.690 0.000
 newmtl liscio_d8408a
 Kd 0.847 0.251 0.541
 newmtl liscio_3a8a3a
 Kd 0.227 0.541 0.227
 newmtl legno_c8302a
-Kd 0.784 0.240 0.220
-map_Kd texture/legno_verniciato.png
+Kd 0.784 0.188 0.165
+map_Kd texture/legno.png
 newmtl legno_d8b074
 Kd 0.847 0.690 0.455
-map_Kd texture/legno_chiaro.png
+map_Kd texture/legno.png
 newmtl legno_2a4a9a
-Kd 0.169 0.293 0.604
-map_Kd texture/legno_verniciato.png
+Kd 0.165 0.290 0.604
+map_Kd texture/legno.png
 newmtl legno_e8b000
-Kd 0.910 0.752 0.255
-map_Kd texture/legno_chiaro.png
+Kd 0.910 0.690 0.000
+map_Kd texture/legno.png

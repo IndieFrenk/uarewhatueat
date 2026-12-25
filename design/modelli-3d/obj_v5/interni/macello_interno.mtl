@@ -22,10 +22,10 @@ Kd 0.741 0.714 0.678
 newmtl intonaco_d9c9a3
 Kd 0.851 0.788 0.639
 map_Kd texture/intonaco.png
-newmtl legno_c9cdca
+newmtl legno_chiaro_c9cdca
 Kd 0.788 0.804 0.792
 map_Kd texture/legno_chiaro.png
-newmtl legno_b9bec2
+newmtl legno_chiaro_b9bec2
 Kd 0.725 0.745 0.761
 map_Kd texture/legno_chiaro.png
 newmtl metallo_8d9499
@@ -41,10 +41,10 @@ Kd 0.812 0.800 0.769
 newmtl metallo_6a6e72
 Kd 0.416 0.431 0.447
 map_Kd texture/metallo.png
-newmtl legno_3a3432
+newmtl legno_trave_3a3432
 Kd 0.227 0.204 0.196
 map_Kd texture/legno_trave.png
-newmtl legno_20160f
+newmtl legno_trave_20160f
 Kd 0.125 0.086 0.059
 map_Kd texture/legno_trave.png
 newmtl liscio_e8e2d0

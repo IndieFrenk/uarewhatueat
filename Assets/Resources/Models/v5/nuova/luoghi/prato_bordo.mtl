@@ -1,12 +1,12 @@
 newmtl erba_528230
 Kd 0.322 0.510 0.188
 map_Kd ../texture/erba.png
-newmtl pietra_8d867a
+newmtl pietra_conci_8d867a
 Kd 0.553 0.525 0.478
-map_Kd ../texture/pietra.png
-newmtl pietra_837c70
+map_Kd ../texture/pietra_conci.png
+newmtl pietra_conci_837c70
 Kd 0.514 0.486 0.439
-map_Kd ../texture/pietra.png
+map_Kd ../texture/pietra_conci.png
 newmtl erba_376624
 Kd 0.216 0.400 0.141
 map_Kd ../texture/erba.png
@@ -19,9 +19,9 @@ map_Kd ../texture/erba.png
 newmtl erba_5a8a38
 Kd 0.353 0.541 0.220
 map_Kd ../texture/erba.png
-newmtl pietra_979084
+newmtl pietra_conci_979084
 Kd 0.592 0.565 0.518
-map_Kd ../texture/pietra.png
+map_Kd ../texture/pietra_conci.png
 newmtl erba_477634
 Kd 0.278 0.463 0.204
 map_Kd ../texture/erba.png

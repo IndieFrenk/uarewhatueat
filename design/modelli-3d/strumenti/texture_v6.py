@@ -1,11 +1,15 @@
 #!/usr/bin/env python3
-"""Texture condivise rifatte + varianti (legni, pietre), sopra i modelli gia' generati. Idempotente.
+"""Texture condivise nuove, sopra i modelli gia' generati. Il centro del paese (approvato) resta con le originali. Idempotente.
 
-Uso: python texture_v6.py   (serve numpy + Pillow). Va rilanciato dopo aver rigenerato i modelli:
-riscrive le png, cambia map_Kd nei .mtl per variante e raddrizza la venatura (vt) nei .obj.
+Uso: python texture_v6.py   (serve numpy + Pillow). Va rilanciato dopo aver rigenerato i modelli.
+- interni, tavola, cucina, prodotti: tutto nuovo, i nomi base restano (SurfaceDetail.cs li riconosce).
+- resto del paese (fuori da CENTRO): texture nuove con nomi nuovi, le originali restano accanto per il centro.
+Il materiale si chiama "<texture>_<rrggbb>": e' da li' (non da map_Kd) che ObjMaterialFix.cs sceglie la png.
 """
 import colorsys
+import json
 import re
+import zlib
 from pathlib import Path
 
 import numpy as np
@@ -87,11 +91,11 @@ def metallo():  # nessuna venatura: grana fine, aloni, pochi graffi
     return a + np.asarray(im) * 0.07
 
 
-def blocchi(seme, righe, lati, giunto, scuro):
+def blocchi(seme, righe, lati, giunto, scuro, storto=0.018):
     """Corsi orizzontali di conci di lunghezza diversa (muratura o cubetti)."""
     r = np.random.default_rng(seme)
-    wx = X + rumore(seme + 1, 16, 16) * 0.018
-    wy = (Y + rumore(seme + 2, 16, 16) * 0.018) % 1
+    wx = X + rumore(seme + 1, 16, 16) * storto + rumore(seme + 5, 7, 7) * storto
+    wy = (Y + rumore(seme + 2, 16, 16) * storto + rumore(seme + 6, 5, 5) * storto * 1.5) % 1
     k = (wy * righe).astype(int)
     a = np.zeros_like(X)
     for j in range(righe):
@@ -108,7 +112,7 @@ def blocchi(seme, righe, lati, giunto, scuro):
 
 
 def pietra():
-    return blocchi(60, 5, (2, 5), 0.008, 0.58)
+    return blocchi(60, 7, (3, 7), 0.010, 0.55, 0.07)  # pietrame a corsi storti, non blocchetti
 
 
 def selciato():
@@ -121,13 +125,54 @@ def pietra_liscia():  # banchi e soglie: lastra levigata, grana e due venette
     return a - vene * 0.12
 
 
-def intonaco():  # macchie tenui: la ripetizione non deve leggersi
+def intonaco():  # interni: macchie tenui
     return 0.97 + rumore(90, 9, 9) * 0.035 + rumore(91, 37, 37) * 0.03 + rumore(92, 128, 128) * 0.035
 
 
+def calce():
+    """Intonaco a calce degli esterni: un lato = 12 m, il fondo dell'immagine = terra."""
+    global X, Y, N
+    vecchi = X, Y, N
+    N = 1024
+    Y, X = np.mgrid[0:N, 0:N] / N
+    h = (1 - Y) * 12  # metri da terra
+    storto = rumore(100, 9, 9) * 0.05
+    x0, y0 = X, Y
+    X, Y = (x0 + storto) % 1, (y0 + rumore(101, 7, 7) * 0.05) % 1
+    a = 0.9 + rumore(102, 3, 3) * 0.11 + rumore(103, 5, 4) * 0.07  # campiture larghe 3-6 m
+    X, Y = x0, y0
+    a += rumore(104, 40, 40) * 0.05 + rumore(105, 180, 180) * 0.07 + rumore(106, 512, 512) * 0.07  # grana di calce
+    r = np.random.default_rng(107)
+    # colature: partono dalle quote di davanzali e gronde e sfumano verso il basso
+    for quota in (2.9, 3.9, 5.9, 6.9, 8.9):
+        for _ in range(9):
+            cx, largo, lungo = r.random(), r.uniform(0.02, 0.09), r.uniform(0.35, 1.5)
+            giu = quota + r.uniform(-0.15, 0.15) - h
+            dx = np.abs((x0 + rumore(108, 60, 14) * 0.006 - cx + .5) % 1 - .5) * 12
+            a -= r.uniform(0.05, 0.13) * np.exp(-(dx / largo) ** 2) * np.clip(1 - giu / lungo, 0, 1) * (giu > 0)
+    # rappezzi rari: calce rifatta, piu' chiara e liscia
+    for _ in range(3):
+        cx, cy = r.random(2)
+        dx = np.abs((x0 - cx + .5) % 1 - .5) * 12 / r.uniform(0.3, 0.7)
+        dy = np.abs((y0 - cy + .5) % 1 - .5) * 12 / r.uniform(0.2, 0.45)
+        toppa = np.maximum(dx, dy) + rumore(109, 48, 48) * 0.7 < 1
+        a = np.where(toppa, 0.985 + rumore(110, 300, 300) * 0.04, a)
+    # umidita' che risale dallo zoccolo, bordo irregolare con alone
+    bordo = 0.65 + rumore(111, 11, 1) * 0.8 + rumore(112, 47, 3) * 0.25
+    a -= np.where(h < bordo, 0.13 + rumore(113, 90, 90) * 0.12, 0) + 0.07 * np.exp(-((h - bordo) / 0.05) ** 2)
+    X, Y, N = vecchi
+    return a
+
+
 BASI = {'legno': castagno, 'metallo': metallo, 'pietra': pietra, 'selciato': selciato, 'intonaco': intonaco}
-VARIANTI = {'legno': {'legno_chiaro': chiaro, 'legno_verniciato': verniciato, 'legno_trave': trave},
-            'pietra': {'pietra_liscia': pietra_liscia}}
+VARIANTI = {'legno_chiaro': chiaro, 'legno_verniciato': verniciato, 'legno_trave': trave, 'pietra_liscia': pietra_liscia}
+# nelle cartelle miste il nome nuovo convive con l'originale
+NUOVI = {'legno': 'legno_castagno', 'metallo': 'metallo_grana', 'pietra': 'pietra_conci', 'selciato': 'selciato_cubetti',
+         'intonaco': 'intonaco_calce', 'intonaco_edif': 'intonaco_calce', 'intonaco_largo': 'intonaco_calce'}
+FUNZIONI = {**{NUOVI[n]: f for n, f in BASI.items()}, 'intonaco_calce': calce, **VARIANTI}
+RIPETIZIONE = 12.0  # metri di intonaco_calce
+CENTRO = (-62, -100, 58, 14)  # x0, z0, x1, z1: approvato, non si tocca
+TUTTE_NUOVE = ('interni', 'natale/tavola', 'natale/cucina', 'prodotti')
 
 
 def immagine(f, vecchia):
@@ -148,22 +193,74 @@ def variante_legno(kd):
     return 'legno_chiaro' if v > 0.6 else 'legno'
 
 
-def mtl(p):
-    """Sceglie la variante dal colore; in interni e Natale toglie anche i colori troppo saturi."""
-    dentro = bool({'interni', 'natale', 'tavola', 'cucina'} & set(p.parts))
-    out, kd = [], (0, 0, 0)
-    for riga in p.read_text().split('\n'):
-        if riga.startswith('Kd '):
-            kd = tuple(float(x) for x in riga.split()[1:4])
-            h, s, v = colorsys.rgb_to_hsv(*kd)
-            if dentro and s > 0.72:
-                riga = 'Kd {:.3f} {:.3f} {:.3f}'.format(*colorsys.hsv_to_rgb(h, 0.72, v))
-        elif re.match(r'map_Kd texture/legno(_\w+)?\.png', riga):
-            riga = 'map_Kd texture/{}.png'.format(variante_legno(kd))
-        elif dentro and riga.startswith('map_Kd texture/pietra'):
-            riga = 'map_Kd texture/pietra_liscia.png'
-        out.append(riga)
-    p.write_text('\n'.join(out), newline='\n')
+def mtl(p, dentro):
+    """Sceglie la texture e rinomina il materiale di conseguenza. Restituisce {vecchio nome: nuovo}."""
+    blocchi, nomi = {}, {}
+    for blocco in re.split(r'(?m)^(?=newmtl )', p.read_text()):
+        if not blocco.startswith('newmtl '):
+            continue
+        righe = blocco.strip().split('\n')
+        vecchio = righe[0].split()[1]
+        parti = re.match(r'(.+?)_([0-9a-fA-F]{6})(_e)?$', vecchio)
+        kd = next(tuple(map(float, r.split()[1:4])) for r in righe if r.startswith('Kd '))
+        h, s, v = colorsys.rgb_to_hsv(*kd)
+        nuovo = vecchio
+        for i, r in enumerate(righe):
+            if dentro and r.startswith('Kd ') and s > 0.72:
+                righe[i] = 'Kd {:.3f} {:.3f} {:.3f}'.format(*colorsys.hsv_to_rgb(h, 0.72, v))
+            m = re.match(r'map_Kd ((?:\.\./)?texture/)(\w+)\.png', r)
+            if not m or not parti:
+                continue
+            tex = m[2]
+            if tex in ('legno', 'legno_castagno') or tex.startswith('legno_'):
+                tex = variante_legno(kd)
+            if dentro and tex in ('pietra', 'pietra_conci'):
+                tex = 'pietra_liscia'
+            if not dentro:
+                tex = NUOVI.get(tex, tex)
+            righe[i] = 'map_Kd {}{}.png'.format(m[1], tex)
+            # nelle cartelle tutte nuove i nomi base restano quelli (piastrelle_muro, pietra_muro compresi)
+            if tex != m[2] or tex in FUNZIONI and tex not in BASI:
+                nuovo = '{}_{}{}'.format(tex, parti[2], parti[3] or '')
+        nomi[vecchio] = nuovo
+        righe[0] = 'newmtl ' + nuovo
+        blocchi.setdefault(nuovo, '\n'.join(righe))
+    testa = p.read_text().split('newmtl ')[0]
+    p.write_text(testa + '\n'.join(blocchi.values()) + '\n', newline='\n')
+    return nomi
+
+
+def obj(p, nomi):
+    """Aggiorna gli usemtl e, per la calce, ricalcola le UV dalla geometria (v = altezza da terra / 12 m)."""
+    righe = p.read_text().split('\n')
+    v, mat, nuove = [None], '', []
+    vt = [None] + [r for r in righe if r.startswith('vt ')]
+    sfasa = zlib.crc32(p.stem.replace('_l1', '').encode()) % 997 / 997
+    for i, r in enumerate(righe):
+        if r.startswith('v '):
+            v.append(np.array(r.split()[1:4], float))
+        elif r.startswith('usemtl '):
+            mat = nomi.get(r[7:].strip(), r[7:].strip())
+            righe[i] = 'usemtl ' + mat
+        elif r.startswith('f ') and mat.startswith('intonaco_calce'):
+            c = [x.split('/') for x in r.split()[1:]]
+            q = [v[int(x[0])] for x in c]
+            asse = int(np.argmax(np.abs(np.cross(q[1] - q[0], q[2] - q[0]))))
+            for x, pt in zip(c, q):
+                if asse == 1:  # piani orizzontali: a mezza altezza, lontano da umidita' e colature
+                    uv = pt[0] / RIPETIZIONE, 0.4 + (pt[2] / RIPETIZIONE) % 0.05
+                else:
+                    uv = pt[2 if asse == 0 else 0] / RIPETIZIONE + sfasa, pt[1] / RIPETIZIONE
+                riga = 'vt {:.4f} {:.4f}'.format(*uv)
+                if vt[int(x[1])] != riga:  # gia' a posto: non si riaccoda (idempotenza)
+                    nuove.append(riga)
+                    x[1:2] = [str(len(vt) - 1 + len(nuove))]
+            righe[i] = 'f ' + ' '.join('/'.join(x) for x in c)
+    if nuove:
+        # le vt vecchie restate senza facce si tengono: gli indici delle altre non cambiano
+        ultima = max(i for i, r in enumerate(righe) if r.startswith('vt '))
+        righe[ultima + 1:ultima + 1] = nuove
+    p.write_text('\n'.join(righe), newline='\n')
 
 
 def venatura_dritta(p):
@@ -213,26 +310,54 @@ def venatura_dritta(p):
     return len(scambia)
 
 
-def main():
+def fuori_centro():
+    """Nomi dei modelli di v5 posati solo fuori dal centro."""
+    ris = RADICE / 'Assets' / 'Resources'
+    dentro = lambda x, z: CENTRO[0] <= x <= CENTRO[2] and CENTRO[1] <= z <= CENTRO[3]
+    dati = json.loads((ris / 'canolo_nuova.json').read_text(encoding='utf-8'))
+    si, no = set(), set()
+    for e in dati['arredo'] + dati['case']:
+        (no if dentro(e['x'], e['z']) else si).update(m.split('/')[-1] for m in e['m'].split('|'))
+    vecchi = json.loads((ris / 'Models/v5/canolo/edifici.json').read_text(encoding='utf-8'))['edifici']
+    si.update('b{}'.format(e['id']) for e in vecchi if not dentro(e['cx'], e['cz']))
+    return si - no
+
+
+def main(tutto=False, cartelle=CARTELLE):
+    """tutto=True: applica le nuove anche al centro (solo per il confronto, su una copia)."""
+    fuori = fuori_centro()
     fatte = {}
-    for base in CARTELLE:
-        for t in sorted(base.rglob('texture')):
-            # v5 e' quella in gioco; le versioni vecchie restano com'erano
-            if not {'v5', 'obj_v5'} & set(t.parts):
+    # la luminosita' media di riferimento viene sempre dall'originale
+    originali = RADICE / 'design' / 'modelli-3d' / 'obj_v4' / 'texture'
+    riferimento = {NUOVI[n]: originali / (n + '.png') for n in BASI}
+    riferimento.update({n: originali / (n.split('_')[0] + '.png') for n in VARIANTI})
+    for base in cartelle:
+        cartella = base / ('obj_v5' if (base / 'obj_v5').exists() else 'v5')
+        for p in sorted(cartella.rglob('*.mtl')):
+            rel = p.parent.relative_to(cartella).as_posix()
+            nuova = rel in TUTTE_NUOVE
+            edificio = rel == 'nuova/edifici'  # il generatore fa solo quelli fuori dal centro
+            paese = rel in ('nuova', 'nuova/edifici', 'nuova/luoghi', 'canolo')
+            if not (nuova or paese and (tutto or edificio or p.stem.replace('_l1', '') in fuori)):
                 continue
-            for nome, f in BASI.items():
-                p = t / (nome + '.png')
-                if not p.exists():
-                    continue
-                for n, g in [(nome, f), *VARIANTI.get(nome, {}).items()]:
-                    if n not in fatte:
-                        fatte[n] = immagine(g, p)
-                    fatte[n].save(t / (n + '.png'))
-        obj = [p for p in base.rglob('*.obj') if {'v5', 'obj_v5'} & set(p.parts)]
-        for p in base.rglob('*.mtl'):
-            if {'v5', 'obj_v5'} & set(p.parts):
-                mtl(p)
-        print(base.name, 'vt raddrizzate:', sum(venatura_dritta(p) for p in obj), 'in', len(obj), 'obj')
+            nomi = mtl(p, nuova)
+            modello = p.with_suffix('.obj')
+            obj(modello, nomi)
+            if nuova:
+                venatura_dritta(modello)
+        for t in sorted(cartella.rglob('texture')):
+            rel = t.parent.relative_to(cartella).as_posix()
+            if rel in TUTTE_NUOVE:
+                lista = {**BASI, **VARIANTI}
+            elif rel in ('nuova', 'nuova/edifici', 'nuova/luoghi', 'canolo'):
+                lista = FUNZIONI
+            else:
+                continue
+            for n, f in lista.items():
+                ref = riferimento.get(n, originali / (n + '.png'))
+                if n not in fatte:
+                    fatte[n] = immagine(f, ref)
+                fatte[n].save(t / (n + '.png'))
 
 
 if __name__ == '__main__':

@@ -1,15 +1,15 @@
 newmtl cemento_8d8a82
 Kd 0.553 0.541 0.510
 map_Kd texture/cemento.png
-newmtl pietra_85807a
+newmtl pietra_conci_85807a
 Kd 0.522 0.502 0.478
-map_Kd texture/pietra.png
-newmtl metallo_3a2c26
+map_Kd texture/pietra_conci.png
+newmtl metallo_grana_3a2c26
 Kd 0.227 0.173 0.149
-map_Kd texture/metallo.png
-newmtl legno_704c35
+map_Kd texture/metallo_grana.png
+newmtl legno_castagno_704c35
 Kd 0.439 0.298 0.208
-map_Kd texture/legno.png
+map_Kd texture/legno_castagno.png
 newmtl vetro_14181b
 Kd 0.078 0.094 0.106
 map_Kd texture/vetro.png

@@ -1,15 +1,15 @@
-newmtl pietra_b0ab9d
+newmtl pietra_conci_b0ab9d
 Kd 0.690 0.671 0.616
-map_Kd texture/pietra.png
-newmtl pietra_a49f92
+map_Kd texture/pietra_conci.png
+newmtl pietra_conci_a49f92
 Kd 0.643 0.624 0.573
-map_Kd texture/pietra.png
-newmtl pietra_9d9889
+map_Kd texture/pietra_conci.png
+newmtl pietra_conci_9d9889
 Kd 0.616 0.596 0.537
-map_Kd texture/pietra.png
-newmtl pietra_8a8579
+map_Kd texture/pietra_conci.png
+newmtl pietra_conci_8a8579
 Kd 0.541 0.522 0.475
-map_Kd texture/pietra.png
-newmtl pietra_948f82
+map_Kd texture/pietra_conci.png
+newmtl pietra_conci_948f82
 Kd 0.580 0.561 0.510
-map_Kd texture/pietra.png
+map_Kd texture/pietra_conci.png

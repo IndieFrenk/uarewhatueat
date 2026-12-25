@@ -5,7 +5,7 @@ newmtl cartone_dcd0b0
 Kd 0.863 0.816 0.690
 map_Kd texture/cartone.png
 newmtl stampa_a_2f6fb5
-Kd 0.184 0.435 0.710
+Kd 0.199 0.443 0.710
 map_Kd texture/stampa_a.png
 newmtl liscio_f2c21b
-Kd 0.949 0.761 0.106
+Kd 0.949 0.797 0.266

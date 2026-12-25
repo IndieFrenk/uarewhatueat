@@ -22,7 +22,7 @@ map_Kd texture/intonaco.png
 newmtl intonaco_d9c9a3
 Kd 0.851 0.788 0.639
 map_Kd texture/intonaco.png
-newmtl legno_3d2a1c
+newmtl legno_trave_3d2a1c
 Kd 0.239 0.165 0.110
 map_Kd texture/legno_trave.png
 newmtl vetro_2c3b43
@@ -39,7 +39,7 @@ Kd 0.541 0.189 0.151
 newmtl vetro_3a4a54
 Kd 0.227 0.290 0.329
 map_Kd texture/vetro.png
-newmtl legno_3a2a1c
+newmtl legno_trave_3a2a1c
 Kd 0.227 0.165 0.110
 map_Kd texture/legno_trave.png
 newmtl tessuto_8a3a30
@@ -81,10 +81,10 @@ map_Kd texture/gomma.png
 newmtl legno_8a5a32
 Kd 0.541 0.353 0.196
 map_Kd texture/legno.png
-newmtl legno_a8743f
+newmtl legno_chiaro_a8743f
 Kd 0.659 0.455 0.247
 map_Kd texture/legno_chiaro.png
-newmtl legno_c9a26a
+newmtl legno_chiaro_c9a26a
 Kd 0.788 0.635 0.416
 map_Kd texture/legno_chiaro.png
 newmtl crosta_b77c3a
@@ -104,7 +104,7 @@ map_Kd texture/crosta.png
 newmtl liscio_fff0c8_e
 Kd 1.000 0.941 0.784
 Ke 1.000 0.941 0.784
-newmtl pietra_d8d2c0
+newmtl pietra_liscia_d8d2c0
 Kd 0.847 0.824 0.753
 map_Kd texture/pietra_liscia.png
 newmtl metallo_c9c4b4
@@ -134,16 +134,16 @@ newmtl liscio_6a6a60
 Kd 0.416 0.416 0.376
 newmtl liscio_8a3a2a
 Kd 0.541 0.227 0.165
-newmtl legno_3a2616
+newmtl legno_trave_3a2616
 Kd 0.227 0.149 0.086
 map_Kd texture/legno_trave.png
-newmtl legno_9a6f3c
+newmtl legno_chiaro_9a6f3c
 Kd 0.604 0.435 0.235
 map_Kd texture/legno_chiaro.png
 newmtl legno_80602f
 Kd 0.502 0.376 0.184
 map_Kd texture/legno.png
-newmtl pietra_8a8578
+newmtl pietra_liscia_8a8578
 Kd 0.541 0.522 0.471
 map_Kd texture/pietra_liscia.png
 newmtl mattone_a4583c
@@ -161,7 +161,7 @@ map_Kd texture/legno.png
 newmtl legno_7a5230
 Kd 0.478 0.322 0.188
 map_Kd texture/legno.png
-newmtl pietra_b8b2a0
+newmtl pietra_liscia_b8b2a0
 Kd 0.722 0.698 0.627
 map_Kd texture/pietra_liscia.png
 newmtl mattone_4a2a1c
@@ -190,10 +190,10 @@ Ke 1.000 0.604 0.125
 newmtl intonaco_c9bfa3
 Kd 0.788 0.749 0.639
 map_Kd texture/intonaco.png
-newmtl legno_a8814c
+newmtl legno_chiaro_a8814c
 Kd 0.659 0.506 0.298
 map_Kd texture/legno_chiaro.png
-newmtl legno_9a6a3a
+newmtl legno_chiaro_9a6a3a
 Kd 0.604 0.416 0.227
 map_Kd texture/legno_chiaro.png
 newmtl tessuto_e8e0cc

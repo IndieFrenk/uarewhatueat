@@ -11,7 +11,7 @@ newmtl aghi_2c5a30
 Kd 0.173 0.353 0.188
 map_Kd texture/aghi.png
 newmtl liscio_c8242a
-Kd 0.784 0.220 0.241
+Kd 0.784 0.141 0.165
 newmtl tessuto_b0202a
-Kd 0.690 0.193 0.228
+Kd 0.690 0.125 0.165
 map_Kd texture/tessuto.png

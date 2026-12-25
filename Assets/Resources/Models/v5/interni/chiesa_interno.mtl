@@ -1,10 +1,10 @@
 newmtl cemento_5a5248
 Kd 0.353 0.322 0.282
 map_Kd texture/cemento.png
-newmtl pietra_b4ad9c
+newmtl pietra_liscia_b4ad9c
 Kd 0.706 0.678 0.612
 map_Kd texture/pietra_liscia.png
-newmtl pietra_8a8478
+newmtl pietra_liscia_8a8478
 Kd 0.541 0.518 0.471
 map_Kd texture/pietra_liscia.png
 newmtl tessuto_8a6a30
@@ -13,13 +13,13 @@ map_Kd texture/tessuto.png
 newmtl tessuto_6a2226
 Kd 0.416 0.133 0.149
 map_Kd texture/tessuto.png
-newmtl pietra_b8b09c
+newmtl pietra_liscia_b8b09c
 Kd 0.722 0.690 0.612
 map_Kd texture/pietra_liscia.png
-newmtl pietra_d8d2c0
+newmtl pietra_liscia_d8d2c0
 Kd 0.847 0.824 0.753
 map_Kd texture/pietra_liscia.png
-newmtl pietra_muro_b0a488
+newmtl pietra_liscia_b0a488
 Kd 0.690 0.643 0.533
 map_Kd texture/pietra_liscia.png
 newmtl intonaco_d8ccae
@@ -57,22 +57,22 @@ Ke 0.165 0.416 0.282
 newmtl mattone_b0745a
 Kd 0.690 0.455 0.353
 map_Kd texture/mattone.png
-newmtl pietra_a89c80
+newmtl pietra_liscia_a89c80
 Kd 0.659 0.612 0.502
 map_Kd texture/pietra_liscia.png
 newmtl intonaco_e0d4b6
 Kd 0.878 0.831 0.714
 map_Kd texture/intonaco.png
-newmtl pietra_c4bca6
+newmtl pietra_liscia_c4bca6
 Kd 0.769 0.737 0.651
 map_Kd texture/pietra_liscia.png
 newmtl legno_5a3e26
 Kd 0.353 0.243 0.149
 map_Kd texture/legno.png
-newmtl legno_3a2616
+newmtl legno_trave_3a2616
 Kd 0.227 0.149 0.086
 map_Kd texture/legno_trave.png
-newmtl legno_32200f
+newmtl legno_trave_32200f
 Kd 0.196 0.125 0.059
 map_Kd texture/legno_trave.png
 newmtl legno_4a3018
@@ -93,7 +93,7 @@ map_Kd texture/legno.png
 newmtl metallo_b0903c
 Kd 0.690 0.565 0.235
 map_Kd texture/metallo.png
-newmtl legno_3a2414
+newmtl legno_trave_3a2414
 Kd 0.227 0.141 0.078
 map_Kd texture/legno_trave.png
 newmtl vetro_8a2a30_e
@@ -123,7 +123,7 @@ Kd 0.541 0.455 0.322
 map_Kd texture/cartone.png
 newmtl liscio_e4dcc4
 Kd 0.894 0.863 0.769
-newmtl pietra_c9c2ae
+newmtl pietra_liscia_c9c2ae
 Kd 0.788 0.761 0.682
 map_Kd texture/pietra_liscia.png
 newmtl liscio_e4dfd2
@@ -166,9 +166,6 @@ newmtl vetro_9a2a20_e
 Kd 0.604 0.205 0.169
 map_Kd texture/vetro.png
 Ke 0.604 0.165 0.125
-newmtl pietra_muro_a89c80
-Kd 0.659 0.612 0.502
-map_Kd texture/pietra_liscia.png
 newmtl tessuto_e8e4d6
 Kd 0.910 0.894 0.839
 map_Kd texture/tessuto.png
@@ -292,13 +289,13 @@ newmtl liscio_08080a
 Kd 0.031 0.031 0.039
 newmtl liscio_2a2014
 Kd 0.165 0.125 0.078
-newmtl pietra_c4b89c
+newmtl pietra_liscia_c4b89c
 Kd 0.769 0.722 0.612
 map_Kd texture/pietra_liscia.png
-newmtl pietra_8a7a60
+newmtl pietra_liscia_8a7a60
 Kd 0.541 0.478 0.376
 map_Kd texture/pietra_liscia.png
-newmtl pietra_a89880
+newmtl pietra_liscia_a89880
 Kd 0.659 0.596 0.502
 map_Kd texture/pietra_liscia.png
 newmtl liscio_ffd080_e
