@@ -109,7 +109,9 @@ public class Botteghe
     static bool Funzione(GameState s, string luogo, int weekday, float ora) =>
         Regole(s, luogo, weekday).Funzioni && Aperto(s, luogo, weekday, ora);
 
-    static bool OraDellaMessa(int weekday, float ora) => weekday == 6 && ora >= 10 && ora < 12.5f;
+    const float InizioMessa = 10, FineMessa = 12.5f;
+    public const float MetaMessa = (InizioMessa + FineMessa) / 2; // la predica arriva entro qui, o quando ti siedi
+    static bool OraDellaMessa(int weekday, float ora) => weekday == 6 && ora >= InizioMessa && ora < FineMessa;
     static bool Vespro(float ora) => ora >= 18 && ora < 20;
 
     public static bool Messa(GameState s, int weekday, float ora) => OraDellaMessa(weekday, ora) && Funzione(s, Chiesa, weekday, ora);

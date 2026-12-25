@@ -71,6 +71,14 @@ public static class Giornata
         return l == stesso ? null : "È tardi: stanno chiudendo.";
     }
 
+    // ---------- la messa: si vive, non si guarda ----------
+    /// <summary>Quanto dura, in ore di gioco. Chi arriva tardi ne ha già persa un pezzo; mai oltre la fine dell'orologio.</summary>
+    public static float DurataMessa(float inizio, bool mezzanotte) =>
+        System.Math.Max(.05f, System.Math.Min(mezzanotte ? 1.3f : 1f, FineOrologio - .05f - inizio));
+
+    /// <summary>La frase che conta arriva quando ti siedi, o comunque a metà della funzione.</summary>
+    public static bool OraDellaFrase(float avanzamento, bool seduto) => seduto || avanzamento >= .5f;
+
     // ---------- cena e letto ----------
     public static bool Cenato(GameState s) => s.Clues.Contains($"cena:{s.Day}");
 

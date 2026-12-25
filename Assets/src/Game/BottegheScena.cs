@@ -219,7 +219,8 @@ public sealed partial class BottegheScena : MonoBehaviour
 
     void Riempi(Stanza s, float ora)
     {
-        var gente = S.Botteghe.Turni(S, ora).Where(t => t.Luogo == s.id && Libero(t.Who)).ToList();
+        bool novena = s.id == Botteghe.Chiesa && NovenaScena.InCorso; // in chiesa c'è già la gente della Novena
+        var gente = S.Botteghe.Turni(S, ora).Where(t => !novena && t.Luogo == s.id && Libero(t.Who)).ToList();
         var banco = Botteghe.Banco(s.id);
         var rimasti = banco.Select(m => S.Botteghe.Rimasti(S, s.id, m.Id, ora)).ToArray();
         bool aperto = Aperto(s);

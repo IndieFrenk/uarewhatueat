@@ -10,7 +10,7 @@ public sealed class PerMano : MonoBehaviour
     static PerMano io;
     public static bool Tenuta => io && io.tenuta;
 
-    bool tenuta, inSella;
+    bool tenuta, inSella, seduta;
     VillageFigure figura;
     Transform casco;
     Vector3 ultimo;
@@ -25,12 +25,31 @@ public sealed class PerMano : MonoBehaviour
     public static void Prendi()
     {
         if (!io || io.tenuta || !WorldAnchors.Player) return;
-        io.tenuta = true;
+        io.tenuta = true; io.seduta = false;
         io.GetComponent<Collider>().isTrigger = true; // accanto a te non deve mai bloccarti
         io.Figura.Seated = false;
         io.scia.Clear();
         io.ultimo = WorldAnchors.Player.position;
         io.prossimaFrase = Time.time + 25;
+        Regia.Mano(io.Figura);
+    }
+
+    /// <summary>Si siede accanto a te e ci resta finché non ti alzi.</summary>
+    public static void Siede(Vector3 posto, float yaw)
+    {
+        if (!io) return;
+        io.seduta = true;
+        io.Figura.Seated = true;
+        io.transform.SetPositionAndRotation(posto, Quaternion.Euler(0, yaw, 0));
+        Regia.Mano(io.Figura, false);
+    }
+
+    public static void InPiedi()
+    {
+        if (!io || !io.seduta || !io.tenuta) return; // se le hai lasciato la mano resta seduta
+        io.seduta = false;
+        io.Figura.Seated = false;
+        io.Accanto(WorldAnchors.Player);
         Regia.Mano(io.Figura);
     }
 
@@ -46,7 +65,7 @@ public sealed class PerMano : MonoBehaviour
     void Update()
     {
         var p = WorldAnchors.Player;
-        if (!tenuta || !p) return;
+        if (!tenuta || seduta || !p) return;
         var mezzo = Mezzo.Guida;
         if (mezzo)
         {
@@ -143,6 +162,7 @@ public sealed class PerMano : MonoBehaviour
     {
         var s = GameState.Current;
         if (Mezzo.Guidato) return "Piano nelle curve!";
+        if (NovenaScena.InCorso) return new[] { "Ho freddo ai piedi.", "Mamma cantava piano.", "Quella panca era piena.", "Posso tenere io il libretto?" }[Random.Range(0, 4)];
         string[] frasi = Giornata.AspettaScuola(s)
             ? new[] { "La cartella pesa.", "Mi vieni a prendere tu?", "Oggi c'è la tabellina del sette." }
             : s.Phase == GamePhase.Evening

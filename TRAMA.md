@@ -10,6 +10,7 @@ La struttura del gioco: dieci giorni, sere, pranzo, prologo e finali.
 
 - **Dieci giorni, dal 16 al 25 dicembre 1996** (giorno 1 = lunedì 16, giorno 7 = domenica 22), più l'epilogo del 26. Circa 3 ore.
 - **Novena:** messa ogni sera dal 16 al 24, l'ultima è la messa di mezzanotte. La chiesa di Don Mario si svuota sera dopo sera. Andarci **con Giulia** la fa stare meglio e le fa accettare cibo migliore.
+- **La messa si vive, non si guarda** (Francesco, 25/12/2026): in chiesa ci si muove liberi, ci si siede dove c'è posto, si accendono candele, si parla sottovoce, si dà la pace. La frase di Don Mario arriva quando ti siedi, o a metà funzione. Vale per tutte le scene di questo tipo (messa della domenica, ex cinema, pranzo di Natale).
 - **Ogni sera si sceglie una cosa sola:** Novena con Giulia, bar (informazioni, ma si beve e lei resta sola), ex cinema della setta (senza di lei).
 - **La tattica è mangiare sano**, ma nessuno lo dice apertamente. Gli indizi cominciano poco prima di metà (giorno 4), sono subdoli e li dice sempre qualcuno a cui non si darebbe retta. Chi segue la storia in modo diretto capisce troppo tardi. Si può intuire dal giorno 5, la conferma arriva al 7.
   - Don Mario: «Il corpo è un tempio. Bada a chi fai entrare.» La setta lo rovescia: «Il corpo è un tempio: spalancate le porte!»

@@ -54,11 +54,12 @@ public class Daughter : Interactable
         var mani = WorldAnchors.Player.GetComponent<PlayerInteraction>();
         if (mani.IsHoldingItem()) { Regala(mani); return; }
         if (Aspetta) { PerMano.Prendi(); return; }
+        if (PranzoScena.InCorso) { GetComponent<VillageFigure>().Parla(Cose.Seduto ? "Buon Natale, papà." : "Ho fame. Che c'è di buono?"); return; }
         string body = Mood() + "\n\n«" + Fumetto.Riga(Data, Contesto.Saluto) + "»";
         var voci = new List<(string nome, System.Action fa)>
         {
             (PerMano.Tenuta ? "Lasciale la mano" : "Dalle la mano", () => { if (PerMano.Tenuta) PerMano.Lascia(); else PerMano.Prendi(); }),
-            ("Parlate un po'", () => { if (!Parlata.Apri("figlia", "Giulia", GetComponent<VillageFigure>())) UIKit.Toast("Disegna zitta. Ne riparlate domani."); }),
+            (NovenaScena.InCorso ? "Guardala" : "Parlate un po'", () => { if (NovenaScena.InCorso) UIKit.Toast("Si accorge che la guardi e ti fa la linguaccia."); else if (!Parlata.Apri("figlia", "Giulia", GetComponent<VillageFigure>())) UIKit.Toast("Disegna zitta. Ne riparlate domani."); }),
             ("Guardale la fronte", () => UIKit.Toast(Forehead(Data.Mark), 5f)),
             ("Chiedile cosa ha mangiato", () => { var r = WhatAte(); UIKit.Toast(r, 5f); Fumetto.Versi(GetComponent<VillageFigure>(), r, false); }),
             ("Dalle un frutto", GiveFruit),

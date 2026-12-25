@@ -1,17 +1,18 @@
+using System.Linq;
 using UnityEngine;
 
-/// <summary>La serata all'ex cinema: il giocatore è già dentro, ci è andato da solo.</summary>
+/// <summary>La serata all'ex cinema: si gira, si beve o non si beve, ci si siede. Quello che si sente arriva da seduti, al primo bicchiere, o dopo un minuto.</summary>
 public static class SeraScena
 {
     public static void ExCinema()
     {
         var s = GameState.Current;
+        int sera = s.Day, preso = s.Protagonist.EatenToday.Count();
         TimeManager.SetClock(Mathf.Max(21f, GlobalConfig.Instance.currentHour + GlobalConfig.Instance.currentMinute / 60f));
-        UIKit.Choices("L'ex cinema", Natale.ExCinema(s.Day), new[] { "Bevi e mangia con loro", "Ascolta soltanto" }, i =>
-        {
-            if (i != 0) return;
-            s.Protagonist.EatenToday.Add(FoodKind.Alcohol); s.Protagonist.EatenToday.Add(FoodKind.Industrial);
-            Braccia.Fai(Gesto.Prendi);
-        }, UIKit.Page.Dialogue, UIKit.CloseMenu);
+        string testo = Natale.ExCinema(sera);
+        float entro = Time.time + 60;
+        Regia.Avvia(ScenaViva.Ascolta(Luogo.ExCinema, () => BottegheScena.InStanza(Botteghe.Setta, testo.Contains("Nives") ? "predicatore1" : "predicatore0"), testo,
+            () => Time.time > entro || s.Protagonist.EatenToday.Count() > preso,
+            () => s == GameState.Current && s.Day == sera && Giornata.Serale(s.Phase)));
     }
 }

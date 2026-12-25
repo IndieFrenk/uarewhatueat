@@ -10,4 +10,19 @@ public sealed partial class BottegheScena
         origine = s?.origine ?? Vector3.zero; dati = s?.dati; comparsa = s?.comparsa; vivi = s?.vivi; uscita = s?.uscita;
         return s != null;
     }
+
+    /// <summary>Rifà subito la gente nelle stanze.</summary>
+    internal static void Aggiorna()
+    {
+        var io = FindAnyObjectByType<BottegheScena>();
+        if (io) io.prossimo = 0;
+    }
+
+    /// <summary>Una persona che adesso sta in quella stanza, o null.</summary>
+    internal static VillageFigure InStanza(string id, string chi)
+    {
+        if (!DaScena(id, out _, out _, out _, out var vivi, out _)) return null;
+        foreach (Transform t in vivi) if (t.gameObject.activeSelf && t.name == "Paesano_" + chi) return t.GetComponent<VillageFigure>();
+        return null;
+    }
 }

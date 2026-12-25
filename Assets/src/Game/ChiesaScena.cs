@@ -39,6 +39,20 @@ public sealed partial class BottegheScena
             WorldBuilder.Box("Confessionale", p, confessionale + Vector3.up * 1.1f, new Vector3(.9f, 2.2f, 1.6f), Legno);
         }
 
+        // ci si siede: mezza panca alla volta, Giulia accanto
+        for (int r = 1; r <= 6 && !nuda; r++)
+        {
+            string fila = $"panca_{r}_";
+            Panca(p, s, fila + 3, fila + 2, new Vector3(2.6f, 1, .9f));
+            Panca(p, s, fila + 4, fila + 5, new Vector3(2.6f, 1, .9f));
+        }
+        if (!nuda)
+        {
+            var acqua = WorldBuilder.Group("Acquasantiera", p);
+            acqua.position = s.origine + new Vector3(5.95f, .95f, .34f);
+            CounterSpot.Add(acqua, Vector3.zero, new Vector3(.55f, .35f, .55f), () => "Fatti il segno della croce", () => Braccia.Fai(Gesto.Fronte)).mossa = Gesto.Fronte;
+        }
+
         // cassetta, borsellino e registro
         var cassetta = Cassetta(p, s, "Cassetta delle offerte", nuda, lire => S.Botteghe.Offri(S, lire));
 
@@ -79,6 +93,15 @@ public sealed partial class BottegheScena
         var grata = WorldBuilder.Group("Grata", p);
         grata.position = s.Qui("confessionale") + Vector3.up * 1.2f;
         CounterSpot.Add(grata, Vector3.zero, new Vector3(1f, 1.6f, 1.4f), () => "Inginocchiati al confessionale", Confessione);
+    }
+
+    // mio = il posto del giocatore, suo = quello di Giulia (null: posto singolo)
+    static void Panca(Transform p, Stanza s, string mio, string suo, Vector3 misura)
+    {
+        Vector3 qui = s.Qui(mio), accanto = suo == null ? qui : s.Qui(suo);
+        var t = WorldBuilder.Group("Posto " + mio, p);
+        t.position = new Vector3(accanto.x, s.origine.y + misura.y / 2, qui.z + (suo == null ? 0 : .14f));
+        Cose.Panca(t, Vector3.zero, misura, qui, s.dati[mio].yaw, suo == null ? (Vector3?)null : accanto);
     }
 
     // Cassetta e borsellino: servono in chiesa e dalla setta.
@@ -127,6 +150,12 @@ public sealed partial class BottegheScena
             for (int i = 1; i <= 4; i++)
                 WorldBuilder.Box("Divano", p, s.Qui("divano_" + i) + new Vector3(0, .22f, -.12f), new Vector3(1f, .42f, .55f), new Color(.45f, .1f, .14f));
             WorldBuilder.Box("Mobiletto del giradischi", p, Alto(s, "giradischi") + Vector3.down * .5f, new Vector3(.6f, .9f, .5f), Legno);
+        }
+
+        if (!nuda)
+        {
+            for (int r = 1; r <= 4; r++) for (int k = 1; k <= 4; k++) Panca(p, s, $"sedia_{r}_{k}", null, new Vector3(.6f, .92f, .56f));
+            for (int i = 1; i <= 4; i++) Panca(p, s, "divano_" + i, null, new Vector3(.92f, 1, .8f));
         }
 
         var banco = Alto(s, "rinfresco");
@@ -218,8 +247,12 @@ public sealed partial class BottegheScena
         }
         if (UIKit.MenuOpen) return;
         if (Botteghe.PredicaSetta(S, Giorno, ora) && S.Botteghe.Segna(S.Day, "predica_setta"))
-            UIKit.Choices(predicatori[0].Name, BottegheTesti.PredicaSetta(Story.Act(S.Day)) + "\n\n" + BottegheTesti.Rinfresco,
-                new[] { "Resta ad ascoltare" }, _ => { }, UIKit.Page.Dialogue, UIKit.CloseMenu);
+        {
+            float entro = Time.time + 45;
+            StartCoroutine(ScenaViva.Ascolta(Luogo.ExCinema, () => InStanza(Botteghe.Setta, "predicatore0"),
+                BottegheTesti.PredicaSetta(Story.Act(S.Day)) + "\n\n" + BottegheTesti.Rinfresco,
+                () => Time.time > entro, () => Botteghe.PredicaSetta(S, Giorno, Ora)));
+        }
         else if (Botteghe.Festa(S, Giorno, ora) && S.Botteghe.Segna(S.Day, "festa"))
             UIKit.Toast(BottegheTesti.Festa, 6);
     }
@@ -260,21 +293,25 @@ public sealed partial class BottegheScena
         }
 
         if (Botteghe.Messa(S, Giorno, ora) && !Botteghe.Preso(S, Botteghe.Chiesa) && !UIKit.MenuOpen && S.Botteghe.Segna(S.Day, "predica"))
-            ParlaParroco();
+            StartCoroutine(ScenaViva.Ascolta(Luogo.Chiesa, () => InStanza(Botteghe.Chiesa, "parroco"), PredicaDiOggi(),
+                () => Ora >= Botteghe.MetaMessa, () => Botteghe.Messa(S, Giorno, Ora)));
     }
+
+    string PredicaDiOggi() => BottegheTesti.Predica(Story.Act(S.Day), S.Botteghe.TotaleOfferte, S.Villagers.Count(v => v.Taken),
+        Botteghe.Fedeli(S, Giorno, Ora).Count, S.Botteghe.OfferteSetta > 0);
 
     void ParlaParroco()
     {
         int atto = Story.Act(S.Day);
         string testo = Botteghe.Messa(S, Giorno, Ora)
-            ? BottegheTesti.Predica(atto, S.Botteghe.TotaleOfferte, S.Villagers.Count(v => v.Taken),
-                Botteghe.Fedeli(S, Giorno, Ora).Count, S.Botteghe.OfferteSetta > 0)
+            ? PredicaDiOggi()
             : BottegheTesti.Parroco(atto);
         UIKit.Choices("Don Mario", testo, new[] { "Amen" }, _ => { }, UIKit.Page.Dialogue, UIKit.CloseMenu);
     }
 
     void Confessione()
     {
+        if (NovenaScena.InCorso) { UIKit.Toast("Don Mario è all'altare. Qui dentro non c'è nessuno."); return; }
         if (Botteghe.Preso(S, Botteghe.Chiesa)) { UIKit.Toast(BottegheTesti.ConfessionaleVuoto, 6); return; }
         var scelte = BottegheTesti.Colpe.Append("Alzati").ToArray();
         UIKit.Choices("Il confessionale", BottegheTesti.ConfessionaleApre, scelte, i =>

@@ -12,7 +12,14 @@ public static class Prove
     /// <summary>Porta l'orologio alla campana: la sera poi si fa a piedi.</summary>
     public static void Sera(int giorno = 5) { Giorno(giorno); TimeManager.SetClock(GameFlow.Campana); }
 
-    public static void Novena(int giorno = 1) { Giorno(giorno); NovenaScena.Avvia(() => UIKit.Toast("Prova: notte.")); }
+    public static void Novena(int giorno = 1) 
+    {
+        Sera(giorno);
+        if (!BottegheScena.DaScena(Botteghe.Chiesa, out _, out _, out var dentro, out _, out _)) return;
+        GameState.Current.SetPhase(GamePhase.Evening);
+        PerMano.Prendi();
+        Door.TeleportPlayer(dentro); // la messa comincia perché si è arrivati, come nel gioco
+    }
 
     /// <summary>presenti = quante delle cinque ricette sono riuscite.</summary>
     public static void Pranzo(int presenti = 3, Finale? finale = null)

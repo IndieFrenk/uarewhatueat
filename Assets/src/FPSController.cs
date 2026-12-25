@@ -110,6 +110,7 @@ public class FPSController : MonoBehaviour
     private void Update()
     {
         if (InputBlocked) { wasLocked=false; return; }
+        if (Seduto && !controller.enabled) { HandleMouseLook(); return; } // seduto al suo posto: si guarda attorno
         HandleGroundCheck();
         HandleMouseLook();
         HandleMovement();

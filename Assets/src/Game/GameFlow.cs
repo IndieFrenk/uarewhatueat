@@ -82,7 +82,8 @@ public class GameFlow : MonoBehaviour
         if (s == null) return;
         TimeManager.Paused = UIKit.MenuOpen || Regia.InScena || s.Phase == GamePhase.Night || s.Phase == GamePhase.Ending;
         float ritmo = Giornata.Ritmo(s.Phase, s.Day, Ora, cfg.isShopOpen);
-        TimeManager.Rate = ritmo > 0 && Cose.PassaIlTempo && !cfg.isShopOpen ? 30 : ritmo; // seduti il tempo passa, mai oltre il giorno
+        if (ritmo > 0 && NovenaScena.InCorso) TimeManager.Rate = Cose.PassaIlTempo ? 3 : .4f; // la messa: due minuti e mezzo
+        else TimeManager.Rate = ritmo > 0 && Cose.PassaIlTempo && !cfg.isShopOpen ? 30 : ritmo; // seduti il tempo passa, mai oltre il giorno
         if (UIKit.MenuOpen || Regia.InScena || Door.Occupata || !WorldAnchors.Player) return;
 
         var fase = Giornata.Scadenza(s.Phase, s.Day, Ora, cfg.lunchCloseTime, cfg.afternoonOpenTime, Campana);
@@ -132,7 +133,7 @@ public class GameFlow : MonoBehaviour
         bool tardi = Ora > Campana + Giornata.RitardoMessa;
         bool conLei = PerMano.Tenuta;
         Natale.ScegliSera(s, sera, conLei, tardi);
-        if (sera == Sera.Novena) NovenaScena.Avvia(() => { }, tardi);
+        if (sera == Sera.Novena) NovenaScena.Avvia(tardi);
         else if (sera == Sera.ExCinema) SeraScena.ExCinema();
         else if (sera == Sera.Bar) Enter(GamePhase.Bar);
     }

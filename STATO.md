@@ -68,3 +68,7 @@ L'agente «Rifinitura scene di Natale» usa Unity e committa direttamente su `ma
 - Verifiche: `dotnet build tools/CompileCheck`, `dotnet run --project tools/LogicTests`.
 - `git add -A`, nessun file oltre 100 MB: il mondo cotto è diviso in più file `Game_Mondo*.asset`.
 - La chiave API non ha credito e non serve: da cancellare e revocare.
+
+## Scene a giocatore libero (25/12/2026)
+
+Novena, messa della domenica, ex cinema e pranzo di Natale non sono più filmati: niente `Regia.Inizia`, si usa `ScenaViva` (in `NovenaScena.cs`) e `Cose.Panca` per sedersi. Restano guidati la passeggiata finale, gli epiloghi e il prologo. **Da provare in Unity:** altezza della vista da seduti, posti liberi sulle panche, piatti portati dalla cucina, uscita di casa dopo il pranzo, sottotitoli sopra il prompt [E].

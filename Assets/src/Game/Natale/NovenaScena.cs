@@ -4,106 +4,197 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-/// <summary>La Novena con Giulia: un minuto o poco più in chiesa. L'ultima è la messa di mezzanotte.</summary>
+/// <summary>
+/// La Novena con Giulia, vissuta: si cammina, ci si siede dove c'è posto, si accendono candele, si parla sottovoce, si esce quando si vuole.
+/// Va avanti con l'orologio del gioco. La frase di Don Mario arriva quando ti siedi, o a metà funzione. L'ultima è la messa di mezzanotte.
+/// </summary>
 public static class NovenaScena
 {
+    /// <summary>La funzione è in corso (anche se sei uscito un momento).</summary>
+    public static bool InCorso { get; private set; }
+    static bool pace, finita;
 
-    public static void Avvia(Action fine, bool tardi = false) => Regia.Avvia(Novena(fine, tardi));
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    static void Hook() => GameBootstrap.Ready += () => InCorso = pace = finita = false;
 
-    static IEnumerator Novena(Action fine, bool tardi)
+    public static void Avvia(bool tardi = false)
     {
-        yield return null;
-        while (Door.Occupata) yield return null; // si è appena entrati
+        if (InCorso || !BottegheScena.DaScena(Botteghe.Chiesa, out _, out _, out _, out _, out _)) return;
+        InCorso = true;
+        BottegheScena.Aggiorna(); // via i fedeli di sempre: stasera ci sono quelli della Novena
+        Regia.Avvia(Novena(tardi));
+    }
+
+    static IEnumerator Novena(bool tardi)
+    {
         var s = GameState.Current;
-        if (!BottegheScena.DaScena(Botteghe.Chiesa, out var o, out var dati, out _, out var vivi, out _)) { fine(); yield break; }
-        int giorno = Mathf.Clamp(s.Day, 1, 9);
+        BottegheScena.DaScena(Botteghe.Chiesa, out var o, out var dati, out _, out _, out _);
+        int giorno = Mathf.Clamp(s.Day, 1, 9), sera = s.Day;
         bool mezzanotte = giorno == Natale.UltimoGiorno - 1;
-        Regia.Inizia("novena");
-        var chi = WorldAnchors.Player;
-        Vector3 dovEra = chi ? chi.position : Vector3.zero;
-        var comEra = chi ? chi.rotation : Quaternion.identity;
+        pace = finita = false;
         Regia.Velo(Color.black);
-        if (vivi) vivi.gameObject.SetActive(false);
         var root = new GameObject("Novena").transform;
         Vector3 P(string n) => o + dati[n].pos;
 
         var musica = root.gameObject.AddComponent<AudioSource>();
-        musica.volume = .7f;
+        musica.volume = .6f;
+        musica.spatialBlend = .6f; musica.rolloffMode = AudioRolloffMode.Linear; musica.minDistance = 6; musica.maxDistance = 40; // fuori non si sente
+        root.position = P("altare");
         Regia.Avvia(Musica.Suona(musica));
-        var presepePos = new Vector3(P("ambone").x - .4f, o.y + .12f, P("ambone").z + 1.2f);
-        NataleModelli.Metti(NataleModelli.PresepeChiesa, root, presepePos, new Vector3(.9f, .5f, .5f), new Color(.5f, .35f, .2f), 180);
-        for (int i = 1; i <= 15; i++)
-            NataleModelli.Cosa(root, P("candela_" + i) + Vector3.up * .08f, new Vector3(.02f, .04f, .02f), new Color(1f, .75f, .3f), true);
 
-        var don = s.Find("parroco") is Villager v && !v.Taken ? Regia.Figura(root, v, P("altare") + new Vector3(0, 0, -.9f), 180) : null;
+        var figlia = UnityEngine.Object.FindAnyObjectByType<Daughter>();
+        var giulia = figlia ? figlia.GetComponent<VillageFigure>() : null;
+
+        var presepe = new Vector3(P("ambone").x - .4f, o.y + .12f, P("ambone").z + 1.2f);
+        NataleModelli.Metti(NataleModelli.PresepeChiesa, root, presepe, new Vector3(.9f, .5f, .5f), new Color(.5f, .35f, .2f), 180);
+        CounterSpot.Add(Punto(root, "Il presepe", presepe), new Vector3(0, .3f, 0), new Vector3(1.1f, .7f, .8f), () => "Guarda il presepe", () =>
+        {
+            if (giulia && PerMano.Tenuta) giulia.Parla(mezzanotte ? "Stanotte arriva, vero?" : "Il bambinello non c'è ancora. Arriva alla fine.");
+            else UIKit.Toast("Sughero, muschio, la farina per la neve. La mangiatoia è vuota.");
+        });
+
+        VillageFigure don = null;
+        if (s.Find("parroco") is Villager v && !v.Taken)
+        {
+            don = Regia.Figura(root, v, P("altare") + new Vector3(0, 0, -.9f), 180, false, Gesture.Prega);
+            Voce(don, () => finita ? "Saluta Don Mario" : null, () => don.Parla("Buonanotte. Portala a casa, che fa freddo."));
+        }
+
         var posti = new List<string>();
         for (int r = 1; r <= 6; r++) for (int k = 4; k <= 6; k++) { posti.Add($"panca_{r}_{k}"); if (r > 1) posti.Add($"panca_{r}_{7 - k}"); }
-        var presenti = Natale.AllaNovena(s, s.Day).Where(id => id != "parroco").Select(s.Find).Where(x => x != null).ToList();
-        for (int i = 0; i < presenti.Count && i < posti.Count; i++)
-            Regia.Figura(root, presenti[i], P(posti[i]), dati[posti[i]].yaw, true, Gesture.Prega);
-
-        // per mano lungo la navata
-        Vector3 inizio = o + dati.comparsa.pos, posto = P("panca_1_3"), corsia = new Vector3(o.x + dati.larghezza / 2, o.y, posto.z);
-        var giulia = Regia.Figura(root, s.Daughter, inizio + new Vector3(-.5f, 0, .15f), 0);
-        Regia.Occhi(inizio + Vector3.up * 1.6f, corsia + Vector3.up * 1.6f);
-        Regia.Mano(giulia);
-        Regia.Didascalia(Natale.DataScritta(s.Day) + (mezzanotte ? ". La messa di mezzanotte." : ". La Novena."));
-        yield return Regia.Sfuma(Color.clear, 1.5f);
-        if (mezzanotte) VillageSound.ChurchBell(P("altare") + Vector3.up * 6);
-        if (tardi) UIKit.Toast("La messa è già cominciata. Qualcuno si volta mentre entrate.", 5f);
-        yield return Regia.Cammina(corsia + Vector3.up * 1.6f, tardi ? 4f : 7f, giulia.transform);
-        Regia.Didascalia("");
-
-        // seduti accanto
-        yield return Regia.Sfuma(Color.black, .5f);
-        Regia.Mano(giulia, false);
-        giulia.transform.SetPositionAndRotation(P("panca_1_2"), Quaternion.identity);
-        giulia.Seated = true;
-        Vector3 occhi = posto + Vector3.up * 1.15f, altare = P("altare") + Vector3.up * 1.3f;
-        Regia.Occhi(occhi, altare);
-        yield return Regia.Sfuma(Color.clear, .8f);
-
-        yield return Regia.Dici(don, "Don Mario", Natale.Predica(giorno).Trim('«', '»'), 9);
-        yield return Regia.Aspetta(4);
-        if (!Regia.Salta)
+        var fedeli = new List<VillageFigure>();
+        foreach (var id in Natale.AllaNovena(s, s.Day))
         {
-            int gesto = 0;
-            yield return Regia.Scegli("Accanto a te", "Giulia dondola i piedi.", new[] { "Accendete una candela", "Indicale il presepe", "Guardala" }, i => gesto = i);
-            if (gesto == 0)
+            if (id == "parroco" || fedeli.Count >= posti.Count || !(s.Find(id) is Villager w)) continue;
+            string posto = posti[fedeli.Count];
+            var f = Regia.Figura(root, w, P(posto), dati[posto].yaw, true, Gesture.Prega);
+            fedeli.Add(f);
+            Voce(f, () => pace && !s.Clues.Contains($"pace:{sera}:{w.Id}") ? "Dai la mano a " + w.Name : (finita ? "Saluta " : "Sussurra a ") + w.Name, () =>
             {
-                var candela = occhi + new Vector3(0, -.35f, .55f);
-                NataleModelli.Cosa(root, candela, new Vector3(.03f, .1f, .03f), new Color(.92f, .88f, .76f));
-                yield return Regia.Guarda(candela, .8f);
-                Braccia.Fai(Gesto.Posa, candela + Vector3.up * .08f);
-                NataleModelli.Cosa(root, candela + Vector3.up * .13f, new Vector3(.02f, .045f, .02f), new Color(1f, .75f, .3f), true);
-                yield return Regia.Dici(giulia, "Giulia", "La tengo io. Non si spegne.");
-            }
-            else if (gesto == 1)
-            {
-                yield return Regia.Guarda(presepePos + Vector3.up * .3f, 1.2f);
-                Braccia.Fai(Gesto.Tocca, presepePos);
-                yield return Regia.Dici(giulia, "Giulia", "Il bambinello non c'è ancora. Arriva alla fine.");
-            }
-            else
-            {
-                giulia.Guarda(occhi);
-                yield return Regia.Guarda(giulia.Testa.position, .8f);
-                yield return Regia.Dici(null, "", "Si accorge che la guardi e ti fa la linguaccia.");
-            }
-            yield return Regia.Guarda(altare, 1f);
+                if (pace && Natale.Pace(s, w.Id)) { Braccia.Fai(Gesto.Saluta, f.transform.position + Vector3.up * .6f); f.Parla("La pace sia con te."); }
+                else f.Parla(finita ? "Buonanotte a tutti e due." : Sussurro(w, sera));
+            });
         }
-        yield return Regia.Aspetta(mezzanotte ? 12 : 8);
-        if (mezzanotte) VillageSound.ChurchBell(P("altare") + Vector3.up * 6);
-        yield return Regia.Aspetta(3);
 
-        yield return Regia.Sfuma(Color.black, 1.5f);
-        UnityEngine.Object.Destroy(root.gameObject);
-        if (vivi) vivi.gameObject.SetActive(true);
-        if (chi) { chi.SetPositionAndRotation(dovEra, comEra); Physics.SyncTransforms(); } // resta dove era arrivato
-        float ora = GlobalConfig.Instance.currentHour + GlobalConfig.Instance.currentMinute / 60f;
-        TimeManager.SetClock(Mathf.Min(Giornata.FineOrologio, Mathf.Max(ora, GameFlow.Campana) + 1f));
-        Regia.Velo(Color.clear);
-        Regia.Fine();
-        fine();
+        // l'orologio porta avanti la funzione: chi arriva tardi ne ha già persa un pezzo
+        float inizio = Ora() - (tardi ? .4f : 0), durata = Giornata.DurataMessa(inizio, mezzanotte);
+        float Avanti() => (Ora() - inizio) / durata;
+        var ritornelli = new Queue<float>(new[] { .08f, .3f, .66f }.Where(x => x > Avanti()));
+        bool detta = false;
+        float seduto = 0;
+        int candele = s.Botteghe.Candele.Count;
+
+        yield return Regia.Sfuma(Color.clear, 1f);
+        if (mezzanotte) VillageSound.ChurchBell(P("altare") + Vector3.up * 6);
+        UIKit.Toast(tardi ? "La messa è già cominciata. Qualcuno si volta mentre entrate."
+            : (mezzanotte ? "La messa di mezzanotte." : "La Novena.") + " Ci si può sedere dove c'è posto.", 6f);
+
+        while (root && s == GameState.Current && s.Day == sera && Giornata.Serale(s.Phase))
+        {
+            yield return null;
+            bool dentro = ScenaViva.Dentro(Luogo.Chiesa);
+            if (!dentro) { if (finita || Avanti() >= 1) break; continue; } // uscito: di là continua
+            if (UIKit.MenuOpen || Door.Occupata) continue;
+            seduto = Cose.Seduto ? seduto + Time.deltaTime : 0;
+            float a = Avanti();
+
+            if (s.Botteghe.Candele.Count > candele)
+            {
+                candele = int.MaxValue; // lo dice una volta
+                if (giulia && PerMano.Tenuta) yield return ScenaViva.Di(giulia, "Giulia", "Questa è per la mamma.", 3.5f);
+            }
+            else if (!detta && Giornata.OraDellaFrase(a, seduto > 2))
+            {
+                detta = true;
+                yield return ScenaViva.Di(don, "Don Mario", Natale.Predica(giorno).Trim('«', '»'), 9);
+            }
+            else if (ritornelli.Count > 0 && a >= ritornelli.Peek())
+            {
+                ritornelli.Dequeue();
+                yield return ScenaViva.Di(don, "Don Mario", "Regem venturum Dominum.", 3);
+                // risponde chi c'è: quando non c'è più nessuno, risponde solo lei
+                foreach (var f in fedeli) f.Parla("Venite, adoremus.");
+                if (fedeli.Count > 0) yield return ScenaViva.Di(null, "Le panche", "Venite, adoremus.", 3);
+                else if (giulia && PerMano.Tenuta) yield return ScenaViva.Di(giulia, "Giulia", "Venite, adoremus.", 3);
+            }
+            else if (detta && !pace && !finita && a >= .8f)
+            {
+                pace = true;
+                yield return ScenaViva.Di(don, "Don Mario", "Scambiatevi un segno di pace.", 4);
+                if (giulia && PerMano.Tenuta) giulia.Parla("La pace sia con te, papà.");
+            }
+            else if (detta && !finita && a >= 1)
+            {
+                finita = true;
+                VillageSound.ChurchBell(P("altare") + Vector3.up * 6);
+                yield return ScenaViva.Di(don, "Don Mario", mezzanotte ? "Buon Natale. Andate in pace." : "La messa è finita. Andate in pace.", 5);
+            }
+        }
+
+        InCorso = pace = finita = false;
+        if (root) UnityEngine.Object.Destroy(root.gameObject); // la gente resta a pregare finché non sei uscito
+        BottegheScena.Aggiorna();
+    }
+
+    static float Ora() => GlobalConfig.Instance.currentHour + GlobalConfig.Instance.currentMinute / 60f;
+
+    static Transform Punto(Transform padre, string nome, Vector3 pos)
+    {
+        var t = WorldBuilder.Group(nome, padre);
+        t.position = pos;
+        return t;
+    }
+
+    static void Voce(VillageFigure f, Func<string> etichetta, Action usa)
+    {
+        var spot = f.gameObject.AddComponent<CounterSpot>(); // il collider è quello della figura
+        spot.Label = etichetta;
+        spot.Use = usa;
+    }
+
+    static string Sussurro(Villager v, int giorno)
+    {
+        if (v.Tendenza > .3f) return "Domani sera non so se vengo.";
+        string[] frasi = { "Sss. Dopo.", "Ieri qui accanto c'era qualcuno.", "Tua moglie si sedeva là.", "Come cresce, la bambina.", "Senti che freddo, stasera." };
+        return frasi[(v.Id.Sum(c => c) + giorno) % frasi.Length];
+    }
+}
+
+/// <summary>Pezzi di scena a giocatore libero: chi parla lo fa mentre ti muovi, niente finestre e niente telecamera guidata.</summary>
+public static class ScenaViva
+{
+    public static bool Dentro(Luogo l) => WorldAnchors.Player && GameFlow.LuogoDi(WorldAnchors.Player.position) == l;
+
+    /// <summary>Una battuta con nuvoletta e sottotitolo. Non ferma nessuno; a menu aperto aspetta.</summary>
+    public static IEnumerator Di(VillageFigure chi, string nome, string testo, float secondi)
+    {
+        if (chi) chi.Parla(testo);
+        Regia.Didascalia(string.IsNullOrEmpty(nome) ? testo : nome + ": «" + testo + "»");
+        var qui = WorldAnchors.Player ? GameFlow.LuogoDi(WorldAnchors.Player.position) : Luogo.Fuori;
+        for (float t = 0; t < secondi && Dentro(qui) && !Regia.InScena;)
+        {
+            yield return null;
+            if (!UIKit.MenuOpen) t += Time.deltaTime;
+        }
+        if (!Regia.InScena) Regia.Didascalia("");
+    }
+
+    /// <summary>Un discorso che arriva quando ti siedi, o quando «meta» dice che è ora. Vale finché «dura».</summary>
+    public static IEnumerator Ascolta(Luogo l, Func<VillageFigure> chi, string testo, Func<bool> meta, Func<bool> dura)
+    {
+        float seduto = 0;
+        while (seduto < 2 && !(Dentro(l) && meta()))
+        {
+            yield return null;
+            if (!dura()) yield break;
+            seduto = Cose.Seduto && Dentro(l) && !UIKit.MenuOpen ? seduto + Time.deltaTime : 0;
+        }
+        foreach (var pagina in testo.Split(new[] { "\n\n" }, StringSplitOptions.RemoveEmptyEntries))
+        {
+            if (!Dentro(l)) yield break;
+            var f = chi();
+            if (f) Fumetto.Versi(f, pagina, false);
+            yield return Di(null, "", pagina, Mathf.Clamp(pagina.Length * .065f, 3.5f, 10));
+        }
     }
 }

@@ -12,10 +12,11 @@ public sealed class Cose : MonoBehaviour
 
     static readonly Color Carta = new Color(.93f, .89f, .78f);
     readonly TextMesh[] scritte = new TextMesh[2];
-    int sedutoAl;
+    static int sedutoAl;
+    Collider cucina, tavola;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
-    static void Hook() => GameBootstrap.Ready += () => { Seduto = false; new GameObject(nameof(Cose)).AddComponent<Cose>(); };
+    static void Hook() => GameBootstrap.Ready += () => { Seduto = alPosto = false; new GameObject(nameof(Cose)).AddComponent<Cose>(); };
 
     static GameState S => GameState.Current;
     static float Ora => GlobalConfig.Instance.currentHour + GlobalConfig.Instance.currentMinute / 60f;
@@ -31,17 +32,17 @@ public sealed class Cose : MonoBehaviour
             () => LuceAccesa ? "Spegni la luce" : "Accendi la luce", () => Luce(!LuceAccesa));
 
         Vector3 casa = Regia.Casa;
-        CounterSpot.Add(Punto("Cucina", casa + new Vector3(2, 1.05f, 4.3f)), Vector3.zero, new Vector3(1.6f, .4f, .5f),
+        cucina = CounterSpot.Add(Punto("Cucina", casa + new Vector3(2, 1.05f, 4.3f)), Vector3.zero, new Vector3(1.6f, .4f, .5f),
             () => !Giornata.Serale(S.Phase) || Giornata.Cenato(S) || S.Day >= GameState.LastDay ? null
                 : Giornata.GiuliaDorme(Ora, GameFlow.Campana, PerMano.Tenuta) ? "Giulia dorme già" : "Prepara la cena",
             () =>
             {
                 if (Giornata.GiuliaDorme(Ora, GameFlow.Campana, PerMano.Tenuta)) UIKit.Toast("Dorme con la coperta fino al naso. La cena è rimasta da fare.");
                 else GameFlow.Io.Cena();
-            });
-        CounterSpot.Add(Punto("Tavola", casa + new Vector3(4.5f, .95f, 3.2f)), Vector3.zero, new Vector3(1.5f, .25f, .95f),
+            }).GetComponent<Collider>();
+        tavola = CounterSpot.Add(Punto("Tavola", casa + new Vector3(4.5f, .95f, 3.2f)), Vector3.zero, new Vector3(1.5f, .25f, .95f),
             () => S.Day >= GameState.LastDay && S.Phase == GamePhase.Morning ? "Siediti a tavola" : null,
-            () => GameFlow.Io.ATavola());
+            () => GameFlow.Io.ATavola()).GetComponent<Collider>();
         CounterSpot.Add(Punto("Letto", casa + new Vector3(6.1f, .65f, 1.2f)), Vector3.zero, new Vector3(1.4f, .45f, 2f),
             () => Giornata.Serale(S.Phase) && S.Day < GameState.LastDay ? "Vai a letto" : null,
             () => GameFlow.Io.Letto());
@@ -87,6 +88,57 @@ public sealed class Cose : MonoBehaviour
             UIKit.Toast("Seduto. Tieni premuto T per far passare il tempo; muoviti per alzarti.", 5f);
         });
 
+    static Vector3 inPiedi; // da dove ci si è seduti: ci si rialza lì
+    static bool alPosto;
+    static readonly Collider[] vicini = new Collider[8];
+
+    static bool Occupato(Vector3 posto)
+    {
+        int n = Physics.OverlapSphereNonAlloc(posto + Vector3.up * .5f, .2f, vicini, ~0, QueryTriggerInteraction.Collide);
+        for (int i = 0; i < n; i++)
+        {
+            var f = vicini[i].GetComponentInParent<VillageFigure>();
+            if (f && !f.GetComponent<PerMano>()) return true;
+        }
+        return false;
+    }
+
+    /// <summary>Un posto vero (panca, sedia): ci si siede sopra e si guarda dove si vuole. suo = il posto di Giulia, se è per mano.</summary>
+    internal static CounterSpot Panca(Transform t, Vector3 centro, Vector3 misura, Vector3 mio, float yaw, Vector3? suo = null) =>
+        CounterSpot.Add(t, centro, misura,
+            () => Seduto || Occupato(mio) || suo is Vector3 l && PerMano.Tenuta && Occupato(l) ? null : suo != null && PerMano.Tenuta ? "Sedetevi" : "Siediti",
+            () => Siedi(mio, yaw, suo));
+
+    internal static void Siedi(Vector3 mio, float yaw, Vector3? suo)
+    {
+        var p = WorldAnchors.Player; var cam = Camera.main;
+        if (Seduto || !p || !cam) return;
+        inPiedi = p.position;
+        alPosto = Seduto = true;
+        sedutoAl = Time.frameCount;
+        Fps(true);
+        p.GetComponent<CharacterController>().enabled = false;
+        p.position += mio + Vector3.up * .72f - cam.transform.position;
+        p.rotation = Quaternion.Euler(0, yaw, 0);
+        p.GetComponent<FPSController>().ResetView();
+        if (suo is Vector3 lei && PerMano.Tenuta) PerMano.Siede(lei, yaw);
+        UIKit.Toast("Muoviti per alzarti. Tenendo T il tempo passa.", 4f);
+    }
+
+    static void Alzati()
+    {
+        Seduto = false;
+        Fps(false);
+        if (!alPosto) return;
+        alPosto = false;
+        var p = WorldAnchors.Player;
+        if (!p) return;
+        p.position = inPiedi;
+        p.GetComponent<CharacterController>().enabled = true;
+        Physics.SyncTransforms();
+        PerMano.InPiedi();
+    }
+
     static void Fps(bool seduto)
     {
         var fps = WorldAnchors.Player ? WorldAnchors.Player.GetComponent<FPSController>() : null;
@@ -95,6 +147,7 @@ public sealed class Cose : MonoBehaviour
 
     void Update()
     {
+        cucina.enabled = tavola.enabled = !PranzoScena.InCorso && !PranzoScena.Mangiato; // a pranzo si toccano i piatti
         foreach (var t in scritte)
             if (t)
             {
@@ -104,9 +157,6 @@ public sealed class Cose : MonoBehaviour
             }
         if (Seduto && Time.frameCount > sedutoAl
             && (Regia.InScena || Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.D)))
-        {
-            Seduto = false;
-            Fps(false);
-        }
+            Alzati();
     }
 }

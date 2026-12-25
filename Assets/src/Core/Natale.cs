@@ -62,6 +62,14 @@ public static class Natale
         }
     }
 
+    /// <summary>Il segno di pace: una volta a testa, e conta per i primi tre della sera.</summary>
+    public static bool Pace(GameState s, string id)
+    {
+        if (!s.Clues.Add($"pace:{s.Day}:{id}")) return false;
+        if (s.Clues.Count(c => c.StartsWith($"pace:{s.Day}:")) <= 3 && s.Find(id) is Villager v) v.Fiducia = Fede.Limita(v.Fiducia + .01f, 0, 1);
+        return true;
+    }
+
     public static Sera? SeraDi(GameState s, int giorno)
     {
         for (int i = 0; i < 4; i++)
