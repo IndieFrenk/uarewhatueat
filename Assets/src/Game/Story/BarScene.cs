@@ -62,6 +62,7 @@ public static class BarScene
             if (d.sqrMagnitude > 0.01f) go.transform.rotation = Quaternion.LookRotation(d);
         }
         var figure = VillageFigure.Build(go,v);
+        go.GetComponent<CapsuleCollider>().isTrigger = false; // il giocatore non ci passa attraverso
         figure.Gesto = v.Drinker ? Gesture.Beve : v.Smoker ? Gesture.Fuma : Gesture.Parla;
         go.AddComponent<BarPatron>().V = v;
         spawned.Add(go);

@@ -13,6 +13,7 @@ public class NPCManager : MonoBehaviour
     public readonly List<Customer> Active = new List<Customer>();
     readonly HashSet<string> seen = new HashSet<string>();         // chi è già venuto in questa fase
     string seenKey = "";
+    readonly List<(float x, float z)> people = new List<(float x, float z)>();
     float nextSpawn;
     bool registerReady;
     int trackedDay;
@@ -52,6 +53,7 @@ public class NPCManager : MonoBehaviour
             if (cassa != null && cassa.GetComponent<CashRegister>() == null) cassa.gameObject.AddComponent<CashRegister>().mgr = this;
         }
 
+        SwingDoorFor();
         if (!Open) { nextSpawn = 0; return; }
         if (UIKit.MenuOpen) return;
         var cfg = GlobalConfig.Instance;
@@ -64,15 +66,38 @@ public class NPCManager : MonoBehaviour
         TrySpawn(cfg);
     }
 
+    Transform door;     // anta del modello porta_vetro, col cardine nell'origine
+    float doorOpen;
+
+    /// <summary>La porta a vetri si apre verso l'interno finché un cliente è sul vano: nessuno la attraversa chiusa.</summary>
+    void SwingDoorFor()
+    {
+        if (!door)
+        {
+            var shop = GameObject.Find("Negozio");
+            door = shop ? shop.transform.Find("porta_vetro") : null;
+            if (!door) return;
+        }
+        bool passing = Active.Exists(c => c && Mathf.Abs(c.transform.position.z) < 1.7f && Mathf.Abs(c.transform.position.x - WorldAnchors.ShopSpawn.position.x) < .8f);
+        float target = passing ? 1 : 0;
+        if (doorOpen == target) return;
+        doorOpen = Mathf.MoveTowards(doorOpen, target, Time.deltaTime * 6);
+        door.localRotation = Quaternion.Euler(0, 90 * doorOpen, 0);
+    }
+
     void TrySpawn(GlobalConfig cfg)
     {
         var s = GameState.Current;
         if (WorldAnchors.ShopEntrance == null || Active.Count >= Quarantena.MaxClienti(s.Day, cfg.maxCustomersInShop)) return;
         if (VillageDay.Seen(WorldAnchors.ShopEntrance.position)) return; // il cliente non compare sotto gli occhi
+        VillageDay.Others(null, people);
+        var door = WorldAnchors.ShopEntrance.position;
+        if (Precedenza.Taken(door.x, door.z, people)) return; // sulla porta c'è già qualcuno
         string key = s.Day + "/" + s.Phase;
         if (key != seenKey) { seenKey = key; seen.Clear(); }
 
-        var candidates = s.Villagers.FindAll(v => !v.Taken && !seen.Contains(v.Id) && !VillageDay.Watched(v.Id) && !Active.Exists(c => c.V == v));
+        var candidates = s.Villagers.FindAll(v => !v.Taken && !seen.Contains(v.Id) && !VillageDay.Watched(v.Id) && !Active.Exists(c => c.V == v)
+            && !s.Botteghe.AlChiuso(s, v.Id, GlobalConfig.Instance.currentHour + GlobalConfig.Instance.currentMinute / 60f));
         if (candidates.Count == 0) return;
         var villager = candidates[RInt(0, candidates.Count)];
         seen.Add(villager.Id);
@@ -97,7 +122,9 @@ public class Customer : Interactable
     readonly HashSet<string> refused = new HashSet<string>(); // ciò che ha trovato caro non lo riprova
     float groundY;
     readonly ShopRoute route = new ShopRoute();
-
+    readonly List<(float x, float z)> people = new List<(float x, float z)>();
+    Vector3? spot;      // punto davanti allo scaffale prenotato
+    float waited, ghost;
 
     public override string Prompt => TillDrawer.ChangeFor(this) ?? $"Saluta {V.Name}";
 
@@ -125,6 +152,7 @@ public class Customer : Interactable
         c.V = v; c.mgr = mgr; c.groundY = entrance.position.y;
 
         VillageFigure.Build(root,v);
+        root.GetComponent<CapsuleCollider>().isTrigger = false; // il giocatore non ci passa attraverso
         c.StartCoroutine(c.Run());
         return c;
     }
@@ -147,23 +175,61 @@ public class Customer : Interactable
     void Step(Vector3 p)
     {
         var target = route.Next(transform.position,new Vector3(p.x,groundY,p.z));
-        var d = target - transform.position;
-        if (d.sqrMagnitude < 1e-4f) return;
-        transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(d), 10f * Time.deltaTime);
-        transform.position = Vector3.MoveTowards(transform.position, target, GlobalConfig.Instance.customerSpeed * Time.deltaTime);
+        var from = transform.position;
+        if ((target - from).sqrMagnitude < 1e-4f) return;
+        VillageDay.Others(transform, people);
+        if (ghost > 0)
+        {
+            ghost -= Time.deltaTime;
+            people.Clear();
+            if (WorldAnchors.Player != null) people.Add((WorldAnchors.Player.position.x, WorldAnchors.Player.position.z)); // mai attraverso il giocatore
+        }
+        float x = from.x, z = from.z;
+        if (!Precedenza.Step(ref x, ref z, target.x, target.z, GlobalConfig.Instance.customerSpeed * Time.deltaTime, people, ShopRoute.Free))
+        {
+            float before = waited;
+            waited += Time.deltaTime;
+            if (before < 1 && waited >= 1) route.Avoid(people.ToArray()); // prova a girare dall'altra parte
+            if (waited > 6) { waited = 0; ghost = 1.5f; }                 // ultima risorsa: mai in stallo
+            return;
+        }
+        waited = 0;
+        var next = new Vector3(x, groundY + Doorstep(z), z);
+        if (next != from) transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(new Vector3(x - from.x, 0, z - from.z)), 10f * Time.deltaTime);
+        transform.position = next;
     }
+
+    // i gradini visibili davanti alla porta (bottega_esterno, senza collider): quote misurate sul modello
+    static float Doorstep(float z) => z < -2.4f || z > 1 ? 0 : z < -.65f ? .04f : z < -.35f ? .1f : z < 0 ? .08f : .02f;
 
     bool Near(Vector3 p, float dist) => new Vector2(p.x - transform.position.x, p.z - transform.position.z).magnitude < dist;
 
-    IEnumerator Walk(Vector3 p)
+    IEnumerator Walk(Vector3 p, float limit = float.PositiveInfinity)
     {
-        while (!Near(p, 0.2f)) { Step(p); yield return null; }
+        for (float end = Time.time + limit; !Near(p, 0.2f) && Time.time < end;) { Step(p); yield return null; }
+    }
+
+    /// <summary>Uno scaffale che nessun altro ha prenotato (e in cui non si sta addosso a nessuno).</summary>
+    Vector3? FreeSpot(Transform[] spots)
+    {
+        int first = NPCManager.RInt(0, spots.Length);
+        for (int i = 0; i < spots.Length; i++)
+        {
+            var p = spots[(first + i) % spots.Length].position;
+            if (!mgr.Active.Exists(c => c != this && c.spot is Vector3 other && Vector3.Distance(other, p) < .65f)) return p;
+        }
+        return null;
     }
 
     Vector3 QueuePos(int i)
     {
         var q = WorldAnchors.QueuePoints;
-        if (q != null && q.Length > 0) return q[Mathf.Min(i, q.Length - 1)].position;
+        if (q != null && q.Length > 0)
+        {
+            var p = q[Mathf.Min(i, q.Length - 1)].position;
+            p.x = Mathf.Min(p.x, 2.45f); // il terzo in fila non chiude la corsia accanto
+            return p;
+        }
         var r = WorldAnchors.Register;
         return r != null ? r.position - r.forward * (1f + i * 0.8f) : transform.position;
     }
@@ -184,7 +250,10 @@ public class Customer : Interactable
             int visits = Mathf.Min(spots.Length, NPCManager.RInt(1, 4));
             for (int i = 0; i < visits; i++)
             {
-                yield return Walk(spots[NPCManager.RInt(0, spots.Length)].position);
+                spot = FreeSpot(spots);
+                if (spot == null) continue;
+                yield return Walk(spot.Value, 20f); // se non ci arriva lascia perdere quello scaffale
+                if (!Near(spot.Value, .6f)) continue;
                 yield return new WaitForSeconds(1f + NPCManager.R() * 1.5f);
                 TryBuy(cfg);
             }
@@ -200,6 +269,7 @@ public class Customer : Interactable
         if (basket.Count == 0) { Say(Contesto.Vuoto); yield return Leave(); yield break; }
         if (mgr.Queue.Count >= cfg.maxQueueSize) { Say(Contesto.Attesa); ReturnBasket(); yield return Leave(); yield break; }
 
+        spot = null;
         mgr.Queue.Add(this);
         float patience = cfg.maxWaitTimeInQueue * 60f / Mathf.Max(1f, cfg.timeScale); // minuti di gioco -> secondi reali
         float t0 = Time.time;
@@ -223,11 +293,14 @@ public class Customer : Interactable
     IEnumerator Leave()
     {
         leaving = true;
+        spot = null;
         mgr.Queue.Remove(this);
         if (WorldAnchors.ShopSpawn != null) yield return Walk(WorldAnchors.ShopSpawn.position);
         yield return Walk(WorldAnchors.ShopEntrance.position);
         // in vista: prosegue sul marciapiede invece di svanire (al massimo mezzo minuto)
         float side = WorldAnchors.Player != null && WorldAnchors.Player.position.x > transform.position.x ? -1f : 1f;
+        if (VillageDay.Seen(transform.position)) // prima oltre i tavolini davanti alla bottega
+            yield return Walk(new Vector3(transform.position.x, groundY, -3.35f), 10f);
         for (float end = Time.time + 30f; Time.time < end && VillageDay.Seen(transform.position);)
         {
             Step(transform.position + Vector3.right * side);

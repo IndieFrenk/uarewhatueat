@@ -16,6 +16,8 @@ public sealed class VillageDay : MonoBehaviour
         public List<float[]> path;
         public int index;
         public bool active;        // fuori casa
+        public float waited;       // secondi fermo per dare precedenza
+        public float ghost;        // ultima risorsa contro lo stallo: per poco passa comunque
     }
     readonly List<Walk> walks=new List<Walk>();
     readonly Dictionary<string,Walk> byId=new Dictionary<string,Walk>();
@@ -46,12 +48,45 @@ public sealed class VillageDay : MonoBehaviour
     internal static float Ground(float x,float z,float near)
     {
         float y=Canolo.GroundAt(x,z);
+        float ground=y;
         if(Mathf.Abs(near-y)<1.5f) y=Mathf.Max(y,near);
-        float ground=Canolo.GroundAt(x,z);
-        if(!Physics.Raycast(new Vector3(x,y+1.3f,z),Vector3.down,out var hit,4,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore))return ground;
-        // non si sale sul giocatore né sugli ingombri (panchine, auto)
-        return hit.collider is CharacterController || hit.collider is BoxCollider && hit.point.y-ground>.45f ? ground : hit.point.y;
+        // da 1,9 m: il sentiero della chiesa corre fino a 1,7 m sopra il Terrain
+        int n=Physics.RaycastNonAlloc(new Vector3(x,y+1.9f,z),Vector3.down,below,4.5f,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore);
+        float best=float.NegativeInfinity;
+        for(int i=0;i<n;i++)
+        {
+            var hit=below[i];
+            // non si sale sul giocatore, sulle figure né sugli ingombri (tavolini, panchine, auto)
+            if(IsFigure(hit.collider) || hit.collider is BoxCollider && hit.point.y-ground>.45f) continue;
+            best=Mathf.Max(best,hit.point.y);
+        }
+        return float.IsNegativeInfinity(best)?ground:best;
     }
+    static readonly RaycastHit[] below=new RaycastHit[16];
+    static readonly Collider[] around=new Collider[16];
+    static bool IsFigure(Collider c)=>c is CharacterController || c is CapsuleCollider && c.GetComponent<VillageFigure>();
+
+    /// <summary>Dove si può scartare in strada: nessun collider fisso nella sagoma.</summary>
+    static bool Free(float x,float z,float y)
+    {
+        int n=Physics.OverlapCapsuleNonAlloc(new Vector3(x,y+.5f,z),new Vector3(x,y+1.47f,z),.28f,around,~0,QueryTriggerInteraction.Ignore);
+        for(int i=0;i<n;i++) if(!IsFigure(around[i])) return false;
+        return true;
+    }
+
+    /// <summary>Le altre figure: paesani fuori, clienti e giocatore.</summary>
+    internal static void Others(Transform self,List<(float x,float z)> list)
+    {
+        list.Clear();
+        void Add(Transform t){ if(t!=self) list.Add((t.position.x,t.position.z)); }
+        if(current)
+        {
+            foreach(var w in current.walks) if(w.active && !current.InShop(w.person)) Add(w.actor);
+            if(current.people) foreach(var c in current.people.Active) if(c) Add(c.transform);
+        }
+        if(WorldAnchors.Player) Add(WorldAnchors.Player);
+    }
+    readonly List<(float x,float z)> near=new List<(float x,float z)>();
 
     void Start()
     {
@@ -63,6 +98,7 @@ public sealed class VillageDay : MonoBehaviour
             actor.SetParent(transform,false);
             var w=new Walk{person=v,actor=actor,figure=VillageFigure.Build(actor.gameObject,v)};
             actor.gameObject.AddComponent<Passante>();
+            actor.GetComponent<CapsuleCollider>().isTrigger=false; // il giocatore non ci passa attraverso
             actor.gameObject.SetActive(false);
             walks.Add(w);
             byId[v.Id]=w;
@@ -78,7 +114,7 @@ public sealed class VillageDay : MonoBehaviour
         int block=VillageRoutine.Block(cfg.currentHour+cfg.currentMinute/60f);
         int taken=0;
         for(int i=0;i<walks.Count;i++) if(walks[i].person.Taken) taken++;
-        int now=((s.Day*16+block+1)*16+taken)*2+(s.Phase==GamePhase.Bar?1:0);
+        int now=unchecked((((s.Day*16+block+1)*16+taken)*2+(s.Phase==GamePhase.Bar?1:0))*31+s.Botteghe.ChiaveTurni(s,cfg.currentHour+cfg.currentMinute/60f));
         if(now!=key){ key=now; Replan(s,cfg,block); }
 
         var player=WorldAnchors.Player.position;
@@ -106,12 +142,21 @@ public sealed class VillageDay : MonoBehaviour
                 if(++w.index>=w.path.Count) Arrive(w);
                 continue;
             }
-            w.actor.rotation=Quaternion.RotateTowards(w.actor.rotation,Quaternion.LookRotation(delta),240*Time.deltaTime);
-            var toward=player-pos;
-            if(toward.sqrMagnitude<1.1f && Vector3.Dot(delta,toward)>0)continue; // si ferma invece di urtare
             float speed=w.person.Id=="vecchia"||w.person.Id=="parroco"?cfg.villageOldWalkSpeed:cfg.villageWalkSpeed;
-            var next=Vector3.MoveTowards(pos,new Vector3(node[0],pos.y,node[1]),speed*Time.deltaTime);
-            if(shown) next.y=Ground(next.x,next.z,pos.y);
+            Others(w.actor,near);
+            if(w.ghost>0){ w.ghost-=Time.deltaTime; near.Clear(); near.Add((player.x,player.z)); } // mai attraverso il giocatore
+            // tappa intermedia occupata: si tira dritto alla successiva
+            if(w.index<w.path.Count-1 && delta.sqrMagnitude<1 && Precedenza.Taken(node[0],node[1],near)){ w.index++; continue; }
+            float x=pos.x,z=pos.z;
+            if(!Precedenza.Step(ref x,ref z,node[0],node[1],speed*Time.deltaTime,near,(a,b)=>Free(a,b,pos.y)))
+            {
+                if((w.waited+=Time.deltaTime)>6){ w.waited=0; w.ghost=1.5f; }
+                continue;
+            }
+            w.waited=0;
+            var next=new Vector3(x,pos.y,z);
+            if(next!=pos) w.actor.rotation=Quaternion.RotateTowards(w.actor.rotation,Quaternion.LookRotation(next-pos),240*Time.deltaTime);
+            next.y=Ground(next.x,next.z,pos.y);
             w.actor.position=next;
         }
     }
@@ -128,12 +173,15 @@ public sealed class VillageDay : MonoBehaviour
     {
         bool bar=s.Phase==GamePhase.Bar;
         available.Clear();
+        var chiusi=s.Botteghe.Turni(s,cfg.currentHour+cfg.currentMinute/60f); // al banco, in chiesa o all'ex cinema
         foreach(var w in walks)
         {
-            if(w.person.Taken || bar && BarScene.Has(w.person)){ Leave(w); continue; }
+            if(w.person.Taken || bar && BarScene.Has(w.person) || chiusi.Exists(t=>t.Who==w.person.Id)){ Leave(w); continue; }
             available.Add(w.person.Id);
         }
-        var visits=VillageRoutine.Plan(cfg.villageSeed,s.Day,cfg.currentDayOfWeek,block,available);
+        // la domenica mattina sul sagrato c'è solo chi va ancora da Don Mario
+        var chi=block==1 && cfg.currentDayOfWeek==6 ? Fede.InChiesa(s,s.Day).FindAll(available.Contains) : available;
+        var visits=VillageRoutine.Plan(cfg.villageSeed,s.Day,cfg.currentDayOfWeek,block,chi);
         foreach(var w in walks)
         {
             if(!available.Contains(w.person.Id))continue;
@@ -157,9 +205,12 @@ public sealed class VillageDay : MonoBehaviour
         var start=from;
         // tragitti lunghi: se il giocatore non può vederlo, riparte dagli ultimi 20 metri
         var player=WorldAnchors.Player.position;
-        if(spot!=null && Flat(from,player)>18)
+        Others(w.actor,near);
+        // se lì c'è già qualcuno si riparte un po' più indietro
+        for(float back=20;spot!=null && Flat(from,player)>18 && back<28;back+=1)
         {
-            float left=20;
+            float left=back;
+            start=from; w.index=0;
             for(int i=w.path.Count-1;i>0;i--)
             {
                 var a=new Vector3(w.path[i][0],0,w.path[i][1]);
@@ -170,6 +221,7 @@ public sealed class VillageDay : MonoBehaviour
                 if(Flat(cut,player)>18){ start=cut; w.index=i; }
                 break;
             }
+            if(start==from || !Precedenza.Taken(start.x,start.z,near))break;
         }
         if(!w.active || start!=from)
         {

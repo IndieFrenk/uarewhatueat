@@ -32,6 +32,9 @@ public sealed class VillageScenery : MonoBehaviour
     static Transform Block(Transform parent,string label,float x,float y,float z,float w,float h,float d,Color color)
         =>CounterTools.Part(parent,label,new Vector3(x,y,z),new Vector3(w,h,d),color);
 
+    // chi scarta per la precedenza non entra in tavoli e sedie (e il giocatore non ci passa attraverso)
+    static void Solid(Transform part)=>part.GetComponent<Collider>().enabled=true;
+
     Transform Root(string label,float x,float z,float yaw=0)
     {
         var t=new GameObject(label).transform;
@@ -44,7 +47,7 @@ public sealed class VillageScenery : MonoBehaviour
     {
         var s=VillageRoutine.Spots[spot];
         var t=Root("Sedia "+spot,s.X,s.Z,s.Face);
-        Block(t,"Seduta",0,.43f,0,.42f,.05f,.42f,wood);
+        Solid(Block(t,"Seduta",0,.43f,0,.42f,.05f,.42f,wood));
         Block(t,"Schienale",0,.72f,-.2f,.42f,.55f,.045f,wood);
         for(int i=-1;i<=1;i+=2) for(int j=-1;j<=1;j+=2) Block(t,"Gamba",i*.17f,.21f,j*.17f,.04f,.42f,.04f,wood);
         return t;
@@ -53,9 +56,9 @@ public sealed class VillageScenery : MonoBehaviour
     void Table(float x,float z)
     {
         var t=Root("Tavolino",x,z);
-        Block(t,"Piano",0,.72f,0,.7f,.045f,.6f,cloth);
+        Solid(Block(t,"Piano",0,.72f,0,.54f,.045f,.6f,cloth)); // stretto: ginocchia e mani di chi siede restano fuori
         Block(t,"Gamba",0,.36f,0,.07f,.7f,.07f,wood);
-        Block(t,"Piede",0,.02f,0,.4f,.035f,.4f,wood);
+        Block(t,"Piede",0,.02f,0,.3f,.035f,.3f,wood);
     }
 
     void Vacant(string who,Transform chair,Vector3 at)
@@ -70,13 +73,13 @@ public sealed class VillageScenery : MonoBehaviour
     void Start()
     {
         // tavolini del chiosco e della trattoria
-        Table(24,-12.9f); Table(-24.95f,-1); Table(-22,-1);
+        Table(24,-12.9f); Table(-25.25f,-1); Table(-22,-1);
         Transform a=Chair("tavolo_a"), b=Chair("tavolo_b"), c=Chair("tratt_a1"), d=Chair("tratt_a2");
         Chair("tratt_b1"); Chair("tratt_b2");
         Vacant("salvatore",a,new Vector3(23.82f,a.position.y+.79f,-12.9f));
         Vacant("mimmo",b,new Vector3(24.18f,b.position.y+.79f,-12.9f));
-        Vacant("macellaio",c,new Vector3(-25.1f,c.position.y+.79f,-1));
-        Vacant("salvatore",d,new Vector3(-24.8f,d.position.y+.79f,-1));
+        Vacant("macellaio",c,new Vector3(-25.45f,c.position.y+.79f,-1));
+        Vacant("salvatore",d,new Vector3(-25.05f,d.position.y+.79f,-1));
 
         // panchina del sagrato e posti fissi: un fiore dove non si siede più nessuno
         var bench=Root("Panca del sagrato",107.8f,-29.2f,180);

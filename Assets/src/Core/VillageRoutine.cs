@@ -28,12 +28,61 @@ public struct Home
     }
 }
 
+/// <summary>
+/// Precedenza tra figure in movimento: nessuna entra nello spazio di un'altra. Si scarta a destra (poi a sinistra), se no si aspetta.
+/// </summary>
+public static class Precedenza
+{
+    /// <summary>Distanza minima tra i centri di due figure.</summary>
+    public const float Gap = .58f;
+    static readonly float[] angles = { 0, 35, 70, 100, -35, -70, -100 }; // gradi, positivo = a destra
+
+    /// <summary>Un passo da (x, z) verso (gx, gz). False = fermo ad aspettare. «free» vale solo per gli scarti.</summary>
+    public static bool Step(ref float x, ref float z, float gx, float gz, float step, IReadOnlyList<(float x, float z)> others, Func<float, float, bool> free = null)
+    {
+        float dx = gx - x, dz = gz - z, length = (float)Math.Sqrt(dx * dx + dz * dz);
+        if (length < 1e-4f) return true;
+        step = Math.Min(step, length);
+        dx /= length; dz /= length;
+        foreach (float angle in angles)
+        {
+            float a = angle * (float)Math.PI / 180, cos = (float)Math.Cos(a), sin = (float)Math.Sin(a);
+            float nx = x + (dx * cos + dz * sin) * step, nz = z + (dz * cos - dx * sin) * step;
+            if (!Clear(x, z, nx, nz, others) || angle != 0 && free != null && !free(nx, nz)) continue;
+            x = nx; z = nz;
+            return true;
+        }
+        return false;
+    }
+
+    // chi è già troppo vicino si può solo allontanare
+    static bool Clear(float x, float z, float nx, float nz, IReadOnlyList<(float x, float z)> others)
+    {
+        for (int i = 0; i < others.Count; i++)
+        {
+            float ox = others[i].x, oz = others[i].z;
+            float now = (nx - ox) * (nx - ox) + (nz - oz) * (nz - oz);
+            if (now < Gap * Gap && now < (x - ox) * (x - ox) + (z - oz) * (z - oz)) return false;
+        }
+        return true;
+    }
+
+    /// <summary>Qualcuno occupa il punto.</summary>
+    public static bool Taken(float x, float z, IReadOnlyList<(float x, float z)> others)
+    {
+        for (int i = 0; i < others.Count; i++)
+            if ((x - others[i].x) * (x - others[i].x) + (z - others[i].z) * (z - others[i].z) < Gap * Gap) return true;
+        return false;
+    }
+}
+
 /// <summary>Chi, dove e quando nel paese. Logica pura, deterministica per seme e giorno (coordinate di canolo_nuova.json).</summary>
 public static class VillageRoutine
 {
     /// <summary>Da quest'ora in poi fuori non c'è più nessuno.</summary>
     public const float LastHour = 23.3f;
     const float Walk = -1.65f, Piazza = -10.85f; // marciapiede nord e bordo nord del piazzale
+    const float Front = -3.35f; // davanti alla bottega si passa oltre i suoi tavolini (ingombri fino a z = -2,4)
 
     static readonly float[] starts = { 7f, 8f, 10f, 12.5f, 15.5f, 18f, 20f, 22f };
 
@@ -95,24 +144,24 @@ public static class VillageRoutine
         var north = new List<KeyValuePair<string, float>>();
         void North(string id, float x) => north.Add(new KeyValuePair<string, float>(id, x));
         foreach (var h in Homes) North("n_" + h.Who, h.DoorX);
-        foreach (float x in new[] { -25.55f, -24.35f, -22.6f, -21.4f, -2.9f, 1f, 4.6f, 17f, 20f, 46f, 61.15f }) North(string.Format(System.Globalization.CultureInfo.InvariantCulture, "n_{0}", x), x);
+        foreach (float x in new[] { -25.9f, -24.6f, -22.65f, -21.35f, -2.9f, -1.6f, 1f, 4.6f, 6.9f, 17f, 20f, 46f, 61.35f }) North(string.Format(System.Globalization.CultureInfo.InvariantCulture, "n_{0}", x), x);
         north.Sort((a, b) => a.Value.CompareTo(b.Value));
         for (int i = 0; i < north.Count; i++)
         {
-            Node(north[i].Key, north[i].Value, Walk);
+            Node(north[i].Key, north[i].Value, north[i].Value > -2 && north[i].Value < 7 ? Front : Walk);
             if (i > 0) Link(north[i - 1].Key, north[i].Key);
         }
         foreach (var h in Homes) Add("casa_" + h.Who, "n_" + h.Who, h.DoorX, -.75f, 0, Gesture.Nessuno);
 
         // vetrina della bottega, fiori davanti a casa, trattoria al civico 34
-        Add("vetrina", "n_4.6", 4.6f, -1.05f, 0, Gesture.Borsa);
-        Add("fiori", "n_fioraia", 17.1f, -1.3f, 0, Gesture.Spazza);
-        Add("tratt_a1", "n_-25.55", -25.55f, -1f, 90, Gesture.Siede, "tratt_a2");
-        Add("tratt_a2", "n_-24.35", -24.35f, -1f, 270, Gesture.Siede, "tratt_a1");
-        Add("tratt_b1", "n_-22.6", -22.6f, -1f, 90, Gesture.Siede, "tratt_b2");
-        Add("tratt_b2", "n_-21.4", -21.4f, -1f, 270, Gesture.Siede, "tratt_b1");
+        Add("vetrina", "n_4.6", 4.6f, -2.75f, 0, Gesture.Borsa);
+        Add("fiori", "n_fioraia", 17.1f, -1.2f, 0, Gesture.Spazza);
+        Add("tratt_a1", "n_-25.9", -25.9f, -1f, 90, Gesture.Siede, "tratt_a2");
+        Add("tratt_a2", "n_-24.6", -24.6f, -1f, 270, Gesture.Siede, "tratt_a1");
+        Add("tratt_b1", "n_-22.65", -22.65f, -1f, 90, Gesture.Siede, "tratt_b2");
+        Add("tratt_b2", "n_-21.35", -21.35f, -1f, 270, Gesture.Siede, "tratt_b1");
         Add("tratt_oste", "n_oste", -20.65f, -.9f, 200, Gesture.Serve);
-        Add("tratt_spazza", "n_-22.6", -23.4f, -1.65f, 180, Gesture.Spazza);
+        Add("tratt_spazza", "n_-22.65", -23.4f, -2.4f, 180, Gesture.Spazza); // fuori dalla linea di chi passa
 
         // panchina di ponente, orto in Via Manzoni
         Node("s_-2.9", -2.9f, -9.1f); Link("n_-2.9", "s_-2.9");
@@ -131,14 +180,17 @@ public static class VillageRoutine
         Node("p_45", 45.5f, Piazza); Link("p_41", "p_45");
         Node("p_46", 46f, Piazza); Link("p_45", "p_46"); Link("n_46", "p_46");
         Add("banco", "p_26", 26.3f, -14.4f, 0, Gesture.Serve);
-        Add("tavolo_a", "p_24", 23.35f, -12.9f, 90, Gesture.Siede, "tavolo_b");
-        Add("tavolo_b", "p_24", 24.65f, -12.9f, 270, Gesture.Siede, "tavolo_a");
+        // ai tavolini si arriva di fianco, senza tagliare lo spigolo del piano
+        Node("t_a", 23.35f, -12.1f); Link("p_24", "t_a");
+        Node("t_b", 24.65f, -12.1f); Link("p_24", "t_b");
+        Add("tavolo_a", "t_a", 23.35f, -12.9f, 90, Gesture.Siede, "tavolo_b");
+        Add("tavolo_b", "t_b", 24.65f, -12.9f, 270, Gesture.Siede, "tavolo_a");
         Add("legna", "p_45", 45.5f, -15.2f, 180, Gesture.Lavora);
         Add("bosco", "p_37", 37f, -15.7f, 180, Gesture.Fissa);
 
         // strada della chiesa: varco a 61, Sentiero della Neve, sagrato
-        float[] path = { 61.15f, -8.5f, 61.15f, -11.65f, 64f, -11.7f, 77f, -11.7f, 81f, -19f, 96f, -32f, 103f, -37f, 108f, -33f };
-        string last = "n_61.15";
+        float[] path = { 61.35f, -8.5f, 61.35f, -11.65f, 64f, -11.7f, 77f, -11.7f, 81f, -19f, 96f, -32f, 103f, -37f, 108f, -33f };
+        string last = "n_61.35";
         for (int i = 0; i < path.Length; i += 2)
         {
             Node("c" + i / 2, path[i], path[i + 1]);
