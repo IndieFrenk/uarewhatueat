@@ -131,7 +131,7 @@ public class GlobalConfig : MonoBehaviour
 public int ingredienteNatale = 15000;
 
     [Tooltip("Affitto giornaliero della bottega in lire, addebitato a fine giornata")]
-    public int dailyRent = 18000;
+    public int dailyRent = 12000;
 
     [Tooltip("Bollette giornaliere (luce, riscaldamento) in lire, addebitate a fine giornata")]
     public int dailyBills = 7000;

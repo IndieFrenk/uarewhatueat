@@ -102,10 +102,10 @@ static class BalanceTests
                     foreach (var i in basket) v.EatenToday.Add(i.P.Kind);
                 }
             }
-            s.Money.Spend(fissi);
+            s.Money.Spend(Giornata.CostiFissi(s.Day, fissi));
             Night.Resolve(s);
         }
-        week.Utile -= week.Buttato + fissi * GameState.LastDay;
+        week.Utile -= week.Buttato + Enumerable.Range(1, GameState.LastDay).Sum(g => Giornata.CostiFissi(g, fissi));
         week.Saldo = s.Money.Savings;
         week.Presi = s.Villagers.Count(v => v.Taken);
         return week;

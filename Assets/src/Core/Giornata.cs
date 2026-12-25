@@ -8,6 +8,9 @@ public static class Giornata
 {
     // --- il fine settimana: sabato 21 mezza giornata, domenica 22 chiuso ---
     public const int Sabato = 6, Domenica = 7;
+    /// <summary>Affitto e bollette del giorno: metà il sabato, niente la domenica. Il riposo non deve punire chi gioca bene.</summary>
+    public static int CostiFissi(int giorno, int base_) => giorno == Sabato ? base_ / 2 : giorno == Domenica ? 0 : base_;
+
     public static bool BottegaAperta(int giorno, GamePhase p) =>
         giorno != Domenica && !(giorno == Sabato && p != GamePhase.Morning && p != GamePhase.ShopMorning);
 

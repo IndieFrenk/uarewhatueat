@@ -346,7 +346,7 @@ public class GameFlow : MonoBehaviour
     void DoNight()
     {
         // affitto e bollette: il saldo non va sotto zero (Spend si ferma a quanto c'è)
-        int fixedCost = s.Money.Spend(cfg.dailyRent + cfg.dailyBills);
+        int fixedCost = s.Money.Spend(Giornata.CostiFissi(s.Day, cfg.dailyRent + cfg.dailyBills));
         int earned = s.Money.EarnedToday, spent = s.Money.SpentToday; // Night.Resolve chiude la giornata e li azzera
         int alleanza = s.Alleanza;
         var taken = Night.Resolve(s);
