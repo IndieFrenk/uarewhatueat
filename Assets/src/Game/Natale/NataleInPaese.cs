@@ -85,7 +85,7 @@ public sealed class NataleInPaese : MonoBehaviour
         forma.shapeType = ParticleSystemShapeType.Box; forma.scale = new Vector3(24, .5f, 24);
         var rumore = neve.noise; rumore.enabled = true; rumore.strength = .25f; rumore.frequency = .3f;
         var r = neve.GetComponent<ParticleSystemRenderer>();
-        r.sharedMaterial = WorldBuilder.Mat(new Color(.9f, .92f, .96f), true);
+        r.sharedMaterial = Fiocco(); // tondo e sfumato, non quadratini
         r.shadowCastingMode = ShadowCastingMode.Off;
     }
 
@@ -164,6 +164,16 @@ public sealed class NataleInPaese : MonoBehaviour
         var r = go.AddComponent<MeshRenderer>();
         r.shadowCastingMode = ShadowCastingMode.Off;
         r.sharedMaterial = Bianco();
+    }
+
+    static Material Fiocco()
+    {
+        var t = new Texture2D(32, 32) { wrapMode = TextureWrapMode.Clamp };
+        for (int i = 0; i < 32; i++)
+            for (int j = 0; j < 32; j++)
+                t.SetPixel(i, j, new Color(1, 1, 1, Mathf.Clamp01(1.6f - Vector2.Distance(new Vector2(i, j), new Vector2(15.5f, 15.5f)) / 10f)));
+        t.Apply();
+        return new Material(Resources.Load<Material>("Neve")) { mainTexture = t };
     }
 
     static Material bianco;

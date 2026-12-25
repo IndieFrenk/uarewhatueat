@@ -50,6 +50,8 @@ public static partial class PasseggiataScena
         var nascosti = new List<Renderer>();
         foreach (var f in UnityEngine.Object.FindObjectsByType<VillageFigure>(FindObjectsSortMode.None))
             foreach (var r in f.GetComponentsInChildren<Renderer>()) if (r.enabled) { r.enabled = false; nascosti.Add(r); }
+        foreach (var r in UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None)) // le zolle dell'orto finiscono in mezzo alla strada
+            if (r.enabled && r.name == "Zolla") { r.enabled = false; nascosti.Add(r); }
         var giulia = Regia.Figura(root, s.Daughter, Lungo(via, 0), 0);
         foreach (var c in giulia.GetComponentsInChildren<Collider>()) c.enabled = false; // niente [E] in scena
         PrologoMusica.SuonaTemaLento(root);
@@ -59,7 +61,7 @@ public static partial class PasseggiataScena
         {
             var a = Dir(metri); var p = Lungo(via, metri);
             var lato = Vector3.Cross(Vector3.up, a);
-            giulia.transform.SetPositionAndRotation(p - lato * .45f, Quaternion.LookRotation(a));
+            giulia.transform.SetPositionAndRotation(p - lato * .4f + a * 1.1f, Quaternion.LookRotation(a)); // mezzo passo avanti: la vedi
             Regia.Occhi(p + lato * .15f + Vector3.up * 1.62f, Lungo(via, metri + 8) + Vector3.up * 1.6f);
             if (metri - passo > .45f) { passo = metri; float zampa = (int)(metri / .45f) % 2 == 0 ? .09f : -.09f; Impronta(root, p, a, false, .15f + zampa); Impronta(root, p, a, true, -.45f + zampa); }
         }
@@ -81,6 +83,7 @@ public static partial class PasseggiataScena
         // si stacca e corre avanti
         Regia.Mano(giulia, false);
         giulia.Parla("Guarda, papà!");
+        metri += 1.1f; // parte da dove stava
         var avanti = Dir(metri);
         float zampe = metri;
         for (float t = 0; t < 4 && !Regia.Salta; t += Time.deltaTime)
