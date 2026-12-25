@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 using UnityEngine;
 
@@ -28,7 +28,46 @@ public class CucinaInsieme : MonoBehaviour
         corrente.fine = fine;
         var figlia = FindAnyObjectByType<Daughter>();
         corrente.lei = figlia ? figlia.GetComponent<VillageFigure>() : null;
+        if (a.Cucina) corrente.Banco();
         corrente.Entra();
+    }
+
+    Transform banco;
+    GameObject impasto;
+    bool miaScena;
+    Vector3 primaPos; Quaternion primaRot;
+    float finito = -1;
+    static Vector3 Piano_ => Tavola.Centro + Vector3.up * .84f;
+
+    // cosa c'è sul tavolo, ricetta per ricetta: gli ingredienti intorno, poi quello che si lavora in mezzo
+    static readonly System.Collections.Generic.Dictionary<string, string[]> roba = new System.Collections.Generic.Dictionary<string, string[]>
+    {
+        { "pane", new[] { "tavola/ing_farina", "tavola/ing_lievito", "cucina/ciotola", "cucina/impasto_palla", "cucina/impasto_lievitato" } },
+        { "maccheroni", new[] { "tavola/ing_farina", "tavola/ing_capra", "cucina/ferretto_maccherone", "cucina/ciotola", "cucina/impasto_palla", "cucina/impasto_steso" } },
+        { "stocco", new[] { "tavola/ing_olio", "cucina/coltello", "cucina/ciotola", "cucina/stocco_mollo" } },
+        { "cicoria", new[] { "tavola/ing_olio", "cucina/coltello", "cucina/ciotola", "tavola/ing_cicoria" } },
+        { "nacatole", new[] { "tavola/ing_uova", "tavola/ing_farina", "cucina/schiumarola", "cucina/padella_olio", "cucina/impasto_palla", "cucina/nacatola_cruda" } },
+        { "zeppole", new[] { "tavola/ing_farina", "tavola/ing_lievito", "cucina/schiumarola", "cucina/padella_olio", "cucina/impasto_lievitato", "cucina/zeppola_cruda" } },
+    };
+
+    void Banco()
+    {
+        var player = WorldAnchors.Player;
+        if (!player || !roba.TryGetValue(attivita.Id, out var cose)) return;
+        primaPos = player.position; primaRot = player.rotation;
+        miaScena = !Regia.InScena;
+        if (miaScena) Regia.Inizia("cucina");
+        banco = new GameObject("Banco di cucina").transform;
+        NataleModelli.Cosa(banco, Tavola.Centro + Vector3.up * .81f, new Vector3(1.8f, .04f, 1.05f), new Color(.55f, .38f, .24f));
+        // tre posti per gli ingredienti (a sinistra, in fondo, a destra); in mezzo si lavora
+        Vector3[] posti = { new Vector3(-.12f, 0, .36f), new Vector3(.3f, 0, .08f), new Vector3(-.12f, 0, -.36f), new Vector3(.22f, 0, -.34f) };
+        for (int i = 0; i < cose.Length - 2; i++) NataleModelli.Prova(cose[i], banco, Piano_ + posti[i]);
+        impasto = NataleModelli.Prova(cose[cose.Length - 2], banco, Piano_ + new Vector3(-.3f, 0, 0));
+        var g = Regia.Figura(banco, GameState.Current.Daughter, Tavola.Centro + new Vector3(.45f, 0, .72f), -125);
+        foreach (var c in g.GetComponentsInChildren<Collider>()) c.enabled = false;
+        lei = g;
+        Regia.Occhi(Tavola.Centro + new Vector3(-1.02f, 1.68f, 0), Piano_ + new Vector3(.08f, .24f, .08f)); // alto: la nuvoletta ci sta tutta
+        WorldBuilder.Lamp(banco, Tavola.Centro + new Vector3(-.2f, 2f, -.1f), new Color(1f, .82f, .6f), 1.6f, 3.5f);
     }
 
     // Punti di prova: ogni attività e ricetta da sola, ingredienti compresi.
@@ -54,6 +93,8 @@ public class CucinaInsieme : MonoBehaviour
     void Update()
     {
         if (UIKit.MenuOpen) return;
+        if (finito >= 0) { if ((finito -= Time.deltaTime) < 0) Esci(); return; }
+        if (banco) FPSController.InputBlocked = true;
         spazio = Input.GetKey(KeyCode.Space) ? spazio + Time.deltaTime : 0;
         if (spazio >= TienSpazio) { Chiudi(true); return; }
 
@@ -83,6 +124,11 @@ public class CucinaInsieme : MonoBehaviour
         punti += p.Tipo == Giulia.Tipo.Ritmo ? Mathf.Clamp01(daTenere / (p.Secondi / Battito * .7f))
             : p.Tipo == Giulia.Tipo.Tieni ? Mathf.Clamp01(daTenere / (p.Secondi * .6f))
             : p.Tipo == Giulia.Tipo.Momento ? daTenere : 0;
+        if (banco && passo == attivita.Passi.Length / 2 && roba.TryGetValue(attivita.Id, out var cose)) // a metà l'impasto cambia
+        {
+            if (impasto) Destroy(impasto);
+            impasto = NataleModelli.Prova(cose[cose.Length - 1], banco, Piano_ + new Vector3(-.3f, 0, 0));
+        }
         if (++passo < attivita.Passi.Length) Entra();
         else Chiudi(false);
     }
@@ -100,6 +146,21 @@ public class CucinaInsieme : MonoBehaviour
         string commento = Giulia.Concludi(GameState.Current, attivita.Id, giocati == 0 ? 1 : punti / giocati, saltata);
         if (lei) Fumetto.Di(lei, commento, 2);
         else UIKit.Toast("Giulia: " + commento, 5f);
+        if (!banco) { Esci(); return; }
+        if (impasto) Destroy(impasto);
+        NataleModelli.Prova("tavola/piatto_" + attivita.Id, banco, Piano_ + new Vector3(-.3f, 0, 0)); // il piatto finito
+        finito = saltata ? .5f : 3.5f;
+    }
+
+    void Esci()
+    {
+        if (banco)
+        {
+            Destroy(banco.gameObject);
+            var player = WorldAnchors.Player;
+            if (player) player.SetPositionAndRotation(primaPos, primaRot);
+            if (miaScena) Regia.Fine();
+        }
         corrente = null;
         Destroy(gameObject);
         fine?.Invoke();
@@ -107,9 +168,12 @@ public class CucinaInsieme : MonoBehaviour
 
     void OnGUI()
     {
-        if (corrente != this || UIKit.MenuOpen) return;
+        if (corrente != this || UIKit.MenuOpen || finito >= 0) return;
         var p = Passo;
-        float w = 460, x = (Screen.width - w) / 2, y = Screen.height - 150;
+        float scala = Screen.height / 800f; // leggibile anche a 1080p
+        GUI.matrix = Matrix4x4.Scale(new Vector3(scala, scala, 1));
+        GUI.skin.label.fontSize = GUI.skin.box.fontSize = 15;
+        float w = 460, x = (Screen.width / scala - w) / 2, y = 800 - 140;
         string tasto = p.Tipo == Giulia.Tipo.Ritmo ? "Premi E a tempo" : p.Tipo == Giulia.Tipo.Tieni ? "Tieni premuto E"
             : p.Tipo == Giulia.Tipo.Momento ? "Premi E al segno" : "";
         GUI.Box(new Rect(x, y, w, 96), attivita.Nome);
