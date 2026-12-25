@@ -37,6 +37,7 @@ import bpy
 import numpy as np
 
 # modelli che un altro agent sta rifacendo: saltati finche' non c'e' --tutto
+VERSO_ORIGINALE = False
 IN_LAVORAZIONE = []  # modelli in rifacimento da saltare (vuota: tutto stabile)
 # prefissi di materiale con shading smooth per angolo (organico/curvo: chiome, tronchi, coppi, ringhiere, pali).
 # Tutto il resto (intonaco, pietra, mattone, cemento, liscio, vetro...) e' flat.
@@ -264,8 +265,8 @@ def pulisci_materiale(mat, facce, V, T, stat):
     bmesh.ops.delete(bm, geom=sciolti, context='VERTS')
     bmesh.ops.triangulate(bm, faces=bm.faces[:], quad_method='BEAUTY', ngon_method='BEAUTY')
     bm.normal_update()
-    # avvolgimento
-    for comp in componenti(bm):
+    # avvolgimento (--verso-originale: superfici gia' orientate dal generatore, il ricalcolo ne rovescerebbe alcune)
+    for comp in ([] if VERSO_ORIGINALE else componenti(bm)):
         edges = {e for f in comp for e in f.edges}
         molt = max(len(e.link_faces) for e in edges)
         if molt > 2:
@@ -519,7 +520,10 @@ def main():
     ap.add_argument('--solo-report', action='store_true')
     ap.add_argument('--report', default=os.path.join(REPO, 'design', 'paese_canolo_nuova', 'confronto', 'blender'))
     ap.add_argument('--copia-in')
+    ap.add_argument('--verso-originale', action='store_true')
     a = ap.parse_args(sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else [])
+    global VERSO_ORIGINALE
+    VERSO_ORIGINALE = a.verso_originale
     esclusi = a.escludi + ([] if a.tutto else IN_LAVORAZIONE)
     righe = []
     for p in raccogli(a.ingressi):

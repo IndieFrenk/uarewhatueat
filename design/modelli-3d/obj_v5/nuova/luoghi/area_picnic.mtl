@@ -1,3 +1,42 @@
+newmtl pietra_8d867a
+Kd 0.553 0.525 0.478
+map_Kd ../texture/pietra.png
+newmtl vetro_3c5a34
+Kd 0.235 0.353 0.204
+map_Kd ../texture/vetro.png
+newmtl pietra_7f796d
+Kd 0.498 0.475 0.427
+map_Kd ../texture/pietra.png
+newmtl pietra_999286
+Kd 0.600 0.573 0.525
+map_Kd ../texture/pietra.png
+newmtl pietra_817a6e
+Kd 0.506 0.478 0.431
+map_Kd ../texture/pietra.png
+newmtl terra_3c3834
+Kd 0.235 0.220 0.204
+map_Kd ../texture/terra.png
+newmtl corteccia_2a2018
+Kd 0.165 0.125 0.094
+map_Kd ../texture/corteccia.png
+newmtl corteccia_6a5038
+Kd 0.416 0.314 0.220
+map_Kd ../texture/corteccia.png
+newmtl legno_c4a070
+Kd 0.769 0.627 0.439
+map_Kd ../texture/legno.png
+newmtl corteccia_75563a
+Kd 0.459 0.337 0.227
+map_Kd ../texture/corteccia.png
+newmtl legno_c8a473
+Kd 0.784 0.643 0.451
+map_Kd ../texture/legno.png
+newmtl corteccia_5c402a
+Kd 0.361 0.251 0.165
+map_Kd ../texture/corteccia.png
+newmtl corteccia_6a4a30
+Kd 0.416 0.290 0.188
+map_Kd ../texture/corteccia.png
 newmtl legno_4a3426
 Kd 0.290 0.204 0.149
 map_Kd ../texture/legno.png
@@ -9,6 +48,30 @@ Kd 0.851 0.812 0.659
 map_Kd ../texture/legno.png
 newmtl liscio_3a2415
 Kd 0.227 0.141 0.082
+newmtl tegole_8e4434
+Kd 0.557 0.267 0.204
+map_Kd ../texture/tegole.png
+newmtl legno_5a4332
+Kd 0.353 0.263 0.196
+map_Kd ../texture/legno.png
+newmtl legno_4a3a30
+Kd 0.290 0.227 0.188
+map_Kd ../texture/legno.png
+newmtl tegole_a55a44
+Kd 0.647 0.353 0.267
+map_Kd ../texture/tegole.png
+newmtl tegole_9a4a36
+Kd 0.604 0.290 0.212
+map_Kd ../texture/tegole.png
+newmtl erba_7d7648
+Kd 0.490 0.463 0.282
+map_Kd ../texture/erba.png
+newmtl erba_6c7a40
+Kd 0.424 0.478 0.251
+map_Kd ../texture/erba.png
+newmtl erba_55703a
+Kd 0.333 0.439 0.227
+map_Kd ../texture/erba.png
 newmtl legno_6e4d2e
 Kd 0.431 0.302 0.180
 map_Kd ../texture/legno.png
@@ -27,15 +90,6 @@ map_Kd ../texture/legno.png
 newmtl pietra_a69f92
 Kd 0.651 0.624 0.573
 map_Kd ../texture/pietra.png
-newmtl pietra_817a6e
-Kd 0.506 0.478 0.431
-map_Kd ../texture/pietra.png
-newmtl pietra_7f796d
-Kd 0.498 0.475 0.427
-map_Kd ../texture/pietra.png
-newmtl pietra_8d867a
-Kd 0.553 0.525 0.478
-map_Kd ../texture/pietra.png
 newmtl pietra_8e877a
 Kd 0.557 0.529 0.478
 map_Kd ../texture/pietra.png
@@ -44,9 +98,6 @@ Kd 0.545 0.522 0.475
 map_Kd ../texture/pietra.png
 newmtl pietra_a39d90
 Kd 0.639 0.616 0.565
-map_Kd ../texture/pietra.png
-newmtl pietra_999286
-Kd 0.600 0.573 0.525
 map_Kd ../texture/pietra.png
 newmtl pietra_9a9386
 Kd 0.604 0.576 0.525
