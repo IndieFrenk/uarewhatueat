@@ -73,9 +73,9 @@ public static class Story
     /// <summary>Tasto J: apre o chiude il quaderno.</summary>
     public static void ToggleNotebook()
     {
-        if (notebookOpen && UIKit.MenuOpen) { notebookOpen = false; UIKit.CloseMenu(); return; }
+        if (notebookOpen && UIKit.MenuOpen) { notebookOpen = false; Suono.Ui("chiudi"); UIKit.CloseMenu(); return; }
         notebookOpen = false;
-        if (!UIKit.MenuOpen) { Braccia.Fai(Gesto.Scrivi); OpenNotebook(0); }
+        if (!UIKit.MenuOpen) { Braccia.Fai(Gesto.Scrivi); Suono.Ui("apri"); OpenNotebook(0); }
     }
 
     public static void OpenNotebook(int page)
