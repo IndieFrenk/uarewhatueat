@@ -53,7 +53,7 @@ public static class Sagoma
         P("busto", "Cardigan", a.Cappotto, 0, .34f, 0, .432f * s, .43f, .26f, 24);
         P("busto", "Cardigan", a.Cappotto, 0, .07f, 0, .34f * a.Bacino, .24f, .24f, -6);
         if (a.Pancia > 0)
-            P("busto", "Cardigan", a.Cappotto, 0, .13f, .03f + .045f * a.Pancia, .3f + .15f * a.Pancia, .26f + .08f * a.Pancia, .2f + .09f * a.Pancia);
+            P("busto", "Cardigan", a.Cappotto, 0, .13f, .03f + .045f * a.Pancia, .3f + .22f * a.Pancia, .26f + .08f * a.Pancia, .2f + .09f * a.Pancia);
         if (a.Petto > 3) P("busto", "Cardigan", a.Cappotto, 0, .37f, .045f, .33f * s, .2f, .19f);
         if (a.Curva > 10) P("busto", "Cardigan", a.Cappotto, 0, .39f, -.07f, .33f, .27f, .2f);
         P("busto", "Collo", a.Pelle, 0, .57f + a.Collo * .5f, 0, a.ColloW, .158f + a.Collo, a.ColloW);
@@ -80,13 +80,13 @@ public static class Sagoma
         P("testa", "Viso", a.Pelle, 0, .155f, 0, .25f, .272f, .231f, 14);
         // mascella e mento danno il profilo del volto
         P("testa", "Mascella", a.Pelle, 0, .062f, .012f, a.Mascella, .095f, .19f, 26);
-        if (a.Mento > 0) P("testa", "Mento", a.Pelle, 0, .025f, .065f + .02f * a.Mento, .065f + .03f * a.Mento, .05f, .06f + .03f * a.Mento);
+        if (a.Mento > 0) P("testa", "Mento", a.Pelle, 0, .025f, .055f + .02f * a.Mento, .075f + .03f * a.Mento, .05f, .06f + .03f * a.Mento);
         if (a.DoppioMento > 0) P("testa", "Doppio mento", a.Pelle, 0, .005f, .035f, .17f, .065f * a.DoppioMento, .13f);
         for (int i = 0; i < 2; i++)
         {
             int lato = i * 2 - 1;
-            if (a.Zigomi > 0) P("testa", "Zigomo", a.Pelle, lato * .1f, .112f, .072f, .05f + .02f * a.Zigomi, .035f, .07f, 0, 0, 0, lato * 18);
-            if (a.Guance > 0) P("testa", "Guancia", a.Rosso > 0 ? Misto(a.Pelle, 0xb8453c, .22f) : a.Pelle, lato * .078f, .082f, .08f, .075f + .02f * a.Guance, .07f, .055f + .02f * a.Guance);
+            if (a.Zigomi > 0) P("testa", "Zigomo", a.Pelle, lato * .092f, .108f, .036f, .046f + .016f * a.Zigomi, .034f, .08f);
+            if (a.Guance > 0) P("testa", "Guancia", a.Rosso > 0 ? Misto(a.Pelle, 0xb8453c, .22f) : a.Pelle, lato * .062f, .083f, .056f, .09f + .02f * a.Guance, .08f, .085f + .012f * a.Guance);
             else if (a.Rosso > 0) P("testa", "Rossore", Misto(a.Pelle, 0xb8453c, .3f), lato * .075f, .095f, .112f, .045f, .03f, .01f);
 
             float ox = lato * a.Occhi, g = a.OcchioG;
@@ -110,7 +110,7 @@ public static class Sagoma
         {
             case Naso.Dritto: P("testa", "Naso", ombra, 0, .115f, .12f, .036f * n, .078f * n, .048f * n, -44); break;
             case Naso.Aquilino:
-                P("testa", "Naso", ombra, 0, .128f, .122f, .032f * n, .07f * n, .045f * n, 0, -22);
+                P("testa", "Naso", ombra, 0, .166f - .035f * n - .004f, .122f, .032f * n, .07f * n, .045f * n, 0, -22);
                 P("testa", "Naso", ombra, 0, .103f, .128f, .036f * n, .035f * n, .045f * n, 0, 30);
                 break;
             case Naso.Patata:
@@ -180,20 +180,20 @@ public static class Sagoma
                     float x = (float)Math.Sin(ang) * giro, z = (float)Math.Cos(ang) * giro - .02f;
                     float y = r == 0 ? .19f : r == 1 ? .27f : .32f;
                     if (z > .06f && y < .26f) { y = .265f; z = .08f; } // davanti restano sopra la fronte
-                    T("Riccio", x, y, z, dim, dim * .9f, dim);
+                    T("Riccio", x, y, z, dim, dim * .9f, dim, 0, (i * 37 + r * 11) % 50 - 25, 0, (i * 53 + r * 29) % 60 - 30);
                 }
             }
         }
         switch (a.Capelli)
         {
-            case Capelli.Corti: Calotta(); Lati(.2f, .1f, -.02f, .13f); T("Ciuffo", .03f, .272f, .085f, .16f, .05f, .07f, 0, 0, 0, -6); break;
+            case Capelli.Corti: Calotta(); Lati(.2f, .1f, -.02f, .13f); T("Ciuffo", .02f, .268f, .06f, .2f, .06f, .09f, -20, 0, 0, -4); break;
             case Capelli.Stempiato:
                 T("Capelli", 0, .28f, -.045f, .262f, .075f, .2f, -20); T("Nuca", 0, .17f, -.095f, .265f, .18f, .1f);
                 T("Ciuffo", 0, .288f, .075f, .07f, .035f, .07f); Lati(.19f, .12f, -.02f, .13f);
                 break;
             case Capelli.Riporto:
                 T("Nuca", 0, .17f, -.095f, .265f, .17f, .1f); Lati(.19f, .13f, -.02f, .14f);
-                for (int i = 0; i < 4; i++) T("Riporto", .005f, .292f, .06f - .045f * i, .25f, .014f, .02f, 0, 0, 8, 4);
+                for (int i = 0; i < 4; i++) T("Riporto", .005f, .288f, .05f - .036f * i, .175f, .012f, .018f, 0, 0, 8, 4);
                 break;
             case Capelli.Pelato:
                 T("Nuca", 0, .15f, -.098f, .268f, .12f, .095f); Lati(.165f, .09f, -.035f, .12f, .124f);
@@ -204,10 +204,10 @@ public static class Sagoma
                 break;
             case Capelli.Chignon:
                 Calotta(); Lati(.19f, .14f, -.025f, .12f); T("Chignon", 0, .2f, -.17f, .15f, .14f, .12f);
-                T("Ciuffo", -.065f, .268f, .09f, .12f, .045f, .06f, 0, 0, 0, 14); T("Ciuffo", .065f, .268f, .09f, .12f, .045f, .06f, 0, 0, 0, -14);
+                T("Ciuffo", -.055f, .264f, .068f, .14f, .058f, .085f, 0, 0, 0, 8); T("Ciuffo", .055f, .264f, .068f, .14f, .058f, .085f, 0, 0, 0, -8);
                 break;
             case Capelli.Raccolto:
-                Calotta(); Lati(.2f, .13f, -.025f, .13f); T("Volume", 0, .315f, -.02f, .24f, .09f, .22f); T("Chignon", 0, .29f, -.13f, .14f, .13f, .13f);
+                Calotta(); Lati(.2f, .13f, -.025f, .13f); T("Volume", 0, .322f, -.02f, .25f, .11f, .23f, -55); T("Chignon", 0, .29f, -.13f, .14f, .13f, .13f);
                 break;
             case Capelli.Ricci: Calotta(); Ciuffi(.135f, .098f, 3); break;
             case Capelli.Permanente:
@@ -224,8 +224,8 @@ public static class Sagoma
                 T("Ciuffo", .105f, .24f, .07f, .045f, .11f, .06f, 0, 0, 0, 18);
                 break;
             case Capelli.Onde:
-                Calotta(); Lati(.205f, .1f, -.02f, .15f); T("Onda", -.02f, .312f, .045f, .25f, .085f, .15f, 0, -8, 0, 8);
-                T("Onda", .055f, .33f, -.01f, .15f, .065f, .17f, 0, 0, 0, -10); T("Onda", 0, .22f, -.12f, .22f, .13f, .08f);
+                Calotta(); Lati(.205f, .1f, -.02f, .15f); T("Onda", -.055f, .31f, .05f, .14f, .09f, .14f, -45, -10, 0, 24);
+                T("Onda", .035f, .328f, .035f, .17f, .095f, .15f, -45, -6, 0, -8); T("Onda", .095f, .29f, .02f, .09f, .085f, .15f, -35, 0, 0, -38); T("Onda", 0, .22f, -.12f, .22f, .13f, .08f);
                 break;
             case Capelli.Frangetta:
                 Calotta(); Lati(.14f, .24f, -.025f, .14f, .128f); T("Nuca", 0, .11f, -.09f, .27f, .24f, .11f);
@@ -266,7 +266,7 @@ public static class Sagoma
             B("Sciarpa", c, 0, .535f + a.Collo * .5f, .005f, a.ColloW + .1f, .075f, a.ColloW + .11f);
             B("Sciarpa", c, .065f, .37f, .138f, .082f, .29f, .03f, 0, 0, 0, 5);
         }
-        void Gonna(float giu, float largo, int c) => B("Gonna", c, 0, .09f - giu * .5f, 0, largo * a.Bacino, giu, .33f, -34);
+        void Gonna(float giu, float largo, int c) => B("Gonna", c, 0, .09f - giu * .5f, (.09f - giu * .5f) * -(float)Math.Sin(a.Curva * .01745f), largo * a.Bacino, giu, .33f, -34, -a.Curva); // la gonna pende dritta anche se la schiena è curva
         void Falde(int c, float giu = .24f) => B("Falda", c, 0, .02f - giu * .4f, -.005f, .38f * a.Bacino, giu, .29f, -20);
         void Grembiule(int c, float y = .02f, float h = .66f)
         {
