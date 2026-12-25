@@ -27,6 +27,18 @@ public sealed class VillageDay : MonoBehaviour
     /// <summary>Questo paesano è fuori casa?</summary>
     internal static bool IsOut(string id)=>current && current.byId.TryGetValue(id,out var w) && w.active;
 
+    /// <summary>Il giocatore è in strada e il punto è inquadrato: lì niente deve comparire o sparire di colpo.</summary>
+    internal static bool Seen(Vector3 p)
+    {
+        var eye=Camera.main;
+        if(!eye || eye.transform.position.z>0) return false; // dentro bottega, casa e bar
+        var v=eye.WorldToViewportPoint(p+Vector3.up);
+        return v.z>0 && v.z<60 && v.x>-.1f && v.x<1.1f && v.y>-.1f && v.y<1.1f;
+    }
+
+    /// <summary>La sagoma di questo paesano è sotto gli occhi del giocatore.</summary>
+    internal static bool Watched(string id)=>current && current.byId.TryGetValue(id,out var w) && w.actor.gameObject.activeSelf && Seen(w.actor.position);
+
     /// <summary>Quota del suolo sotto il punto, cercata dall'alto ma sotto tettoie e tetti.</summary>
     internal static float Ground(float x,float z,float near)
     {

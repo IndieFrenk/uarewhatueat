@@ -68,10 +68,11 @@ public class NPCManager : MonoBehaviour
     {
         var s = GameState.Current;
         if (WorldAnchors.ShopEntrance == null || Active.Count >= cfg.maxCustomersInShop) return;
+        if (VillageDay.Seen(WorldAnchors.ShopEntrance.position)) return; // il cliente non compare sotto gli occhi
         string key = s.Day + "/" + s.Phase;
         if (key != seenKey) { seenKey = key; seen.Clear(); }
 
-        var candidates = s.Villagers.FindAll(v => !v.Taken && !seen.Contains(v.Id) && !Active.Exists(c => c.V == v));
+        var candidates = s.Villagers.FindAll(v => !v.Taken && !seen.Contains(v.Id) && !VillageDay.Watched(v.Id) && !Active.Exists(c => c.V == v));
         if (candidates.Count == 0) return;
         var villager = candidates[RInt(0, candidates.Count)];
         seen.Add(villager.Id);
@@ -245,6 +246,13 @@ public class Customer : Interactable
         mgr.Queue.Remove(this);
         if (WorldAnchors.ShopSpawn != null) yield return Walk(WorldAnchors.ShopSpawn.position);
         yield return Walk(WorldAnchors.ShopEntrance.position);
+        // in vista: prosegue sul marciapiede invece di svanire (al massimo mezzo minuto)
+        float side = WorldAnchors.Player != null && WorldAnchors.Player.position.x > transform.position.x ? -1f : 1f;
+        for (float end = Time.time + 30f; Time.time < end && VillageDay.Seen(transform.position);)
+        {
+            Step(transform.position + Vector3.right * side);
+            yield return null;
+        }
         Destroy(gameObject);
     }
 

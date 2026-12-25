@@ -257,7 +257,7 @@ public sealed class TillDrawer : MonoBehaviour
         }
         readout.text=sale==null ? "INCASSO\nL. "+HUD.Lire(GameState.Current.Money.EarnedToday)
             : "DA PAGARE "+HUD.Lire(sale.Dovuto)+"\nDATI "+HUD.Lire(sale.Pagato)+"\nRESTO "+HUD.Lire(sale.DaRendere)
-              +(sale.RestoDato ? "  DATO" : "\nIN MANO "+HUD.Lire(Cassa.Valore(sale.Resto))+(open?"\n[R] giusto":""));
+              +(sale.RestoDato ? "  DATO" : "\nIN MANO "+HUD.Lire(Cassa.Valore(sale.Resto))+(open?"\n[R] giusto"+(Cassa.Valore(sale.Resto)>0?"  [←] rimetti":""):""));
     }
 
     string BinLabel(int cut)
