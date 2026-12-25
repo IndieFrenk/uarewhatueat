@@ -90,7 +90,7 @@ public class PriceUI : MonoBehaviour
         if(!sticker)
         {
             sticker=new GameObject("Etichetta").transform;
-            CounterTools.Part(sticker,"Carta",Vector3.zero,new Vector3(.06f,.032f,.001f),BottegaUI.Paper);
+            CounterTools.Part(sticker,"Carta",Vector3.zero,new Vector3(.06f,.032f,.001f),BottegaUI.C(0xf0882a));
             stickerText=CounterTools.Display(sticker,new Vector3(0,0,-.002f),.0018f);
             stickerText.color=BottegaUI.Ink;
         }
