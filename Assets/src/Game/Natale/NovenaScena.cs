@@ -82,7 +82,7 @@ public static class NovenaScena
             {
                 giulia.Guarda(occhi);
                 yield return Regia.Guarda(giulia.Testa.position, .8f);
-                yield return Regia.Dici(null, "", "Ti guarda anche lei. Sorride senza dire niente.");
+                yield return Regia.Dici(null, "", "Si accorge che la guardi e ti fa la linguaccia.");
             }
             yield return Regia.Guarda(altare, 1f);
         }

@@ -120,7 +120,7 @@ public static class Regia
     {
         Didascalia(testo + "  [E]");
         yield return null;
-        while (!salta && !Input.GetKeyDown(KeyCode.E) && !Input.GetMouseButtonDown(0)) yield return Aspetta(0);
+        while (!salta && !Prologo.Auto && !Input.GetKeyDown(KeyCode.E) && !Input.GetMouseButtonDown(0)) yield return Aspetta(0);
         Didascalia("");
     }
 

@@ -61,7 +61,7 @@ public static partial class PasseggiataScena
         Regia.Didascalia("Neve. Nessuno in giro.  [W] cammina");
         while (metri < 30 && !Regia.Salta)
         {
-            if (Input.GetKey(KeyCode.W)) { metri += Time.deltaTime * 1.1f; Passo(); Regia.Didascalia(""); }
+            if (Prologo.Auto || Input.GetKey(KeyCode.W)) { metri += Time.deltaTime * 1.1f; Passo(); Regia.Didascalia(""); }
             yield return Regia.Aspetta(0);
         }
         metri = 30; Passo();
@@ -142,7 +142,7 @@ public static partial class PasseggiataScena
         var chi = setta.Count > 0 ? setta[0] : null;
         if (chi) yield return Regia.Guarda(chi.Testa.position, 2f);
         yield return Regia.Dici(chi, chi ? chi.Persona.Name : "Una voce", "Sorridi. È in paradiso.", 4);
-        yield return Regia.Dici(setta.Count > 1 ? setta[1] : chi, "Le Fronti Pulite", "Che bella cosa, per Natale.", 4);
+        yield return Regia.Dici(setta.Count > 1 ? setta[1] : chi, "Le Fronti Pulite", "Beata lei, proprio a Natale.", 4);
     }
 
     static IEnumerator Salvi(VillageFigure giulia, Vector3 accanto, Vector3 avanti, Light luce, GameObject disco, bool bacio)
@@ -163,7 +163,7 @@ public static partial class PasseggiataScena
         for (float t = 0; t < 2 && !Regia.Salta; t += Time.deltaTime) { giulia.transform.position = Vector3.MoveTowards(giulia.transform.position, accanto, Time.deltaTime * 4); yield return null; }
         giulia.transform.position = accanto;
         Regia.Mano(giulia);
-        yield return Regia.Dici(giulia, "Giulia", "Ti tengo io, papà.");
+        yield return Regia.Dici(giulia, "Giulia", "Dammi la mano, papà, sei gelato.");
         if (bacio) yield return Bacio(giulia);
         yield return Regia.Guarda(Camera.main.transform.position + Vector3.Cross(Vector3.up, avanti) * 10, 2.5f);
         yield return Regia.Dici(null, "", "Le finestre del paese sono buie. Quasi tutte.", 5);

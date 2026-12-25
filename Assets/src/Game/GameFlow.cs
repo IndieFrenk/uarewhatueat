@@ -28,7 +28,7 @@ public class GameFlow : MonoBehaviour
         s.AdvanceRequested += OnAdvanceRequested;
         Enter(GamePhase.Morning);
         if (MorningSave.Loaded != null) ResumeMenu();
-        else if (MorningSave.ReadError) UIKit.Toast(MorningSave.Vecchio ? "La partita salvata era di una versione più lunga (28 giorni). Si ricomincia dal 16 dicembre." : "Salvataggio illeggibile. Si ricomincia dal 16 dicembre.",8);
+        else if (MorningSave.ReadError) UIKit.Toast(MorningSave.Vecchio ? "La partita salvata era di una versione vecchia. Si ricomincia dal 16 dicembre." : "Salvataggio illeggibile. Si ricomincia dal 16 dicembre.",8);
         if (MorningSave.Loaded == null) { s.PrologoVisto = true; Prologo.Avvia(() => Enter(GamePhase.Morning)); } // solo a partita nuova
     }
 
@@ -126,7 +126,7 @@ public class GameFlow : MonoBehaviour
                 var indizio = s.Day > 1 ? Indizi.Mattina(s) : null;
                 bool natale = s.Day >= GameState.LastDay; // la mattina si cucina ancora, poi a tavola
                 string avviso = Natale.Avvertimento(s);
-                UIKit.Toast((s.Day == 1 ? "Lunedì 16 dicembre. Giulia è in cucina, sotto il quaderno di Anna.\nPrima di aprire puoi guardare il TG."
+                UIKit.Toast((s.Day == 1 ? "Lunedì 16 dicembre. Giulia è in cucina con il quaderno di Anna davanti.\nPrima di aprire puoi guardare il TG."
                     : $"{rollCall}\n{Calendario.Fatto(s.Day)}" + (Quarantena.Livello(s.Day) > 0 ? $"\nAltoparlante: «{Quarantena.Comunicato(s.Day)}»" : ""))
                     + (avviso == null ? "" : "\n" + avviso) + (indizio == null ? "" : "\n" + indizio.Testo)
                     + (natale ? "\nÈ Natale. Quando sei pronto, [N] e si va a tavola." : ""), 14f);
@@ -204,7 +204,7 @@ public class GameFlow : MonoBehaviour
 
     void CenaPoi(string detto, System.Action dopo)
     {
-        UIKit.Choices("Cena per tua figlia", "Tua figlia ti aspetta a tavola.\nCosa le prepari?" + detto,
+        UIKit.Choices("Cena per tua figlia", "Giulia ti aspetta a tavola.\nCosa le prepari?" + detto,
             new[] { "Pasta al sugo e frutta", "Merendine e surgelato", "Salti la cena", "La dispensa di Natale" }, i =>
         {
             if (i == 3) { Dispensa(() => CenaPoi("", dopo)); return; }

@@ -64,7 +64,7 @@ public static class PranzoScena
         else
         {
             yield return Regia.Dici(giulia, "Giulia", "L'hai fatto tu? Dal quaderno della mamma?");
-            yield return Regia.Dici(giulia, "Giulia", "Sa come il suo.");
+            yield return Regia.Dici(giulia, "Giulia", "Sa di quello di mamma.");
         }
         yield return Regia.Guarda(mio, 1f);
         foreach (var boccone in new[] { "Mangia", "Ancora un boccone", "Finisci il piatto" })

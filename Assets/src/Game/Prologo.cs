@@ -598,6 +598,7 @@ public sealed partial class Prologo : MonoBehaviour
             var n = Pezzo(scena, 0xe8edf2, 0, 0, 0, 2.6f, .02f, 1.1f);
             n.SetPositionAndRotation(a + Vector3.up * .012f, Quaternion.LookRotation(Vector3.ProjectOnPlane(b - a, Vector3.up)));
         }
+        StartCoroutine(Sfuma(0, 2)); // il pranzo si è chiuso al nero
         float s = 0, tempo = 0;
         bool acceso = false;
         while (s < fine)
