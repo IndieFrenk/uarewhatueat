@@ -6,13 +6,13 @@
   <component name="ChangeListManager">
     <list default="true" id="555c0074-3c69-4cc7-8623-0cd29f5a703d" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/src/Core/VillageRoutine.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/src/Core/VillageRoutine.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/src/Game/ShopRoute.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/src/Game/ShopRoute.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/src/Game/Braccia.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/src/Game/Braccia.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/src/Game/ChiesaScena.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/src/Game/ChiesaScena.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/src/Game/Mezzi.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/src/Game/Mezzi.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Assets/src/Game/Story/BarScene.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/src/Game/Story/BarScene.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/src/Game/VillageDay.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/src/Game/VillageDay.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/src/Game/VillageScenery.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/src/Game/VillageScenery.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/src/NPCManager.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/src/NPCManager.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/tools/LogicTests/VillageTests.cs" beforeDir="false" afterPath="$PROJECT_DIR$/tools/LogicTests/VillageTests.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/src/Game/Story/Parlata.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/src/Game/Story/Parlata.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/src/Game/VillageFigure.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/src/Game/VillageFigure.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/src/UI/UIKit.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/src/UI/UIKit.cs" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -72,7 +72,7 @@
       <workItem from="1794820589653" duration="9974000" />
       <workItem from="1794901489798" duration="15556000" />
       <workItem from="1795014888012" duration="9969000" />
-      <workItem from="1798194081955" duration="5919000" />
+      <workItem from="1798194081955" duration="7390000" />
     </task>
     <servers />
   </component>
