@@ -1,6 +1,54 @@
-newmtl selciato_b9b6ae
-Kd 0.725 0.714 0.682
+newmtl selciato_948e81
+Kd 0.580 0.557 0.506
 map_Kd ../texture/selciato.png
+newmtl cemento_9d998e
+Kd 0.616 0.600 0.557
+map_Kd ../texture/cemento.png
+newmtl pietra_8f8778
+Kd 0.561 0.529 0.471
+map_Kd ../texture/pietra.png
+newmtl pietra_a19988
+Kd 0.631 0.600 0.533
+map_Kd ../texture/pietra.png
+newmtl cemento_b0a994
+Kd 0.690 0.663 0.580
+map_Kd ../texture/cemento.png
+newmtl pietra_muro_948a74
+Kd 0.580 0.541 0.455
+map_Kd ../texture/pietra.png
+newmtl cemento_aca693
+Kd 0.675 0.651 0.576
+map_Kd ../texture/cemento.png
+newmtl pietra_muro_8a8272
+Kd 0.541 0.510 0.447
+map_Kd ../texture/pietra.png
+newmtl pietra_muro_a8a18e
+Kd 0.659 0.631 0.557
+map_Kd ../texture/pietra.png
+newmtl cemento_a29c8a
+Kd 0.635 0.612 0.541
+map_Kd ../texture/cemento.png
+newmtl terra_5b4632
+Kd 0.357 0.275 0.196
+map_Kd ../texture/terra.png
+newmtl erba_6c7a40
+Kd 0.424 0.478 0.251
+map_Kd ../texture/erba.png
+newmtl erba_55703a
+Kd 0.333 0.439 0.227
+map_Kd ../texture/erba.png
+newmtl tessuto_8c3b34
+Kd 0.549 0.231 0.204
+map_Kd ../texture/tessuto.png
+newmtl erba_7d7648
+Kd 0.490 0.463 0.282
+map_Kd ../texture/erba.png
+newmtl tessuto_c9c2a8
+Kd 0.788 0.761 0.659
+map_Kd ../texture/tessuto.png
+newmtl erba_69683c
+Kd 0.412 0.408 0.235
+map_Kd ../texture/erba.png
 newmtl cemento_a9a69d
 Kd 0.663 0.651 0.616
 map_Kd ../texture/cemento.png

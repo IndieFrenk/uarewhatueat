@@ -17,6 +17,7 @@ MATERIALI = [
     ('corteccia', 'corteccia', 0.7, 0.03, 1.2), ('aghi', 'aghi', 0.9, 0.04, 1.0), ('roccia', 'roccia', 8.0, 0.08, 1.5),
     ('vetro', 'vetro', 1.0, 0.85, 0.0), ('terra', 'terra', 1.4, 0.02, 0.9), ('gomma', 'gomma', 0.3, 0.15, 0.4),
     ('insegna', 'insegna', 1.0, 0.15, 0.5), ('crosta', 'crosta', 0.35, 0.10, 0.8), ('acqua', 'vetro', 3.0, 0.9, 0.0),
+    ('pietra_muro', 'pietra', 0.9, 0.08, 1.2),   # conci piccoli (chiesa): stessa texture della pietra
 ]
 MI = {m[0]: i for i, m in enumerate(MATERIALI)}
 GEN = sorted({m[1] for m in MATERIALI}, key=[m[1] for m in MATERIALI].index)
