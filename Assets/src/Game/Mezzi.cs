@@ -122,9 +122,9 @@ public sealed class Mezzo : Interactable
         faro = luce.gameObject.AddComponent<Light>();
         faro.type = LightType.Spot; faro.range = 22; faro.spotAngle = 68; faro.intensity = 14; faro.color = new Color(1, .91f, .72f); faro.enabled = false;
 
-        motore = Sorgente("Motore", SuonoMotore(ape ? 46 : 58), true);
-        botto = Sorgente("Botto", SuonoBotto(), false);
-        tromba = Sorgente("Clacson", SuonoTromba(ape ? 370 : 440), false);
+        motore = Sorgente("Motore", Suono.Una(ape ? "mezzi/apecar_motore" : "mezzi/vespina_motore") ?? SuonoMotore(ape ? 46 : 58), true);
+        botto = Sorgente("Botto", Suono.Una("mezzi/urto") ?? SuonoBotto(), false);
+        tromba = Sorgente("Clacson", Suono.Variante("mezzi/clacson", ape ? 0 : 1) ?? SuonoTromba(ape ? 370 : 440), false);
     }
 
     AudioSource Sorgente(string nome, AudioClip clip, bool loop)
@@ -132,6 +132,7 @@ public sealed class Mezzo : Interactable
         var go = new GameObject(nome);
         go.transform.SetParent(transform, false);
         var a = go.AddComponent<AudioSource>();
+        Suono.Instrada(a, Canale.Effetti);
         a.clip = clip; a.loop = loop; a.playOnAwake = false;
         a.spatialBlend = .7f; a.minDistance = 2; a.maxDistance = 45; a.rolloffMode = AudioRolloffMode.Linear;
         return a;
@@ -348,6 +349,7 @@ public sealed class Mezzo : Interactable
     public void Sali()
     {
         if (Guida != null) return;
+        Suono.Fai("mezzi/sali_scendi", transform.position, 1, 8);
         player = WorldAnchors.Player;
         var pi = player.GetComponent<PlayerInteraction>();
         if (pi.IsHoldingItem()) return;
@@ -402,6 +404,7 @@ public sealed class Mezzo : Interactable
     public void Scendi(bool sposta)
     {
         if (Guida != this) return;
+        Suono.Fai("mezzi/sali_scendi", transform.position, 1, 8);
         Guida = null; rotta = null; v = 0; sterzoAngolo = 0;
         carrozzeria.localRotation = Quaternion.identity;
         motore.Stop(); faro.enabled = false;

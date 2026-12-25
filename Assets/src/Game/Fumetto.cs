@@ -57,6 +57,7 @@ public sealed class Fumetto : MonoBehaviour
         var voce = new GameObject("Voce");
         voce.transform.SetParent(transform, false);
         p.voce = voce.AddComponent<AudioSource>();
+        Suono.Instrada(p.voce, Canale.Voci);
         p.voce.playOnAwake = false;
         p.voce.spatialBlend = 1;
         p.voce.rolloffMode = AudioRolloffMode.Linear;
@@ -129,6 +130,17 @@ public sealed class Fumetto : MonoBehaviour
         scelto.portata = portata;
     }
 
+    /// <summary>Qualcuno sta parlando adesso: il mix fa posto alla voce.</summary>
+    public static bool Parlando
+    {
+        get
+        {
+            if (!io) return false;
+            foreach (var p in io.posti) if (p != null && p.chi && p.t < p.durata) return true;
+            return false;
+        }
+    }
+    
     /// <summary>Solo bocca e versetti. Nei dialoghi (gioco fermo) si leggono le parti tra «».</summary>
     public static void Versi(VillageFigure chi, string testo, bool dialogo = true)
     {
@@ -163,6 +175,7 @@ public sealed class Fumetto : MonoBehaviour
 
     void Attacca(Posto p, VillageFigure chi, string testo, int importanza, bool muto, bool dialogo)
     {
+        p.voce.ignoreListenerPause = dialogo; // nei dialoghi il gioco è fermo ma si parla
         Libera(p);
         for (int i = 0; i < posti.Length; i++) if (posti[i].chi == chi) Libera(posti[i]); // una bocca, una voce
         p.chi = chi;

@@ -50,7 +50,7 @@ public sealed partial class BottegheScena
         {
             var acqua = WorldBuilder.Group("Acquasantiera", p);
             acqua.position = s.origine + new Vector3(5.95f, .95f, .34f);
-            CounterSpot.Add(acqua, Vector3.zero, new Vector3(.55f, .35f, .55f), () => "Fatti il segno della croce", () => Braccia.Fai(Gesto.Fronte)).mossa = Gesto.Fronte;
+            CounterSpot.Add(acqua, Vector3.zero, new Vector3(.55f, .35f, .55f), () => "Fatti il segno della croce", () => { Suono.Fai("chiesa/acqua_benedetta", acqua.position, 1, 4); Braccia.Fai(Gesto.Fronte); }).mossa = Gesto.Fronte;
         }
 
         // cassetta, borsellino e registro
@@ -85,6 +85,7 @@ public sealed partial class BottegheScena
                 () =>
                 {
                     if (!S.Botteghe.Accendi(S, n, GlobalConfig.Instance.candelaPrezzo)) UIKit.Toast(StoryTexts.NoMoney);
+                    else Suono.Fai("chiesa/candela", c.position, 1, 5);
                     prossimo = 0;
                 });
         }
@@ -176,6 +177,7 @@ public sealed partial class BottegheScena
         musica.spatialBlend = .7f;
         musica.minDistance = 3;
         musica.volume = .5f;
+        Suono.Instrada(musica, Canale.Musica).ignoreListenerPause = true;
 
         // il catino è un gesto: non tocca il marchio, la regola resta il cibo
         var catino = WorldBuilder.Group("Catino", p);
@@ -183,12 +185,14 @@ public sealed partial class BottegheScena
         if (nuda) CounterTools.Part(catino, "Smalto", Vector3.zero, new Vector3(.42f, .12f, .42f), new Color(.9f, .9f, .92f));
         if (nuda) CounterTools.Part(catino, "Acqua", new Vector3(0, .062f, 0), new Vector3(.34f, .005f, .34f), new Color(.45f, .25f, .35f));
         CounterSpot.Add(catino, Vector3.zero, new Vector3(.48f, .24f, .48f), () => "Lavati la fronte", () =>
-            UIKit.Toast(S.Botteghe.Segna(S.Day, "catino") ? BottegheTesti.Lavato : BottegheTesti.Catino, 6));
+            { Suono.Fai("chiesa/catino", catino.position, 1, 4); UIKit.Toast(S.Botteghe.Segna(S.Day, "catino") ? BottegheTesti.Lavato : BottegheTesti.Catino, 6); });
     }
 
     // Un giro di ballabile fatto a mano: basso e melodia, con il fruscio del disco.
     static AudioClip Brano()
     {
+        var inciso = Suono.Una("musica/ballabile_disco");
+        if (inciso) return inciso;
         const int hz = 22050;
         const float battuta = .5f;
         int[] basso = { 0, 0, 5, 5, 7, 7, 5, 3 }, canto = { 12, 15, 19, 15, 17, 20, 17, 12, 19, 22, 19, 15, 17, 14, 12, 7 };
@@ -313,6 +317,7 @@ public sealed partial class BottegheScena
     {
         if (NovenaScena.InCorso) { UIKit.Toast("Don Mario è all'altare. Qui dentro non c'è nessuno."); return; }
         if (Botteghe.Preso(S, Botteghe.Chiesa)) { UIKit.Toast(BottegheTesti.ConfessionaleVuoto, 6); return; }
+        Suono.Fai("chiesa/confessionale");
         var scelte = BottegheTesti.Colpe.Append("Alzati").ToArray();
         UIKit.Choices("Il confessionale", BottegheTesti.ConfessionaleApre, scelte, i =>
         {
@@ -352,6 +357,7 @@ public sealed partial class BottegheScena
         if (!moneta) { UIKit.Toast("Prima prendi una moneta dal borsellino."); return; }
         if (!dove(Cassa.Tagli[taglio])) { UIKit.Toast(StoryTexts.NoMoney); return; }
         Posa();
+        Suono.Fai("chiesa/offerta", WorldAnchors.Player.position + WorldAnchors.Player.forward, 1, 6);
         UIKit.Toast("Cade sul fondo della cassetta.");
     }
 

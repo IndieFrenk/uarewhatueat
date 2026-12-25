@@ -63,7 +63,7 @@ public static partial class PasseggiataScena
             var lato = Vector3.Cross(Vector3.up, a);
             giulia.transform.SetPositionAndRotation(p - lato * .4f + a * 1.1f, Quaternion.LookRotation(a)); // mezzo passo avanti: la vedi
             Regia.Occhi(p + lato * .15f + Vector3.up * 1.62f, Lungo(via, metri + 8) + Vector3.up * 1.6f);
-            if (metri - passo > .45f) { passo = metri; float zampa = (int)(metri / .45f) % 2 == 0 ? .09f : -.09f; Impronta(root, p, a, false, .15f + zampa); Impronta(root, p, a, true, -.45f + zampa); }
+            if (metri - passo > .45f) { passo = metri; Suono.Fai("scene/passi_neve_giulia", giulia.transform.position, 1, 6); float zampa = (int)(metri / .45f) % 2 == 0 ? .09f : -.09f; Impronta(root, p, a, false, .15f + zampa); Impronta(root, p, a, true, -.45f + zampa); }
         }
 
         NataleInPaese.Tormenta = 1.5f;
@@ -182,6 +182,7 @@ public static partial class PasseggiataScena
         giulia.transform.rotation = Quaternion.LookRotation(verso); // ti guarda
         Regia.Mano(giulia);
         yield return Regia.Guarda(giulia.Testa.position, 1f);
+        MusicaGioco.Finale(true);
         yield return Regia.Dici(giulia, "Giulia", "Dammi la mano, papà, sei gelato.");
         if (bacio) yield return Bacio(giulia);
         yield return Regia.Guarda(Camera.main.transform.position + Vector3.Cross(Vector3.up, avanti) * 10 + Vector3.up, 2.5f);
@@ -196,6 +197,7 @@ public static partial class PasseggiataScena
         var vicino = fronte + (da - fronte).normalized * .22f;
         yield return Regia.Guarda(fronte, 1f);
         for (float t = 0; t < 1.6f && !Regia.Salta; t += Time.deltaTime) { Regia.Occhi(Vector3.Lerp(da, vicino, Mathf.SmoothStep(0, 1, t / 1.6f)), fronte); yield return null; }
+        Suono.Fai("scene/bacio");
         yield return Regia.Aspetta(1.5f);
         for (float t = 0; t < 1.4f && !Regia.Salta; t += Time.deltaTime) { Regia.Occhi(Vector3.Lerp(vicino, da, Mathf.SmoothStep(0, 1, t / 1.4f)), fronte); yield return null; }
         Regia.Occhi(da, fronte);
@@ -214,7 +216,7 @@ public static partial class PasseggiataScena
         AudioListener.volume = 1;
         yield return Regia.Sfuma(Color.clear, 1.5f);
         var toc = root.gameObject.AddComponent<AudioSource>();
-        toc.clip = Musica.Botto(700, 3); toc.Play();
+        toc.clip = Suono.Una("porte/bussano") ?? Musica.Botto(700, 3); Suono.Instrada(toc, Canale.Effetti).ignoreListenerPause = true; toc.Play();
         yield return Regia.Dici(giulia, "Giulia", "Papà, bussano.");
         yield return Regia.Guarda(porta, 1f);
         VillageSound.ChurchBell(porta + Vector3.forward * 30);

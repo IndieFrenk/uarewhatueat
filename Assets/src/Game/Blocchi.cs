@@ -17,6 +17,11 @@ public sealed class Blocchi : MonoBehaviour
 
     readonly List<GameObject> attivi = new List<GameObject>();
     readonly List<Light> blu = new List<Light>(), fari = new List<Light>();
+    static float fineVoce;
+    
+    /// <summary>Il comunicato sta parlando vicino al giocatore.</summary>
+    public static bool Parlando => Time.time < fineVoce;
+    
     readonly List<AudioSource> altoparlanti = new List<AudioSource>();
     Confine confine;
     Vector3 dentro, dentroMezzo;
@@ -34,7 +39,7 @@ public sealed class Blocchi : MonoBehaviour
     {
         confine = FindAnyObjectByType<Confine>();
         dentro = dentroMezzo = WorldAnchors.ShopSpawn.position;
-        var voce = Voce();
+        var voce = Suono.Una("voci/altoparlante") ?? Voce();
         foreach (var posto in Isolamento.Posti) Posto(posto, voce);
         foreach (var n in Isolamento.Nastri) Attivo(Posa("nastro", transform, Suolo(n[0], n[1]), 0));
         Altoparlante(transform, Suolo(-7.4f, -10.6f), 0, voce);   // in piazza, accanto alla bacheca
@@ -66,6 +71,7 @@ public sealed class Blocchi : MonoBehaviour
         a.transform.SetParent(t, false);
         a.transform.localPosition = Vector3.up * 2.9f;
         a.clip = voce; a.playOnAwake = false; a.spatialBlend = 1; a.minDistance = 4; a.maxDistance = 45; a.rolloffMode = AudioRolloffMode.Linear;
+        Suono.Instrada(a, Canale.Voci);
         altoparlanti.Add(a);
         if (parent == transform) Attivo(t);
     }
@@ -208,7 +214,7 @@ public sealed class Blocchi : MonoBehaviour
             foreach (var a in altoparlanti)
             {
                 if (!a.isActiveAndEnabled || (a.transform.position - player.position).sqrMagnitude > 40 * 40) continue;
-                a.Play();
+                a.Play(); fineVoce = Time.time + a.clip.length;
                 if (letto != s.Day && !UIKit.MenuOpen) { letto = s.Day; UIKit.Toast("Dall'altoparlante: «" + Quarantena.Comunicato(s.Day) + "»", 9, true); }
                 break;
             }

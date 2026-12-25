@@ -40,7 +40,10 @@ public static class NovenaScena
         musica.volume = .6f;
         musica.spatialBlend = .6f; musica.rolloffMode = AudioRolloffMode.Linear; musica.minDistance = 6; musica.maxDistance = 40; // fuori non si sente
         root.position = P("altare");
-        Regia.Avvia(Musica.Suona(musica));
+        Suono.Instrada(musica, Canale.Musica).ignoreListenerPause = true;
+        var zampogna = Suono.Una("musica/novena");
+        if (zampogna) { musica.clip = zampogna; musica.loop = true; musica.Play(); }
+        else Regia.Avvia(Musica.Suona(musica));
 
         // accesa a festa: altare e navata
         WorldBuilder.Lamp(root, P("altare") + new Vector3(0, 2.6f, -1.6f), new Color(1f, .82f, .55f), 1.6f, 9);
@@ -118,6 +121,7 @@ public static class NovenaScena
                 yield return ScenaViva.Di(don, "Don Mario", "Regem venturum Dominum.", 3);
                 // risponde chi c'è: quando non c'è più nessuno, risponde solo lei
                 foreach (var f in fedeli) f.Parla("Venite, adoremus.");
+                if (fedeli.Count > 0) Suono.Fai("chiesa/risposta_fedeli", fedeli.Count > 4 ? 0 : fedeli.Count > 1 ? 1 : 2, P("altare") + Vector3.up, 1, 20);
                 if (fedeli.Count > 0) yield return ScenaViva.Di(fedeli.OrderBy(f => (f.transform.position - WorldAnchors.Player.position).sqrMagnitude).First(), "Le panche", "Venite, adoremus.", 3);
                 else if (giulia && PerMano.Tenuta) yield return ScenaViva.Di(giulia, "Giulia", "Venite, adoremus.", 3);
             }

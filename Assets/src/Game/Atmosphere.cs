@@ -60,6 +60,7 @@ public class Atmosphere : MonoBehaviour
             audioSource.clip = cfg.humClip;
             audioSource.volume = 0.3f;
             audioSource.playOnAwake = false;
+            Suono.Instrada(audioSource, Canale.Effetti);
         }
 
         ComputeNextFlickerInterval();
@@ -163,6 +164,7 @@ public class Atmosphere : MonoBehaviour
 
     IEnumerator FlickerLights()
     {
+        Suono.Fai("bottega/neon_sfarfallio", WorldAnchors.ShopLights.Length > 0 ? (Vector3?)WorldAnchors.ShopLights[0].transform.position : null, 1, 6);
         // Salva intensità originali
         float[] originalIntensities = new float[WorldAnchors.ShopLights.Length];
         for (int i = 0; i < WorldAnchors.ShopLights.Length; i++)
@@ -201,7 +203,7 @@ public class Atmosphere : MonoBehaviour
         StartCoroutine(SkyLight());
 
         // Riproduci audio se disponibile
-        if (audioSource != null && !audioSource.isPlaying)
+        if (!Suono.Fai("eventi/preso_ronzio") && audioSource != null && !audioSource.isPlaying)
             audioSource.PlayOneShot(cfg.humClip);
     }
 
