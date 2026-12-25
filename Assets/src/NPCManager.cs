@@ -93,11 +93,12 @@ public class Customer : Interactable
     readonly List<ShopItem> basket = new List<ShopItem>();
     bool leaving;
     bool refusedForPrice;
+    readonly HashSet<string> refused = new HashSet<string>(); // ciò che ha trovato caro non lo riprova
     float groundY;
     readonly ShopRoute route = new ShopRoute();
 
 
-    public override string Prompt => $"Saluta {V.Name}";
+    public override string Prompt => TillDrawer.ChangeFor(this) ?? $"Saluta {V.Name}";
 
     static readonly (string role, string[] lines)[] Quips =
     {
@@ -125,10 +126,11 @@ public class Customer : Interactable
         return Generic[NPCManager.RInt(0, Generic.Length)];
     }
 
-    void Say(string text) => UIKit.Toast($"{V.Name}: \"{text}\"", 3f);
+    internal void Say(string text) => UIKit.Toast($"{V.Name}: \"{text}\"", 3f);
 
     public override void Interact()
     {
+        if (TillDrawer.HandChange(this)) return;
         string s = $"{V.Name}, {V.Role}.";
         if (V.HasVisibleMark) s += " Ha un segno sulla fronte.";
         UIKit.Toast($"{s}\n\"{Quip()}\"", 4f);
@@ -223,7 +225,9 @@ public class Customer : Interactable
         while (!Paid)
         {
             Step(QueuePos(mgr.Queue.IndexOf(this)));
-            if (Time.time - t0 > patience + (AtFront ? 15f : 0f))
+            // chi è dietro aspetta finché alla cassa si conta; il primo ha il tempo di farsi servire
+            if (TillDrawer.Busy && !AtFront) t0 += Time.deltaTime;
+            if (Time.time - t0 > patience + (AtFront ? cfg.attesaAllaCassa : 0f))
             {
                 Say("Non ho tempo da perdere!");
                 ReturnBasket();
@@ -247,7 +251,7 @@ public class Customer : Interactable
     /// <summary>Sceglie un prodotto in vendita (pesato sulle abitudini) e lo prende se il prezzo è giusto.</summary>
     void TryBuy(GlobalConfig cfg)
     {
-        var pool = ShopItem.All.FindAll(i => i.isPlaced && i.HasPrice() && i.Product != null);
+        var pool = ShopItem.All.FindAll(i => ShopStock.OnSale(i) && !refused.Contains(i.productId));
         var near = pool.FindAll(i => Near(i.transform.position, 4f));
         if (near.Count > 0) pool = near; // ponytail: se gli scaffali sono lontani dai punti ripiega su tutto il negozio
         if (pool.Count == 0) return;
@@ -259,8 +263,13 @@ public class Customer : Interactable
         ShopItem pick = pool[pool.Count - 1];
         foreach (var i in pool) { r -= Weight(i, cfg); if (r <= 0) { pick = i; break; } }
 
-        if (NPCManager.R() >= PriceRules.BuyChance(pick.assignedPrice, pick.Product.BasePrice, cfg.priceFreeMargin, cfg.priceZeroAt))
+        float habits = 0;
+        foreach (var h in V.Habits.Values) habits += h;
+        V.Habits.TryGetValue(pick.Product.Kind, out float habit);
+        if (NPCManager.R() >= Scorte.Domanda(pick.assignedPrice, pick.Product, pick.Freschezza,
+                habits > 0 ? habit / habits : 0, cfg.priceFreeMargin, cfg.priceZeroAt))
         {
+            refused.Add(pick.productId);
             refusedForPrice = true; // se esce senza niente si lamenta (vedi Run)
             return;
         }
@@ -275,7 +284,13 @@ public class Customer : Interactable
 
     void ReturnBasket()
     {
-        foreach (var i in basket) if (i != null) i.gameObject.SetActive(true);
+        foreach (var i in basket)
+            if (i != null)
+            {
+                i.gameObject.SetActive(true);
+                // il listino può essere cambiato mentre il pezzo era nel carrello
+                if (i.Freschezza == Freschezza.Buono) i.SetPrice(GameState.Current.PriceFor(i.Product));
+            }
         basket.Clear();
         ShopStock.Refresh();
     }
@@ -295,6 +310,7 @@ public class Customer : Interactable
             Destroy(i.gameObject);
         }
         basket.Clear();
+        tot = Cassa.Arrotonda(tot);
         s.Money.Earn(tot);
         Paid = true;
         ShopStock.Refresh();

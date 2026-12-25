@@ -21,6 +21,7 @@ internal sealed class MorningSave
         public Vector3 position;
         public Quaternion rotation;
         public bool placed, held;
+        public int arrived; // 0 nei salvataggi vecchi
     }
     [Serializable] class Order { public string id; public int count; }
 
@@ -33,6 +34,7 @@ internal sealed class MorningSave
     [SerializeField] Person[] people;
     [SerializeField] Item[] items;
     [SerializeField] Order[] orders;
+    [SerializeField] Order[] prices; // listino; assente nei salvataggi vecchi
 
     internal static MorningSave Loaded { get; private set; }
     internal static bool ReadError { get; private set; }
@@ -58,9 +60,10 @@ internal sealed class MorningSave
                 }).ToArray(),
                 items=ShopItem.All.Where(i=>i && i.Product!=null).Select(i=>new Item {
                     id=i.productId, price=i.assignedPrice, position=i.transform.position,
-                    rotation=i.transform.rotation, placed=i.isPlaced, held=i.isBeingHeld
+                    rotation=i.transform.rotation, placed=i.isPlaced, held=i.isBeingHeld, arrived=i.arrivedDay
                 }).ToArray(),
-                orders=s.PendingOrder.Select(o=>new Order { id=o.Key,count=o.Value }).ToArray()
+                orders=s.PendingOrder.Select(o=>new Order { id=o.Key,count=o.Value }).ToArray(),
+                prices=s.Prices.Select(o=>new Order { id=o.Key,count=o.Value }).ToArray()
             };
             s.Rng = new System.Random(save.seed);
             string path=FileName;
@@ -96,6 +99,7 @@ internal sealed class MorningSave
             s.Money.EndDay();
             s.Clues.UnionWith(a.clues);
             foreach(var o in a.orders) s.PendingOrder.Add(o.id,o.count);
+            if(a.prices!=null) foreach(var o in a.prices) s.Prices[o.id]=o.count;
             foreach(var v in s.Everyone())
             {
                 var p=a.people.Single(x=>x.id==v.Id);
@@ -122,6 +126,7 @@ internal sealed class MorningSave
             var item=ShopItem.Spawn(Catalog.Get(i.id),i.position);
             item.transform.SetPositionAndRotation(i.position,i.rotation);
             item.assignedPrice=i.price;
+            if(i.arrived>0) item.arrivedDay=i.arrived; // vecchio salvataggio: resta il giorno di oggi
             if(i.placed) item.OnPlace();
             else if(i.held) WorldAnchors.Player.GetComponent<PlayerInteraction>().GrabItem(item);
         }

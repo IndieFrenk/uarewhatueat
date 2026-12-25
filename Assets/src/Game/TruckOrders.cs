@@ -65,8 +65,9 @@ public class TruckOrders : MonoBehaviour
             var p = Catalog.All[i];
             int ordered = GameState.Current.PendingOrder.ContainsKey(p.Id) ? GameState.Current.PendingOrder[p.Id] : 0;
             int cost = UnitCost(p);
-            int stock=ShopItem.All.FindAll(x=>x && x.productId==p.Id).Count;
-            options.Add($"{p.Name,-22} {HUD.Lire(cost),6}   {stock,3}   {ordered,3}");
+            int shelf=ShopItem.All.FindAll(x=>x.productId==p.Id && ShopStock.OnSale(x)).Count;
+            int other=ShopItem.All.FindAll(x=>x.productId==p.Id).Count-shelf; // magazzino, in mano, scaduti
+            options.Add($"{p.Name,-22} {HUD.Lire(cost),6}  {shelf,3} {other,3}  {ordered,3}");
         }
 
         // Navigazione
@@ -80,7 +81,7 @@ public class TruckOrders : MonoBehaviour
             var product = Catalog.Get(entry.Key);
             if (product != null) totalCost += UnitCost(product) * entry.Value;
         }
-        string body = $"Totale   L. {HUD.Lire(totalCost)}     Pagina {currentPage+1}\nLotti da {GlobalConfig.Instance.truckOrderQuantity} pezzi. Maiusc per togliere.\n\n    Prodotto              Costo  Scorta  Ordine";
+        string body = $"Totale   L. {HUD.Lire(totalCost)}     Pagina {currentPage+1}\nLotti da {GlobalConfig.Instance.truckOrderQuantity} pezzi, Ctrl un pezzo. Maiusc toglie.\n\n    Prodotto             Costo  Scaf. Mag.  Ordine";
         UIKit.Choices("Ordine al camion", body, options.ToArray(), idx => OnMenuChoice(idx, start, end, pageCount),
             UIKit.Page.Ledger,UIKit.CloseMenu);
     }
@@ -93,7 +94,7 @@ public class TruckOrders : MonoBehaviour
         if (idx < productCount)
         {
             var p = Catalog.All[pageStart + idx];
-            int qty = GlobalConfig.Instance.truckOrderQuantity;
+            int qty = Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl) ? 1 : GlobalConfig.Instance.truckOrderQuantity;
             if (!GameState.Current.PendingOrder.ContainsKey(p.Id))
                 GameState.Current.PendingOrder[p.Id] = 0;
             var order=GameState.Current.PendingOrder;
@@ -146,7 +147,7 @@ public class TruckOrders : MonoBehaviour
             for (int i = 0; i < qty; i++)
             {
                 if (!FreeSlot(anchor.position,ref slot,out var pos)) break;
-                ShopItem.Spawn(p,pos).SetPrice(p.BasePrice);
+                ShopItem.Spawn(p,pos).SetPrice(GameState.Current.PriceFor(p));
                 spent += GameState.Current.Money.Spend(unitCost);
                 dropped++;
                 GameState.Current.PendingOrder[entry.Key]--;

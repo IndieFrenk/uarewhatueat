@@ -1,10 +1,10 @@
 using System;
 using UnityEngine;
 
-// Prezzatrice manuale con quadrante sul corpo.
+// Prezzatrice manuale: il prezzo si legge e si regola sul suo visore, l'etichetta parte dalla bocchetta.
 public class PriceUI : MonoBehaviour
 {
-    /// <summary>Oggetto in mano e prezzo di listino.</summary>
+    /// <summary>Oggetto puntato o in mano e prezzo di listino.</summary>
     public static Action<ShopItem, int> ShowPriceMenu;
 
 
@@ -17,58 +17,100 @@ public class PriceUI : MonoBehaviour
     void OnEnable() => ShowPriceMenu += Show;
     void OnDisable() => ShowPriceMenu -= Show;
 
+    const float Flight=.3f;
+    ShopItem target;
+    bool held;
+    Transform gun,sticker;
+    TextMesh dial,stickerText;
+    int list,price,frame;
+    float fired=-1;
+    Vector3 from,to;
+
     void Show(ShopItem item, int basePrice)
     {
-        if (item == null) return;
-        if (basePrice <= 0) { UIKit.Toast("Questo prodotto non ha un prezzo di listino."); return; }
-
-        if(target || UIKit.MenuOpen)return;
+        if (item == null || basePrice <= 0) return;
+        if(target || fired>=0 || UIKit.MenuOpen)return;
         target=item;
+        held=item.isBeingHeld;
         list=basePrice;
-        price=item.HasPrice()?item.assignedPrice:list;
+        price=item.HasPrice()?item.assignedPrice:GameState.Current.PriceFor(item.Product);
         if(!gun)
         {
-            gun=new GameObject("Prezzatrice").transform;
-            gun.SetParent(Camera.main.transform,false);
-            gun.localPosition=new Vector3(-.166f,.004f,.42f);
+            gun=CounterTools.Model("pistola",Camera.main.transform,new Vector3(-.166f,.004f,.46f));
             gun.localRotation=Quaternion.Euler(-10,-15,0);
-            CounterTools.Part(gun,"Guscio",Vector3.zero,new Vector3(.195f,.105f,.17f),BottegaUI.Red);
-            CounterTools.Part(gun,"Presa",new Vector3(0,-.116f,0),new Vector3(.074f,.15f,.08f),BottegaUI.Ink);
-            CounterTools.Part(gun,"Grilletto",new Vector3(0,-.075f,.058f),new Vector3(.045f,.04f,.04f),BottegaUI.Gold);
-            CounterTools.Part(gun,"LCD",new Vector3(0,0,-.087f),new Vector3(.18f,.09f,.005f),BottegaUI.Ink);
-            dial=CounterTools.Display(gun,new Vector3(0,0,-.091f),.0028f);
+            dial=CounterTools.Display(gun,new Vector3(0,0,-.088f),.0024f);
         }
         gun.gameObject.SetActive(true);
         FPSController.InputBlocked=true;
-        UIKit.Toast("Frecce ±100   ·   Maiusc ±10   ·   Invio stampa   ·   Esc annulla");
         frame=Time.frameCount;
         Refresh();
     }
-    ShopItem target;
-    Transform gun;
-    TextMesh dial;
-    int list,price,frame;
+
     void Refresh()
     {
-        int cost=target.Product==null?0:TruckOrders.UnitCost(target.Product);
-        dial.text="L. "+HUD.Lire(price)+"\nCOSTO "+HUD.Lire(cost);
+        int cost=TruckOrders.UnitCost(target.Product);
+        var state=target.Freschezza;
+        dial.text="L. "+HUD.Lire(price)+"\nCOSTO "+HUD.Lire(cost)+
+            (state==Freschezza.Scaduto?"\nSCADUTO":state==Freschezza.InScadenza?"\nSCADE: SCONTA":"")+
+            "\n<> 100  MAIUSC 50\nINVIO  ESC";
     }
+
     void LateUpdate()
     {
+        if(fired>=0){Fly();return;}
         if(!gun || !gun.gameObject.activeSelf || Time.frameCount==frame)return;
-        bool cancel=!target || !target.isBeingHeld || UIKit.MenuOpen || Input.GetKeyDown(KeyCode.Escape);
-        if(cancel || Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.P))
+        bool cancel=!target || !target.isActiveAndEnabled || held && !target.isBeingHeld || UIKit.MenuOpen || Input.GetKeyDown(KeyCode.Escape);
+        if(cancel || Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter) || Input.GetKeyDown(KeyCode.P))
         {
-            if(!cancel){target.SetPrice(price);ShopStock.Refresh();}
+            if(cancel) gun.gameObject.SetActive(false);
+            else Confirm();
             target=null;
-            gun.gameObject.SetActive(false);
             if(!UIKit.MenuOpen)FPSController.InputBlocked=false;
             return;
         }
         float scroll=Input.mouseScrollDelta.y;
-        int d=scroll>0 || Input.GetKeyDown(KeyCode.RightArrow)?1:scroll<0 || Input.GetKeyDown(KeyCode.LeftArrow)?-1:0;
+        int d=scroll>0 || Input.GetKeyDown(KeyCode.RightArrow) || Input.GetKeyDown(KeyCode.UpArrow)?1
+            :scroll<0 || Input.GetKeyDown(KeyCode.LeftArrow) || Input.GetKeyDown(KeyCode.DownArrow)?-1:0;
         if(d==0)return;
-        price=Mathf.Clamp(price+d*(Input.GetKey(KeyCode.LeftShift)?10:100),10,2*list);
+        price=Mathf.Clamp(price+d*(Input.GetKey(KeyCode.LeftShift)?50:100),50,2*list);
         Refresh();
+    }
+
+    // Il cartellino vale per tutti i pezzi di quel prodotto nelle stesse condizioni:
+    // sul fresco in scadenza è uno sconto, il listino resta quello.
+    void Confirm()
+    {
+        var state=target.Freschezza;
+        foreach(var item in ShopItem.All)
+            if(item.productId==target.productId && item.Freschezza==state) item.SetPrice(price);
+        if(state==Freschezza.Buono) GameState.Current.Prices[target.productId]=price;
+        ShopStock.Refresh();
+
+        if(!sticker)
+        {
+            sticker=new GameObject("Etichetta").transform;
+            CounterTools.Part(sticker,"Carta",Vector3.zero,new Vector3(.06f,.032f,.001f),BottegaUI.Paper);
+            stickerText=CounterTools.Display(sticker,new Vector3(0,0,-.002f),.0018f);
+            stickerText.color=BottegaUI.Ink;
+        }
+        stickerText.text=HUD.Lire(price);
+        sticker.gameObject.SetActive(true);
+        from=gun.TransformPoint(0,-.028f,.14f);
+        to=target.transform.position;
+        fired=0;
+        Fly();
+    }
+
+    void Fly()
+    {
+        fired+=Time.deltaTime;
+        float k=Mathf.Clamp01(fired/Flight);
+        var eye=Camera.main.transform;
+        var end=to+(eye.position-to).normalized*.14f; // davanti al pezzo, non dentro
+        sticker.SetPositionAndRotation(Vector3.Lerp(from,end,k)+Vector3.up*.04f*Mathf.Sin(k*Mathf.PI),eye.rotation);
+        if(fired<Flight+.35f)return;
+        fired=-1;
+        sticker.gameObject.SetActive(false);
+        gun.gameObject.SetActive(false);
     }
 }

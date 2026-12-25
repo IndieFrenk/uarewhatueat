@@ -28,6 +28,11 @@ public class GameState
     /// <summary>Ordini al camion, consegnati la mattina dopo (id → pezzi).</summary>
     public Dictionary<string, int> PendingOrder = new Dictionary<string, int>();
 
+    /// <summary>Listino della bottega, deciso con la prezzatrice (id → lire).</summary>
+    public Dictionary<string, int> Prices = new Dictionary<string, int>();
+    public Cassa Cassa = new Cassa();
+    public int PriceFor(Product p) => Prices.TryGetValue(p.Id, out int lire) ? lire : p.BasePrice;
+
     public HashSet<string> Clues = new HashSet<string>();   // indizi raccolti ("tv_day2", "consp_truck", ...)
     public int SymbolFragments;                              // pezzi della scritta (servono per decifrare)
     public const int FragmentsToDecode = 5;

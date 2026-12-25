@@ -338,4 +338,11 @@ public class GlobalConfig : MonoBehaviour
     {
         return currentDayOfWeek == 4;
     }
+
+    [Header("=== BANCO E CASSA ===")]
+    [Tooltip("Secondi in più che il primo in fila concede per contare soldi e resto")]
+    public float attesaAllaCassa = 90f;
+
+    [Tooltip("Resto mancante (lire) che il cliente non nota: resta in cassetto come eccedenza")]
+    public int tolleranzaResto = 100;
 }

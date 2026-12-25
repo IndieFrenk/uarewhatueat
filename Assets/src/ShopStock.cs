@@ -38,6 +38,13 @@ public class ShopStock : MonoBehaviour
         Refresh();
     }
 
+    /// <summary>Oltre il muro di fondo è magazzino: lì la merce non si vende.</summary>
+    public static bool InStoreroom(Vector3 p) => WorldAnchors.StoreroomDrop && p.z > WorldAnchors.StoreroomDrop.position.z - 1.7f;
+
+    /// <summary>Posato in negozio, prezzato e non scaduto.</summary>
+    public static bool OnSale(ShopItem i) => i.isPlaced && i.HasPrice() && i.Product != null
+        && i.Freschezza != Freschezza.Scaduto && !InStoreroom(i.transform.position);
+
     /// <summary>Ricalcola GameState.Stock. Chiamato anche da chi toglie o prezza prodotti.</summary>
     public static void Refresh()
     {
@@ -46,7 +53,7 @@ public class ShopStock : MonoBehaviour
         stock.Clear();
         foreach (var it in ShopItem.All)
         {
-            if (!it.isPlaced || !it.HasPrice() || it.Product == null) continue;
+            if (!OnSale(it)) continue;
             stock.TryGetValue(it.productId, out int n);
             stock[it.productId] = n + 1;
         }

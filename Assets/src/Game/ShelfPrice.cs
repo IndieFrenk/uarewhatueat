@@ -8,6 +8,7 @@ public sealed class ShelfPrice : MonoBehaviour
     TextMesh label;
     int lastPrice=-1;
     string lastProduct;
+    Freschezza lastState;
 
     internal static void Create(Transform slot,Vector3 outward)
     {
@@ -47,10 +48,14 @@ public sealed class ShelfPrice : MonoBehaviour
             }
             int price=item?item.assignedPrice:0;
             string id=item?item.productId:null;
-            if(price==tag.lastPrice && id==tag.lastProduct) continue;
+            var state=item?item.Freschezza:Freschezza.Buono;
+            if(price==tag.lastPrice && id==tag.lastProduct && state==tag.lastState) continue;
+            tag.lastState=state;
+            tag.label.color=state==Freschezza.Buono?BottegaUI.Ink:BottegaUI.Red;
             tag.lastPrice=price;
             tag.lastProduct=id;
-            tag.label.text=item ? item.itemName+(price>0 ? "   L. "+HUD.Lire(price) : "") : "";
+            tag.label.text=!item ? "" : item.itemName+(state==Freschezza.Scaduto ? "   SCADUTO" :
+                (price>0 ? "   L. "+HUD.Lire(price) : "")+(state==Freschezza.InScadenza ? "   SCADE" : ""));
             tag.label.characterSize=.0035f*Mathf.Min(1,24f/Mathf.Max(1,tag.label.text.Length));
         }
     }

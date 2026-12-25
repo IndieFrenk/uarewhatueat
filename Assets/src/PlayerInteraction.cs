@@ -194,10 +194,19 @@ public class PlayerInteraction : MonoBehaviour
         }
 
         // Set price
-        if (Input.GetKeyDown(setPriceKey) && heldItem != null)
+        if (Input.GetKeyDown(setPriceKey))
         {
-            int suggestedPrice = heldItem.GetSuggestedPrice();
-            PriceUI.ShowPriceMenu?.Invoke(heldItem, suggestedPrice);
+            var item = heldItem ? heldItem : FindGrabbable(playerCamera, grabDistance);
+            if (item) PriceUI.ShowPriceMenu?.Invoke(item, item.GetSuggestedPrice());
+        }
+
+        // Scarto del fresco andato
+        if (Input.GetKeyDown(KeyCode.X) && heldItem != null && heldItem.Freschezza != Freschezza.Buono)
+        {
+            GameState.Current.Cassa.Scarti += TruckOrders.UnitCost(heldItem.Product);
+            UIKit.Toast($"{heldItem.itemName} buttato.", 2f);
+            Destroy(heldItem.gameObject);
+            CleanupAfterRelease();
         }
     }
 
