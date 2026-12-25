@@ -65,8 +65,8 @@ public sealed partial class BottegheScena : MonoBehaviour
         Facciata(t, "PIANTE E FIORI  ASSUNTA", new Color(.16f, .3f, .2f), -1.6f, "ortaggi", "erbe");
         // il capannone lungo a nord del viale (casa 105, modello b962648342a): grande, spoglio, insegna fatta a mano
         t = Porta(setta, -7.16f, 31.06f, 357.6f);
-        CounterTools.Part(t, "Lenzuolo", new Vector3(0, 3.1f, -.08f), new Vector3(3.2f, .8f, .03f), new Color(.86f, .84f, .78f));
-        var scritta = CounterTools.Display(t, new Vector3(.05f, 3.08f, -.11f), .022f);
+        CounterTools.Part(t, "Lenzuolo", new Vector3(5.9f, 3.1f, -.08f), new Vector3(3.2f, .8f, .03f), new Color(.86f, .84f, .78f));
+        var scritta = CounterTools.Display(t, new Vector3(5.95f, 3.08f, -.11f), .052f);
         scritta.color = new Color(.45f, .06f, .04f);
         scritta.transform.localRotation = Quaternion.Euler(0, 0, -2.5f); // storta, dipinta a mano
         scritta.text = BottegheTesti.SettaNome.ToUpper();
