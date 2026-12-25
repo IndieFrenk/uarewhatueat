@@ -256,10 +256,12 @@ def obj(p, nomi):
                     nuove.append(riga)
                     x[1:2] = [str(len(vt) - 1 + len(nuove))]
             righe[i] = 'f ' + ' '.join('/'.join(x) for x in c)
-    if nuove:
-        # le vt vecchie restate senza facce si tengono: gli indici delle altre non cambiano
-        ultima = max(i for i, r in enumerate(righe) if r.startswith('vt '))
-        righe[ultima + 1:ultima + 1] = nuove
+    # tutte le vt prima della prima faccia, nello stesso ordine (indici invariati): una faccia che punta a una vt
+    # definita piu' sotto viene letta male dagli importatori
+    tutte = vt[1:] + nuove
+    righe = [r for r in righe if not r.startswith('vt ')]
+    prima = next((i for i, r in enumerate(righe) if r.startswith('f ')), len(righe))
+    righe[prima:prima] = tutte
     p.write_text('\n'.join(righe), newline='\n')
 
 
