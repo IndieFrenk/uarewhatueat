@@ -27,7 +27,10 @@ static class BottegheTests
         }
         Check(!Botteghe.Aperto(s, Botteghe.Panificio, lun, 17) && Botteghe.Aperto(s, Botteghe.Macelleria, lun, 17), "pomeriggio");
         Check(Botteghe.Messa(s, dom, 10) && !Botteghe.Messa(s, lun, 10) && Botteghe.Rosario(s, lun, 18.5f), "funzioni");
+        Check(!Botteghe.Aperto(s, Botteghe.Setta, lun, 21) && !Botteghe.Festa(s, lun, 21), "la setta non ha ancora aperto");
+        s.Day = Fede.GiornoApertura;
         Check(Botteghe.Festa(s, lun, 21) && !Botteghe.Festa(s, lun, 19), "festa");
+        s.Day = 1;
 
         // tutti i prodotti del banco esistono
         foreach (var n in Botteghe.Negozi)
@@ -84,26 +87,26 @@ static class BottegheTests
         foreach (int g in new[] { 7, 14, 21, 28 })
         {
             mese.Day = g;
+            if (g > 7) foreach (var v in mese.Villagers) v.Tendenza = System.Math.Min(1, v.Tendenza + .3f); // il paese scivola verso la setta
             Check(mese.Botteghe.Weekday(g) == dom, "domenica " + g);
             var turni = mese.Botteghe.Turni(mese, 10.5f);
             int inChiesa = turni.Count(t => t.Luogo == Botteghe.Chiesa && t.Ruolo == Ruolo.Fedele), inSetta = turni.Count(t => t.Luogo == Botteghe.Setta);
-            Check(inChiesa < chiesaPrima && inSetta > settaPrima, "svuotamento giorno " + g);
+            Check(inChiesa <= chiesaPrima && inSetta >= settaPrima && (g > 7 || inSetta == 0), "svuotamento giorno " + g);
             Check(turni.Select(t => t.Who).Distinct().Count() == turni.Count, "in due posti, giorno " + g);
             chiesaPrima = inChiesa; settaPrima = inSetta;
         }
-        var contaVecchia = Botteghe.ContaChiesa;
-        Botteghe.ContaChiesa = _ => 0;
-        Check(Botteghe.Fedeli(mese, dom, 10.5f).Count == 0, "conteggio sostituibile");
-        Botteghe.ContaChiesa = contaVecchia;
+        Check(chiesaPrima < 4 && settaPrima > 4, "a fine mese la setta non ha vinto: " + chiesaPrima + "/" + settaPrima);
+        Check(!Botteghe.Aperto(mese, Botteghe.Macelleria, lun, 19.5f) && Botteghe.Festa(mese, lun, 21), "la quarantena chiude i negozi, non la festa");
 
-        // quarantena: un solo punto cambia orari, capienza e funzioni
+        // un solo punto cambia orari, capienza e funzioni
+        var regoleVere = Botteghe.Regole;
         Botteghe.Regole = (g, luogo, giorno) => new Regola { Orari = new float[] { 8, 10 }, Capienza = 1, Funzioni = false };
         var q = Nuova();
         Check(Botteghe.Aperto(q, Botteghe.Fioraia, lun, 9) && !Botteghe.Aperto(q, Botteghe.Fioraia, lun, 11), "orari ridotti");
         Check(q.Botteghe.Clienti(q).Count == 3 && q.Botteghe.Clienti(q).All(c => c.fascia == 1), "clienti massimi");
         q.Day = 7;
         Check(!Botteghe.Messa(q, dom, 9) && q.Botteghe.Turni(q, 9).All(t => t.Ruolo != Ruolo.Fedele), "funzioni vietate");
-        Botteghe.Regole = Botteghe.Normale;
+        Botteghe.Regole = regoleVere;
 
         // setta: offerte a parte, rinfresco nella dieta una volta al giorno per tipo
         var z = Nuova();

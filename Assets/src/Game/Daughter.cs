@@ -49,11 +49,15 @@ public class Daughter : Interactable
         var mani = WorldAnchors.Player.GetComponent<PlayerInteraction>();
         if (mani.IsHoldingItem()) { Regala(mani); return; }
         string body = Mood() + "\n\n«" + Fumetto.Riga(Data, Contesto.Saluto) + "»";
-        UIKit.Choices("Giulia", body, new[] { "Guardale la fronte", "Chiedile cosa ha mangiato", "Dalle un frutto", "Chiudi" }, i =>
+        UIKit.Choices("Giulia", body, new[] { "Parlate un po'", "Guardale la fronte", "Chiedile cosa ha mangiato", "Dalle un frutto", "Chiudi" }, i =>
         {
-            if (i == 0) UIKit.Toast(Forehead(Data.Mark), 5f);
-            else if (i == 1) { var risposta = WhatAte(); UIKit.Toast(risposta, 5f); Fumetto.Versi(GetComponent<VillageFigure>(), risposta, false); }
-            else if (i == 2) GiveFruit();
+            if (i == 0)
+            {
+                if (!Parlata.Apri("figlia", "Giulia", GetComponent<VillageFigure>())) UIKit.Toast("Disegna zitta. Ne riparlate domani.");
+            }
+            else if (i == 1) UIKit.Toast(Forehead(Data.Mark), 5f);
+            else if (i == 2) { var risposta = WhatAte(); UIKit.Toast(risposta, 5f); Fumetto.Versi(GetComponent<VillageFigure>(), risposta, false); }
+            else if (i == 3) GiveFruit();
         },UIKit.Page.Dialogue,UIKit.CloseMenu);
         Fumetto.Versi(GetComponent<VillageFigure>(), body);
     }
@@ -75,7 +79,7 @@ public class Daughter : Interactable
     {
         if (sweetsLastNight == 0) return "«La pasta, papà. E basta.» Ti sembra vero.";
         int nightsHome = s.Day - 1 - s.NightsDaughterAlone;
-        bool sincere = s.Day >= GlobalConfig.Instance.daughterHonestDay && nightsHome >= GlobalConfig.Instance.daughterNightsHome;
+        bool sincere = s.Day >= s.Par.giornoSincera && nightsHome >= GlobalConfig.Instance.daughterNightsHome;
         return sincere
             ? "Abbassa gli occhi. «Le merendine dello scaffale in fondo. A volte ne prendo una di nascosto.»"
             : "«Niente.» Si pulisce le dita sulla gonna, in fretta.";
@@ -99,7 +103,7 @@ public class Daughter : Interactable
         fruitDay = s.Day;
         Data.EatenToday.Add(FoodKind.Natural);
         UIKit.Toast("Le dai una mela. La mangia piano, guardandoti.");
-        if (s.Day >= GlobalConfig.Instance.daughterDrawStartDay && drawings < 3
+        if (s.Day >= s.Par.giornoDisegni && drawings < 3
             && s.Rng.NextDouble() < GlobalConfig.Instance.daughterDrawProbability
             && Story.AddFragment("disegno di Giulia " + (drawings + 1)))
         {

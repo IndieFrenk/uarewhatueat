@@ -143,8 +143,6 @@ public class GlobalConfig : MonoBehaviour
     [Tooltip("Quantità di Industrial che la figlia aggiunge quando mangia dolci")]
     public int daughterSweets = 1;
 
-    [Tooltip("Giorno da cui la figlia inizia a rispondere sinceramente al dialogo (se padre a casa 2+ sere)")]
-    public int daughterHonestDay = 5;
 
     [Tooltip("Notti da stare a casa affinché la figlia risponda sinceramente")]
     public int daughterNightsHome = 2;
@@ -152,8 +150,6 @@ public class GlobalConfig : MonoBehaviour
     [Tooltip("Probabilità giornaliera che la figlia disegni il marchio")]
     public float daughterDrawProbability = 0.4f;
 
-    [Tooltip("Giorno da cui la figlia inizia a disegnare")]
-    public int daughterDrawStartDay = 3;
     [Header("=== CAMION ===")]
     [Tooltip("Sconto per i prodotti industriali al camion (0.4 = pagati il 60% del listino di costo)")]
     public float truckIndustrialDiscount = 0.4f;
@@ -406,4 +402,7 @@ public class GlobalConfig : MonoBehaviour
     public float specchioPosa = .65f;
     public float specchioCampo = 50f;
     public bool bracciaAttive = true;
+
+    [Header("=== IL MESE: PRESE, SETTA, DISCORSI ===")]
+    public ParametriMese mese = new ParametriMese();
 }

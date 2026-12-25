@@ -105,7 +105,7 @@ public static class DialoghiTests
         nomi[Battute.Tutti] = "Chiunque (luogo e calendario)";
 
         var md = new System.Text.StringBuilder();
-        md.Append("# Dialoghi\n\nGenerato da `Assets/src/Core/Battute.cs` con `dotnet run --project tools/LogicTests -- dialoghi`.\n");
+        md.Append("# Dialoghi\n\nGenerato da `Assets/src/Core/Battute.cs` e `DiscorsiDati.cs` con `dotnet run --project tools/LogicTests -- dialoghi`.\n");
         md.Append("Correggi pure qui: le modifiche vanno poi riportate in `Battute.cs`.\n\n");
         md.Append("**[da approvare]** = allude alla trama (compare dal giorno indicato). `{0}` = nome di chi è stato preso per ultimo.\n");
         foreach (var kv in Battute.Dati)
@@ -117,6 +117,15 @@ public static class DialoghiTests
         md.Append("\n## A due\n\n| Chi | Scambio | |\n|---|---|---|\n");
         foreach (var s in Battute.Scambi)
             md.Append($"| {(s.A == "" ? "chiunque" : nomi[s.A] + " e " + nomi[s.B])} | {string.Join(" — ", s.Righe)} | {Nota(s.DalGiorno)} |\n");
+        md.Append("\n# Discorsi a scelte\n\nDa `Assets/src/Core/DiscorsiDati.cs`. Tono: R rassicura, D dubbio, C chiesa, S setta, V cibo vero, T tace.\n");
+        string ultimo = null;
+        foreach (var c in Discorsi.Tutte)
+        {
+            if (c.Chi != ultimo) md.Append($"\n## {(nomi.TryGetValue(c.Chi, out var n) ? n : c.Chi)}\n");
+            ultimo = c.Chi;
+            md.Append($"\n**{c.Id}** — {c.Apertura}\n\n");
+            foreach (var x in c.Scelte) md.Append($"- [{x.Tono}] {x.Testo} → {x.Reazione}{(x.Passo >= 0 ? $" *(alleanza {x.Passo})*" : "")}\n");
+        }
         System.IO.File.WriteAllText(file, md.ToString());
     }
 

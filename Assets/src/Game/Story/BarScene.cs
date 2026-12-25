@@ -108,6 +108,13 @@ public static class BarScene
             opts.Add(("Avvertirlo: «stanno mangiando la gente»", () => Warn(s, v)));
             opts.Add(($"Offri da bere a {v.Name} ({GlobalConfig.Instance.barRoundCost} lire)", () => Drink(s, v)));
         }
+        var figura = spawned.Find(g => g && g.GetComponent<BarPatron>().V == v)?.GetComponent<VillageFigure>();
+        if (Discorsi.Prossima(s, v.Id) != null)
+            opts.Insert(0, ("Parlate sul serio", () => { Parlata.Apri(v.Id, v.Name, figura); return null; }));
+        // i profeti passano al bar a sere alterne [proposta: finché non hanno un posto loro]
+        var (id, nome) = s.Day % 2 == 0 ? ("profeta_elia", "Fratello Elia") : ("profeta_nives", "Signora Nives");
+        if (Discorsi.Prossima(s, id) != null)
+            opts.Add(($"Un forestiero in bianco ti fa un cenno ({nome})", () => { Parlata.Apri(id, nome, null); return null; }));
         opts.Add(("Ordina da bere per te (alcol)", () => OwnDrink(s)));
         opts.Add(("Prendi un caffè", () => StoryTexts.Coffee));
         opts.Add(("Torna a casa", () => { s.RequestAdvance(); return null; }));
@@ -139,7 +146,9 @@ public static class BarScene
     }
 
     static string LookMark(Villager v) =>
-        Story.AddFragment("mark_" + v.Id) ? StoryTexts.LookMark(v.Name) : "Il segno è lo stesso di prima. Non scopri niente di nuovo.";
+        // un calco dalle fronti a settimana: la scritta non si decifra in tre sere
+        GameState.Current.Clues.Add($"settimana{Discorsi.Settimana(GameState.Current.Day)}") && Story.AddFragment("mark_" + v.Id)
+            ? StoryTexts.LookMark(v.Name) : "Il segno è lo stesso di prima. Non scopri niente di nuovo.";
 
     static string Warn(GameState s, Villager v)
     {

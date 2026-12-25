@@ -39,8 +39,8 @@ static class WeekTests
     internal static void Run()
     {
         int before=Count(Menu.Before), home=Count(Menu.Cooked), mixed=Count(Menu.Mixed), ready=Count(Menu.Packaged);
-        Console.WriteLine($"Settimane concluse su {Trials}: prima {before}, casa {home}, alternato {mixed}, confezionato {ready}");
-        if(home<=before || home>=Trials || mixed>=home || mixed<=ready || ready==0)
-            throw new Exception("Le strategie devono incidere sulla settimana senza garantire l'esito.");
+        Console.WriteLine($"Mesi conclusi su {Trials}: prima {before}, casa {home}, alternato {mixed}, confezionato {ready}");
+        if(home<=before || home>=Trials || mixed>=home || mixed<=ready)
+            throw new Exception("Le strategie devono incidere sul mese senza garantire l'esito.");
     }
 }

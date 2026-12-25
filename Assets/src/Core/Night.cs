@@ -33,11 +33,15 @@ public static class Night
     public static List<Villager> Resolve(GameState s)
     {
         s.RaiseDayEnding();
-        foreach (var v in s.Villagers.Where(v => !v.Taken)) FillDiet(v, s.Rng);
+        foreach (var v in s.Villagers.Where(v => !v.Taken)) { FillDiet(v, s.Rng); Fede.Pasti(s, v); }
         s.Botteghe.FineGiorno(s); // la spesa al banco sostituisce una porzione
+        Fede.Pasti(s, s.Protagonist); // se si è lasciato tirare dalla setta, beve anche lui
+        if (s.Daughter.PastiVeri > 0) { s.Daughter.PastiVeri--; s.Daughter.EatenToday.Add(FoodKind.Natural); }
         foreach (var v in s.Everyone().Where(v => !v.Taken)) MarkRules.ApplyDay(v);
-        var taken = MarkRules.ResolveNight(s.Everyone().Where(v => !v.Taken).ToList(), s.Day, s.Rng);
+        var taken = MarkRules.ResolveNight(s);
         foreach (var v in taken) { v.Taken = true; v.TakenOnDay = s.Day; s.RaiseTaken(v); }
+        if (s.Day % 7 == 0) Discorsi.DomenicaAlleanza(s);
+        Fede.Deriva(s, taken.Count > 0);
         s.Money.EndDay();
         return taken;
     }

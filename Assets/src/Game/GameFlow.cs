@@ -28,17 +28,17 @@ public class GameFlow : MonoBehaviour
         s.AdvanceRequested += OnAdvanceRequested;
         Enter(GamePhase.Morning);
         if (MorningSave.Loaded != null) ResumeMenu();
-        else if (MorningSave.ReadError) UIKit.Toast("Salvataggio illeggibile. Nuova settimana iniziata.",8);
+        else if (MorningSave.ReadError) UIKit.Toast("Salvataggio illeggibile. Nuovo mese iniziato.",8);
     }
 
     void ResumeMenu()
     {
         var save = MorningSave.Loaded;
         UIKit.Choices("Il registro di famiglia", $"Risparmi   L. {HUD.Lire(s.Money.Savings)}\n\n{save.news}",
-            new[] { "Continua la settimana", "Nuova partita" }, i =>
+            new[] { "Continua il mese", "Nuova partita" }, i =>
             {
                 if (i == 0) { FindAnyObjectByType<Daughter>()?.ShowMorningSigns(); return; }
-                UIKit.Choices("Ricominciare da lunedì?", "Perderai i progressi della settimana salvata.",
+                UIKit.Choices("Ricominciare da lunedì?", "Perderai i progressi del mese salvato.",
                     new[] { "Torna al registro", "Cancella e ricomincia" }, j =>
                     {
                         if(j==0) ResumeMenu();
@@ -78,12 +78,12 @@ public class GameFlow : MonoBehaviour
         if (rest && Input.GetKeyDown(KeyCode.N)) Next();
         float hour = cfg.currentHour + cfg.currentMinute / 60f;
         if (s.Phase == GamePhase.ShopMorning && hour >= cfg.lunchCloseTime) Next();
-        else if (s.Phase == GamePhase.ShopAfternoon && hour >= cfg.eveningCloseTime) Next();
+        else if (s.Phase == GamePhase.ShopAfternoon && hour >= Quarantena.ChiusuraNegozio(s.Day, cfg.eveningCloseTime)) Next();
         else if (s.Phase == GamePhase.Bar)
         {
             TimeManager.Paused = UIKit.MenuOpen; // nei dialoghi il tempo sta fermo
             // ponytail: a 24:00 TimeManager riavvolge e cambia giorno; si chiude un soffio prima
-            if (hour >= Mathf.Min(cfg.barCloseTime, 23.98f)) Next();
+            if (hour >= Mathf.Min(Quarantena.ChiusuraBar(s.Day, cfg.barCloseTime), 23.98f)) Next();
         }
     }
 
@@ -120,14 +120,15 @@ public class GameFlow : MonoBehaviour
             case GamePhase.Morning:
                 Clock(cfg.wakeUpHour + cfg.wakeUpMinute / 60f, true, false);
                 Teleport(WorldAnchors.HomeSpawn);
-                UIKit.Toast(s.Day==1 ? "Giulia è in cucina. Prima di aprire puoi guardare il TG." : rollCall, 8f);
+                UIKit.Toast(s.Day==1 ? "Giulia è in cucina. Prima di aprire puoi guardare il TG."
+                    : $"{rollCall}\n{Calendario.Fatto(s.Day)}" + (Quarantena.Livello(s.Day) > 0 ? $"\nAltoparlante: «{Quarantena.Comunicato(s.Day)}»" : ""), 12f);
                 rollCall = "";
                 break;
             case GamePhase.ShopMorning: Clock(cfg.morningOpenTime, false, true); break;
             case GamePhase.Lunch: Clock(cfg.lunchCloseTime, true, false); break;
             case GamePhase.ShopAfternoon: Clock(cfg.afternoonOpenTime, false, true); break;
             case GamePhase.Evening:
-                Clock(cfg.eveningCloseTime, true, false);
+                Clock(Quarantena.ChiusuraNegozio(s.Day, cfg.eveningCloseTime), true, false);
                 Teleport(WorldAnchors.HomeSpawn);
                 break;
             case GamePhase.Bar:
@@ -216,9 +217,12 @@ public class GameFlow : MonoBehaviour
         // affitto e bollette: il saldo non va sotto zero (Spend si ferma a quanto c'è)
         int fixedCost = s.Money.Spend(cfg.dailyRent + cfg.dailyBills);
         int earned = s.Money.EarnedToday, spent = s.Money.SpentToday; // Night.Resolve chiude la giornata e li azzera
+        int alleanza = s.Alleanza;
         var taken = Night.Resolve(s);
         var names = taken.Where(v => v != s.Daughter && v != s.Protagonist).Select(v => v.Name).ToList();
         rollCall = names.Count == 0 ? "All'appello ci sono tutti." : "All'appello mancano: " + string.Join(", ", names) + ".";
+        if (alleanza == Discorsi.AlleanzaPronta)
+            rollCall += s.Alleanza == Discorsi.AlleanzaRiuscita ? "\nIl pranzo sul sagrato è riuscito." : "\nIl pranzo sul sagrato è andato quasi deserto.";
         Blackout();
         UIKit.Choices("Conti della sera",
             $"Incasso         L. {HUD.Lire(earned)}\nSpese           L. {HUD.Lire(spent)}\n  incluse L. {HUD.Lire(fixedCost)} di affitto e bollette\n\nRisparmi        L. {HUD.Lire(s.Money.Savings)}",

@@ -104,8 +104,8 @@ static class EndingsTests
         var st = new GameState(1, 0);
         Roster.Populate(st);
         var vitt = st.Find("vittorio");
-        for (int d = 1; d <= Roster.ConspAppearDay; d++)
-            Check(MarkRules.TakeProbability(vitt, d) == 0f, "Vittorio al sicuro il giorno " + d);
-        Check(MarkRules.TakeProbability(vitt, Roster.ConspAppearDay + 1) > 0f, "Vittorio prendibile dopo il debutto");
+        for (int d = 1; d < st.Par.vittorioDalGiorno; d++)
+            Check(MarkRules.TakeProbability(vitt, d, st.Par) == 0f, "Vittorio al sicuro il giorno " + d);
+        Check(MarkRules.TakeProbability(vitt, st.Par.vittorioDalGiorno, st.Par) > 0f, "Vittorio prendibile nell'ultima settimana");
     }
 }

@@ -67,8 +67,20 @@ public class Botteghe
         Funzioni = true
     };
 
-    /// <summary>Unico punto da cui passano orari, capienza e funzioni: la quarantena si aggancia sostituendolo.</summary>
-    public static Func<GameState, string, int, Regola> Regole = Normale;
+    /// <summary>Unico punto da cui passano orari, capienza e funzioni: le regole normali piegate dalla quarantena.</summary>
+    public static Func<GameState, string, int, Regola> Regole = InQuarantena;
+
+    // Alla setta nessuno controlla: la quarantena non la tocca. In chiesa il divieto non chiude la porta, ci vanno solo i più convinti (Fede.InChiesa).
+    static Regola InQuarantena(GameState s, string luogo, int weekday)
+    {
+        var r = Normale(s, luogo, weekday);
+        if (luogo == Setta) { if (s.Day < Fede.GiornoApertura) r.Orari = new float[0]; return r; }
+        if (luogo == Chiesa || !Quarantena.Attiva(s.Day)) return r;
+        r.Orari = (float[])r.Orari.Clone();
+        for (int i = 1; i < r.Orari.Length; i += 2) r.Orari[i] = Quarantena.ChiusuraNegozio(s.Day, r.Orari[i]);
+        r.Capienza = Quarantena.MaxClienti(s.Day, r.Capienza);
+        return r;
+    }
 
     static bool InOrario(float[] orari, float ora)
     {
@@ -83,7 +95,7 @@ public class Botteghe
         string H(float h) => $"{(int)h}.{(int)((h % 1) * 60):00}";
         var parti = new List<string>();
         for (int i = 0; i + 1 < o.Length; i += 2) parti.Add(H(o[i]) + " - " + H(o[i + 1]));
-        return parti.Count == 0 ? "Chiuso per ordinanza." : string.Join("  /  ", parti);
+        return parti.Count == 0 ? luogo == Setta ? "Prossima apertura. Musica." : "Chiuso per ordinanza." : string.Join("  /  ", parti);
     }
 
     public static bool Preso(GameState s, string luogo) => s.Find(Negoziante(luogo))?.Taken ?? false;
@@ -108,39 +120,23 @@ public class Botteghe
     /// <summary>La sera la sede della setta è una festa.</summary>
     public static bool Festa(GameState s, int weekday, float ora) => ora >= 20 && ora < 23 && Funzione(s, Setta, weekday, ora);
 
-    // Quanta gente va di qua e di là. Ripiego: la chiesa perde due persone a settimana, la setta le prende.
-    // Sostituire queste due funzioni quando la fede dei paesani sarà decisa altrove.
-    public static Func<GameState, int> ContaChiesa = s => Math.Max(1, 7 - 2 * ((s.Day - 1) / 7));
-    public static Func<GameState, int> ContaSetta = s => 1 + 2 * ((s.Day - 1) / 7);
-
-    // dal più fedele al più tentato: la chiesa pesca in testa, la setta in coda
-    static readonly string[] allaMessa = { "vecchia", "rosa", "fioraia", "macellaio", "salvatore", "lucia", "concetta", "mimmo" };
     static readonly string[] alRosario = { "vecchia", "rosa", "salvatore", "lucia" };
-
-    static List<string> Primi(GameState s, IEnumerable<string> chi, int quanti, ICollection<string> esclusi = null)
-    {
-        var lista = new List<string>();
-        foreach (var id in chi)
-            if (lista.Count < quanti && s.Find(id) is Villager v && !v.Taken && (esclusi == null || !esclusi.Contains(id))) lista.Add(id);
-        return lista;
-    }
 
     /// <summary>I fedeli sulle panche adesso (il parroco non è contato).</summary>
     public static List<string> Fedeli(GameState s, int weekday, float ora)
     {
-        var chi = Messa(s, weekday, ora) ? allaMessa : Rosario(s, weekday, ora) ? alRosario : null;
-        return chi == null ? new List<string>() : Primi(s, chi, Math.Min(ContaChiesa(s), Regole(s, Chiesa, weekday).Capienza));
+        bool messa = Messa(s, weekday, ora);
+        if (!messa && !Rosario(s, weekday, ora)) return new List<string>();
+        return Fede.InChiesa(s, s.Day).FindAll(id => id != "parroco" && (messa || Array.IndexOf(alRosario, id) >= 0));
     }
 
     /// <summary>Chi sta dalla setta adesso (solo adulti del paese): mai chi è già in chiesa o altrove.</summary>
     public static List<string> Seguaci(GameState s, int weekday, float ora, ICollection<string> altrove = null)
     {
         if (!PredicaSetta(s, weekday, ora) && !Festa(s, weekday, ora)) return new List<string>();
-        var coda = (string[])allaMessa.Clone();
-        Array.Reverse(coda);
-        var esclusi = new List<string>(Fedeli(s, weekday, ora));
+        var esclusi = Fedeli(s, weekday, ora);
         if (altrove != null) esclusi.AddRange(altrove);
-        return Primi(s, coda, Math.Min(ContaSetta(s), Regole(s, Setta, weekday).Capienza), esclusi);
+        return Fede.NellaSetta(s, s.Day).FindAll(id => !esclusi.Contains(id));
     }
 
     // ---------------------------------------------------------------- clienti

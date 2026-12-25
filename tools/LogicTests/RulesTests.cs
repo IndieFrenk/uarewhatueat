@@ -110,8 +110,8 @@ static class RulesTests
         // Test: Mark 0 al giorno 7 → probabilità alta
         {
             var v = new Villager { Mark = 0f, Taken = false };
-            float prob = MarkRules.TakeProbability(v, 7);
-            Check(prob > 0.3f, "TakeProbability: Mark 0, giorno 7 → probabilità alta (~0.4)");
+            float prob = MarkRules.TakeProbability(v, 28);
+            Check(prob > 0.15f, "TakeProbability: Mark 0, ultima settimana → probabilità alta");
         }
 
         // Test: Taken → probabilità 0
@@ -121,21 +121,18 @@ static class RulesTests
             Check(prob == 0f, "TakeProbability: Taken deve dare 0");
         }
 
-        // Test: ResolveNight con seed fisso
+        // Test: il tetto settimanale ferma le prese anche con tutti senza marchio
         {
-            var rng = new Random(42);
-            var villagers = new List<Villager>();
-            for (int i = 0; i < 1000; i++)
+            var s = new GameState(42, 0);
+            Roster.Populate(s);
+            for (s.Day = 1; s.Day <= 28; s.Day++)
             {
-                villagers.Add(new Villager { Id = i.ToString(), Mark = 0f, Taken = false });
+                foreach (var v in s.Villagers) v.Mark = 0f;
+                foreach (var v in MarkRules.ResolveNight(s)) { v.Taken = true; v.TakenOnDay = s.Day; }
+                int presi = s.Villagers.FindAll(v => v.Taken).Count;
+                Check(presi <= s.Par.maxPresiEntro[(s.Day - 1) / 7], "ResolveNight: tetto sforato il giorno " + s.Day);
+                if (s.Day <= 7) Check(!s.Protagonist.Taken && !s.Daughter.Taken, "famiglia protetta la prima settimana");
             }
-
-            var taken = MarkRules.ResolveNight(villagers, 7, rng);
-
-            // Circa il 40% di 1000 → ~400, tolleranza larga: 300-500
-            int percentTaken = taken.Count * 100 / 1000;
-            Check(percentTaken >= 25 && percentTaken <= 55,
-                  $"ResolveNight: giorno 7, 1000 paesani mark=0 → aspetto ~40%, ho {percentTaken}%");
         }
 
         Console.WriteLine("RulesTests: 14 test passed.");

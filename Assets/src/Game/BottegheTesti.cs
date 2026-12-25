@@ -60,7 +60,7 @@ public static class BottegheTesti
 
     // [proposta] nomi segnaposto della setta e dei predicatori: si cambiano solo qui
     public const string SettaNome = "Le Fronti Pulite";
-    public static readonly string[] Predicatori = { "Fratello Elia", "Sorella Chiara" };
+    public static readonly string[] Predicatori = { "Fratello Elia", "Signora Nives" };
 
     public static string PredicaSetta(int atto) =>
         atto == 1 ? "«Quel segno che portate è un marchio di condanna. Si lava coi piaceri: chi si nega niente resta pesante. Chi gode è leggero.»"

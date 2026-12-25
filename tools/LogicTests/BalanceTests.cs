@@ -4,7 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
 
-// Sette giorni di bottega: clienti come NPCManager, domanda di Scorte, scadenze, riordino serale.
+// Un mese di bottega: clienti come NPCManager, domanda di Scorte, scadenze, riordino serale.
 // I parametri si leggono da GlobalConfig.cs, così un ritocco non lascia il test indietro.
 static class BalanceTests
 {
@@ -26,9 +26,11 @@ static class BalanceTests
     static int UnitCost(Product p) => (int)Math.Round(p.Cost * (p.Kind == FoodKind.Industrial ? 1f - Cfg("truckIndustrialDiscount")
         : p.Kind == FoodKind.Natural ? 1f + Cfg("truckSurchargeNatural") : 1f));
 
+    static int Costo(Product p, int giorno) => p.Kind == FoodKind.Natural ? (int)Math.Round(UnitCost(p) + p.Cost * Quarantena.RincaroFresco(giorno)) : UnitCost(p);
+
     class Item { public Product P; public int Day, Price; }
 
-    class Week { public double Ricavi, Acquisti, Buttato, Venduti, Utile; }
+    class Week { public double Ricavi, Acquisti, Buttato, Venduti, Utile, Saldo, Presi; }
 
     static Week Play(int seed, Product[] listino, int par, float ricarico)
     {
@@ -51,9 +53,9 @@ static class BalanceTests
             }
             // consegna del mattino: si riporta ogni prodotto al livello di scorta
             foreach (var p in listino)
-                for (int n = shelf.Count(i => i.P == p); n < par && s.Money.Savings >= UnitCost(p); n++)
+                for (int n = shelf.Count(i => i.P == p); n < par && s.Money.Savings >= Costo(p, s.Day); n++)
                 {
-                    week.Acquisti += s.Money.Spend(UnitCost(p));
+                    week.Acquisti += s.Money.Spend(Costo(p, s.Day));
                     shelf.Add(new Item { P = p, Day = s.Day });
                 }
             foreach (var i in shelf) i.Price = Price(i.P, Scorte.Stato(i.P, i.Day, s.Day));
@@ -104,6 +106,8 @@ static class BalanceTests
             Night.Resolve(s);
         }
         week.Utile -= week.Buttato + fissi * GameState.LastDay;
+        week.Saldo = s.Money.Savings;
+        week.Presi = s.Villagers.Count(v => v.Taken);
         return week;
     }
 
@@ -115,6 +119,7 @@ static class BalanceTests
             var w = Play(seed, listino, par, ricarico);
             sum.Ricavi += w.Ricavi / Trials; sum.Acquisti += w.Acquisti / Trials; sum.Buttato += w.Buttato / Trials;
             sum.Venduti += w.Venduti / Trials; sum.Utile += w.Utile / Trials;
+            sum.Saldo += w.Saldo / Trials; sum.Presi += w.Presi / Trials;
         }
         return sum;
     }
@@ -123,16 +128,18 @@ static class BalanceTests
     {
         var natural = Catalog.All.Where(p => p.Kind == FoodKind.Natural).ToArray();
         var all = Catalog.All.ToArray();
-        double bestNatural = double.MinValue;
-        Console.WriteLine("Settimana media (lire)  prezzo scorta   ricavi  acquisti  buttato venduti   utile");
+        double bestNatural = double.MinValue, bestAll = double.MinValue;
+        Console.WriteLine("Mese medio (lire)       prezzo scorta   ricavi  acquisti  buttato venduti   utile    saldo presi");
         foreach (var (nome, listino) in new[] { ("solo naturale", natural), ("tutto", all) })
             foreach (float ricarico in new[] { 1f, 1.2f })
                 foreach (int par in new[] { 1, 2, 3, 5 })
                 {
                     var w = Average(listino, par, ricarico);
-                    Console.WriteLine($"{nome,-22}{ricarico,7:0.0}{par,7}{w.Ricavi,9:0}{w.Acquisti,10:0}{w.Buttato,9:0}{w.Venduti,8:0}{w.Utile,8:0}");
+                    Console.WriteLine($"{nome,-22}{ricarico,7:0.0}{par,7}{w.Ricavi,9:0}{w.Acquisti,10:0}{w.Buttato,9:0}{w.Venduti,8:0}{w.Utile,8:0}{w.Saldo,9:0}{w.Presi,6:0.0}");
+                    if (listino == all) bestAll = Math.Max(bestAll, w.Utile);
                     if (listino == natural) bestNatural = Math.Max(bestNatural, w.Utile);
                 }
         if (bestNatural < 0) throw new Exception("Con la sola merce naturale non si va più in pari.");
+        if (bestAll < bestNatural * 1.2) throw new Exception("L'industriale non tenta abbastanza.");
     }
 }

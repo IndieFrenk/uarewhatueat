@@ -56,55 +56,45 @@ public static class MarkRules
         v.EatenToday.Clear();
     }
 
-    /// <summary>Probabilità (0..1) di essere preso stanotte. Cresce coi giorni (atto 2-3) e col marchio basso.</summary>
-    public static float TakeProbability(Villager v, int day)
+    /// <summary>Probabilità (0..1) di essere preso stanotte. Cresce di settimana in settimana e col marchio basso.</summary>
+    public static float TakeProbability(Villager v, int day, ParametriMese par = null, bool famiglia = false)
     {
-        if (v.Taken || day < v.FirstTakeDay) return 0f;
-
-        // Base: (1 - Mark)^2
-        float base_prob = (1f - v.Mark) * (1f - v.Mark);
-
-        // Moltiplicatore per giorno
-        float day_mult = day switch
+        par = par ?? new ParametriMese();
+        if (v.Taken || day < v.FirstTakeDay || famiglia && day <= par.giorniProtetti) return 0f;
+        var settimane = par.presaPerSettimana;
+        float prob = (1f - v.Mark) * (1f - v.Mark) * settimane[Math.Max(0, Math.Min((day - 1) / 7, settimane.Length - 1))];
+        if (v.Mark >= VisibleThreshold) // col segno il rischio è piccolo, mai nullo
         {
-            1 => 0.05f,
-            2 => 0.15f,
-            3 => 0.2f,
-            4 => 0.25f,
-            5 => 0.3f,
-            6 => 0.35f,
-            7 => 0.4f,
-            _ => 0f
-        };
-
-        float prob = base_prob * day_mult;
-
-        // Se il marchio è visibile, max 0.02
-        if (v.Mark >= VisibleThreshold)
-        {
-            prob = Math.Min(prob, 0.02f);
+            float tetto = famiglia ? par.tettoFamiglia : par.tettoMarchio;
+            prob = Math.Max(tetto * .5f, Math.Min(prob, tetto));
         }
-
         return Math.Max(0f, Math.Min(1f, prob));
     }
 
-    /// <summary>Notte: per ogni non preso applica TakeProbability. Ritorna i presi stanotte.</summary>
-    public static List<Villager> ResolveNight(IEnumerable<Villager> villagers, int day, Random rng)
+    /// <summary>
+    /// Notte: ritorna chi viene preso (senza segnarlo). I paesani hanno un tetto cumulato per settimana,
+    /// così il paese si svuota piano e non si svuota mai del tutto.
+    /// </summary>
+    public static List<Villager> ResolveNight(GameState s)
     {
         var taken = new List<Villager>();
+        foreach (var v in new[] { s.Protagonist, s.Daughter })
+            if (!v.Taken && s.Rng.NextDouble() < TakeProbability(v, s.Day, s.Par, true)) taken.Add(v);
 
-        foreach (var v in villagers)
+        var par = s.Par;
+        int posti = par.maxPresiEntro[Math.Max(0, Math.Min((s.Day - 1) / 7, par.maxPresiEntro.Length - 1))];
+        foreach (var v in s.Villagers) if (v.Taken) posti--;
+        var ordine = new List<Villager>(s.Villagers); // a sorte: il tetto non favorisce nessuno
+        for (int i = ordine.Count - 1; i > 0; i--)
         {
-            if (!v.Taken)
-            {
-                float prob = TakeProbability(v, day);
-                if (rng.NextDouble() < prob)
-                {
-                    taken.Add(v);
-                }
-            }
+            int j = s.Rng.Next(i + 1);
+            var x = ordine[i]; ordine[i] = ordine[j]; ordine[j] = x;
         }
-
+        foreach (var v in ordine)
+        {
+            if (posti <= 0) break;
+            if (!v.Taken && s.Rng.NextDouble() < TakeProbability(v, s.Day, par)) { taken.Add(v); posti--; }
+        }
         return taken;
     }
 }

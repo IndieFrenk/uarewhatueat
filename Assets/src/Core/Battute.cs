@@ -15,7 +15,7 @@ public sealed class Battuta
 /// <summary>
 /// Le battute dei fumetti: dati puri e scelta. Una riga = "codice|testo".
 /// Codice: S saluto, G prezzo giusto, C caro, V scaffale vuoto, A attesa, R resto giusto, P resto scarso,
-/// T resto in più, L:luogo, O o O:momento, D dopo una presa. Davanti: * = dal giorno 3, ** = dal giorno 5.
+/// T resto in più, L:luogo, O o O:momento, D dopo una presa. Davanti: * = dal giorno 5, ** = dal giorno 10.
 /// </summary>
 public static class Battute
 {
@@ -42,8 +42,8 @@ public static class Battute
             "O:mattina|Ho suonato la prima campana. L'ha sentita solo il gallo.",
             "O:sera|A quest'ora dico il rosario. Anche per te, che non lo dici.",
             "*S|Hai notato certe fronti, ultimamente? No, niente. Prega.",
-            "*O|Quella luce sulla valle... sarà un segno. Vorrei sapere di cosa.",
-            "**L:chiesa|Banchi vuoti. Il Signore chiama, io conto le sedie.",
+            "*O|Quella luce sulla valle non è roba del Signore. Chiudi bene.",
+            "**L:chiesa|Banchi vuoti. Non è Gesù che li chiama, io lo so.",
             "D|Di {0} non so che dire. Cioè, una preghiera. Ecco.",
             "D|Scusa, pensavo a una persona. No, niente, niente.",
         },
@@ -336,19 +336,22 @@ public static class Battute
         S(1, "", "", "Che si dice?", "Niente di niente.", "E allora è una buona giornata."),
         S(1, "", "", "Domani piove, secondo me.", "Lo dici da una settimana."),
         S(1, "", "", "Hai visto quanto costa il pane?", "Non me ne parlare.", "E invece te ne parlo."),
-        S(3, "", "", "L'hai vista la luce, stanotte?", "Io dormivo.", "Beato te."),
-        S(3, "", "", "In bottega solo roba in scatola.", "Costa poco.", "Appunto. Mah."),
-        S(3, "", "", "Da un po' certa gente non la vedo.", "Saranno dai parenti.", "Tutti insieme?"),
-        S(5, "", "", "Perché mi guardi la fronte?", "Io? Non guardavo niente."),
+        S(5, "", "", "L'hai vista la luce, stanotte?", "Io dormivo.", "Beato te."),
+        S(5, "", "", "In bottega solo roba in scatola.", "Costa poco.", "Appunto. Mah."),
+        S(5, "", "", "Da un po' certa gente non la vedo.", "Saranno dai parenti.", "Tutti insieme?"),
+        S(10, "", "", "Perché mi guardi la fronte?", "Io? Non guardavo niente."),
+        S(10, "", "", "L'altoparlante che ha detto?", "Il contrario di ieri.", "Allora siamo a posto."),
+        S(10, "", "", "Al ponte non mi fanno passare.", "Manco a me.", "Gentili, però."),
+        S(15, "", "", "Hai sentito la musica al cinema?", "Fino alle tre.", "E il coprifuoco?", "Vale per chi non balla."),
         S(1, "macellaio", "oste", "La carne di ieri com'era?", "Dura come te.", "Allora era buona!"),
         S(1, "parroco", "vecchia", "Domenica non vi ho vista.", "Vi ho visto io. Dormivate."),
         S(1, "barista", "mimmo", "Mimmo, il conto.", "Quale conto?", "Quello lungo quanto il paese."),
         S(1, "fioraia", "salvatore", "Le patate quest'anno?", "Piccole ma sincere.", "Come voi."),
         S(1, "lucia", "rosa", "I bambini mangiano a casa?", "Mangiano quello che c'è.", "È quello che temevo."),
         S(1, "concetta", "rosa", "Hai saputo l'ultima?", "Ho la pentola sul fuoco.", "Allora te la dico corta."),
-        S(3, "parroco", "vittorio", "Pregare fa bene, sapete.", "Guardare in alto pure.", "Ma non con quella faccia."),
-        S(3, "fioraia", "vecchia", "Le galline non escono.", "Sanno loro.", "E noi no?", "Noi parliamo troppo."),
-        S(3, "barista", "oste", "Da te viene gente?", "Meno. Da te?", "Meno. E bevono di più."),
+        S(5, "parroco", "vittorio", "Pregare fa bene, sapete.", "Guardare in alto pure.", "Ma non con quella faccia."),
+        S(5, "fioraia", "vecchia", "Le galline non escono.", "Sanno loro.", "E noi no?", "Noi parliamo troppo."),
+        S(5, "barista", "oste", "Da te viene gente?", "Meno. Da te?", "Meno. E bevono di più."),
     };
 
     // ---------------------------------------------------------------- lettura
@@ -373,7 +376,7 @@ public static class Battute
         string codice = riga.Substring(stelle, sbarra - stelle);
         return new Battuta
         {
-            DalGiorno = stelle == 0 ? 1 : stelle == 1 ? 3 : 5,
+            DalGiorno = stelle == 0 ? 1 : stelle == 1 ? 5 : 10,
             Ctx = codice[0] switch
             {
                 'S' => Contesto.Saluto, 'G' => Contesto.Giusto, 'C' => Contesto.Caro, 'V' => Contesto.Vuoto,
