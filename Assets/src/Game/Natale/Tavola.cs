@@ -25,10 +25,10 @@ public static class Tavola
             NataleModelli.Cosa(root, dove + Vector3.up * .008f, new Vector3(.24f, .008f, .24f), Color.white, false, PrimitiveType.Cylinder);
     }
 
-    /// <summary>La ricetta numero i (0..4) al centro della tavola.</summary>
+    /// <summary>La ricetta numero i (0..4) al centro della tavola, ai lati del vaso di fiori (x 4,5).</summary>
     public static Vector3 Ricetta(Transform root, int i, PiattoTavola p, Portata tipo)
     {
-        var dove = NataleModelli.Posto("piatto_" + (i + 1), new Vector3(3.9f + .3f * i, Piano, 3.2f));
+        var dove = NataleModelli.Posto("piatto_" + (i + 1), new Vector3(3.75f + .26f * i + (i > 2 ? .2f : 0), Piano, 3.2f));
         if (!p.Presente) return dove;
         string modello = NataleModelli.Piatto(p.Nome, i);
         // il pranzo comprato: vaschette, buste e scatole al posto dei piatti di Anna

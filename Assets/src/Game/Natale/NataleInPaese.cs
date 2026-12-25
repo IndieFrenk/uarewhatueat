@@ -124,7 +124,7 @@ public sealed class NataleInPaese : MonoBehaviour
         foreach (var z in FindObjectsByType<Renderer>(FindObjectsSortMode.None)) // sotto la neve alta l'orto non si vede
             if (z.name == "Zolla") z.enabled = quanta < .5f;
         const float passo = .5f;
-        float x0 = Mathf.Min(centro.x - 35, -30), x1 = Mathf.Max(centro.x + 35, 30);
+        float x0 = Mathf.Min(centro.x - 35, -62), x1 = Mathf.Max(centro.x + 35, 60);
         float z0 = Mathf.Min(centro.z - 35, -80), z1 = Mathf.Max(centro.z + 35, 30);
         int nx = (int)((x1 - x0) / passo) + 1, nz = (int)((z1 - z0) / passo) + 1;
         var vert = new Vector3[nx * nz]; var uv = new Vector2[nx * nz]; var buono = new bool[nx * nz];
@@ -139,14 +139,25 @@ public sealed class NataleInPaese : MonoBehaviour
                 if (x > -.2f && x < WorldBuilder.ShopW + .2f && z > -.1f && z < WorldBuilder.ShopD + .2f) continue; // la bottega è nel paese: dentro non nevica
                 // chiazze larghe più un bordo frastagliato
                 float n = .65f * Mathf.PerlinNoise(x * .33f + 11, z * .33f + 7) + .35f * Mathf.PerlinNoise(x * 1.25f, z * 1.25f);
-                uv[k] = new Vector2(.5f + (n - soglia) * 3.5f, Mathf.PerlinNoise(x * .9f + 40, z * .9f)); // u copertura, v ombre leggere
+                float orlo = Mathf.Min(Mathf.Min(x - x0, x1 - x), Mathf.Min(z - z0, z1 - z)) / 8; // il manto sfuma ai margini, non finisce di netto
+                uv[k] = new Vector2(Mathf.Min(.5f + (n - soglia) * 3.5f, orlo), Mathf.PerlinNoise(x * .9f + 40, z * .9f)); // u copertura, v ombre leggere
                 float terra = Canolo.GroundAt(x, z); // solo a terra: tetti e soffitti hanno collisori che non coincidono col disegno
                 if (!Physics.Raycast(new Vector3(x, terra + 1.9f, z), Vector3.down, out var h, 2.6f, ~0, QueryTriggerInteraction.Ignore)
                     || h.normal.y < .7f || h.collider is CapsuleCollider || h.collider is CharacterController) continue;
                 buono[k] = true;
-                vert[k] = h.point + Vector3.up * .022f;
+                vert[k] = h.point + Vector3.up * .055f; // sopra il piazzale del bar, che è disegnato 4 cm oltre il suo collisore
             }
         }
+        // Ai cordoli la neve della strada sale fino al marciapiede: altrimenti il telo passa sotto lo spigolo e lascia una striscia nera.
+        var alto = new float[vert.Length];
+        for (int k = 0; k < vert.Length; k++)
+        {
+            alto[k] = vert[k].y;
+            if (!buono[k]) continue;
+            foreach (int v in new[] { k - nz - 1, k - nz, k - nz + 1, k - 1, k + 1, k + nz - 1, k + nz, k + nz + 1 })
+                if (v >= 0 && v < vert.Length && buono[v] && vert[v].y - vert[k].y > .08f && vert[v].y - vert[k].y < .25f) alto[k] = Mathf.Max(alto[k], vert[v].y);
+        }
+        for (int k = 0; k < vert.Length; k++) vert[k].y = alto[k];
         var tri = new List<int>();
         void Faccia(int a, int b, int c)
         {
