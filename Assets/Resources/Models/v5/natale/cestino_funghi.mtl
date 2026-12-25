@@ -1,0 +1,9 @@
+newmtl legno_7f5427
+Kd 0.498 0.329 0.153
+map_Kd texture/legno.png
+newmtl legno_9c6b34
+Kd 0.612 0.420 0.204
+map_Kd texture/legno.png
+newmtl legno_6f4820
+Kd 0.435 0.282 0.125
+map_Kd texture/legno.png
