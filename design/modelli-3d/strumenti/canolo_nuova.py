@@ -751,7 +751,7 @@ def main():
         'bar': {'id_osm_impronta': id_bar, 'punto_osm_unity': [round(bar_u[0], 2), round(bar_u[1], 2)], 'porta': por_bar},
         # confine del mondo percorribile (Confine.cs) e cancelli aperti davanti a porte chiuse da recinti (verifica_percorsi.py)
         'confine': [-485, -470, 510, 150],
-        'varchi': [[-168.2, -42.4], [-161.8, -42.9], [142.9, 8.8], [175.0, 11.8], [221.1, 64.7], [-1.9, -22.3]],   # l'ultimo: ingresso del parco giochi da Via Manzoni
+        'varchi': [[-168.2, -42.4], [-161.8, -42.9], [142.9, 8.8], [175.0, 11.8], [221.1, 64.7], [-1.9, -22.3], [-46.0, -10.95], [-42.0, -10.95]],   # ingresso del parco (-1.9) e Via Volta sul viale (gli ultimi due); parco giochi da Via Manzoni
         'area': [[round(a, 2), round(b, 2)] for a, b in area],
         'piazzale': [[round(a, 2), round(b, 2)] for a, b in piazzale],
         'piazzale_z': [Z_CS, Z_PIAZZALE],

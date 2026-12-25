@@ -62,7 +62,7 @@ L'agente «Rifinitura scene di Natale» usa Unity e committa direttamente su `ma
 - Nomi della setta: Le Fronti Pulite, Fratello Elia, Signora Nives.
 - Tabella dei dieci giorni, quarantena che tace le sparizioni e segreti dei quattro paesani minori: segnati [proposta] in `TRAMA.md`.
 - Idee: disegno sul frigo con un bambino in meno, lievito con un nome, Nina che chiede di restare a cena.
-- Varco nel muretto di Via Volta, testo della lapide della chiesa.
+- Testo della lapide della chiesa.
 
 ## Difetti noti
 
@@ -102,4 +102,4 @@ Corretti: scalinata accanto al bar (ora porta a un sentiero e all'area pic-nic n
 - Funghi (73,92), radura (107,106), casotto (119,124): bosco vero a nord-est. Confine spostato a z 150 (`canolo_nuova.json`, `Isolamento.Perimetro`). Percorso a piedi verificato con ricerca su griglia.
 - Provato in Unity (azioni da codice): arrivo nel bosco, scena dello spiraglio, Giulia nella radura, organo della domenica, Adeste a mezzanotte. **Non provato:** la gita dall'inizio alla fine a mano (proposta a pranzo, raccolta, allontanamento, abbraccio, pasta coi funghi), battute di Vittorio e Don Mario dopo il rifugio.
 - Rampa del bar: ora porta a un sentiero e a un'area pic-nic. Foto in `design/confronti/mappa` e `design/confronti/bosco`.
-- Decide Francesco: aprire Via Volta sul viale? Va bene il varco del parco e il sentiero nel centro approvato?
+- Deciso da Francesco: Via Volta aperta sul viale (due varchi in `canolo_nuova.json`), varco del parco e sentiero del pic-nic approvati. Vecchi suoni `CanoloAudio`: li deve ancora ascoltare.
