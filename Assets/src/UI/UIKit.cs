@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
@@ -106,7 +106,7 @@ public class UIKit : MonoBehaviour
         int saved=MorningSave.LastSavedDay;
         string checkpoint=saved>0 ? $"Ultimo risveglio salvato   ·   giorno {saved}"
             : s.Day==1 ? "Il primo salvataggio avviene al prossimo risveglio." : "Nessun risveglio salvato.";
-        Choices("Pausa",$"Risparmi   L. {HUD.Lire(s.Money.Savings)}\n{checkpoint}",
+        Choices("Pausa",$"Risparmi   L. {HUD.Lire(s.Money.Savings)}\n{checkpoint}\n<size=14>{Canolo.Credit}</size>",
             new[]{"Riprendi","Comandi","Esci dal gioco","Rivedi il prologo",TextScale>1?"Testo: grande":"Testo: normale"}, i=>{
                 if(i==4) { PlayerPrefs.SetFloat("testo",TextScale>1?1f:1.15f); I.Canvas.GetComponent<CanvasScaler>().referenceResolution=new Vector2(1600,900)/TextScale; Pause(); return; }
                 if(i==3) { CloseMenu(); Prologo.Vai(); return; }

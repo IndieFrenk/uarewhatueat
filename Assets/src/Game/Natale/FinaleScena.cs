@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections;
 using System.Linq;
 using UnityEngine;
@@ -66,8 +66,8 @@ public static class FinaleScena
         if (!s.Daughter.Taken && finale != Finale.Passeggiata) restano.Insert(0, "Giulia");
         var riuscite = Natale.Piatti(s).Where(p => p.Presente).Select(p => "• " + p.Nome).ToList();
         s.SetPhase(GamePhase.Ending);
-        yield return Regia.Scegli(Endings.Title(finale),
-            Endings.Body(finale, s) + "\n\nChi c'è ancora: " + (restano.Count == 0 ? "Nessuno." : string.Join(", ", restano)) + "\n\nLe ricette di Anna riuscite: " + riuscite.Count + "\n" + string.Join("\n", riuscite) + "\n\n" + Canolo.Credit,
+        yield return Regia.Scegli(Endings.Title(finale), // niente racconto: l'ha appena visto
+            "Chi c'è ancora: " + (restano.Count == 0 ? "Nessuno." : string.Join(", ", restano)) + "\n\nLe ricette di Anna riuscite: " + riuscite.Count + "\n" + string.Join("\n", riuscite),
             new[] { "Ricomincia" }, _ => { Regia.Velo(Color.clear); Regia.Fine(); ricomincia(); }, UIKit.Page.Letter);
     }
 
