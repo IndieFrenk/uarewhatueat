@@ -81,7 +81,7 @@ public sealed class Fumetto : MonoBehaviour
         p.bordo = Riquadro(p.foglio, inchiostro);
         p.carta = Riquadro(p.foglio, Paper);
         Coda(p.foglio, Paper, 18, 16);
-        p.testo = Print(p.foglio, "", 30, inchiostro, 0, 0, 10, 10, TextAnchor.UpperLeft, Serif);
+        p.testo = Print(p.foglio, "", 28, inchiostro, 0, 0, 10, 10, TextAnchor.UpperLeft, BottegaUI.Type, true);
         p.testo.horizontalOverflow = HorizontalWrapMode.Overflow;
         p.testo.verticalOverflow = VerticalWrapMode.Overflow;
         go.SetActive(false);

@@ -20,7 +20,7 @@ internal static class CounterTools
         var m=new GameObject("Quadrante").AddComponent<TextMesh>();
         m.transform.SetParent(parent,false);
         m.transform.localPosition=pos;
-        m.font=UIKit.DefaultFont;
+        m.font=BottegaUI.Type;
         Testo.Apply(m);
         m.color=new Color(.65f,.91f,.65f);
         m.anchor=TextAnchor.MiddleCenter;

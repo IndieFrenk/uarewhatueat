@@ -14,14 +14,14 @@ public sealed class ShelfPrice : MonoBehaviour
     {
         var tag=slot.gameObject.AddComponent<ShelfPrice>();
         var paper=WorldBuilder.Box("Prezzo",slot,slot.position+outward*.239f-Vector3.up*.025f,
-            new Vector3(.35f,.049f,.004f),BottegaUI.Paper);
+            new Vector3(.35f,.049f,.004f),BottegaUI.C(0xf0882a)); // etichetta arancio
         Object.DestroyImmediate(paper.GetComponent<Collider>());
         paper.transform.rotation=Quaternion.LookRotation(-outward);
         tag.label=new GameObject("Lire").AddComponent<TextMesh>();
         var t=tag.label.transform;
         t.SetParent(slot,false);
         t.SetPositionAndRotation(paper.transform.position+outward*.004f,paper.transform.rotation);
-        tag.label.font=UIKit.DefaultFont;
+        tag.label.font=BottegaUI.Type; // cifre da prezzatrice
         Testo.Apply(tag.label);
         tag.label.anchor=TextAnchor.MiddleCenter;
         tag.label.fontStyle=FontStyle.Bold;

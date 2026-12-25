@@ -167,7 +167,7 @@ public sealed class Blocchi : MonoBehaviour
     static void Leggi()
     {
         int g = GameState.Current.Day;
-        UIKit.Choices("Avviso alla cittadinanza", Quarantena.Comunicato(g), new[] { "Chiudi" }, _ => UIKit.CloseMenu(), UIKit.Page.Letter, UIKit.CloseMenu);
+        UIKit.Choices("Avviso alla cittadinanza", Quarantena.Comunicato(g), new[] { "Chiudi" }, _ => UIKit.CloseMenu(), UIKit.Page.Notice, UIKit.CloseMenu);
     }
 
     internal void Parla(VillageFigure chi)
