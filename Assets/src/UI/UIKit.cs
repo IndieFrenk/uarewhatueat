@@ -70,10 +70,16 @@ public class UIKit : MonoBehaviour
     public static void Toast(string msg,float seconds=4f,bool append=false)
     {
         var ui=Ensure();
+        bool mattina=msg.StartsWith("All'appello");
+        string[] voci=null;
+        if(mattina) { Mattina=msg; voci=msg.Split('\n'); msg=Livelli(voci,voci.Length); }
         bool live=ui.toast.text.Length>0 && Time.unscaledTime<=ui.toastUntil;
         ui.toast.text=append && live ? ui.toast.text+"\n- - - - - - - - - - - -\n"+msg : msg;
         float width=Mathf.Clamp(ui.toast.preferredWidth+56,320,520);
         At(ui.toast.rectTransform,28,18,width-56,400);
+        // sei righe da 26: le voci in fondo restano nel quaderno
+        for(int n=voci?.Length??0; n>2 && ui.toast.preferredHeight>6*27; )
+            ui.toast.text=Livelli(voci,--n)+"\n<size=18>Il resto è nel quaderno [J].</size>";
         float h=Mathf.Min(ui.toast.preferredHeight+4,400);
         At(ui.toast.rectTransform,28,18,width-56,h);
         ui.message.sizeDelta=new Vector2(width,h+36);
@@ -82,6 +88,17 @@ public class UIKit : MonoBehaviour
     }
 
     static float TextScale => PlayerPrefs.GetFloat("testo",1f);
+
+    /// <summary>L'ultimo appello intero: il quaderno lo riporta per esteso.</summary>
+    public static string Mattina { get; private set; }
+
+    // chi manca grande, il fatto del giorno normale, altoparlante e avvisi piccoli
+    static string Livelli(string[] v,int quante)
+    {
+        string t="<size=26>"+v[0]+"</size>";
+        for(int i=1;i<quante;i++) t+="\n"+(i==1?v[i]:"<size=18>"+v[i]+"</size>");
+        return t;
+    }
 
     static void Pause()
     {
@@ -226,11 +243,14 @@ public class UIKit : MonoBehaviour
             btn.targetGraphic=panel;
             var colors=btn.colors;
             colors.normalColor=dark?C(0x080705,.46f):Color.clear;
-            colors.highlightedColor=dark?C(0x8a5a2e,.95f):C(0x943c2e,.22f);
+            colors.highlightedColor=colors.normalColor;
             colors.selectedColor=dark?C(0x7a4f2a,.95f):C(0x943c2e,.30f);
             colors.pressedColor=dark?C(0x684230):C(0x77331c,.28f);
             colors.fadeDuration=.08f;
             btn.colors=colors;
+            var passa=new EventTrigger.Entry { eventID=EventTriggerType.PointerEnter };
+            passa.callback.AddListener(_=>btn.Select());
+            panel.gameObject.AddComponent<EventTrigger>().triggers.Add(passa);
             var owner=I.menu;
             btn.onClick.AddListener(() =>
             {
