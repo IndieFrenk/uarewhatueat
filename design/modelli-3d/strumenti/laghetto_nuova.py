@@ -269,11 +269,11 @@ def chiosco_bar():
 
     # ---- sedie e tavolini di plastica bianca sotto la tenda e vicino al banco
     m.ins(bn.tavolo(), -3.3, 0, -1.75, rot=8)
-    m.ins(bn.sedia(), -3.3, 0, -2.4, rot=0)
-    m.ins(bn.sedia(), -3.25, 0, -1.1, rot=185)
+    m.ins(bn.sedia(), -3.3, 0, -2.52, rot=0)
+    m.ins(bn.sedia(), -3.25, 0, -1.0, rot=185)
     m.ins(bn.tavolo(), -1.7, 0, -2.0, rot=-10)
-    m.ins(bn.sedia(), -2.3, 0, -2.0, rot=90)
-    m.ins(bn.sedia(), -1.0, 0, -2.1, rot=-95)
+    m.ins(bn.sedia(), -2.46, 0, -2.0, rot=90)
+    m.ins(bn.sedia(), -.92, 0, -2.1, rot=-95)
 
     # ---- fianco sinistro: finestra con persiane e tin 'CAFFE'; retro: finestre e piccolo ripostiglio
     m.ins(bn.fin(0.9, 1.2, persiane=VERDE, luce='#1d2a26', e=0, lamelle=True), X0, 1.15, 2.4, rot=-90)

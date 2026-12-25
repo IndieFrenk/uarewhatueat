@@ -1,0 +1,135 @@
+using System;
+using System.IO;
+using System.Linq;
+using UnityEngine;
+
+// Snapshot tra la risoluzione della notte e la prima azione del giorno.
+[Serializable]
+internal sealed class MorningSave
+{
+    [Serializable] class Person
+    {
+        public string id;
+        public float mark, natural;
+        public bool taken, warned, derided, hasNatural;
+        public int takenDay;
+    }
+    [Serializable] class Item
+    {
+        public string id;
+        public int price;
+        public Vector3 position;
+        public Quaternion rotation;
+        public bool placed, held;
+    }
+    [Serializable] class Order { public string id; public int count; }
+
+    const int Version = 1;
+    public int version, day, seed, starting, savings, fragments, industrial, natural, nights;
+    public int sweets, totalSweets, drawings, complaints;
+    public bool met;
+    public string[] clues;
+    public string news;
+    [SerializeField] Person[] people;
+    [SerializeField] Item[] items;
+    [SerializeField] Order[] orders;
+
+    internal static MorningSave Loaded { get; private set; }
+    internal static bool ReadError { get; private set; }
+    internal static int LastSavedDay { get; private set; }
+    static string FileName => Path.Combine(Application.persistentDataPath, "risveglio.json");
+
+    internal static bool Write(GameState s, string news)
+    {
+        try
+        {
+            var daughter = UnityEngine.Object.FindAnyObjectByType<Daughter>();
+            var customers = UnityEngine.Object.FindAnyObjectByType<NPCManager>();
+            var save = new MorningSave {
+                version=Version, day=s.Day, news=news, seed=s.Rng.Next(),
+                starting=s.Money.StartingSavings, savings=s.Money.Savings,
+                fragments=s.SymbolFragments, clues=s.Clues.ToArray(), met=s.MetConspiracist,
+                industrial=s.IndustrialSoldTotal, natural=s.NaturalSoldTotal, nights=s.NightsDaughterAlone,
+                sweets=daughter.sweetsLastNight, totalSweets=daughter.sweetsTotal, drawings=daughter.drawings,
+                complaints=customers.complaintsToday,
+                people=s.Everyone().Select(v=>new Person {
+                    id=v.Id, mark=v.Mark, taken=v.Taken, takenDay=v.TakenOnDay, warned=v.Warned, derided=v.Derided,
+                    hasNatural=v.Habits.TryGetValue(FoodKind.Natural,out float weight), natural=weight
+                }).ToArray(),
+                items=ShopItem.All.Where(i=>i && i.Product!=null).Select(i=>new Item {
+                    id=i.productId, price=i.assignedPrice, position=i.transform.position,
+                    rotation=i.transform.rotation, placed=i.isPlaced, held=i.isBeingHeld
+                }).ToArray(),
+                orders=s.PendingOrder.Select(o=>new Order { id=o.Key,count=o.Value }).ToArray()
+            };
+            s.Rng = new System.Random(save.seed);
+            string path=FileName;
+            File.WriteAllText(path+".tmp",JsonUtility.ToJson(save));
+            if(File.Exists(path)) File.Replace(path+".tmp",path,null);
+            else File.Move(path+".tmp",path);
+            LastSavedDay=s.Day;
+            return true;
+        }
+        catch(Exception e) { Debug.LogWarning("Salvataggio fallito. "+e.Message); return false; }
+    }
+
+    internal static GameState Read(GameState fresh)
+    {
+        Loaded=null;
+        ReadError=false;
+        LastSavedDay=0;
+        if(!File.Exists(FileName)) return fresh;
+        try
+        {
+            var a=JsonUtility.FromJson<MorningSave>(File.ReadAllText(FileName));
+            if(a.version!=Version || a.day<2 || a.day>GameState.LastDay || a.savings<0 || a.starting<0 ||
+                a.items.Any(i=>Catalog.Get(i.id)==null || i.price<0 || i.held && i.placed) ||
+                a.items.Count(i=>i.held)>1 || a.orders.Any(o=>Catalog.Get(o.id)==null || o.count<=0) ||
+                a.clues.Any(string.IsNullOrEmpty)) throw new InvalidDataException();
+            var s=new GameState(a.seed,a.starting) {
+                Day=a.day, SymbolFragments=a.fragments, MetConspiracist=a.met,
+                IndustrialSoldTotal=a.industrial, NaturalSoldTotal=a.natural, NightsDaughterAlone=a.nights
+            };
+            Roster.Populate(s);
+            s.Money.Spend(a.starting);
+            s.Money.Earn(a.savings);
+            s.Money.EndDay();
+            s.Clues.UnionWith(a.clues);
+            foreach(var o in a.orders) s.PendingOrder.Add(o.id,o.count);
+            foreach(var v in s.Everyone())
+            {
+                var p=a.people.Single(x=>x.id==v.Id);
+                v.Mark=p.mark; v.Taken=p.taken; v.TakenOnDay=p.takenDay;
+                v.Warned=p.warned; v.Derided=p.derided;
+                if(p.hasNatural) v.Habits[FoodKind.Natural]=p.natural;
+            }
+            Loaded=a;
+            LastSavedDay=a.day;
+            return s;
+        }
+        catch(Exception e)
+        {
+            ReadError=true;
+            Debug.LogWarning("Salvataggio illeggibile. "+e.Message);
+            return fresh;
+        }
+    }
+
+    internal void RestoreStock()
+    {
+        foreach(var i in items)
+        {
+            var item=ShopItem.Spawn(Catalog.Get(i.id),i.position);
+            item.transform.SetPositionAndRotation(i.position,i.rotation);
+            item.assignedPrice=i.price;
+            if(i.placed) item.OnPlace();
+            else if(i.held) WorldAnchors.Player.GetComponent<PlayerInteraction>().GrabItem(item);
+        }
+    }
+
+    internal static bool Clear()
+    {
+        try { File.Delete(FileName); LastSavedDay=0; return true; }
+        catch(Exception e) { Debug.LogWarning(e.Message); return false; }
+    }
+}

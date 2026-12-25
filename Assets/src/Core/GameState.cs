@@ -55,6 +55,17 @@ public class GameState
     public void RequestAdvance() => AdvanceRequested?.Invoke();
     public void RaiseDayEnding() => DayEnding?.Invoke();
 
+    // Due portate per la cena preparata in casa, un pasto confezionato per l'alternativa rapida.
+    public void FamilyDinner(FoodKind food)
+    {
+        int portions = food == FoodKind.Natural ? 2 : 1;
+        for(int i=0;i<portions;i++)
+        {
+            Daughter.EatenToday.Add(food);
+            Protagonist.EatenToday.Add(food);
+        }
+    }
+
     public Villager Find(string id) => Villagers.Find(v => v.Id == id);
     public IEnumerable<Villager> Everyone()
     {

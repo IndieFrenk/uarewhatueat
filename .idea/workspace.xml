@@ -6,6 +6,71 @@
   <component name="ChangeListManager">
     <list default="true" id="555c0074-3c69-4cc7-8623-0cd29f5a703d" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/Resources/Models/v4/sc_dx_0.obj" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/Resources/Models/v4/sc_dx_0.obj" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/Resources/Models/v4/sc_dx_1.obj" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/Resources/Models/v4/sc_dx_1.obj" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/Resources/Models/v4/sc_dx_2.obj" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/Resources/Models/v4/sc_dx_2.obj" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/Resources/Models/v4/sc_dx_3.obj" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/Resources/Models/v4/sc_dx_3.obj" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/Resources/Models/v4/sc_fo_0.obj" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/Resources/Models/v4/sc_fo_0.obj" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/Resources/Models/v4/sc_fo_1.obj" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/Resources/Models/v4/sc_fo_1.obj" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/Resources/Models/v4/sc_is_0.obj" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/Resources/Models/v4/sc_is_0.obj" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/Resources/Models/v4/sc_is_1.obj" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/Resources/Models/v4/sc_is_1.obj" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/Resources/Models/v4/sc_is_2.obj" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/Resources/Models/v4/sc_is_2.obj" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/Resources/Models/v4/sc_is_3.obj" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/Resources/Models/v4/sc_is_3.obj" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/Resources/Models/v4/sc_pane.obj" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/Resources/Models/v4/sc_pane.obj" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/Resources/Models/v5/interni/bar_interno.obj.meta" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/Resources/Models/v5/interni/bar_interno.obj.meta" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/Resources/Models/v5/interni/casa_interno.obj.meta" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/Resources/Models/v5/interni/casa_interno.obj.meta" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/Resources/Models/v5/nuova/bottega_arredo.obj" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/Resources/Models/v5/nuova/bottega_arredo.obj" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/Resources/Models/v5/nuova/chiosco_bar.obj" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/Resources/Models/v5/nuova/chiosco_bar.obj" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/Resources/Models/v5/nuova/edifici/edifici.json" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/Resources/Models/v5/nuova/edifici/edifici.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/Resources/Models/v5/nuova/luoghi/panificio_pane_amore_fantasia.obj" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/Resources/Models/v5/nuova/luoghi/panificio_pane_amore_fantasia.obj" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/Resources/canolo_nuova.json" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/Resources/canolo_nuova.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/Scenes/Game.unity" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/Scenes/Game.unity" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/Scenes/Game_Mondo.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/Scenes/Game_Mondo.asset" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/Settings/PC_RPAsset.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/Settings/PC_RPAsset.asset" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/Settings/PC_Renderer.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/Settings/PC_Renderer.asset" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/Settings/UniversalRenderPipelineGlobalSettings.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/Settings/UniversalRenderPipelineGlobalSettings.asset" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/src/Core/Endings.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/src/Core/Endings.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/src/Core/GameState.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/src/Core/GameState.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/src/Editor/GameSceneMenu.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/src/Editor/GameSceneMenu.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/src/FPSController.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/src/FPSController.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/src/Game/Atmosphere.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/src/Game/Atmosphere.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/src/Game/Daughter.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/src/Game/Daughter.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/src/Game/EmissionController.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/src/Game/EmissionController.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/src/Game/GameBootstrap.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/src/Game/GameBootstrap.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/src/Game/GameFlow.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/src/Game/GameFlow.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/src/Game/PostFx.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/src/Game/PostFx.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/src/Game/Story/BarScene.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/src/Game/Story/BarScene.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/src/Game/Story/Story.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/src/Game/Story/Story.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/src/Game/Story/StoryDirector.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/src/Game/Story/StoryDirector.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/src/Game/Story/TvSet.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/src/Game/Story/TvSet.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/src/Game/TruckOrders.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/src/Game/TruckOrders.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/src/Game/World/Canolo.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/src/Game/World/Canolo.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/src/Game/World/Door.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/src/Game/World/Door.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/src/Game/WorldBuilder.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/src/Game/WorldBuilder.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/src/GlobalConfig.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/src/GlobalConfig.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/src/NPCManager.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/src/NPCManager.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/src/PlayerInteraction.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/src/PlayerInteraction.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/src/PriceUI.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/src/PriceUI.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/src/ShopItem.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/src/ShopItem.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/src/ShopStock.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/src/ShopStock.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/src/TimeManager.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/src/TimeManager.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/src/UI/HUD.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/src/UI/HUD.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/src/UI/UIKit.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/src/UI/UIKit.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ProjectSettings/GraphicsSettings.asset" beforeDir="false" afterPath="$PROJECT_DIR$/ProjectSettings/GraphicsSettings.asset" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ProjectSettings/ProjectSettings.asset" beforeDir="false" afterPath="$PROJECT_DIR$/ProjectSettings/ProjectSettings.asset" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ROADMAP.md" beforeDir="false" afterPath="$PROJECT_DIR$/ROADMAP.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/UserSettings/Layouts/default-6000.dwlt" beforeDir="false" afterPath="$PROJECT_DIR$/UserSettings/Layouts/default-6000.dwlt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/design/modelli-3d/obj_v5/nuova/bottega_arredo.obj" beforeDir="false" afterPath="$PROJECT_DIR$/design/modelli-3d/obj_v5/nuova/bottega_arredo.obj" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/design/modelli-3d/obj_v5/nuova/chiosco_bar.obj" beforeDir="false" afterPath="$PROJECT_DIR$/design/modelli-3d/obj_v5/nuova/chiosco_bar.obj" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/design/modelli-3d/obj_v5/nuova/edifici/edifici.json" beforeDir="false" afterPath="$PROJECT_DIR$/design/modelli-3d/obj_v5/nuova/edifici/edifici.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/design/modelli-3d/obj_v5/nuova/luoghi/panificio_pane_amore_fantasia.obj" beforeDir="false" afterPath="$PROJECT_DIR$/design/modelli-3d/obj_v5/nuova/luoghi/panificio_pane_amore_fantasia.obj" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/design/modelli-3d/strumenti/bottega_nuova.py" beforeDir="false" afterPath="$PROJECT_DIR$/design/modelli-3d/strumenti/bottega_nuova.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/design/modelli-3d/strumenti/canolo_nuova.py" beforeDir="false" afterPath="$PROJECT_DIR$/design/modelli-3d/strumenti/canolo_nuova.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/design/modelli-3d/strumenti/canolo_nuova_edifici.py" beforeDir="false" afterPath="$PROJECT_DIR$/design/modelli-3d/strumenti/canolo_nuova_edifici.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/design/modelli-3d/strumenti/laghetto_nuova.py" beforeDir="false" afterPath="$PROJECT_DIR$/design/modelli-3d/strumenti/laghetto_nuova.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/design/modelli-3d/strumenti/luoghi_nuova.py" beforeDir="false" afterPath="$PROJECT_DIR$/design/modelli-3d/strumenti/luoghi_nuova.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tools/LogicTests/DataTests.cs" beforeDir="false" afterPath="$PROJECT_DIR$/tools/LogicTests/DataTests.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tools/LogicTests/Program.cs" beforeDir="false" afterPath="$PROJECT_DIR$/tools/LogicTests/Program.cs" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -65,6 +130,7 @@
       <workItem from="1794820589653" duration="9974000" />
       <workItem from="1794901489798" duration="15556000" />
       <workItem from="1795014888012" duration="9969000" />
+      <workItem from="1798194081955" duration="1085000" />
     </task>
     <servers />
   </component>

@@ -11,6 +11,9 @@ public static class Story
     const int PerPage = 3;
     static bool notebookOpen;
 
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetNotebook() => notebookOpen=false;
+
     /// <summary>Atto 1: giorni 1-2, atto 2: 3-5, atto 3: 6-7.</summary>
     public static int Act(int day) => day <= 2 ? 1 : day <= 5 ? 2 : 3;
 
@@ -34,8 +37,7 @@ public static class Story
     {
         int f = GameState.Current?.SymbolFragments ?? 0;
         if (f >= GameState.FragmentsToDecode) return "«NON COMMESTIBILE»";
-        if (f >= 2) return "«non ¤§¦¶ø¢¤§¦¶ø»";
-        return "¤§¶  ¦ø¢  ¤§¦¶ø¢¤";
+        return f >= 2 ? "non" : "";
     }
 
     /// <summary>Frase leggibile per un indizio, o null se non va mostrato.</summary>
@@ -96,10 +98,10 @@ public static class Story
         labels.Add("Chiudi il quaderno"); targets.Add(-1);
 
         notebookOpen = true;
-        UIKit.Choices($"Quaderno ({page + 1}/{pages})", body, labels.ToArray(), i =>
+        UIKit.Choices(page==0 ? "Quaderno" : $"Quaderno   ·   pag. {page + 1}", body, labels.ToArray(), i =>
         {
             notebookOpen = false;
             if (targets[i] >= 0) OpenNotebook(targets[i]);
-        });
+        },UIKit.Page.Book,ToggleNotebook);
     }
 }

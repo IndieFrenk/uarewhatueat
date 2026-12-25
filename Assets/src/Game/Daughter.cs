@@ -10,21 +10,24 @@ public class Daughter : Interactable
     static void Hook() => GameBootstrap.Ready += () => new GameObject(nameof(Daughter)).AddComponent<Daughter>();
 
     GameState s;
-    int sweetsLastNight, sweetsTotal, fruitDay, drawings;
+    internal int sweetsLastNight, sweetsTotal, drawings;
+    int fruitDay;
 
     Villager Data => s.Daughter;
 
     void Start()
     {
         s = GameState.Current;
+        if (MorningSave.Loaded is MorningSave save)
+        {
+            sweetsLastNight=save.sweets;
+            sweetsTotal=save.totalSweets;
+            drawings=save.drawings;
+        }
         if (WorldAnchors.HomeSpawn == null) { Destroy(gameObject); return; }
-        // segnaposto: capsula da bambina, 1.2 m
-        var body = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-        body.transform.SetParent(transform, false);
-        body.transform.localScale = new Vector3(0.45f, 0.6f, 0.45f);
-        body.transform.localPosition = Vector3.up * 0.6f;
-        body.GetComponent<Renderer>().material.color = new Color(0.85f, 0.6f, 0.55f);
         transform.position = WorldAnchors.HomeSpawn.position + new Vector3(-1.5f, 0f, 1.8f);
+        transform.rotation = Quaternion.LookRotation(Vector3.ProjectOnPlane(WorldAnchors.HomeSpawn.position-transform.position, Vector3.up));
+        VillageFigure.Build(gameObject,Data,true);
         s.DayEnding += OnDayEnding;
         s.PhaseChanged += OnPhase;
     }
@@ -46,7 +49,7 @@ public class Daughter : Interactable
             if (i == 0) UIKit.Toast(Forehead(Data.Mark), 5f);
             else if (i == 1) UIKit.Toast(WhatAte(), 5f);
             else if (i == 2) GiveFruit();
-        });
+        },UIKit.Page.Dialogue,UIKit.CloseMenu);
     }
 
     string Mood()
@@ -68,7 +71,7 @@ public class Daughter : Interactable
         int nightsHome = s.Day - 1 - s.NightsDaughterAlone;
         bool sincere = s.Day >= GlobalConfig.Instance.daughterHonestDay && nightsHome >= GlobalConfig.Instance.daughterNightsHome;
         return sincere
-            ? "Abbassa gli occhi. «Le merendine dello scaffale in fondo. Le prendo quando tu sei al bar.»"
+            ? "Abbassa gli occhi. «Le merendine dello scaffale in fondo. A volte ne prendo una di nascosto.»"
             : "«Niente.» Si pulisce le dita sulla gonna, in fretta.";
     }
 
@@ -113,6 +116,11 @@ public class Daughter : Interactable
     void OnPhase(GamePhase p)
     {
         if (p != GamePhase.Morning || Data == null || Data.Taken) return;
+        ShowMorningSigns();
+    }
+
+    internal void ShowMorningSigns()
+    {
         if (sweetsLastNight > 0) UIKit.Toast(signs[(sweetsTotal - 1) % signs.Length], 6f, true);
         else if (!Data.HasVisibleMark) UIKit.Toast("Giulia dorme ancora. Le guardi la fronte: niente segno.", 6f, true);
     }

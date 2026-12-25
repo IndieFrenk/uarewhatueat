@@ -16,16 +16,27 @@ public class Atmosphere : MonoBehaviour
     private Color dayFogColor;
     private Material skyMat;
     private float dayExposure;
+    private float dayReflections;
+    private Material originalSky;
+    Camera view;
+    float originalFar;
+    float nextStockCheck;
+    Vector3 lastView;
 
     void Start()
     {
+        view = Camera.main;
+        if (view) originalFar = view.farClipPlane;
         cfg = GlobalConfig.Instance;
+        gameObject.AddComponent<ValleyMist>();
         RenderSettings.fog = true;
         dayFogColor = RenderSettings.fogColor;
-        // il sole proietta ombre morbide (balconi, pensiline, pini): la distanza e' quella dell'asset URP (70 m)
+        dayReflections = RenderSettings.reflectionIntensity;
+        originalSky = RenderSettings.skybox;
+        // Il sole proietta ombre morbide su balconi, pensiline e pini.
         var sun = RenderSettings.sun;
         if (sun == null) foreach (var l in FindObjectsByType<Light>(FindObjectsSortMode.None)) if (l.type == LightType.Directional) { sun = l; break; }
-        if (sun != null) { sun.shadows = LightShadows.Soft; sun.shadowStrength = .6f; }   // luce diffusa come nelle foto (aprile, cielo velato)
+        if (sun != null) { sun.shadows = LightShadows.Soft; sun.shadowStrength = .72f; }
         // copia in memoria: così di notte si scurisce il cielo senza toccare l'asset
         if (RenderSettings.skybox != null && RenderSettings.skybox.HasProperty("_Exposure"))
         {
@@ -60,23 +71,44 @@ public class Atmosphere : MonoBehaviour
         UpdateShopLights();
     }
 
+    void LateUpdate()
+    {
+        if (!view) return;
+        var eye = view.transform.position;
+        bool room = (WorldAnchors.HomeSpawn && (eye - WorldAnchors.HomeSpawn.position).sqrMagnitude < 576f)
+                 || (WorldAnchors.BarSpawn && (eye - WorldAnchors.BarSpawn.position).sqrMagnitude < 576f);
+        float far = originalFar;
+        if (room) far = Mathf.Min(far, 35f);
+        else if (RenderSettings.fog && RenderSettings.fogMode == FogMode.ExponentialSquared && RenderSettings.fogDensity > 0)
+        {
+            // Oltre tre lunghezze di attenuazione resta circa lo 0,01% del colore.
+            far = Mathf.Min(far, Mathf.Max(260f, 3f / RenderSettings.fogDensity));
+        }
+        if (Mathf.Abs(view.farClipPlane - far) > .01f) view.farClipPlane = far;
+
+        if (Time.unscaledTime < nextStockCheck && (eye - lastView).sqrMagnitude < 4f) return;
+        nextStockCheck = Time.unscaledTime + .2f;
+        lastView = eye;
+        foreach (var item in ShopItem.All) item.UpdateVisibility(eye);
+    }
+
     void UpdateFog()
     {
         if (cfg == null) return;
 
-        float hour = cfg.currentHour;
+        float hour = cfg.currentHour + cfg.currentMinute / 60f;
         float dayMultiplier = (GameState.Current.Day - 1) * cfg.fogDensityDayMultiplier;
 
-        // Nebbia principalmente di sera/notte (18:00 - 06:00)
+        // Nebbia principalmente di sera e al primo mattino.
         float fogIntensity = 0f;
 
-        if (hour >= 18f || hour < 6f)
+        if (hour >= 17f || hour < 8f)
         {
-            // Curva: 18→00 sale, 00→06 rimane alta, 06→18 scende
-            if (hour >= 18f)
-                fogIntensity = Mathf.InverseLerp(18f, 24f, hour); // 18-24: 0 → 1
+            // Foschia residua al risveglio, banco di nebbia già visibile alla chiusura.
+            if (hour >= 17f)
+                fogIntensity = Mathf.InverseLerp(17f, 23f, hour);
             else
-                fogIntensity = Mathf.InverseLerp(6f, 0f, hour); // 06-00: 1 → 0
+                fogIntensity = Mathf.InverseLerp(8f, 3f, hour);
 
             fogIntensity = Mathf.Clamp01(fogIntensity);
         }
@@ -89,6 +121,7 @@ public class Atmosphere : MonoBehaviour
         RenderSettings.fogDensity = Mathf.Clamp(density, cfg.fogDensityMin, max);
         RenderSettings.fogColor = Color.Lerp(dayFogColor, cfg.nightFogColor, fogIntensity);
         RenderSettings.ambientIntensity = Mathf.Lerp(1f, cfg.nightAmbientIntensity, fogIntensity);
+        RenderSettings.reflectionIntensity = Mathf.Lerp(dayReflections, dayReflections * .18f, fogIntensity);
         if (skyMat != null) skyMat.SetFloat("_Exposure", Mathf.Lerp(dayExposure, dayExposure * cfg.nightSkyExposure, fogIntensity));
     }
 
@@ -219,6 +252,14 @@ public class Atmosphere : MonoBehaviour
 
     void OnDestroy()
     {
+        if (view) view.farClipPlane = originalFar;
+        foreach (var item in ShopItem.All) item.RestoreVisibility();
+        RenderSettings.reflectionIntensity = dayReflections;
+        if (skyMat != null)
+        {
+            if (RenderSettings.skybox == skyMat) RenderSettings.skybox = originalSky;
+            Destroy(skyMat);
+        }
         if (GameState.Current != null)
             GameState.Current.VillagerTaken -= OnVillagerTaken;
     }

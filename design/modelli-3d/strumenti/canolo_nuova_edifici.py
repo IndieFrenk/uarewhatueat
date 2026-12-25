@@ -835,6 +835,7 @@ def costruisci(P, pezzo, det, dati):
         return not dati.occupato(w_, esclusi) or True and not dati.occupato(w_, esclusi)
 
     n_run_porta = {}
+    ingressi = []
     for r in runs:
         un = P.unita_g(r['g'])
         occ.clear()
@@ -865,6 +866,9 @@ def costruisci(P, pezzo, det, dati):
             else:
                 kind, tinta = un['kind'], un['porta'] if un['kind'] == 'legno' else '#4a3a2a'
             pp = pt(r, s_door)
+            # Coordinate locali del modello importato in Unity e normale esterna.
+            if P.tipo in ('casa', 'schiera') and kind != 'serranda':
+                ingressi.append([round(v, 4) for v in (pp[0], -pp[1], r['n'][0], -r['n'][1])])
             m.ins(sm_porta(kind, tinta, det), pp[0], 0.0, pp[1], rot=rot)
             occ.append((s_door - 1.3, s_door + 1.3, 0.0, 3.0))
             if kind != 'serranda':
@@ -953,6 +957,7 @@ def costruisci(P, pezzo, det, dati):
             m.add('metallo', '#1c1c1c', *tubo((a_[0], H - 0.5, a_[1]), (b_[0], 2.9, b_[1]), 0.012, 0.012, 3))
     h_top = round(h_top, 2)
     info = dict(cx=cx, cz=cz, th=th, Lf=Lf, Dd=Dd, h=h_top, piani=piani, tipo=P.tipo, poly=poly, mondo=mondo)
+    info['ingressi'] = ingressi
     return m, h_top, info
 
 
@@ -980,6 +985,21 @@ def prepara_pezzi(P):
             u0 += k
         return out
     return [dict(id=nome, pts=f['pts'], u0=0, k=P.n_tot)]
+
+
+def allinea_schiere(elenco):
+    """Un'unica trasformazione rigida per fila, senza arrotondare i pivot al centimetro."""
+    rot = math.radians(json.loads((UNITY.parents[2] / 'canolo_nuova.json').read_text())['trasformazione']['rot'])
+    c, s = math.cos(rot), math.sin(rot)
+    origini = {}
+    for o in elenco:
+        if o['tipo'] != 'schiera':
+            continue
+        u = o['unity']
+        x, z, ux, uz = origini.setdefault(o['osm'], (o['cx'], o['cz'], u['x'], u['z']))
+        dx, dz = o['cx']-x, o['cz']-z
+        u['x'] = round(ux+c*dx-s*dz, 5)
+        u['z'] = round(uz+s*dx+c*dz, 5)
 
 
 def main():
@@ -1050,7 +1070,7 @@ def main():
             elenco.append(dict(id=pz['id'], osm=P.f['osm'], cx=round(cx, 2), cz=round(-cz, 2), r=round(math.degrees(math.atan2(math.sin(th), -math.cos(th))), 2),
                                w=round(info['Lf'], 2), d=round(info['Dd'], 2), h=info['h'], piani=info['piani'], tipo=info['tipo'],
                                unity=dict(x=round(ux, 2), z=round(uz, 2), yaw=round(yaw, 2)), tri=tri, lod=det, tri_lod1=tri1, lod1=pz['id'] + '_l1',
-                               pts=[[round(p[0], 2), round(-p[1], 2)] for p in pz['pts']]))
+                               pts=[[round(p[0], 2), round(-p[1], 2)] for p in pz['pts']], ingressi=info['ingressi']))
             print('{:16s} {:10s} {:5d} tri (det {}) lod1 {:4d}   piani {} h {:.1f}  {:.0f}x{:.0f}'.format(pz['id'], info['tipo'], tri, det, tri1, info['piani'], info['h'], info['Lf'], info['Dd']))
     if solo:
         return
@@ -1059,6 +1079,7 @@ def main():
     (USCITA / 'texture').mkdir(exist_ok=True)
     for t in sorted(tex_usate):
         shutil.copy(TEX_SRC / t, USCITA / 'texture' / t)
+    allinea_schiere(elenco)
     dati_json = dict(
         unita='metri', frame='frame metrico di paese_export/LEGGIMI.md: origine lat 38.332000 lon 16.159556, x = (lon-lon0)*111320*cos(lat0) est, z = (lat-lat0)*110574 nord',
         convenzione="cx, cz = centro dell'OBB della sagoma (= pivot del modello, quota 0) nel frame sopra; r = gradi, direzione (bearing dal nord, orario) verso cui guarda il fronte (la strada piu' vicina); "

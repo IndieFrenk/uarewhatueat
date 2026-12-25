@@ -11,6 +11,8 @@ static class Program
             DataTests.Run();
             EndingsTests.Run();
             PriceTests.Run();
+            WeekTests.Run();
+            Console.WriteLine("=== Tutti i test passati ===");
             return 0;
         }
         catch (Exception e)

@@ -112,13 +112,13 @@ public class TimeManager : MonoBehaviour
         // Calcola l'interpolazione tra giorno e notte
         float dayNightBlend = 0f;
         
-        if (hour >= 6f && hour < 20f) // Giorno (6:00 - 20:00)
+        if (hour >= 6f && hour < 17f)
         {
             dayNightBlend = 1f;
         }
-        else if (hour >= 20f && hour < 22f) // Tramonto (20:00 - 22:00)
+        else if (hour >= 17f && hour < 21f)
         {
-            dayNightBlend = 1f - ((hour - 20f) / 2f);
+            dayNightBlend = Mathf.SmoothStep(1f, 0f, (hour - 17f) / 4f);
         }
         else if (hour >= 4f && hour < 6f) // Alba (4:00 - 6:00)
         {
@@ -133,9 +133,10 @@ public class TimeManager : MonoBehaviour
         directionalLight.color = Color.Lerp(config.nightLightColor, config.dayLightColor, dayNightBlend);
         directionalLight.intensity = Mathf.Lerp(config.nightLightIntensity * config.nightSunMultiplier, config.dayLightIntensity, dayNightBlend);
 
-        // Rotazione del sole
-        float sunAngle = (hour / 24f) * 360f - 90f;
-        directionalLight.transform.rotation = Quaternion.Euler(sunAngle, 170f, 0f);
+        // Di notte la stessa luce simula la luna. Non illuminare il terreno dal basso.
+        float arc = Mathf.Sin((hour - 6f) * Mathf.PI / 12f);
+        float elevation = 6f + (arc > 0 ? 56f : -24f) * arc;
+        directionalLight.transform.rotation = Quaternion.Euler(elevation, hour * 15f - 10f, 0f);
     }
 
     /// <summary>

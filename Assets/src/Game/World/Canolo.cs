@@ -17,7 +17,7 @@ using UnityEngine.Rendering;
 /// Tutto combinato in mesh per (materiale, cella 400 m). Collider: Terrain, strisce dei marciapiedi, barriere invisibili, scatole semplici su case e chiosco.
 /// Dati: (c) OpenStreetMap contributors (ODbL); quote EU-DEM 25 m. Vedi CREDITS.md.
 /// </summary>
-public static class Canolo
+public static partial class Canolo
 {
     public const string Credit = "Mappa: © OpenStreetMap contributors (ODbL). Rilievo: EU-DEM.";
 
@@ -525,6 +525,7 @@ public static class Canolo
             for (int i = 0; i < uv.Length; i++) uv[i] = new Vector2(b.v[i].x, b.v[i].z);   // mappatura planare in metri (suoli con texture)
             mesh.SetUVs(0, uv);
             mesh.SetTriangles(b.t, 0);
+            if (kv.Key.Item1.IsKeywordEnabled("_NORMALMAP")) mesh.RecalculateTangents();
             mesh.RecalculateBounds();
             var go = new GameObject("Mesh");
             go.transform.SetParent(g, false);
@@ -532,6 +533,12 @@ public static class Canolo
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
             var r = go.AddComponent<MeshRenderer>();
             r.sharedMaterial = kv.Key.Item1;
+            if (r.sharedMaterial.shader.name == "Canolo/Lake")
+            {
+                go.name = "Laghetto";
+                go.layer = LayerMask.NameToLayer("Water");
+                go.AddComponent<LakeReflection>();
+            }
             r.shadowCastingMode = kv.Key.Item4 ? ShadowCastingMode.On : ShadowCastingMode.Off;
             n++;
         }
@@ -775,10 +782,15 @@ public static class Canolo
         if (!sharedMats.TryGetValue(key, out var m))
         {
             m = m0;
-            if (m0.IsKeywordEnabled("_EMISSION"))
+            if (Emits(m0))
             {
                 m = new Material(m0) { name = m0.name };
-                WorldBuilder.RegisterEmissive(m, m0.GetColor("_EmissionColor"));
+                // L'importer OBJ può conservare il nome _e ma perdere la keyword URP.
+                var glow = m0.IsKeywordEnabled("_EMISSION") ? m0.GetColor("_EmissionColor") : m0.color.linear;
+                m.EnableKeyword("_EMISSION");
+                m.SetColor("_EmissionColor", Color.black);
+                // Riserva i valori HDR più alti alle lampade, senza bruciare le finestre.
+                WorldBuilder.RegisterEmissive(m, glow * (m0.name == "vetro_fff1c4_e" ? 4.5f : 1.65f));
             }
             sharedMats[key] = m;
         }
@@ -787,10 +799,12 @@ public static class Canolo
 
     const float MatSteps = 12f;   // livelli per canale del colore nella chiave: 13^3 tinte al massimo per texture
 
+    static bool Emits(Material m) => m.IsKeywordEnabled("_EMISSION") || m.name.EndsWith("_e", System.StringComparison.Ordinal);
+
     static string MatKey(Material m)
     {
         var t = m.mainTexture; var c = m.color;
-        return (t ? t.name : "-") + "_" + Mathf.RoundToInt(c.r * MatSteps) + "." + Mathf.RoundToInt(c.g * MatSteps) + "." + Mathf.RoundToInt(c.b * MatSteps) + (m.IsKeywordEnabled("_EMISSION") ? "_e" : "");
+        return (t ? t.name : "-") + "_" + Mathf.RoundToInt(c.r * MatSteps) + "." + Mathf.RoundToInt(c.g * MatSteps) + "." + Mathf.RoundToInt(c.b * MatSteps) + (Emits(m) ? "_e" : "");
     }
 
     static (int, int) CellOf(float x, float z) =>Dist(Play, x, z) < NearDist ? (Mathf.FloorToInt(x / CellNear), Mathf.FloorToInt(z / CellNear)) : (100000 + Mathf.FloorToInt(x / Cell), 100000 + Mathf.FloorToInt(z / Cell));
@@ -890,7 +904,60 @@ public static class Canolo
             for (int k = 0; k + 1 < s.Count; k++)
             {
                 M(hw == "track" || hw == "path" || hw == "footway" ? DirtMat() : Asphalt(), s[k].x, s[k].y, false).Quad(lft[k], rgt[k], rgt[k + 1], lft[k + 1], Vector3.up);
+                if (Mathf.Abs(s[k].x) < 60 && Mathf.Abs(s[k].y + 6) < .1f && Mathf.Abs(w - 6.6f) < .01f)
+                    BordoViale(lft[k], lft[k + 1], rgt[k], rgt[k + 1]);
             }
+        }
+    }
+
+    // Dettagli sul piano effettivo del nastro stradale, fusi per materiale. Nessun oggetto per foglia.
+    static void BordoViale(Vector3 a, Vector3 b, Vector3 c, Vector3 d)
+    {
+        if (a.z < c.z) { (a, c) = (c, a); (b, d) = (d, b); }
+        float length = Vector3.Distance(a, b);
+        if (length < .6f) return;
+        int seed = Mathf.RoundToInt((a.x + 100) * 100);
+        Vector3 P(float x, float z, float h) =>
+            Vector3.Lerp(Vector3.Lerp(a, b, x / length), Vector3.Lerp(c, d, x / length), z / 6.6f) + Vector3.up * h;
+        MB Batch(Color color) => M(color, a.x, a.z, shadow: false);
+        var dark = Batch(new Color(.085f, .08f, .065f));
+        var rust = Batch(new Color(.29f, .225f, .17f));
+        var ochre = Batch(new Color(.46f, .32f, .15f));
+        void Strip(MB m, float x, float z, float w, float depth, float h) =>
+            m.Quad(P(x,z,h), P(x+w,z,h), P(x+w,z+depth,h), P(x,z+depth,h), Vector3.up);
+
+        if (Hash(seed, 1) < .26f)
+        {
+            float x = length * .5f - .26f;
+            Strip(dark, x, .09f, .52f, .35f, .006f);
+            for (int i = 0; i <= 10; i++) Strip(rust, x + .049f*i, .09f, .03f, .35f, .01f);
+            Strip(rust, x, .09f, .52f, .026f, .011f);
+            Strip(rust, x, .414f, .52f, .026f, .011f);
+        }
+        // Crepe discontinue e foglie ripiegate in piccoli accumuli contro il marciapiede.
+        if (Hash(seed, 2) < .4f)
+        {
+            Vector3 last = P(.12f, .5f, .005f);
+            for (int i = 1; i <= 8; i++)
+            {
+                var next = P(length * i / 9, .42f + Hash(seed, 20+i)*.37f, .005f);
+                var width = Vector3.forward * (.009f + Hash(seed, 40+i)*.018f);
+                dark.Quad(last, next, next+width, last+width, Vector3.up);
+                last = next;
+            }
+        }
+        float cluster = Hash(seed, 3) * length;
+        for (int i = 0; i < 8 + 22 * Hash(seed, 4); i++)
+        {
+            int j = 100 + i * 4;
+            var p = P(Mathf.Repeat(cluster + Hash(seed,j) - .5f, length),
+                .085f + Mathf.Pow(Hash(seed,j+1), 3) * .55f, .014f);
+            var axis = Quaternion.Euler(0, 360 * Hash(seed,j+2), 0) * Vector3.right * (.03f + .045f * Hash(seed,j+3));
+            var side = Vector3.Cross(axis, Vector3.up) * .45f;
+            var tip = p + axis + Vector3.up * .016f;
+            var leaf = i % 3 == 0 ? ochre : rust;
+            leaf.Tri(p-axis, p-side, tip, Vector3.up);
+            leaf.Tri(p-axis, tip, p+side, Vector3.up);
         }
     }
 
@@ -907,7 +974,7 @@ public static class Canolo
             var s = Resample(f.p, len);
             for (int k = 0; k + 1 < s.Count; k++)
             {
-                if (InPlay(s[k].x, s[k].y, 3)) continue;
+                if (InPlay(s[k].x, s[k].y, 3) || Sentiero.Near((s[k]+s[k+1])*.5f,3.8f)) continue;
                 var a3 = new Vector3(s[k].x, Ground(s[k].x, s[k].y), s[k].y);
                 var b3 = new Vector3(s[k + 1].x, Ground(s[k + 1].x, s[k + 1].y), s[k + 1].y);
                 var d3 = b3 - a3;
@@ -931,7 +998,9 @@ public static class Canolo
         var idx = new List<int>();
         for (int i = 0; i < p.Length; i++) idx.Add(i);
         float sa = SignedArea(p);
-        var m = M(Water, p[0].x, p[0].y, false, false);
+        var shader = Resources.Load<Shader>("CanoloShaders/Lake");
+        var mat = shader && shader.isSupported ? new Material(shader) {name="Acqua del laghetto"} : WorldBuilder.Mat(Water);
+        var m = M(mat, p[0].x, p[0].y, false);
         Vector3 V(int i) => new Vector3(p[i].x, y, p[i].y);
         for (int guard = 0; idx.Count > 3 && guard < 1000; guard++)
         {
@@ -973,7 +1042,39 @@ public static class Canolo
         Marciapiedi(p);
         Barriere(p);
         Arredo(p);
+        Luoghi(p);
+        MargineManzoni();
         Pineta();
+    }
+
+    // Fascia incolta fra la strada e il piazzale. Lascia libero il passaggio presso la scalinata.
+    static void MargineManzoni()
+    {
+        for (int i = 0; i < 32; i++)
+        {
+            float x = 6.65f + Hash(i, 61) * 2.45f;
+            float z = -9.83f - Hash(i, 62) * 5.2f;
+            var pos = new Vector3(x, Ground(x, z), z);
+            var rot = Quaternion.Euler(0, 360 * Hash(i, 63), 0);
+            float scale = .12f + .38f * Hash(i, 64);
+            Put(i % 4 == 0 ? "cespuglio" : i % 2 == 0 ? "sasso_a" : "sasso_b", pos, rot, Vector3.one * scale, true);
+        }
+        for (int i = 0; i < 160; i++)
+        {
+            float x = 6.2f + Hash(i, 71) * 3.58f;
+            float z = -9.35f - Hash(i, 72) * 6;
+            var pos = new Vector3(x, Ground(x, z) - .015f, z);
+            var grass = M(i % 3 == 0 ? new Color(.41f,.35f,.2f) : new Color(.23f,.25f,.13f), x, z, shadow:false);
+            for (int j = 0; j < 7; j++)
+            {
+                var dir = Quaternion.Euler(0, j * 137 + i, 0) * Vector3.right;
+                var foot = pos + dir * .055f;
+                var side = Vector3.Cross(dir, Vector3.up) * .014f;
+                var top = foot + dir * .09f + Vector3.up * (.09f + Hash(i, 80+j) * .27f);
+                grass.Tri(foot-side, foot+side, top, dir);
+                grass.Tri(foot-side, foot+side, top, -dir);
+            }
+        }
     }
 
     // Griglia di quadrati (lato ~cell) che segue il terreno, a dy sopra: piazzale d'asfalto, lettiera della pineta.
@@ -1084,7 +1185,9 @@ public static class Canolo
                 rot *= Quaternion.Euler(0, 0, Mathf.Atan(slope) * Mathf.Rad2Deg);
             }
             var pos = new Vector3(x, y, z);
-            PutAny(m, pos, rot, Vector3.one * Fd(it, "scala", 1f), true);
+            float scale = Fd(it, "scala", 1f);
+            bool visible = PutAny(m, pos, rot, Vector3.one * scale, true);
+            if (visible && m.StartsWith("nuova/casa_")) CaseViale(m, pos, rot);
             if (it.TryGetValue("blocco", out var bo))
             {
                 var b = L(bo);
@@ -1093,6 +1196,28 @@ public static class Canolo
                 go.transform.SetParent(p, false);
                 go.transform.SetPositionAndRotation(pos + rot * new Vector3(ox, sh / 2, oz), rot);
                 go.AddComponent<BoxCollider>().size = new Vector3(sx, sh, sz);
+                if (m == "nuova/fontana_tettoia")
+                    go.AddComponent<PuntoPaese>().tipo = PuntoPaese.Tipo.Fontana;
+            }
+            else if (visible && InPlay(x, z, 2))
+            {
+                // Pivot al centro a terra, diversamente dagli edifici. Ignora specchietti e braccio del lampione.
+                Vector3 size = m switch
+                {
+                    "nuova/auto_panda" => new Vector3(1.48f, 1.45f, 3.48f),
+                    "nuova/auto_uno" => new Vector3(1.5f, 1.4f, 3.72f),
+                    "nuova/panchina" => new Vector3(1.78f, .85f, .54f),
+                    "nuova/lampione_verde" => new Vector3(.18f, 7f, .18f),
+                    _ => Vector3.zero
+                };
+                if (size != Vector3.zero)
+                {
+                    var box = new GameObject("Ingombro " + m).AddComponent<BoxCollider>();
+                    box.transform.SetParent(p, false);
+                    box.transform.SetPositionAndRotation(pos, rot);
+                    box.size = size * scale;
+                    box.center = Vector3.up * (box.size.y / 2);
+                }
             }
             if (it.ContainsKey("luce")) // lampione verde: il braccio corto va verso -z locale, lampada a (0; 7,2; -0,75)
             {
@@ -1225,9 +1350,18 @@ public static class Canolo
             float y = Mathf.Min(sum / (pts.Count + 1), min + .9f);
             string id = (string)o["id"];
             bool far = Dist(Play, ux, uz) > 60f && o.ContainsKey("lod1");
+            bool abitata = o.TryGetValue("ingressi", out var porte) && L(porte).Count > 0;
             var pos = new Vector3(ux, y, uz);
             var rot = Quaternion.Euler(0, F(u["yaw"]), 0);
-            if (!Put("nuova/edifici/" + (far ? (string)o["lod1"] : id), pos, rot, Vector3.one, !far)) continue;
+            if (!Put("nuova/edifici/" + (far && !abitata ? (string)o["lod1"] : id), pos, rot, Vector3.one, !far)) continue;
+            if (abitata)
+                foreach (var porta in L(porte))
+                {
+                    var q = L(porta);
+                    var origin = pos + rot * new Vector3(F(q[0]), 0, F(q[1]));
+                    var normal = rot * new Vector3(F(q[2]), 0, F(q[3]));
+                    Ingresso(origin, normal, 1, false);
+                }
             replaced.Add(osm); done.Add(osm);
             boxes.Add(new Vector4(lo.x - 3, lo.y - 3, hi.x + 3, hi.y + 3));
             nNuovi++;

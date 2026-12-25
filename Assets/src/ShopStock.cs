@@ -3,6 +3,7 @@ using UnityEngine;
 /// <summary>
 /// Spawna lo stock iniziale sugli scaffali e tiene GameState.Stock = pezzi sugli scaffali con prezzo assegnato.
 /// </summary>
+[DefaultExecutionOrder(100)]
 public class ShopStock : MonoBehaviour
 {
     float next;
@@ -13,13 +14,16 @@ public class ShopStock : MonoBehaviour
     void Start()
     {
         var slots = WorldAnchors.ShelfSlots;
+        ShelfGeometry.Prepare(slots);
         int n = Catalog.All.Count;
-        if (slots != null && n > 0)
+        if (MorningSave.Loaded != null) MorningSave.Loaded.RestoreStock();
+        else if (slots != null && n > 0)
             for (int i = 0; i < slots.Length; i++)
             {
                 if (slots[i] == null) continue;
                 var p = Catalog.All[i % n];
                 var it = ShopItem.Spawn(p, slots[i].position);
+                it.transform.rotation=slots[i].rotation;
                 it.SetPrice(p.BasePrice); // lo stock iniziale parte a listino
                 it.OnPlace();
             }
@@ -46,5 +50,6 @@ public class ShopStock : MonoBehaviour
             stock.TryGetValue(it.productId, out int n);
             stock[it.productId] = n + 1;
         }
+        ShelfPrice.Refresh();
     }
 }

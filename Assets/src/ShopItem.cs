@@ -23,6 +23,25 @@ public class ShopItem : MonoBehaviour
 
     private Rigidbody rb;
     private Collider col;
+    Renderer[] visuals;
+    bool hidden;
+
+    internal void UpdateVisibility(Vector3 eye)
+    {
+        // Piccola isteresi sul limite, senza toccare fisica, prezzi o inventario.
+        float distance = hidden ? 22f : 25f;
+        SetHidden(!isBeingHeld && (transform.position-eye).sqrMagnitude > distance*distance);
+    }
+
+    internal void RestoreVisibility() => SetHidden(false);
+
+    void SetHidden(bool value)
+    {
+        if (hidden == value) return;
+        hidden = value;
+        visuals ??= GetComponentsInChildren<Renderer>(true);
+        foreach (var r in visuals) if (r) r.forceRenderingOff = value;
+    }
 
     public Product Product => string.IsNullOrEmpty(productId) ? null : Catalog.Get(productId);
 
@@ -53,6 +72,7 @@ public class ShopItem : MonoBehaviour
     /// <summary>Called when grabbed by player</summary>
     public void OnGrab()
     {
+        RestoreVisibility();
         isBeingHeld = true;
         isPlaced = false;
         rb.isKinematic = true;

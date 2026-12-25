@@ -13,7 +13,6 @@ public class TruckOrders : MonoBehaviour
     public static TruckOrders Instance { get; private set; }
 
     private int currentPage;
-    private int totalCost;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void Hook() => GameBootstrap.Ready += () => new GameObject(nameof(TruckOrders)).AddComponent<TruckOrders>();
@@ -48,7 +47,6 @@ public class TruckOrders : MonoBehaviour
     void OpenMenu()
     {
         currentPage = 0;
-        totalCost = 0;
         ShowPage();
     }
 
@@ -67,8 +65,8 @@ public class TruckOrders : MonoBehaviour
             var p = Catalog.All[i];
             int ordered = GameState.Current.PendingOrder.ContainsKey(p.Id) ? GameState.Current.PendingOrder[p.Id] : 0;
             int cost = UnitCost(p);
-            string offer = p.Kind == FoodKind.Industrial ? " IN OFFERTA" : "";
-            options.Add($"{p.Name} — {cost} lire (ordinati: {ordered}){offer}");
+            int stock=ShopItem.All.FindAll(x=>x && x.productId==p.Id).Count;
+            options.Add($"{p.Name,-22} {HUD.Lire(cost),6}   {stock,3}   {ordered,3}");
         }
 
         // Navigazione
@@ -76,8 +74,15 @@ public class TruckOrders : MonoBehaviour
         if (currentPage < pageCount - 1) options.Add("Avanti >");
         options.Add("Chiudi");
 
-        string body = $"Totale ordinato: {totalCost} lire";
-        UIKit.Choices("Ordine al camion", body, options.ToArray(), idx => OnMenuChoice(idx, start, end, pageCount));
+        int totalCost = 0;
+        foreach (var entry in GameState.Current.PendingOrder)
+        {
+            var product = Catalog.Get(entry.Key);
+            if (product != null) totalCost += UnitCost(product) * entry.Value;
+        }
+        string body = $"Totale   L. {HUD.Lire(totalCost)}     Pagina {currentPage+1}\nLotti da {GlobalConfig.Instance.truckOrderQuantity} pezzi. Maiusc per togliere.\n\n    Prodotto              Costo  Scorta  Ordine";
+        UIKit.Choices("Ordine al camion", body, options.ToArray(), idx => OnMenuChoice(idx, start, end, pageCount),
+            UIKit.Page.Ledger,UIKit.CloseMenu);
     }
 
     void OnMenuChoice(int idx, int pageStart, int pageEnd, int pageCount)
@@ -91,8 +96,9 @@ public class TruckOrders : MonoBehaviour
             int qty = GlobalConfig.Instance.truckOrderQuantity;
             if (!GameState.Current.PendingOrder.ContainsKey(p.Id))
                 GameState.Current.PendingOrder[p.Id] = 0;
-            GameState.Current.PendingOrder[p.Id] += qty;
-            totalCost += UnitCost(p) * qty;
+            var order=GameState.Current.PendingOrder;
+            order[p.Id]+=Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift) ? -qty : qty;
+            if(order[p.Id]<=0)order.Remove(p.Id);
             ShowPage();
             return;
         }
@@ -128,7 +134,8 @@ public class TruckOrders : MonoBehaviour
 
         var anchor = WorldAnchors.StoreroomDrop;
         if (anchor == null) return;
-        int spent = 0, dropped = 0;
+        int spent = 0, dropped = 0, slot = 0;
+        Physics.SyncTransforms();
         foreach (var entry in new Dictionary<string, int>(GameState.Current.PendingOrder))
         {
             var p = Catalog.Get(entry.Key);
@@ -136,13 +143,31 @@ public class TruckOrders : MonoBehaviour
             if (p == null || unitCost <= 0) continue;
             // solo i pezzi che si possono pagare: il saldo non va sotto zero
             int qty = Mathf.Min(entry.Value, GameState.Current.Money.Savings / unitCost);
-            int payed = GameState.Current.Money.Spend(qty * unitCost);
-
             for (int i = 0; i < qty; i++)
-                ShopItem.Spawn(p, anchor.position + new Vector3((dropped % 5) * 0.3f, 0.2f + (dropped / 20) * 0.3f, (dropped / 5 % 4) * 0.3f)).SetPrice(p.BasePrice); // prezzo di listino, cambiabile con P; griglia 5x4 sul pavimento della zona di scarico, a strati
-            spent += payed;
+            {
+                if (!FreeSlot(anchor.position,ref slot,out var pos)) break;
+                ShopItem.Spawn(p,pos).SetPrice(p.BasePrice);
+                spent += GameState.Current.Money.Spend(unitCost);
+                dropped++;
+                GameState.Current.PendingOrder[entry.Key]--;
+            }
+            if (GameState.Current.PendingOrder[entry.Key]==0) GameState.Current.PendingOrder.Remove(entry.Key);
         }
-        GameState.Current.PendingOrder.Clear();
-        UIKit.Toast($"È passato il camion: consegnati {spent} lire di ordini");
+        string remaining = GameState.Current.PendingOrder.Count>0 ? "\nConsegna parziale. Il resto rimane in ordine." : "";
+        UIKit.Toast($"Camion · {dropped} pezzi consegnati per L. {HUD.Lire(spent)}"+remaining);
+    }
+
+    static bool FreeSlot(Vector3 origin, ref int slot, out Vector3 pos)
+    {
+        // 4 × 4, quattro livelli. Il collo più grande misura 36 × 30 × 27 cm.
+        while(slot < 64)
+        {
+            int n=slot++;
+            pos=origin+new Vector3(.40f*(n%4),.015f+.34f*(n/16),.34f*(n/4%4));
+            if (!Physics.CheckBox(pos+Vector3.up*.155f,new Vector3(.19f,.155f,.15f),
+                Quaternion.identity,~0,QueryTriggerInteraction.Ignore)) return true;
+        }
+        pos=default;
+        return false;
     }
 }

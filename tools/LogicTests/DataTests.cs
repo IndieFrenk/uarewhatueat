@@ -2,45 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-// Mock semplice di Economy per il test (Economy.cs non è ancora implementato)
-public class EconomyMock
-{
-    public int Savings { get; set; }
-    public int StartingSavings { get; set; }
-
-    public EconomyMock(int startingSavings)
-    {
-        Savings = startingSavings;
-        StartingSavings = startingSavings;
-    }
-}
-
-// Helper per creare GameState senza far partire il constructor di Economy
-public static class TestHelper
-{
-    public static GameState CreateGameStateForTest(int seed, int startingSavings)
-    {
-        try
-        {
-            // Prova il constructor normale, se fallisce (Economy non implementato), usiamo reflection
-            return new GameState(seed, startingSavings);
-        }
-        catch (NotImplementedException)
-        {
-            // Fallback: creo l'oggetto senza invocare il constructor
-            var state = System.Runtime.Serialization.FormatterServices.GetUninitializedObject(typeof(GameState)) as GameState;
-            var flags = System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance;
-            state.GetType().GetField("Rng", flags).SetValue(state, new System.Random(seed));
-            state.GetType().GetField("Villagers", flags).SetValue(state, new List<Villager>());
-            state.GetType().GetField("Stock", flags).SetValue(state, new Dictionary<string, int>());
-            state.GetType().GetField("PendingOrder", flags).SetValue(state, new Dictionary<string, int>());
-            state.GetType().GetField("Clues", flags).SetValue(state, new HashSet<string>());
-            // Lascio Money null, non è usato da Roster.Populate()
-            return state;
-        }
-    }
-}
-
 public static class DataTests
 {
     public static void Run()
@@ -58,8 +19,6 @@ public static class DataTests
 
         // Test 4: Roster.Populate riempie tutto
         TestRosterPopulation();
-
-        Console.WriteLine("=== Tutti i test passati ===");
     }
 
     private static void TestCatalogCount()
@@ -103,8 +62,7 @@ public static class DataTests
 
     private static void TestRosterPopulation()
     {
-        // Creo GameState tramite helper che bypasssa Economy (non ancora implementato)
-        var state = TestHelper.CreateGameStateForTest(seed: 1234, startingSavings: 100000);
+        var state = new GameState(seed: 1234, startingSavings: 100000);
 
         Roster.Populate(state);
 

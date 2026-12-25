@@ -194,6 +194,9 @@ public class GlobalConfig : MonoBehaviour
     [Tooltip("Densità minima nebbia (di giorno: velo lieve come nelle foto)")]
     public float fogDensityMin = 0.004f;
 
+    [Tooltip("Nebbia volumetrica bassa all'esterno. Zero disattiva il passaggio.")]
+    [Range(0f,2f)] public float mistStrength = .85f;
+
     [Tooltip("Densità massima nebbia (notte profonda)")]
     public float fogDensityMax = 0.05f;
 

@@ -39,6 +39,7 @@ public class PlayerInteraction : MonoBehaviour
     // Private
     private ShopItem heldItem;
     private GameObject previewObject;
+    private Material ghost;
     private float currentRotation = 0f;
     private bool canPlace = false;
     private Vector3 targetPlacePosition;
@@ -46,6 +47,9 @@ public class PlayerInteraction : MonoBehaviour
 
     void Start()
     {
+        // Migra le tinte predefinite della scena mantenendo quelle personalizzate.
+        if(validColor==new Color(0,1,0,.5f)) validColor=new Color(.65f,.91f,.74f,.60f);
+        if(invalidColor==new Color(1,0,0,.5f)) invalidColor=new Color(1f,.43f,.27f,.64f);
         if (playerCamera == null)
             playerCamera = Camera.main;
 
@@ -129,14 +133,17 @@ public class PlayerInteraction : MonoBehaviour
         Ray ray = playerCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
         RaycastHit hit;
 
-        if (Physics.Raycast(ray, out hit, placeDistance, placementLayer))
+        var box=heldItem.GetComponent<BoxCollider>();
+        var half=box.size*.5f;
+        bool surface=Physics.Raycast(ray,out hit,placeDistance,placementLayer,QueryTriggerInteraction.Ignore);
+        var slot=ShelfGeometry.Aim(ray,surface?hit.distance+.025f:placeDistance,half.y);
+        if (slot || surface && hit.normal.y>.95f && !hit.collider.GetComponent<ShopItem>())
         {
-            // Found a surface to place on
-            targetPlacePosition = hit.point + hit.normal * 0.05f; // Slightly above surface
-            targetPlaceRotation = Quaternion.FromToRotation(Vector3.up, hit.normal) * Quaternion.Euler(0f, currentRotation, 0f);
+            targetPlacePosition = (slot ? slot.position : hit.point) + Vector3.up*(half.y+.001f);
+            targetPlaceRotation = (slot ? slot.rotation : Quaternion.identity)*Quaternion.Euler(0f,currentRotation,0f);
             
             // Check if position is valid (not overlapping other objects)
-            canPlace = IsPositionValid(targetPlacePosition);
+            canPlace = !Physics.CheckBox(targetPlacePosition,half*.995f,targetPlaceRotation,~0,QueryTriggerInteraction.Ignore);
             
             if (showPreview)
             {
@@ -153,26 +160,6 @@ public class PlayerInteraction : MonoBehaviour
             canPlace = false;
             HidePreview();
         }
-    }
-
-    /// <summary>
-    /// Check if placement position is valid
-    /// </summary>
-    bool IsPositionValid(Vector3 position)
-    {
-        // Check for overlapping items
-        Collider[] overlaps = Physics.OverlapSphere(position, 0.2f, itemLayer);
-        
-        foreach (Collider col in overlaps)
-        {
-            ShopItem otherItem = col.GetComponent<ShopItem>();
-            if (otherItem != null && otherItem != heldItem && otherItem.isPlaced)
-            {
-                return false; // Too close to another placed item
-            }
-        }
-        
-        return true;
     }
 
     /// <summary>
@@ -224,16 +211,9 @@ public class PlayerInteraction : MonoBehaviour
     public static ShopItem FindGrabbable(Camera cam, float range)
     {
         Ray ray = cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
-        RaycastHit[] hits = Physics.RaycastAll(ray, range, ~0, QueryTriggerInteraction.Ignore);
-        System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
-
-        foreach (RaycastHit hit in hits)
-        {
-            ShopItem item = hit.collider.GetComponentInParent<ShopItem>();
-            if (item == null) return null; // coperto da qualcosa che non è un oggetto afferrabile
-            if (!item.isBeingHeld) return item;
-        }
-        return null;
+        if (!Physics.Raycast(ray, out var hit, range, ~0, QueryTriggerInteraction.Ignore)) return null;
+        var item = hit.collider.GetComponentInParent<ShopItem>();
+        return item && !item.isBeingHeld ? item : null;
     }
 
     bool TryGrabItem()
@@ -260,7 +240,7 @@ public class PlayerInteraction : MonoBehaviour
     /// <summary>
     /// Grab an item
     /// </summary>
-    void GrabItem(ShopItem item)
+    internal void GrabItem(ShopItem item)
     {
         heldItem = item;
         currentRotation = 0f;
@@ -410,16 +390,7 @@ public class PlayerInteraction : MonoBehaviour
             previewObject.transform.position = position;
             previewObject.transform.rotation = rotation;
 
-            // Update color
-            Color color = isValid ? validColor : invalidColor;
-            Renderer[] renderers = previewObject.GetComponentsInChildren<Renderer>();
-            foreach (Renderer r in renderers)
-            {
-                foreach (Material mat in r.materials)
-                {
-                    mat.color = color;
-                }
-            }
+            ghost.color=isValid ? validColor : invalidColor;
         }
     }
 
@@ -441,17 +412,9 @@ public class PlayerInteraction : MonoBehaviour
 
         previewObject = new GameObject("Preview");
 
-        // Create material if needed
-        if (previewMaterial == null)
-        {
-            previewMaterial = new Material(Shader.Find("Standard"));
-            previewMaterial.SetFloat("_Mode", 3);
-            previewMaterial.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
-            previewMaterial.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
-            previewMaterial.SetInt("_ZWrite", 0);
-            previewMaterial.EnableKeyword("_ALPHABLEND_ON");
-            previewMaterial.renderQueue = 3000;
-        }
+        if (!ghost)
+            ghost=previewMaterial && previewMaterial.shader.name!="Standard"
+                ? new Material(previewMaterial) : new Material(Resources.Load<Shader>("CanoloShaders/Placement"));
 
         // Copy mesh structure
         MeshFilter[] meshes = heldItem.GetComponentsInChildren<MeshFilter>();
@@ -460,24 +423,31 @@ public class PlayerInteraction : MonoBehaviour
             if (mf.sharedMesh == null) continue;
 
             GameObject part = new GameObject(mf.name);
-            part.transform.SetParent(previewObject.transform);
-            part.transform.localPosition = mf.transform.localPosition;
-            part.transform.localRotation = mf.transform.localRotation;
-            part.transform.localScale = mf.transform.localScale;
+            part.transform.SetParent(previewObject.transform,false);
+            part.transform.localPosition = heldItem.transform.InverseTransformPoint(mf.transform.position);
+            part.transform.localRotation = Quaternion.Inverse(heldItem.transform.rotation)*mf.transform.rotation;
+            part.transform.localScale = mf.transform.lossyScale;
 
             MeshFilter newMf = part.AddComponent<MeshFilter>();
             newMf.sharedMesh = mf.sharedMesh;
 
             MeshRenderer newMr = part.AddComponent<MeshRenderer>();
-            Material[] mats = new Material[mf.GetComponent<MeshRenderer>().sharedMaterials.Length];
+            newMr.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
+            Material[] mats = new Material[mf.sharedMesh.subMeshCount];
             for (int i = 0; i < mats.Length; i++)
             {
-                mats[i] = new Material(previewMaterial);
+                mats[i] = ghost;
             }
-            newMr.materials = mats;
+            newMr.sharedMaterials = mats;
         }
 
         previewObject.SetActive(false);
+    }
+
+    void OnDestroy()
+    {
+        DestroyPreview();
+        if(ghost) Destroy(ghost);
     }
 
     /// <summary>

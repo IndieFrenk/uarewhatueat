@@ -32,6 +32,35 @@ public static class GameSceneMenu
     }
     const string MondoAsset = "Assets/Scenes/Game_Mondo.asset";
 
+    [MenuItem("uarewhatueat/Verifica mondo")]
+    static void CheckWorld()
+    {
+        if (ValidateWorld()) Debug.Log("Mondo verificato: mesh, materiali, script e lampioni presenti.");
+    }
+
+    static bool ValidateWorld()
+    {
+        var root = GameObject.Find("Mondo");
+        if (!root || !root.GetComponent<WorldAnchorsData>())
+        {
+            Debug.LogError("Mondo o WorldAnchorsData assente.");
+            return false;
+        }
+        int scripts = 0, meshes = 0, materials = 0, lamps = 0;
+        foreach (var t in root.GetComponentsInChildren<Transform>(true))
+            scripts += GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(t.gameObject);
+        foreach (var f in root.GetComponentsInChildren<MeshFilter>(true))
+            if (!f.sharedMesh) meshes++;
+        foreach (var r in root.GetComponentsInChildren<MeshRenderer>(true))
+            foreach (var m in r.sharedMaterials)
+                if (!m || !m.shader || !m.shader.isSupported || m.shader.name == "Hidden/InternalErrorShader") materials++;
+        foreach (var l in root.GetComponentsInChildren<Light>(true))
+            if (l.type == LightType.Spot && !l.GetComponent<StreetLamp>()) lamps++;
+        if (scripts + meshes + materials + lamps == 0) return true;
+        Debug.LogError($"Mondo incompleto. Script mancanti {scripts}, mesh mancanti {meshes}, materiali non validi {materials}, spot senza StreetLamp {lamps}.");
+        return false;
+    }
+
     // Costruisce il mondo in edit mode dentro Game.unity: mesh, materiali, texture e terreno generati finiscono in Game_Mondo.asset.
     // In Play GameBootstrap trova WorldAnchorsData e non lo ricostruisce. Rilanciare dopo aver cambiato WorldBuilder (sovrascrive le modifiche a mano).
     [MenuItem("uarewhatueat/Cuoci il mondo nella scena")]
@@ -70,16 +99,29 @@ public static class GameSceneMenu
                 Keep(t.terrainData);
             }
         }
-        AssetDatabase.DeleteAsset(MondoAsset);
-        if (made.Count > 0)
+        if (!ValidateWorld()) return;
+        // Più file (Game_Mondo.asset, Game_Mondo_1.asset, ...): GitHub rifiuta quelli oltre 100 MB.
+        foreach (var guid in AssetDatabase.FindAssets("Game_Mondo", new[] { "Assets/Scenes" }))
+            AssetDatabase.DeleteAsset(AssetDatabase.GUIDToAssetPath(guid));
+        long size = 0;
+        int part = 0;
+        string file = null;
+        foreach (var o in made)
         {
-            AssetDatabase.CreateAsset(made[0], MondoAsset);
-            for (int i = 1; i < made.Count; i++) AssetDatabase.AddObjectToAsset(made[i], MondoAsset);
-            AssetDatabase.SaveAssets();
+            long bytes = UnityEngine.Profiling.Profiler.GetRuntimeMemorySizeLong(o);
+            if (file == null || size + bytes > 25_000_000)
+            {
+                file = part == 0 ? MondoAsset : MondoAsset.Replace(".asset", $"_{part}.asset");
+                part++; size = 0;
+                AssetDatabase.CreateAsset(o, file);
+            }
+            else AssetDatabase.AddObjectToAsset(o, file);
+            size += bytes;
         }
+        AssetDatabase.SaveAssets();
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
-        Debug.Log($"Mondo cotto in {Path} ({made.Count} oggetti generati in {MondoAsset})");
+        Debug.Log($"Mondo cotto in {Path} ({made.Count} oggetti generati in {part} file Game_Mondo)");
     }
 
 }

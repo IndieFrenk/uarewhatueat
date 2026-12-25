@@ -48,6 +48,7 @@ public static class WorldBuilder
         EnsurePlayer();
         VillageDressing.Build();
         BuildStreet();
+        SurfaceDetail.Apply(root);
         root.gameObject.AddComponent<EmissionController>().Initialize(emissiveMats);
         root.gameObject.AddComponent<WorldAnchorsData>().Save();
     }

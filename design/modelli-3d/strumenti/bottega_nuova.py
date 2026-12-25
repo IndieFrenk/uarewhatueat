@@ -436,17 +436,18 @@ def bottega_esterno():
 def bottega_arredo():
     m = Mod('bottega_arredo')
     zf = ZF
-    # tavolini e sedie sull'ingresso: un tavolo con due sedie impilate, un secondo tavolo appena piu' in la'
+    # Sedie separate: le gambe svasate del modello non si incastrano in una pila.
     m.ins(tavolo(), 1.85, 0, zf - 1.55, rot=8)
-    m.ins(tavolo(), 2.85, 0, zf - 1.45, rot=-12)
-    m.ins(sedia(), 1.35, 0, zf - 1.45, rot=190)
-    m.ins(sedia(), 1.42, 0.16, zf - 1.38, rot=185)
-    m.ins(sedia(), 3.35, 0, zf - 1.85, rot=-25)
+    # Lascia libero il varco (2.50..3.57) fino al bordo del marciapiede.
+    m.ins(tavolo(), 4.77, 0, zf - 1.55, rot=-12)
+    m.ins(sedia(), .94, 0, zf - 1.62, rot=190)
+    m.ins(sedia(), .94, 0, zf - .73, rot=185)
+    m.ins(sedia(), 5.57, 0, zf - 1.55, rot=-25)
     # vasi di fiori
     vaso_pietra(m, 0.0, zf - 0.55)
     cespuglio(m, 2.1, zf - 0.55, 0.45, 1.45, seed=3)
-    ed5.vaso(m, 2.55, 0, zf - 0.5, 0.45, fiori=('#f2c21b', '#e9a81a', '#f2d21b'))
-    ed5.vaso(m, 2.95, 0, zf - 0.45, 0.4, fiori=('#f2c21b', '#e9a81a'))
+    ed5.vaso(m, 1.49, 0, zf - 0.5, 0.45, fiori=('#f2c21b', '#e9a81a', '#f2d21b'))
+    ed5.vaso(m, .48, 0, zf - 0.45, 0.4, fiori=('#f2c21b', '#e9a81a'))
     ed5.vaso(m, 5.9, 0.97, zf - 0.35, 0.38, fiori=('#a24ab8', '#d94a9a', '#e8e4f0'))
     ed5.vaso(m, 5.55, 0.97, zf - 0.35, 0.36, fiori=('#f2d21b', '#e9a81a'))
     ed5.vaso(m, 6.0, 0, zf - 1.0, 0.65, fiori=('#d94a5a', '#f2d21b', '#e8e4f0'))

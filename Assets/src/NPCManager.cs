@@ -16,7 +16,9 @@ public class NPCManager : MonoBehaviour
     float nextSpawn;
     bool registerReady;
     int trackedDay;
-    int complaintsToday, complaintsYesterday; // clienti usciti a mani vuote per i prezzi: il paese ne parla, domani meno gente
+    internal int complaintsToday;
+    int complaintsYesterday;
+    void Start() => complaintsToday = MorningSave.Loaded?.complaints ?? 0;
     public void RegisterComplaint() => complaintsToday++;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
@@ -41,6 +43,7 @@ public class NPCManager : MonoBehaviour
         if (!registerReady && WorldAnchors.Register != null)
         {
             registerReady = true;
+            gameObject.AddComponent<TillDrawer>();
             var go = WorldAnchors.Register.gameObject;
             if (go.GetComponent<Collider>() == null) go.AddComponent<BoxCollider>().isTrigger = true;
             go.AddComponent<CashRegister>().mgr = this;
@@ -50,6 +53,7 @@ public class NPCManager : MonoBehaviour
         }
 
         if (!Open) { nextSpawn = 0; return; }
+        if (UIKit.MenuOpen) return;
         var cfg = GlobalConfig.Instance;
         int day = GameState.Current.Day;
         if (day != trackedDay) { trackedDay = day; complaintsYesterday = complaintsToday; complaintsToday = 0; }
@@ -72,20 +76,26 @@ public class NPCManager : MonoBehaviour
         var villager = candidates[RInt(0, candidates.Count)];
         seen.Add(villager.Id);
         Active.Add(Customer.Create(villager, this));
+        VillageSound.ShopBell();
     }
 }
 
-/// <summary>Un cliente: capsula + testa col marchio. Salutabile con E.</summary>
+/// <summary>Un cliente. Salutabile con E.</summary>
 public class Customer : Interactable
 {
     public Villager V;
     public bool Paid;
+    public int Due
+    {
+        get { int sum=0; foreach(var item in basket) sum+=item.assignedPrice; return sum; }
+    }
     NPCManager mgr;
     readonly List<ShopItem> basket = new List<ShopItem>();
     bool leaving;
     bool refusedForPrice;
     float groundY;
-    static Texture2D markTex;
+    readonly ShopRoute route = new ShopRoute();
+
 
     public override string Prompt => $"Saluta {V.Name}";
 
@@ -132,53 +142,9 @@ public class Customer : Interactable
         var c = root.AddComponent<Customer>();
         c.V = v; c.mgr = mgr; c.groundY = entrance.position.y;
 
-        var body = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-        body.transform.SetParent(root.transform, false);
-        body.transform.localPosition = new Vector3(0, 0.85f, 0);
-        body.transform.localScale = new Vector3(0.6f, 0.85f, 0.6f);
-        body.GetComponent<Renderer>().material.color = Color.HSVToRGB(Mathf.Abs(v.Id.GetHashCode() % 100) / 100f, 0.4f, 0.6f);
-        body.GetComponent<Collider>().isTrigger = true; // non blocca il giocatore, ma si può guardare per E
-
-        var head = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-        head.transform.SetParent(root.transform, false);
-        head.transform.localPosition = new Vector3(0, 1.82f, 0);
-        head.transform.localScale = Vector3.one * 0.35f;
-        head.GetComponent<Renderer>().material.color = new Color(0.9f, 0.75f, 0.6f);
-        Destroy(head.GetComponent<Collider>());
-
-        // Marchio sulla fronte: quad scuro con simboli, alfa proporzionale a Mark. Visibile solo sopra soglia.
-        var shader = Shader.Find("Sprites/Default");
-        if (v.HasVisibleMark && shader != null)
-        {
-            var mark = GameObject.CreatePrimitive(PrimitiveType.Quad);
-            mark.transform.SetParent(root.transform, false);
-            mark.transform.localPosition = new Vector3(0, 1.9f, 0.15f);
-            mark.transform.localRotation = Quaternion.Euler(0, 180, 0); // il quad guarda -Z, noi lo vogliamo avanti
-            mark.transform.localScale = Vector3.one * 0.12f;
-            Destroy(mark.GetComponent<Collider>());
-            var mat = new Material(shader) { mainTexture = MarkTexture(), color = new Color(0.2f, 0.04f, 0.04f, Mathf.Clamp01(v.Mark)) };
-            mark.GetComponent<Renderer>().material = mat;
-        }
-
+        VillageFigure.Build(root,v);
         c.StartCoroutine(c.Run());
         return c;
-    }
-
-    /// <summary>Simbolo segnaposto: anello con croce, procedurale.</summary>
-    static Texture2D MarkTexture()
-    {
-        if (markTex != null) return markTex;
-        const int n = 16;
-        markTex = new Texture2D(n, n, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point };
-        for (int y = 0; y < n; y++)
-            for (int x = 0; x < n; x++)
-            {
-                float dx = x - 7.5f, dy = y - 7.5f, r = Mathf.Sqrt(dx * dx + dy * dy);
-                bool on = (r > 5.5f && r < 7.5f) || Mathf.Abs(dx) < 1f || Mathf.Abs(dy) < 1f;
-                markTex.SetPixel(x, y, on && r < 7.5f ? Color.white : Color.clear);
-            }
-        markTex.Apply();
-        return markTex;
     }
 
     void OnDestroy() { if (mgr != null) { mgr.Queue.Remove(this); mgr.Active.Remove(this); } }
@@ -198,7 +164,7 @@ public class Customer : Interactable
 
     void Step(Vector3 p)
     {
-        var target = new Vector3(p.x, groundY, p.z);
+        var target = route.Next(transform.position,new Vector3(p.x,groundY,p.z));
         var d = target - transform.position;
         if (d.sqrMagnitude < 1e-4f) return;
         transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(d), 10f * Time.deltaTime);
@@ -257,7 +223,7 @@ public class Customer : Interactable
         while (!Paid)
         {
             Step(QueuePos(mgr.Queue.IndexOf(this)));
-            if (Time.time - t0 > patience)
+            if (Time.time - t0 > patience + (AtFront ? 15f : 0f))
             {
                 Say("Non ho tempo da perdere!");
                 ReturnBasket();
@@ -318,6 +284,7 @@ public class Customer : Interactable
     public void Pay()
     {
         var s = GameState.Current;
+        if(Paid) return;
         int tot = 0;
         foreach (var i in basket)
         {
@@ -331,7 +298,7 @@ public class Customer : Interactable
         s.Money.Earn(tot);
         Paid = true;
         ShopStock.Refresh();
-        UIKit.Toast($"{V.Name} paga {tot} lire.\n\"{Quip()}\"", 4f);
+        UIKit.Toast($"{V.Name} paga {HUD.Lire(tot)} lire.\n«{Quip()}»", 4f);
     }
 }
 
@@ -339,12 +306,7 @@ public class Customer : Interactable
 public class CashRegister : Interactable
 {
     public NPCManager mgr;
-    public override string Prompt => "Batti lo scontrino";
-
-    public override void Interact()
-    {
-        var first = mgr != null && mgr.Queue.Count > 0 ? mgr.Queue[0] : null;
-        if (first == null || !first.AtFront) { UIKit.Toast("Nessuno alla cassa."); return; }
-        first.Pay();
-    }
+    TillDrawer Till => mgr.GetComponent<TillDrawer>();
+    public override string Prompt => Till.Prompt;
+    public override void Interact() => Till.Use();
 }

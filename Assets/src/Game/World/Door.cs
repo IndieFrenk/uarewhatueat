@@ -33,6 +33,7 @@ public class Door : Interactable
         for (float t = 0; t < d; t += Time.unscaledDeltaTime) { img.color = new Color(0, 0, 0, t / d); yield return null; }
         img.color = Color.black;
         Place(to);
+        if(to==WorldAnchors.ShopSpawn || to==WorldAnchors.ShopEntrance) VillageSound.ShopBell();
         for (float t = 0; t < d; t += Time.unscaledDeltaTime) { img.color = new Color(0, 0, 0, 1 - t / d); yield return null; }
         Object.Destroy(go);
         FPSController.InputBlocked = false;
@@ -46,6 +47,7 @@ public class Door : Interactable
         var cc = p.GetComponent<CharacterController>();
         cc.enabled = false; // altrimenti il CharacterController annulla lo spostamento
         p.SetPositionAndRotation(to.position, Quaternion.Euler(0, to.eulerAngles.y, 0));
+        p.GetComponent<FPSController>()?.ResetView();
         cc.enabled = true;
     }
 }

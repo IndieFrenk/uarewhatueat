@@ -4,7 +4,7 @@ using System.Linq;
 using UnityEngine;
 
 /// <summary>
-/// Il bar la sera: spawna i paesani (capsule segnaposto) sugli sgabelli e gestisce i dialoghi.
+/// Il bar la sera: spawna i paesani sugli sgabelli e gestisce i dialoghi.
 /// BarSeats si assume come punti sul pavimento davanti agli sgabelli.
 /// </summary>
 public static class BarScene
@@ -50,26 +50,14 @@ public static class BarScene
 
     static void Make(Villager v, Vector3 floorPos)
     {
-        var go = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-        go.name = "Paesano_" + v.Id;
-        go.transform.position = floorPos + Vector3.up * 0.9f;
-        go.transform.localScale = new Vector3(0.6f, 0.9f, 0.6f);
+        var go = new GameObject("Paesano_" + v.Id);
+        go.transform.position = floorPos;
         if (WorldAnchors.Player != null)
         {
             var d = WorldAnchors.Player.position - go.transform.position; d.y = 0;
             if (d.sqrMagnitude > 0.01f) go.transform.rotation = Quaternion.LookRotation(d);
         }
-        go.GetComponent<Renderer>().material.color = Color.HSVToRGB(Mathf.Abs(v.Id.GetHashCode() % 100) / 100f, 0.25f, 0.45f);
-
-        if (v.HasVisibleMark) // il segno sulla fronte, un ovale scuro
-        {
-            var m = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-            UnityEngine.Object.Destroy(m.GetComponent<Collider>());
-            m.transform.SetParent(go.transform, false);
-            m.transform.localPosition = new Vector3(0, 0.62f, 0.42f);
-            m.transform.localScale = new Vector3(0.35f, 0.22f, 0.2f);
-            m.GetComponent<Renderer>().material.color = new Color(0.35f, 0.05f, 0.05f);
-        }
+        VillageFigure.Build(go,v);
         go.AddComponent<BarPatron>().V = v;
         spawned.Add(go);
     }

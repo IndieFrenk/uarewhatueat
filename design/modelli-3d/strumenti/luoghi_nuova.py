@@ -517,12 +517,13 @@ def panificio():
     m.add('pietra', ZOC, *caja(X1, 0, -D, X1 + 0.03, 0.55, -0.1))
     m.add('pietra', '#a39b89', *caja(X0 - 0.05, HS + 0.05, -0.1, X1 + 0.05, HS + 0.18, 0.06))
     # insegna principale a due righe + tendone a strisce + insegna a bandiera
-    z = 0.06
-    ix0, ix1, iy0, iy1 = X0 + 0.15, X1 - 0.15, 2.68, 3.42
+    z = 0.11
+    # La tenda sale a 3,08 m contro il muro. Lascia libera la staffa della spiga a sinistra.
+    ix0, ix1, iy0, iy1 = X0 + 1.0, X1 - 0.15, 3.24, 3.98
     m.add('legno', '#3a261c', *caja(ix0 - 0.08, iy0 - 0.08, z, ix1 + 0.08, iy1 + 0.08, z + 0.1))
     m.add('insegna', '#efe6c8', *caja(ix0, iy0, z + 0.1, ix1, iy1, z + 0.115))
-    scritta_piatta(m, 'PANE AMORE', (ix0 + ix1) / 2, 2.95, z + 0.12, 0.38, '#a8362d')
-    scritta_piatta(m, 'E FANTASIA', (ix0 + ix1) / 2, 2.73, z + 0.12, 0.17, '#4a3420')
+    scritta_piatta(m, 'PANE AMORE', (ix0 + ix1) / 2, 3.51, z + 0.12, 0.38, '#a8362d')
+    scritta_piatta(m, 'E FANTASIA', (ix0 + ix1) / 2, 3.29, z + 0.12, 0.17, '#4a3420')
     tenda(m, 0.8, 3.95, 2.58, 1.1, '#a8362d', '#efe6d0', 12)
     # bandiera: staffa di ferro e cartello rotondo con una spiga
     m.add('metallo', '#1c1c1e', *asta((X0 + 0.5, 3.9, 0.05), (X0 + 0.5, 3.9, 0.95), 0.025))

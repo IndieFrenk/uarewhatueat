@@ -49,7 +49,7 @@ public static class Endings
         {
             case Ending.Loss when s.Protagonist.Taken && !s.Daughter.Taken:
                 t = "Una mattina Giulia scende in cucina e la tua sedia è vuota. Il letto è fatto, la finestra chiusa.\n"
-                  + "Per sere intere hai lasciato che il bicchiere ti togliesse il segno, e ti ha tolto anche a lei.\n"
+                  + "Sul tavolo è rimasto il mazzo di chiavi. Giulia riconosce quella lunga, della serranda.\n"
                   + "In paese dicono che sei stato chiamato al cielo. Giulia apre il negozio da sola, perché non sa fare altro.";
                 break;
             case Ending.Loss:

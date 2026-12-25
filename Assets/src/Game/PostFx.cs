@@ -87,6 +87,10 @@ public class PostFx : MonoBehaviour
         vignette.intensity.Override(Mathf.Lerp(cfg.postFxVignette.x, cfg.postFxVignette.y, t));
         grain.intensity.Override(Mathf.Lerp(cfg.postFxGrain.x, cfg.postFxGrain.y, t));
         color.saturation.Override(Mathf.Lerp(cfg.postFxSaturation.x, cfg.postFxSaturation.y, t));
+        // Il piede della curva ACES comprime le ombre, soprattutto nelle ore senza sole.
+        float hour = cfg.currentHour + cfg.currentMinute / 60f;
+        float darkness = Mathf.Max(Mathf.InverseLerp(18,22,hour), Mathf.InverseLerp(7,4,hour));
+        color.postExposure.Override(.42f * darkness);
         chroma.intensity.Override(Mathf.Lerp(cfg.postFxChromatic.x, cfg.postFxChromatic.y, t));
     }
 

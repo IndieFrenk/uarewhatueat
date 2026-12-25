@@ -369,7 +369,8 @@ def main():
     for e in osm['edifici']:
         pts = [U(p) for p in e['pts'][:-1]]
         c, _, _, _, _ = obb(pts)
-        if any(in_rect(c, r) for r in rect_sost):
+        # Madonna della Neve e Pane Amore e Fantasia hanno già modelli propri in luoghi/.
+        if e['id'] in (947602172, 947602168) or any(in_rect(c, r) for r in rect_sost):
             sostituiti.append(e['id'])
         else:
             edifici_u.append(pts)
@@ -464,10 +465,12 @@ def main():
     for a, b in ((X_WIN[0], gap[0]),) + tuple(senza_gap(X_PIAZZALE[1], X_WIN[1], GAP_S)):
         marciapiedi.append({'a': [[a, Z_CS], [b, Z_CS]], 'b': [[a, Z_CS - 1.5], [b, Z_CS - 1.5]]})
     # transenne bianco-rosse sulle barriere invisibili (a x = -58 e 62), su Via Manzoni in fondo al corridoio (z = -42)
+    # La testata della schiera 1084716801 occupa il margine nord a ovest.
+    # Passo 1,88 m per lasciare liberi i piedi dei cavalletti.
     for xt in (X_WIN[0] - 0.7, X_WIN[1] + 0.7):
-        for zt in (-1.5, -3.3, -5.1, -6.9, -8.7, -10.3):
+        for zt in ((-5.22, -7.10, -8.98) if xt < 0 else (-1.58, -3.46, -5.34, -7.22, -9.10)):
             metti('transenna', xt, zt, 90)
-    for xt in (1.3, 3.1, 4.9, 6.7):
+    for xt in (1.18, 3.06, 4.94, 6.82):
         metti('transenna', xt, Z_MANZONI_FINE - 0.7, 0)
 
     # muretto basso con ringhiera verde: lato sud (parco giochi, aperto sull'incrocio: dallo scivolo si vede la strada, foto 01/04/05) e lungo il lato ovest di Via Manzoni (foto 04).
@@ -745,6 +748,8 @@ def main():
                 esclusi.append(poly)
             ingombri.append([round(min(q[0] for q in poly) - 2, 1), round(min(q[1] for q in poly) - 2, 1), round(max(q[0] for q in poly) + 2, 1), round(max(q[1] for q in poly) + 2, 1)])
 
+    serre = [[U(p) for p in s['pts'][:-1]] for s in osm['serre']]
+    alberi = [a for a in alberi if all(dist_poly_chiuso(a[:2], s) >= 1.5 for s in serre)]
     por_bar = {'x': CHIOSCO_X, 'z': CHIOSCO_Z, 'yaw': 180.0, 'uscita': {'x': CHIOSCO_X, 'z': CHIOSCO_Z + 1.9, 'yaw': 0.0}}
     por_casa = {'x': round(OCRA_X + PORTA_OCRA_DX, 2), 'z': Z_FRONTE - 0.05, 'yaw': 0.0, 'uscita': {'x': round(OCRA_X + PORTA_OCRA_DX, 2), 'z': -1.5, 'yaw': 180.0}}
     out = {

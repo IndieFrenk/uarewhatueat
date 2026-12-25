@@ -17,9 +17,9 @@ public class TvSet : Interactable
         s.Clues.Add($"tv_day{s.Day}");
         bool last = page >= pages.Length - 1;
         var options = last ? new[] { "Spegni la TV" } : new[] { "Continua a guardare", "Spegni la TV" };
-        UIKit.Choices($"Telegiornale del mattino - giorno {s.Day}", pages[page], options, i =>
+        UIKit.Choices("Telegiornale del mattino", pages[page], options, i =>
         {
             if (!last && i == 0) Show(page + 1);
-        });
+        },UIKit.Page.News,UIKit.CloseMenu);
     }
 }

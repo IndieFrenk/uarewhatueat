@@ -20,6 +20,7 @@ public class GameBootstrap : MonoBehaviour
         var cfg = GlobalConfig.Instance;
         GameState.Current = new GameState(seed != 0 ? seed : Environment.TickCount, cfg.startingSavings);
         Roster.Populate(GameState.Current);
+        GameState.Current = MorningSave.Read(GameState.Current);
         UIKit.Ensure();
         if (FindAnyObjectByType<WorldAnchorsData>() == null) WorldBuilder.Build(); // altrimenti il mondo è già cotto nella scena
         Ready?.Invoke();

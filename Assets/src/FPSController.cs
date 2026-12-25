@@ -7,15 +7,17 @@ using UnityEngine;
 [RequireComponent(typeof(CharacterController))]
 public class FPSController : MonoBehaviour
 {
+    // Passo unico dentro e fuori: 1,5 m/s, corsa 2,4 m/s, nessuna oscillazione, mouse smorzato. E' la camminata
+    // che si aveva all'aperto quando il controllo "a terra" falliva sul Terrain (5 e 8 m/s per airControl 0,3).
     [Header("Movimento")]
     [Tooltip("Velocità di camminata normale")]
-    [SerializeField] private float walkSpeed = 5f;
+    [SerializeField] private float walkSpeed = 1.5f;
     
     [Tooltip("Velocità durante la corsa")]
-    [SerializeField] private float runSpeed = 8f;
+    [SerializeField] private float runSpeed = 2.4f;
     
     [Tooltip("Velocità durante il crouch")]
-    [SerializeField] private float crouchSpeed = 2.5f;
+    [SerializeField] private float crouchSpeed = .75f;
     
     [Tooltip("Tempo per raggiungere la velocità massima")]
     [SerializeField] private float accelerationTime = 0.1f;
@@ -43,15 +45,15 @@ public class FPSController : MonoBehaviour
     [Tooltip("Sensibilità mouse verticale")]
     [SerializeField] private float mouseSensitivityY = 2f;
     
+    [Tooltip("Smorzamento della visuale (più alto = più diretto)")]
+    [SerializeField] private float lookSmoothing = 10f;
+
     [Tooltip("Limite angolo di rotazione verso l'alto")]
     [SerializeField] private float maxLookUpAngle = 80f;
     
     [Tooltip("Limite angolo di rotazione verso il basso")]
     [SerializeField] private float maxLookDownAngle = 80f;
     
-    [Tooltip("Smoothing della rotazione camera")]
-    [SerializeField] private float lookSmoothing = 10f;
-
     [Header("Crouch")]
     [Tooltip("Abilita il sistema di crouch")]
     [SerializeField] private bool enableCrouch = true;
@@ -67,23 +69,13 @@ public class FPSController : MonoBehaviour
 
     [Header("Opzioni Avanzate")]
     [Tooltip("Movimento aereo permesso (% della velocità normale)")]
-    [SerializeField] [Range(0f, 1f)] private float airControl = 0.3f;
+    [SerializeField] [Range(0f, 1f)] private float airControl = 1f;
     
     [Tooltip("Blocca il cursore all'avvio")]
     [SerializeField] private bool lockCursorOnStart = true;
     
     [Tooltip("Layer da considerare come terreno")]
     [SerializeField] private LayerMask groundMask = 1;
-
-    [Header("Effetti Visivi (Opzionale)")]
-    [Tooltip("Head bob abilitato durante la camminata")]
-    [SerializeField] private bool enableHeadBob = true;
-    
-    [Tooltip("Intensità head bob")]
-    [SerializeField] private float headBobAmount = 0.05f;
-    
-    [Tooltip("Frequenza head bob")]
-    [SerializeField] private float headBobFrequency = 10f;
 
     // Variabili private
     private CharacterController controller;
@@ -94,12 +86,9 @@ public class FPSController : MonoBehaviour
     private int currentJumps;
     private bool isCrouching;
     private float currentHeight;
-    private Vector3 cameraStartPosition;
-    private float headBobTimer;
+    private Vector2 mouseDelta, mouseDeltaVelocity;
     
-    // Smoothing
-    private Vector2 currentMouseDelta;
-    private Vector2 currentMouseVelocity;
+    private bool wasLocked;
 
     private void Start()
     {
@@ -107,12 +96,7 @@ public class FPSController : MonoBehaviour
         currentHeight = standingHeight;
         controller.height = currentHeight;
         
-        if (cameraTransform != null)
-        {
-            cameraStartPosition = cameraTransform.localPosition;
-        }
-        
-        if (lockCursorOnStart)
+        if (lockCursorOnStart && !InputBlocked)
         {
             Cursor.lockState = CursorLockMode.Locked;
             Cursor.visible = false;
@@ -124,20 +108,12 @@ public class FPSController : MonoBehaviour
 
     private void Update()
     {
-        if (InputBlocked) return;
+        if (InputBlocked) { wasLocked=false; return; }
         HandleGroundCheck();
         HandleMouseLook();
         HandleMovement();
         HandleJump();
         HandleCrouch();
-        HandleHeadBob();
-        
-        // Sblocca cursore con ESC
-        if (Input.GetKeyDown(KeyCode.Escape))
-        {
-            Cursor.lockState = CursorLockMode.None;
-            Cursor.visible = true;
-        }
         
         // Blocca cursore con click
         if (Input.GetMouseButtonDown(0) && Cursor.lockState == CursorLockMode.None)
@@ -150,7 +126,7 @@ public class FPSController : MonoBehaviour
     private void HandleGroundCheck()
     {
         // Check se il personaggio è a terra
-        Vector3 spherePosition = transform.position - new Vector3(0, controller.height / 2 - controller.radius + 0.1f, 0);
+        Vector3 spherePosition = transform.TransformPoint(controller.center) - Vector3.up*(controller.height*.5f-controller.radius+.05f);
         isGrounded = Physics.CheckSphere(spherePosition, controller.radius, groundMask, QueryTriggerInteraction.Ignore);
         
         if (isGrounded && velocity.y < 0)
@@ -160,28 +136,36 @@ public class FPSController : MonoBehaviour
         }
     }
 
+    private int ignoreLookThrough;
+
+    public void ResetView()
+    {
+        xRotation = 0f;
+        if (cameraTransform) cameraTransform.localRotation = Quaternion.identity;
+        currentVelocity = velocity = Vector3.zero;
+        mouseDelta = mouseDeltaVelocity = Vector2.zero;
+        wasLocked=false;
+        // Il primo delta dopo il blocco del cursore può includere il movimento nel menu.
+        ignoreLookThrough = Time.frameCount + 1;
+    }
+
     private void HandleMouseLook()
     {
-        if (Cursor.lockState != CursorLockMode.Locked) return;
-
-        // Input mouse con smoothing
-        Vector2 targetMouseDelta = new Vector2(
+        if (!Application.isFocused || Cursor.lockState != CursorLockMode.Locked)
+        {
+            wasLocked=false;
+            return;
+        }
+        if (!wasLocked || Time.frameCount <= ignoreLookThrough) { wasLocked=true; return; }
+        mouseDelta = Vector2.SmoothDamp(mouseDelta, new Vector2(
             Input.GetAxis("Mouse X") * mouseSensitivityX,
-            Input.GetAxis("Mouse Y") * mouseSensitivityY
-        );
-        
-        currentMouseDelta = Vector2.SmoothDamp(
-            currentMouseDelta, 
-            targetMouseDelta, 
-            ref currentMouseVelocity, 
-            1f / lookSmoothing
-        );
+            Input.GetAxis("Mouse Y") * mouseSensitivityY), ref mouseDeltaVelocity, 1f / lookSmoothing);
 
         // Rotazione orizzontale del corpo
-        transform.Rotate(Vector3.up * currentMouseDelta.x);
+        transform.Rotate(Vector3.up * mouseDelta.x);
 
         // Rotazione verticale della camera
-        xRotation -= currentMouseDelta.y;
+        xRotation -= mouseDelta.y;
         xRotation = Mathf.Clamp(xRotation, -maxLookUpAngle, maxLookDownAngle);
 
         if (cameraTransform != null)
@@ -221,11 +205,8 @@ public class FPSController : MonoBehaviour
         );
 
         // Applica movimento
-        controller.Move(currentVelocity * Time.deltaTime);
-
-        // Applica gravità
         velocity.y += gravity * Time.deltaTime;
-        controller.Move(velocity * Time.deltaTime);
+        controller.Move((currentVelocity+velocity)*Time.deltaTime);
     }
 
     private void HandleJump()
@@ -270,35 +251,6 @@ public class FPSController : MonoBehaviour
         Vector3 start = transform.position + Vector3.up * crouchHeight;
         
         return !Physics.Raycast(start, Vector3.up, checkDistance, groundMask, QueryTriggerInteraction.Ignore);
-    }
-
-    private void HandleHeadBob()
-    {
-        if (!enableHeadBob || cameraTransform == null || !isGrounded) 
-        {
-            // Reset camera position
-            if (cameraTransform != null)
-            {
-                cameraTransform.localPosition = Vector3.Lerp(
-                    cameraTransform.localPosition, 
-                    cameraStartPosition, 
-                    Time.deltaTime * 5f
-                );
-            }
-            headBobTimer = 0;
-            return;
-        }
-
-        // Head bob solo se ci si muove
-        if (currentVelocity.magnitude > 0.1f)
-        {
-            headBobTimer += Time.deltaTime * headBobFrequency * currentVelocity.magnitude;
-            
-            float bobOffset = Mathf.Sin(headBobTimer) * headBobAmount;
-            Vector3 targetPosition = cameraStartPosition + new Vector3(0, bobOffset, 0);
-            
-            cameraTransform.localPosition = targetPosition;
-        }
     }
 
     // Metodi pubblici per modificare valori runtime
