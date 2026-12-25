@@ -4,6 +4,30 @@ Tutto il contenuto di questo file è approvato da Francesco (25/12/2026). Le ide
 
 **Asse tematico (deciso):** industriale contro naturale. Cibo industriale, alcol e simili fanno sparire il marchio, il cibo naturale lo mantiene. Il gioco lascia l'amaro in bocca: ci si affeziona ai paesani e poi vengono portati via.
 
+## IL NATALE: struttura definitiva (deciso il 25/12/2026)
+
+Questa sezione vale più di tutto quello che segue nel file: dove il resto parla di 28 giorni, settimane, domeniche o finali diversi, vale questa.
+
+- **Dieci giorni, dal 16 al 25 dicembre 1996** (giorno 1 = lunedì 16, giorno 7 = domenica 22), più l'epilogo del 26. Circa 3 ore.
+- **Novena:** messa ogni sera dal 16 al 24, l'ultima è la messa di mezzanotte. La chiesa di Don Mario si svuota sera dopo sera. Andarci **con Giulia** la fa stare meglio e le fa accettare cibo migliore.
+- **Ogni sera si sceglie una cosa sola:** Novena con Giulia, bar (informazioni, ma si beve e lei resta sola), ex cinema della setta (senza di lei).
+- **La tattica è mangiare sano**, ma nessuno lo dice apertamente. Gli indizi cominciano poco prima di metà (giorno 4), sono subdoli e li dice sempre qualcuno a cui non si darebbe retta. Chi segue la storia in modo diretto capisce troppo tardi. Si può intuire dal giorno 5, la conferma arriva al 7.
+  - Don Mario: «Il corpo è un tempio. Bada a chi fai entrare.» La setta lo rovescia: «Il corpo è un tempio: spalancate le porte!»
+  - Rocco: «Dalla carne si sente sempre cosa ha mangiato la bestia.»
+  - Senza parole: incarti nelle case vuote, Nonna Caterina sempre al suo posto, il segno che scurisce allo specchio dopo una cena vera.
+- **Il pranzo di Natale:** Giulia vuole la tavola delle feste e si indispone se è povera. Tre strade: confezionato e ricco (lei è felice, il segno sparisce), vero ma povero (si offende), vero e ricco (faticoso: ingredienti da Rocco, Assunta, Rosa e dagli altri, preparato nei giorni prima).
+- **I tredici piatti:** per buon augurio la tavola ne vuole tredici. Uno lo porta ogni paesano, il tredicesimo è tuo. Chi è sparito lascia un piatto vuoto.
+- **La passeggiata dopo pranzo c'è sempre**, uguale per tutti i finali: non si sa come finirà.
+
+### Finali (tutti si chiudono in nero con il titolo YOU ARE WHAT YOU EAT)
+
+1. **La passeggiata.** Avete mangiato male. Giulia corre avanti nella neve e viene portata via, fuori campo: le impronte si fermano. La setta dice che è in paradiso. Il 26 la notizia al telegiornale. Lui, distrutto, guarda la foto della figlia sul mobile. Nero, titolo.
+2. **Il primo della lista.** Ti sei dato all'alcol e prendono te, prima di lei. Ti risvegli in un posto che sembra una **macelleria aliena**: lì capisci che verrai mangiato e vedi la lista con le foto dei prossimi, tra cui quella di Giulia. Nero, titolo. **La lista esiste solo qui:** nessuno ne parla prima, la setta non ne sa niente.
+3. **La tavola.** Hai capito: la luce si ferma su di voi e passa oltre. Tu e Giulia siete salvi, il paese è quasi tutto buio.
+4. **Tredici piatti.** Hai salvato anche gli altri: messa di mezzanotte piena, tavola quasi completa.
+
+La foto di Giulia sul mobile si vede dal primo giorno. Giulia non viene mai mostrata mentre le succede qualcosa. Chi mangia non si vede mai.
+
 ## In una riga
 
 Un bottegaio vedovo, in un paesino di montagna dimenticato dal mondo, deve capire cosa succede a chi viene «chiamato al cielo» prima che accada a sua figlia. Il paradosso: il cibo che vende e quello che mette in tavola decidono chi si salva.
