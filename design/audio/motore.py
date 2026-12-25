@@ -63,8 +63,9 @@ def modi(s, freq, t60, amp, caso=None, stona=0.0):
     """Somma di risonanze: freq in Hz, t60 in secondi, amp lineare."""
     t = tempo(s); y = np.zeros(len(t))
     for f, d, a in zip(freq, t60, amp):
-        if caso: f = caso.var(f, stona); a = caso.var(a, .25)
+        if caso: f = caso.var(f, stona); a = a * np.exp(caso.u(-.75, .75))  # cambia il punto di colpo, non l'oggetto
         if f < HZ * .45: y += a * np.exp(-6.91 * t / d) * np.sin(2 * np.pi * f * t + (caso.u(0, .6) if caso else 0))
+    k = min(len(y), max(n(.004), len(y) // 4)); y[-k:] *= np.cos(np.linspace(0, np.pi / 2, k)) ** 2  # mai tagliata di netto
     return y
 
 
@@ -85,14 +86,19 @@ def corpo(caso, s, f0, forma, materiale, contatto_ms=1.0, stona=.02, pendenza=-4
     a, b = MATERIALI[materiale]
     f = np.array(FORME[forma]) * f0
     y = modi(s, f, 1 / (a + b * f / 1000) * 3, (f / f0) ** (pendenza / 6.02), caso, stona)
-    return colpo(y, contatto_ms)
+    y = colpo(y, contatto_ms)
+    # il contatto: un soffio di rumore lungo quanto il tocco, più scuro se è morbido
+    k = min(len(y), n(.012)); r = basso(caso.g.standard_normal(k), min(16000, 9000 / contatto_ms)) * np.exp(-np.arange(k) / HZ / (contatto_ms * .0012 + .0008))
+    y[:k] += r * .11 * np.max(np.abs(y)) / (np.max(np.abs(r)) + 1e-12)
+    return y
 
 
 def somma(*strati):
     """(suono, inizio in s, guadagno) sommati in un'unica traccia."""
     y = np.zeros(max(n(t) + len(x) for x, t, g in strati))
     for x, t, g in strati:
-        i = n(t) if t > 0 else 0
+        i = n(t) if t > 0 else 0; k = min(n(.004), len(x) // 2); x = np.array(x, float)
+        if k > 1: x[-k:] *= np.linspace(1, 0, k)
         y[i:i + len(x)] += x * g
     return y
 
@@ -124,7 +130,8 @@ def corda(caso, s, f, smorza=.996, lume=.5, pizzico=.18):
     # y[i] = x[i] + smorza * (media di due campioni) ritardata di p
     den = np.zeros(m + 3); den[0] = 1
     den[m] -= smorza * .5 * (1 - fr); den[m + 1] -= smorza * .5; den[m + 2] -= smorza * .5 * fr
-    return signal.lfilter([1.0], den, x)
+    y = signal.lfilter([1.0], den, x); k = max(2, len(y) // 5); y[-k:] *= np.cos(np.linspace(0, np.pi / 2, k)) ** 2
+    return y
 
 
 def ancia(f, forma=.32, vibrato=0, vib_hz=5, caso=None):
@@ -166,7 +173,6 @@ def salva(nome, x, picco_db=-3.0, loop=False, taglia_bassi=30):
     """Scrive Resources/Audio/<nome>.wav: 48 kHz, 16 bit con dither; x mono (n,) o stereo (n, 2)."""
     x = np.asarray(x, float)
     if x.ndim == 1: x = x[:, None]
-    x = x - x.mean(0)
     if not loop:
         x = np.stack([alto(c, taglia_bassi) for c in x.T], 1)
     x = x * db(picco_db) / (np.max(np.abs(x)) + 1e-12)
