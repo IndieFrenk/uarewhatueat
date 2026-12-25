@@ -29,6 +29,7 @@ public class GameFlow : MonoBehaviour
         Enter(GamePhase.Morning);
         if (MorningSave.Loaded != null) ResumeMenu();
         else if (MorningSave.ReadError) UIKit.Toast(MorningSave.Vecchio ? "La partita salvata era di una versione più lunga (28 giorni). Si ricomincia dal 16 dicembre." : "Salvataggio illeggibile. Si ricomincia dal 16 dicembre.",8);
+        if (MorningSave.Loaded == null) Prologo.Avvia(() => Enter(GamePhase.Morning)); // solo a partita nuova
     }
 
     void ResumeMenu()
