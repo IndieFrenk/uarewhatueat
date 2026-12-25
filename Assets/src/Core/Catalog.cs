@@ -40,5 +40,13 @@ public static class Catalog
         new Product("sigari", "Sigari", FoodKind.Tobacco, cost: 5000, basePrice: 8000, shelfLifeDays: 365),
     };
 
-    public static Product Get(string id) => All.Find(p => p.Id == id);
+    // Solo nelle botteghe del paese: il camion non li porta (restano fuori da All, quindi anche dallo stock iniziale).
+    public static readonly List<Product> Paese = new List<Product>()
+    {
+        new Product("carne_paese", "Salsiccia di Rocco", FoodKind.Natural, cost: 9000, basePrice: 11000, shelfLifeDays: 3),
+        new Product("ortaggi", "Ortaggi dell'orto", FoodKind.Natural, cost: 2400, basePrice: 3000, shelfLifeDays: 3),
+        new Product("erbe", "Mazzetto di erbe", FoodKind.Natural, cost: 1200, basePrice: 1500, shelfLifeDays: 5),
+    };
+
+    public static Product Get(string id) => All.Find(p => p.Id == id) ?? Paese.Find(p => p.Id == id);
 }

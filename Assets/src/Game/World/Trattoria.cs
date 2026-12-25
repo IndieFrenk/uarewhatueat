@@ -45,6 +45,7 @@ public sealed class Trattoria : Interactable
     Villager host;
     static readonly string[] dishes={ "Zuppa di castagne","Pasta e fagioli","Polenta e funghi","Uova al tegame" };
     public override string Prompt=>"Leggi la lavagna";
+    internal static string Piatto(int day)=>dishes[day%dishes.Length];
     void Update()
     {
         if(host==null) host=GameState.Current.Villagers.Find(v=>v.Id=="oste");

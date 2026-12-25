@@ -34,6 +34,7 @@ public static class Night
     {
         s.RaiseDayEnding();
         foreach (var v in s.Villagers.Where(v => !v.Taken)) FillDiet(v, s.Rng);
+        s.Botteghe.FineGiorno(s); // la spesa al banco sostituisce una porzione
         foreach (var v in s.Everyone().Where(v => !v.Taken)) MarkRules.ApplyDay(v);
         var taken = MarkRules.ResolveNight(s.Everyone().Where(v => !v.Taken).ToList(), s.Day, s.Rng);
         foreach (var v in taken) { v.Taken = true; v.TakenOnDay = s.Day; s.RaiseTaken(v); }

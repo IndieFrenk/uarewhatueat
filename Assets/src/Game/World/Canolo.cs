@@ -1572,7 +1572,7 @@ public static partial class Canolo
     // ---------------- JSON MINIMO ----------------
 
     // JsonUtility non legge dizionari né array di array: oggetti -> Dictionary, array -> List, numeri -> double.
-    static class Mini
+    internal static class Mini
     {
         public static object Parse(string s) { int i = 0; return Val(s, ref i); }
 

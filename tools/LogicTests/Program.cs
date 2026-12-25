@@ -15,6 +15,7 @@ static class Program
             CassaTests.Run();
             WeekTests.Run();
             VillageTests.Run();
+            BottegheTests.Run();
             BalanceTests.Run();
             DialoghiTests.Run();
             Console.WriteLine("=== Tutti i test passati ===");

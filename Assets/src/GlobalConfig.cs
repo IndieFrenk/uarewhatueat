@@ -385,4 +385,15 @@ public class GlobalConfig : MonoBehaviour
     [Tooltip("Secondi tra una battuta spontanea e l'altra: il paese deve restare silenzioso")]
     public float chiacchiereMin = 25f;
     public float chiacchiereMax = 60f;
+
+    [Header("=== BOTTEGHE E CHIESA ===")]
+    [Tooltip("Prezzo al banco delle botteghe: listino x ricarico, mai meno di listino + sovrapprezzo (così rivendere non rende)")]
+    public float botteghePrezzoRicarico = 1.15f;
+    public int botteghePrezzoMinimo = 300;
+    [Tooltip("Pezzi per volta che macellaio e fioraia mandano in magazzino")]
+    public int botteghePezziFornitura = 3;
+    public int candelaPrezzo = 500;
+    public int caffePrezzo = 1000;
+    public int bibitaPrezzo = 1500;
+    public int piattoPrezzo = 6000;
 }

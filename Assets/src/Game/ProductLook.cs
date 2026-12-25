@@ -38,6 +38,10 @@ public static class ProductLook
         { "vino_rosso",       new Look(Shape.Bottle, .08f, .30f, .08f, C(.1f, .22f, .1f), C(.45f, .08f, .08f), null, .38f) },
         { "vino_sfuso",       new Look(Shape.Bottle, .14f, .26f, .14f, C(.55f, .5f, .2f), C(.4f, .3f, .1f), null, .3f) },
 
+        { "carne_paese",      new Look(Shape.Log,   .26f, .07f, .07f, C(.55f, .18f, .14f), C(.85f, .75f, .6f)) },
+        { "ortaggi",          new Look(Shape.Crate, .26f, .12f, .16f, C(.3f, .5f, .15f), C(.5f, .36f, .2f), null, .07f) },
+        { "erbe",             new Look(Shape.Bag,   .10f, .16f, .05f, C(.25f, .42f, .18f), C(.6f, .5f, .3f)) },
+
         // industriali: colori sgargianti + etichetta
         { "patatine",         new Look(Shape.Bag,   .22f, .30f, .07f, C(1f, .78f, .05f), C(.9f, .1f, .1f), "PATATINE") },
         { "brodo_dadi",       new Look(Shape.Box,   .10f, .12f, .06f, C(.95f, .8f, .1f), C(.85f, .1f, .1f), "DADI") },

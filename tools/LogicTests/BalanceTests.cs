@@ -34,6 +34,7 @@ static class BalanceTests
     {
         var s = new GameState(seed, (int)Cfg("startingSavings"));
         Roster.Populate(s);
+        s.Botteghe.Seme = seed; // la spesa dei paesani nelle botteghe entra con Night.Resolve
         float margine = Cfg("priceFreeMargin"), zero = Cfg("priceZeroAt"), sconto = Cfg("discountWeightBonus");
         float spawnMin = Cfg("customerSpawnMin"), spawnMax = Cfg("customerSpawnMax");
         int fissi = (int)(Cfg("dailyRent") + Cfg("dailyBills"));

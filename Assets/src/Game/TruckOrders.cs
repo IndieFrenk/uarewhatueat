@@ -158,7 +158,7 @@ public class TruckOrders : MonoBehaviour
         UIKit.Toast($"Camion · {dropped} pezzi consegnati per L. {HUD.Lire(spent)}"+remaining);
     }
 
-    static bool FreeSlot(Vector3 origin, ref int slot, out Vector3 pos)
+    internal static bool FreeSlot(Vector3 origin, ref int slot, out Vector3 pos)
     {
         // 4 × 4, quattro livelli. Il collo più grande misura 36 × 30 × 27 cm.
         while(slot < 64)

@@ -35,6 +35,13 @@ internal sealed class MorningSave
     [SerializeField] Item[] items;
     [SerializeField] Order[] orders;
     [SerializeField] Order[] prices; // listino; assente nei salvataggi vecchi
+    // chiesa e botteghe; assenti nei salvataggi vecchi
+    [SerializeField] Order[] offerte; // id = giorno, count = lire
+    [SerializeField] int[] candele;
+    public int offerteSetta;
+    [SerializeField] Order[] presi; // pezzi comprati al banco nel giorno giornoBotteghe
+    [SerializeField] string[] fatti;
+    public int giornoBotteghe;
 
     internal static MorningSave Loaded { get; private set; }
     internal static bool ReadError { get; private set; }
@@ -63,7 +70,13 @@ internal sealed class MorningSave
                     rotation=i.transform.rotation, placed=i.isPlaced, held=i.isBeingHeld, arrived=i.arrivedDay
                 }).ToArray(),
                 orders=s.PendingOrder.Select(o=>new Order { id=o.Key,count=o.Value }).ToArray(),
-                prices=s.Prices.Select(o=>new Order { id=o.Key,count=o.Value }).ToArray()
+                prices=s.Prices.Select(o=>new Order { id=o.Key,count=o.Value }).ToArray(),
+                offerte=s.Botteghe.Offerte.Select(o=>new Order { id=o.giorno.ToString(),count=o.lire }).ToArray(),
+                candele=s.Botteghe.Candele.ToArray(),
+                offerteSetta=s.Botteghe.OfferteSetta,
+                giornoBotteghe=s.Botteghe.Giorno,
+                presi=s.Botteghe.Presi.Select(o=>new Order { id=o.Key,count=o.Value }).ToArray(),
+                fatti=s.Botteghe.Fatti.ToArray()
             };
             s.Rng = new System.Random(save.seed);
             string path=FileName;
@@ -100,6 +113,13 @@ internal sealed class MorningSave
             s.Clues.UnionWith(a.clues);
             foreach(var o in a.orders) s.PendingOrder.Add(o.id,o.count);
             if(a.prices!=null) foreach(var o in a.prices) s.Prices[o.id]=o.count;
+            var b=s.Botteghe;
+            if(a.offerte!=null) foreach(var o in a.offerte) b.Offerte.Add((int.Parse(o.id),o.count));
+            if(a.candele!=null) b.Candele.UnionWith(a.candele);
+            b.Giorno=a.giornoBotteghe;
+            b.OfferteSetta=a.offerteSetta;
+            if(a.presi!=null) foreach(var o in a.presi) b.Presi[o.id]=o.count;
+            if(a.fatti!=null) b.Fatti.UnionWith(a.fatti);
             foreach(var v in s.Everyone())
             {
                 var p=a.people.Single(x=>x.id==v.Id);
