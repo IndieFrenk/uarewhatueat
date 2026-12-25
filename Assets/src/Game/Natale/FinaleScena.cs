@@ -97,12 +97,14 @@ public static class FinaleScena
         // la parete dei prossimi: l'ultima è Giulia
         var prossimi = s.Villagers.Where(v => !v.Taken && v != s.Daughter).Take(11).ToList();
         prossimi.Add(s.Daughter);
-        Vector3 ultima = lista;
+        Vector3 ultima = lista, prima = lista;
         for (int i = 0; i < prossimi.Count; i++)
         {
             string nome = "foto_" + (i + 1);
             ultima = dati.daJson ? dati[nome].pos + o : lista + new Vector3(-1.1f + .44f * (i % 6), .3f - .55f * (i / 6), -.03f);
-            Foto.Quadro(root, prossimi[i], ultima, dati.daJson ? dati[nome].yaw + 180 : 0, .3f);
+            ultima.z -= .04f; // davanti al fondo della cornice
+            if (i == 0) prima = ultima;
+            Foto.Quadro(root, prossimi[i], ultima, dati.daJson ? dati[nome].yaw : 0, .5f);
             yield return null;
         }
 
@@ -119,10 +121,13 @@ public static class FinaleScena
         yield return Regia.Premi("Leggi il timbro sul registro");
         yield return Regia.Dici(null, "", "Il segno che avevate in fronte, ingrandito. Sotto, a mano: «NON commestibile. Lasciare.»", 6);
         yield return Regia.Dici(null, "", "Non ti chiamavano in cielo.", 3.5f);
-        yield return Regia.Cammina(new Vector3(lista.x, sveglia.y + 1.3f, lista.z - 2.2f), 6);
-        yield return Regia.Guarda(lista, 2);
+        var centro = (prima + ultima) / 2; // la parete delle foto, non il punto del registro
+        yield return Regia.Cammina(new Vector3(centro.x, sveglia.y + 1.6f, centro.z - 3.6f), 6);
+        yield return Regia.Guarda(centro, 2);
         yield return Regia.Dici(null, "", "I PROSSIMI.", 3.5f);
-        yield return Regia.Guarda(ultima, 3);
+        yield return Regia.Guarda(ultima, 2);
+        yield return Regia.Cammina(new Vector3(ultima.x, sveglia.y + 1.6f, ultima.z - 1.5f), 3); // lei, da vicino
+        yield return Regia.Guarda(ultima, 1);
         yield return Regia.Aspetta(2.5f);
         var botto = root.gameObject.AddComponent<AudioSource>();
         botto.clip = Musica.Botto(390); botto.Play(); // un rumore alle spalle
