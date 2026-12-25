@@ -1,0 +1,34 @@
+newmtl legno_705436
+Kd 0.439 0.329 0.212
+map_Kd texture/legno.png
+newmtl legno_55603f
+Kd 0.333 0.376 0.247
+map_Kd texture/legno.png
+newmtl legno_5f6b4e
+Kd 0.373 0.420 0.306
+map_Kd texture/legno.png
+newmtl metallo_585a58
+Kd 0.345 0.353 0.345
+map_Kd texture/metallo.png
+newmtl crosta_7b4526
+Kd 0.482 0.271 0.149
+map_Kd texture/crosta.png
+newmtl metallo_2e2b29
+Kd 0.180 0.169 0.161
+map_Kd texture/metallo.png
+newmtl metallo_222325
+Kd 0.133 0.137 0.145
+map_Kd texture/metallo.png
+newmtl vetro_e0701d_e
+Kd 0.878 0.439 0.114
+map_Kd texture/vetro.png
+Ke 0.878 0.439 0.114
+newmtl metallo_3a3634
+Kd 0.227 0.212 0.204
+map_Kd texture/metallo.png
+newmtl legno_8a6a45
+Kd 0.541 0.416 0.271
+map_Kd texture/legno.png
+newmtl tessuto_32405c
+Kd 0.196 0.251 0.361
+map_Kd texture/tessuto.png

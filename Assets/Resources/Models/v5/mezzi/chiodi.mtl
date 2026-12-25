@@ -1,0 +1,12 @@
+newmtl metallo_4c4f50
+Kd 0.298 0.310 0.314
+map_Kd texture/metallo.png
+newmtl metallo_6b6e70
+Kd 0.420 0.431 0.439
+map_Kd texture/metallo.png
+newmtl metallo_b9bcbd
+Kd 0.725 0.737 0.741
+map_Kd texture/metallo.png
+newmtl crosta_7b4526
+Kd 0.482 0.271 0.149
+map_Kd texture/crosta.png

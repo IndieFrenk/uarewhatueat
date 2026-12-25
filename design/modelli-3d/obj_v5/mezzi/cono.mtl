@@ -1,0 +1,7 @@
+newmtl gomma_8c3a1e
+Kd 0.549 0.227 0.118
+map_Kd texture/gomma.png
+newmtl liscio_c9541f
+Kd 0.788 0.329 0.122
+newmtl liscio_e9e4d2
+Kd 0.914 0.894 0.824

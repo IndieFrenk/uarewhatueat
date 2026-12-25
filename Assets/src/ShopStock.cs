@@ -43,7 +43,7 @@ public class ShopStock : MonoBehaviour
 
     /// <summary>Posato in negozio, prezzato e non scaduto.</summary>
     public static bool OnSale(ShopItem i) => i.isPlaced && i.HasPrice() && i.Product != null
-        && i.Freschezza != Freschezza.Scaduto && !InStoreroom(i.transform.position);
+        && i.Freschezza != Freschezza.Scaduto && !InStoreroom(i.transform.position) && !Mezzo.Carico(i);
 
     /// <summary>Ricalcola GameState.Stock. Chiamato anche da chi toglie o prezza prodotti.</summary>
     public static void Refresh()

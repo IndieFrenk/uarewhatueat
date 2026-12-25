@@ -1,0 +1,12 @@
+newmtl legno_5a4330
+Kd 0.353 0.263 0.188
+map_Kd texture/legno.png
+newmtl metallo_8c9088
+Kd 0.549 0.565 0.533
+map_Kd texture/metallo.png
+newmtl metallo_4d5048
+Kd 0.302 0.314 0.282
+map_Kd texture/metallo.png
+newmtl gomma_222325
+Kd 0.133 0.137 0.145
+map_Kd texture/gomma.png
