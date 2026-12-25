@@ -381,6 +381,8 @@ public int ingredienteNatale = 15000;
     [Range(0f, 1f)] public float voceVolume = .35f;
     [Tooltip("Oltre questa distanza (m) niente nuvolette")]
     public float fumettoDistanza = 10f;
+    [Tooltip("Oltre fumettoDistanza e fin qui si vede la nuvoletta vuota: qualcuno parla, ma non si legge (m)")]
+    public float fumettoVuotoDistanza = 22f;
     [Tooltip("Secondi tra una battuta spontanea e l'altra: il paese deve restare silenzioso")]
     public float chiacchiereMin = 25f;
     public float chiacchiereMax = 60f;

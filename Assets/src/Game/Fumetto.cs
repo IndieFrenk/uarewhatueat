@@ -113,7 +113,7 @@ public sealed class Fumetto : MonoBehaviour
         if (!occhio) return;
         float lontano = Vector3.Distance(occhio.transform.position, chi.Testa.position);
         portata = Mathf.Max(portata, GlobalConfig.Instance.fumettoDistanza);
-        if (lontano > portata) return;
+        if (lontano > Mathf.Max(portata, GlobalConfig.Instance.fumettoVuotoDistanza)) return;
 
         Posto scelto = null;
         float peggiore = float.MaxValue;
@@ -285,8 +285,10 @@ public sealed class Fumetto : MonoBehaviour
         {
             Segui(p);
             var occhio = Camera.main;
-            bool vicino = occhio && (occhio.transform.position - p.foglio.position).sqrMagnitude
-                < p.portata * p.portata;
+            float lontano = occhio ? Vector3.Distance(occhio.transform.position, p.foglio.position) : float.MaxValue;
+            bool vicino = lontano < Mathf.Max(p.portata, GlobalConfig.Instance.fumettoVuotoDistanza);
+            // da lontano la nuvoletta è vuota: il testo non si disegna; mezzo metro di margine contro lo sfarfallio
+            p.testo.enabled = lontano < p.portata + (p.testo.enabled ? .5f : 0);
             float alfa = !vicino ? 0 : p.pagina == p.pagine.Count - 1 ? Mathf.Clamp01((fine + .35f - p.t) / .35f) : 1;
             p.velo.alpha = Mathf.MoveTowards(p.velo.alpha, alfa, dt * 6);
             if (p.pagina == p.pagine.Count - 1) fine += .35f;
