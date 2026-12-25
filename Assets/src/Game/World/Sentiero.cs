@@ -35,19 +35,10 @@ public sealed class Sentiero : MonoBehaviour
     static void Build()
     {
         var area=GameObject.Find("Area giocabile");
-        if(!area || !Terrain.activeTerrain) return;
-        // Lascia in sede la chiusura stradale. Apri solo il varco dopo la recinzione.
-        foreach(var box in area.GetComponentsInChildren<BoxCollider>())
-        {
-            if(box.name!="Barriera" || Vector3.Distance(new Vector3(box.transform.position.x,0,box.transform.position.z),
-                new Vector3(54.1f,0,-10.8f))>.1f) continue;
-            var trail=WorldBuilder.Group("Sentiero della Neve",area.transform).gameObject.AddComponent<Sentiero>();
-            trail.terrain=Terrain.activeTerrain;
-            trail.Make();
-            box.transform.position-=Vector3.right*.89f;
-            box.size-=Vector3.right*1.78f;
-            return;
-        }
+        if(!area || !Terrain.activeTerrain || area.GetComponentInChildren<Sentiero>()) return;
+        var trail=WorldBuilder.Group("Sentiero della Neve",area.transform).gameObject.AddComponent<Sentiero>();
+        trail.terrain=Terrain.activeTerrain;
+        trail.Make();
     }
 
     Vector3 Ground(Vector2 p)
@@ -85,18 +76,28 @@ public sealed class Sentiero : MonoBehaviour
             timber.Add(new CombineInstance { mesh=unit,transform=Matrix4x4.TRS((a+b)*.5f,
                 Quaternion.FromToRotation(Vector3.forward,(b-a).normalized),new Vector3(w,h,(b-a).magnitude+.015f)) });
         }
+        // Staccionata solo dove il selciato e' rialzato (si cadrebbe); altrove si entra e si esce da ogni lato.
         void Fence(Vector3 a,Vector3 b)
         {
             var diff=b-a;
+            var mid=(a+b)*.5f;
+            float alto=mid.y-(terrain.SampleHeight(mid)+terrain.transform.position.y);
+            sides.Add(new CombineInstance { mesh=unit,transform=Matrix4x4.TRS(mid-Vector3.up*1.2f,
+                Quaternion.LookRotation(diff),new Vector3(.14f,2.38f,diff.magnitude+.11f)) });
+            if(alto<.35f) return;
+            bool parapetto=alto>.66f;
             var barrier=WorldBuilder.Group("Bordo",transform);
             barrier.gameObject.layer=2;
-            barrier.SetPositionAndRotation((a+b)*.5f+Vector3.up,Quaternion.LookRotation(Vector3.ProjectOnPlane(diff,Vector3.up)));
-            barrier.gameObject.AddComponent<BoxCollider>().size=new Vector3(.085f,4.3f,diff.magnitude+.08f);
-            sides.Add(new CombineInstance { mesh=unit,transform=Matrix4x4.TRS((a+b)*.5f-Vector3.up*1.14f,
-                Quaternion.LookRotation(diff),new Vector3(.14f,2.38f,diff.magnitude+.11f)) });
+            barrier.SetPositionAndRotation(mid,Quaternion.LookRotation(Vector3.ProjectOnPlane(diff,Vector3.up)));
+            var box=barrier.gameObject.AddComponent<BoxCollider>();
+            // sotto il selciato rialzato non ci si infila; il parapetto sale di 1,4 m
+            box.size=new Vector3(.085f,parapetto?3.6f:2.2f,diff.magnitude+.08f);
+            box.center=Vector3.up*(parapetto?.3f:-1.14f);
+            if(!parapetto) return;
             Rail(a-Vector3.up*.29f,a+Vector3.up*.91f,.083f,.083f);
             Rail(a+Vector3.up*.78f,b+Vector3.up*.78f,.067f,.097f);
             Rail(a+Vector3.up*.38f,b+Vector3.up*.38f,.051f,.071f);
+            Rail(b-Vector3.up*.29f,b+Vector3.up*.91f,.083f,.083f);
         }
         float length=0;
         Vector3 l0=default,r0=default;
@@ -121,7 +122,6 @@ public sealed class Sentiero : MonoBehaviour
             }
             length+=segment;
         }
-        Fence(l0,r0);
         var paving=new Mesh{name="Selciato del sentiero"};
         paving.SetVertices(vertices); paving.SetUVs(0,uvs); paving.SetTriangles(indices,0); paving.RecalculateNormals();
         meshes.Add(paving);

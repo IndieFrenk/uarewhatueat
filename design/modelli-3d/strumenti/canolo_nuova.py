@@ -464,15 +464,6 @@ def main():
         marciapiedi.append({'a': [[a, Z_CN], [b, Z_CN]], 'b': [[a, Z_FRONTE], [b, Z_FRONTE]]})
     for a, b in ((X_WIN[0], gap[0]),) + tuple(senza_gap(X_PIAZZALE[1], X_WIN[1], GAP_S)):
         marciapiedi.append({'a': [[a, Z_CS], [b, Z_CS]], 'b': [[a, Z_CS - 1.5], [b, Z_CS - 1.5]]})
-    # transenne bianco-rosse sulle barriere invisibili (a x = -58 e 62), su Via Manzoni in fondo al corridoio (z = -42)
-    # La testata della schiera 1084716801 occupa il margine nord a ovest.
-    # Passo 1,88 m per lasciare liberi i piedi dei cavalletti.
-    for xt in (X_WIN[0] - 0.7, X_WIN[1] + 0.7):
-        for zt in ((-5.22, -7.10, -8.98) if xt < 0 else (-1.58, -3.46, -5.34, -7.22, -9.10)):
-            metti('transenna', xt, zt, 90)
-    for xt in (1.18, 3.06, 4.94, 6.82):
-        metti('transenna', xt, Z_MANZONI_FINE - 0.7, 0)
-
     # muretto basso con ringhiera verde: lato sud (parco giochi, aperto sull'incrocio: dallo scivolo si vede la strada, foto 01/04/05) e lungo il lato ovest di Via Manzoni (foto 04).
     # R2 N4/N12: niente siepe di tuie ne' muretto a secco su Via Manzoni (sono di Viale 4 Novembre, foto 03: vedi sotto) e niente tettoia in legno nel parco.
     x = X_WIN[0] + 1
@@ -758,6 +749,9 @@ def main():
         'bottega': {'id_osm': id_bottega, 'porta': {'x': PORTA_U[0], 'z': PORTA_U[1]}},
         'casa': {'id_osm': id_bottega, 'modello': 'casa_ocra', 'porta': por_casa},
         'bar': {'id_osm_impronta': id_bar, 'punto_osm_unity': [round(bar_u[0], 2), round(bar_u[1], 2)], 'porta': por_bar},
+        # confine del mondo percorribile (Confine.cs) e cancelli aperti davanti a porte chiuse da recinti (verifica_percorsi.py)
+        'confine': [-485, -470, 510, 115],
+        'varchi': [[-168.2, -42.4], [-161.8, -42.9], [142.9, 8.8], [175.0, 11.8], [221.1, 64.7]],
         'area': [[round(a, 2), round(b, 2)] for a, b in area],
         'piazzale': [[round(a, 2), round(b, 2)] for a, b in piazzale],
         'piazzale_z': [Z_CS, Z_PIAZZALE],
