@@ -1,4 +1,4 @@
-Agenti: schema piramidale. Max 4 Sonnet (task a effort alto), 6 Haiku (effort basso), 1 Opus che rivede i commit e mergia le PR su master. Nessun altro tipo di agent.
+Agenti: schema piramidale. Max 6 agenti insieme: Sonnet per i task a effort alto, Haiku per quelli a effort basso; se un Sonnet non riesce, il task passa a un Opus. 1 Opus rivede i commit e mergia le PR su master. Nessun altro tipo di agent.
 
 # Il gioco
 
