@@ -88,8 +88,13 @@ public static partial class Canolo
         return true;
     }
 
-    /// <summary>Quota del terreno a (x, z) Unity dopo Build() (0 se il Terrain non c'e').</summary>
-    internal static float GroundAt(float x, float z) => ht == null ? 0 : Ground(x, z);
+    /// <summary>Quota del terreno a (x, z) Unity. In Play la scena e' gia' cotta e la heightmap non c'e': si legge il Terrain.</summary>
+    internal static float GroundAt(float x, float z)
+    {
+        if (ht != null) return Ground(x, z);
+        var t = Terrain.activeTerrain;
+        return t ? t.SampleHeight(new Vector3(x, 0, z)) + t.transform.position.y : 0;
+    }
 
     class Poly { public long id; public Vector2[] p; public Dictionary<string, object> tag; public Rect bb; }
 
@@ -601,8 +606,9 @@ public static partial class Canolo
         var p = b.p;
         int n = p.Length;
         float sa = SignedArea(p), area = Mathf.Abs(sa);
+        if (replaced.Contains(b.id)) return;   // non si disegna: niente ingombro fantasma (EdificiNuovi aggiunge il suo)
         boxes.Add(new Vector4(b.bb.xMin - 3, b.bb.yMin - 3, b.bb.xMax + 3, b.bb.yMax + 3));
-        if (n < 3 || area < 6 || replaced.Contains(b.id)) return;
+        if (n < 3 || area < 6) return;
         nBuild++;
         if (TryModel(b, serra)) return;
 

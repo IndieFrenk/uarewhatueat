@@ -126,7 +126,8 @@ Shader "Canolo/Mist"
                     keep*=1-amount;
                 }
                 // Lo skybox non riceve la nebbia: all'orizzonte va fuso col colore in cui sfumano case e alberi lontani.
-                bool sky=raw==UNITY_RAW_FAR_CLIP_VALUE;
+                // Anche il terreno al limite di visuale: li' e' gia' tutto foschia, e il bordo tagliato lasciava una riga chiara.
+                bool sky=raw==UNITY_RAW_FAR_CLIP_VALUE || dist>_ProjectionParams.z*.9;
                 if(sky)
                 {
                     float haze=1-smoothstep(0,.24,ray.y);
