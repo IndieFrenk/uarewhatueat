@@ -15,6 +15,7 @@ static class VillageTests
     {
         Orari();
         Percorsi();
+        Precedenze();
     }
 
     static void Orari()
@@ -59,6 +60,79 @@ static class VillageTests
         Check(VillageRoutine.Block(6.9f) == -1 && VillageRoutine.Block(VillageRoutine.LastHour) == -1 && VillageRoutine.Block(23.99f) == -1, "di notte tutti in casa");
         Check(VillageRoutine.Block(7f) == 0 && VillageRoutine.Block(12.5f) == 3 && VillageRoutine.Block(20f) == 6 && VillageRoutine.Block(22.5f) == 7, "fasce");
         Check(VillageRoutine.Plan(1, 1, 0, -1, all).Count == 0, "nessuno fuori a notte");
+    }
+
+    // Nessun posto doppio e nessuno stallo: giornate intere con tutti in movimento insieme, come in VillageDay.
+    static void Precedenze()
+    {
+        var spots = VillageRoutine.Spots.Values.Where(p => !p.Id.StartsWith("casa_")).ToList(); // sulle porte non si sosta
+        for (int i = 0; i < spots.Count; i++)
+            for (int j = i + 1; j < spots.Count; j++)
+                Check(MathF.Sqrt(Sq(spots[i].X - spots[j].X, spots[i].Z - spots[j].Z)) >= .6f, $"posti troppo vicini: {spots[i].Id} e {spots[j].Id}");
+
+        var s = new GameState(1, 0);
+        Roster.Populate(s);
+        var all = s.Villagers.Select(v => v.Id).ToList();
+        int ghosts = 0, journeys = 0;
+        for (int seed = 0; seed < 20; seed++)
+            foreach (var (day, weekday) in new[] { (1, 0), (4, 3), (7, 6) })
+            {
+                var who = all.ToDictionary(id => id, id => new Mover());
+                for (int block = 0; block < 8; block++)
+                {
+                    var visits = VillageRoutine.Plan(seed, day, weekday, block, all);
+                    foreach (var kv in who)
+                    {
+                        string spot = visits.FirstOrDefault(v => v.Who == kv.Key).Spot;
+                        var m = kv.Value;
+                        if (spot == m.Spot) continue;
+                        var home = VillageRoutine.Spots["casa_" + (kv.Key == "parroco" ? "parroco" : kv.Key)];
+                        if (m.Spot == null) { m.X = home.X; m.Z = home.Z; m.Out = true; }
+                        m.Spot = spot;
+                        m.Path = VillageRoutine.Path(m.X, m.Z, spot ?? home.Id);
+                        m.Index = 0;
+                        journeys++;
+                    }
+                    // 240 s per fascia, passo di un decimo: più del tragitto più lungo
+                    for (int tick = 0; tick < 2400; tick++)
+                        foreach (var m in who.Values)
+                        {
+                            if (!m.Out || m.Index >= m.Path.Count) continue;
+                            var others = who.Values.Where(o => o != m && o.Out).Select(o => (o.X, o.Z)).ToList();
+                            if (m.Ghost > 0) { m.Ghost -= .1f; others.Clear(); }
+                            var node = m.Path[m.Index];
+                            float d = MathF.Sqrt(Sq(node[0] - m.X, node[1] - m.Z));
+                            if (d < .1f) { if (++m.Index >= m.Path.Count && m.Spot == null) m.Out = false; continue; }
+                            if (m.Index < m.Path.Count - 1 && d < 1 && Precedenza.Taken(node[0], node[1], others)) { m.Index++; continue; }
+                            if (!Precedenza.Step(ref m.X, ref m.Z, node[0], node[1], .08f, others)) { if ((m.Waited += .1f) > 6) { m.Waited = 0; m.Ghost = 1.5f; ghosts++; } }
+                            else m.Waited = 0;
+                        }
+                    Check(who.Values.All(m => !m.Out || m.Index >= m.Path.Count), $"stallo: seme {seed}, giorno {day}, fascia {block}: " + string.Join(",", who.Where(k => k.Value.Out && k.Value.Index < k.Value.Path.Count).Select(k => $"{k.Key}->{k.Value.Spot} ({k.Value.X:F1};{k.Value.Z:F1})")));
+                }
+            }
+        Console.WriteLine($"Precedenze: {journeys} tragitti, {ghosts} sblocchi forzati");
+        Check(ghosts * 100 < journeys, "troppi sblocchi forzati");
+
+        // due che si vengono incontro si scansano senza toccarsi
+        float ax = 0, az = 0, bx = 4, bz = 0, min = 9;
+        for (int i = 0; i < 200; i++)
+        {
+            Precedenza.Step(ref ax, ref az, 4, 0, .05f, new[] { (bx, bz) });
+            Precedenza.Step(ref bx, ref bz, 0, 0, .05f, new[] { (ax, az) });
+            min = MathF.Min(min, MathF.Sqrt(Sq(ax - bx, az - bz)));
+        }
+        Check(min >= Precedenza.Gap - .001f && MathF.Abs(ax - 4) < .1f && MathF.Abs(bx) < .1f, $"incrocio frontale: distanza minima {min}");
+    }
+
+    static float Sq(float x, float z) => x * x + z * z;
+
+    class Mover
+    {
+        public string Spot;
+        public List<float[]> Path;
+        public int Index;
+        public bool Out;
+        public float X, Z, Waited, Ghost;
     }
 
     // Ogni punto è raggiungibile e nessun tratto attraversa case, auto o arredi di canolo_nuova.json.
