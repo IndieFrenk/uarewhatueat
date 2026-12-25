@@ -605,7 +605,7 @@ def cartello_zona():
     lam = scat(m, 'metallo', CARTA, -.85, 1.08, -.02, .85, 2.02, .005)
     for x0, y0, x1, y1 in ((-.85, 1.08, .85, 1.12), (-.85, 1.98, .85, 2.02), (-.85, 1.12, -.81, 1.98), (.81, 1.12, .85, 1.98)):
         scat(m, 'liscio', '#a8261f', x0, y0, .005, x1, y1, .012)
-    ed5.scritta(m, 'ZONA SANITARIA', 0, 1.73, .005, .15, NERO, spessore=.008)
+    ed5.scritta(m, 'ZONA SANITARIA', 0, 1.75, .005, .128, NERO, spessore=.008)
     ed5.scritta(m, 'DIVIETO DI', 0, 1.47, .005, .17, '#a8261f', spessore=.008)
     ed5.scritta(m, 'TRANSITO', 0, 1.21, .005, .17, '#a8261f', spessore=.008)
     toppe(m, 'crosta', RUGGINE, lam, 8, .02, lambda c, n: abs(c[0]) > .7)

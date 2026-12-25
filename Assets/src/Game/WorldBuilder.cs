@@ -100,7 +100,7 @@ public static class WorldBuilder
         }
         else foreach (var bx in boxes) bx.GetComponent<Renderer>().enabled = true;
 
-        // esterno e arredo davanti alla bottega (Alimentari Stilo: facciata rossa, insegne, tavolini): stesse coordinate locali del negozio, posa con identità.
+        // esterno e arredo davanti alla bottega (Alimentari da Anna: facciata rossa, insegne, tavolini): stesse coordinate locali del negozio, posa con identità.
         // Se mancano resta il ripiego di VillageDressing.
         Model("bottega_esterno", p, Vector3.zero);
         Model("bottega_arredo", p, Vector3.zero);

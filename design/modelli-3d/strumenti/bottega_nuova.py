@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Esterno della bottega di Canolo Nuova (Alimentari Stilo, Viale Europa 28), delle due case accanto e dell'arredo davanti.
+"""Esterno della bottega di Canolo Nuova (Alimentari da Anna, Viale Europa 28), delle due case accanto e dell'arredo davanti.
 
 Uso: python3 bottega_nuova.py
   -> design/modelli-3d/obj_v5/nuova/{bottega_esterno,bottega_arredo,casa_ocra,casa_grigia}.{obj,mtl} + texture/
@@ -360,11 +360,13 @@ def bottega_esterno():
     for k, (x, y, w, h, t) in enumerate(((4.15, 1.5, 0.21, 0.3, 'stampa_a'), (4.45, 1.2, 0.3, 0.21, 'stampa_b'), (5.1, 1.45, 0.21, 0.3, 'stampa_a'), (5.3, 1.1, 0.18, 0.25, 'stampa_b'))):
         m.add(t, '#efe8d0' if k % 2 == 0 else '#d6c8a0', *caja(x, y, -0.045, x + w, y + h, -0.03))
     # ---- insegne
-    cartello(m, ['ALIMENTARI STILO TEL. 0934', 'PRODOTTI TIPICI    385912'], 4.15, 3.12, 0.13, 3.9, ZF, LEGNO_INS, INK, interlinea=1.4)
-    cartello(m, ['SALUMI', 'E', 'FORMAGGI'], 5.88, 2.75, 0.13, 0.96, ZF - 0.06, LEGNO_INS, INK, interlinea=2.3, h2=0.14)   # ~1,0 x 1,0 m come in foto
+    cartello(m, ['ALIMENTARI da ANNA', 'PRODOTTI TIPICI'], 4.15, 3.12, 0.13, 3.9, ZF, LEGNO_INS, '#f6ecd0', interlinea=1.4)
+    cartello(m, ['SALUMI', 'E', 'FORMAGGI'], 5.88, 2.75, 0.13, 0.96, ZF - 0.06, LEGNO_INS, '#f6ecd0', interlinea=2.3, h2=0.14)   # ~1,0 x 1,0 m come in foto
     # targhetta del numero civico accanto alla porta laterale
     m.add('legno', '#6a3f20', *caja(1.78, 1.52, ZF - 0.05, 2.02, 1.74, ZF))
-    ed5.scritta(m, '28', 1.9, 1.56, ZF - 0.062, 0.14, '#e8c070', 0, 0.012)
+    for a, b, c_, d_, t_ in ((1.79, 1.525, 2.01, 1.735, '#ece6d4'), (1.8, 1.54, 2.0, 1.55, '#27497c'), (1.8, 1.71, 2.0, 1.72, '#27497c')):
+        m.add('liscio', t_, *caja(a, b, ZF - 0.056 - (0.002 if t_ != '#ece6d4' else 0), c_, d_, ZF - 0.05))
+    ed5.scritta(m, '28', 1.9, 1.56, ZF - 0.064, 0.14, '#1d3461', 0, 0.006)
     # ---- porta laterale con pensilina in coppi e mensole
     cx = 1.2
     for a, b in ((cx - 0.58, cx - 0.5), (cx + 0.5, cx + 0.58)):

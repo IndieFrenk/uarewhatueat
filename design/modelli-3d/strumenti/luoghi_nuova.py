@@ -368,7 +368,7 @@ def _nel(P, x, z):
 
 # --------------------------------------------------------------------------- panificio
 def panificio():
-    """«Pane Amore e Fantasia»: forno di paese a due piani (negozio a piano terra, abitazione sopra), 6,4 x 7,0 m, colmo a 8,1 m.
+    """Forno da Rosa: forno di paese a due piani (negozio a piano terra, abitazione sopra), 6,4 x 7,0 m, colmo a 8,1 m.
     Pivot = centro della porta sul fronte, a quota 0; fronte verso +z Python (= -z Unity), corpo verso il retro (z Python da 0 a -7)."""
     posato = Mod('panificio_pane_amore_fantasia')
     H = suolo.dislivello(posato.nome)
@@ -448,8 +448,8 @@ def panificio():
     ix0, ix1, iy0, iy1 = X0 + 1.0, X1 - 0.15, 3.24, 3.98
     m.add('legno', '#3a261c', *caja(ix0 - 0.08, iy0 - 0.08, z, ix1 + 0.08, iy1 + 0.08, z + 0.1))
     m.add('intonaco', '#efe6c8', *caja(ix0, iy0, z + 0.1, ix1, iy1, z + 0.115))
-    scritta_piatta(m, 'PANE AMORE', (ix0 + ix1) / 2, 3.51, z + 0.12, 0.38, '#a8362d')
-    scritta_piatta(m, 'E FANTASIA', (ix0 + ix1) / 2, 3.29, z + 0.12, 0.17, '#4a3420')
+    scritta_piatta(m, 'FORNO', (ix0 + ix1) / 2, 3.51, z + 0.12, 0.38, '#a8362d')
+    scritta_piatta(m, 'da ROSA', (ix0 + ix1) / 2, 3.29, z + 0.12, 0.17, '#4a3420')
     tenda(m, 0.8, 3.95, 2.58, 1.1, '#a8362d', '#efe6d0', 12)
     # bandiera: staffa di ferro e cartello rotondo con una spiga
     m.add('metallo', '#1c1c1e', *asta((X0 + 0.5, 3.9, 0.05), (X0 + 0.5, 3.9, 0.95), 0.025))

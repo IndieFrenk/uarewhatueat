@@ -142,9 +142,9 @@ public sealed class Sentiero : MonoBehaviour
         var wall=WorldBuilder.Group("Spallette",transform).gameObject;
         wall.AddComponent<MeshFilter>().sharedMesh=footing;
         wall.AddComponent<MeshRenderer>().sharedMaterial=WorldBuilder.Mat(new Color(.33f,.31f,.29f));
-        Board(new Vector2(60.32f,-10.42f),Vector3.forward,"MADONNA DELLA NEVE\nPANIFICIO",PuntoPaese.Tipo.Sentiero);
+        Board(new Vector2(60.32f,-10.42f),Vector3.forward,"MADONNA DELLA NEVE\nFORNO DA ROSA",PuntoPaese.Tipo.Sentiero);
         Board(path[6]+new Vector2(1.7f,0),Vector3.left,"MADONNA DELLA NEVE",PuntoPaese.Tipo.Chiesa);
-        Board(path[path.Length-1]+new Vector2(-.52f,-.39f),new Vector3(1,0,.75f),"PANE AMORE E FANTASIA",PuntoPaese.Tipo.Forno);
+        Board(path[path.Length-1]+new Vector2(-.52f,-.39f),new Vector3(1,0,.75f),"FORNO DA ROSA",PuntoPaese.Tipo.Forno);
         foreach(int i in new[]{3,5,7,9,11,13,15})
             Lantern(path[i]+Side(i),i==7);
     }

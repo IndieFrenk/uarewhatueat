@@ -86,3 +86,9 @@ map_Kd texture/pietra.png
 newmtl legno_9a6a58
 Kd 0.604 0.416 0.345
 map_Kd texture/legno.png
+newmtl liscio_1d3461
+Kd 0.114 0.204 0.380
+newmtl liscio_27497c
+Kd 0.153 0.286 0.486
+newmtl liscio_ece6d4
+Kd 0.925 0.902 0.831

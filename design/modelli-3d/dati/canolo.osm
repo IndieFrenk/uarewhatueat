@@ -2744,8 +2744,7 @@
  <node id="5820418888" visible="true" version="3" changeset="124738634" timestamp="2022-08-10T16:01:13Z" user="polfra" uid="1932714" lat="38.3324156" lon="16.1600117">
   <tag k="addr:housenumber" v="1"/>
   <tag k="addr:street" v="Via San Francesco da Paola"/>
-  <tag k="name" v="Pane Amore e Fantasia"/>
-  <tag k="phone" v="+390964 385904"/>
+  <tag k="name" v="Forno da Rosa"/>
   <tag k="shop" v="bakery"/>
  </node>
  <node id="5820440986" visible="true" version="2" changeset="124330690" timestamp="2022-08-01T07:45:45Z" user="polfra" uid="1932714" lat="38.3313542" lon="16.1618555"/>
@@ -3699,7 +3698,7 @@
   <tag k="amenity" v="drinking_water"/>
  </node>
  <node id="12154105725" visible="true" version="1" changeset="156153050" timestamp="2024-09-03T17:34:16Z" user="paso92" uid="4238703" lat="38.3308580" lon="16.1600327">
-  <tag k="name" v="Alimentari Stilo"/>
+  <tag k="name" v="Alimentari da Anna"/>
  </node>
  <node id="12159985217" visible="true" version="1" changeset="156272416" timestamp="2024-09-06T12:20:34Z" user="pietrolombardo" uid="17393437" lat="38.3295576" lon="16.1619547">
   <tag k="amenity" v="drinking_water"/>

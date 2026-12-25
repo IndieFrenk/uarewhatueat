@@ -64,12 +64,14 @@ static class SurfaceDetail
     {
         (rough, strength) = kind switch
         {
-            "intonaco" or "intonaco_edif" or "muffa" => (.83f, .52f),
-            "cemento" or "selciato" or "mattone" or "pietra" => (.78f, .85f),
-            "legno" => (.68f, .55f),
+            "intonaco" or "intonaco_edif" or "intonaco_calce" or "muffa" => (.83f, .52f),
+            "cemento" or "selciato" or "mattone" or "pietra" or "pietra_conci" or "selciato_cubetti" => (.78f, .85f),
+            "pietra_liscia" => (.6f, .3f),
+            "legno" or "legno_castagno" or "legno_chiaro" or "legno_trave" => (.68f, .55f),
+            "legno_verniciato" => (.55f, .35f),
             "corteccia" or "terra" or "Soil 01_BaseColor" => (.92f, .97f),
             "tegole" => (.72f, .61f),
-            "metallo" => (.52f, .24f),
+            "metallo" or "metallo_grana" => (.52f, .24f),
             "piastrelle" => (.43f, .32f),
             "Asphalt 01_BaseColor" => (.76f, .58f),
             _ => (0f,0f)

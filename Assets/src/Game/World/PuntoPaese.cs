@@ -47,7 +47,7 @@ public class PuntoPaese : Interactable
                     if (i == 2) return;
                     string msg = i == 0
                         ? "Di fronte al parco giochi trovi gli alimentari. Segui il viale verso la casa ocra per raggiungere la fontana e il chiosco. La cabina è poco oltre."
-                        : "Prosegui lungo Viale Europa oltre la cabina. Prima delle transenne, sulla destra, c’è il sentiero per la chiesa e il panificio.";
+                        : "Prosegui lungo Viale Europa oltre la cabina. Prima delle transenne, sulla destra, c’è il sentiero per la chiesa e il forno da Rosa.";
                     UIKit.Choices(i == 0 ? "All’incrocio" : "Passaggio pedonale", msg, new[]{"Indietro", "Chiudi"}, k => { if (k == 0) Interact(); });
                 });
     }

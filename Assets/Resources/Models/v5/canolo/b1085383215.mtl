@@ -74,3 +74,9 @@ map_Kd texture/pietra_conci.png
 newmtl legno_verniciato_2f5b3a
 Kd 0.184 0.357 0.227
 map_Kd texture/legno_verniciato.png
+newmtl liscio_1d3461
+Kd 0.114 0.204 0.380
+newmtl liscio_27497c
+Kd 0.153 0.286 0.486
+newmtl liscio_ece6d4
+Kd 0.925 0.902 0.831

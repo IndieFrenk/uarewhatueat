@@ -13,7 +13,7 @@ from pathlib import Path
 
 RADICE = Path(__file__).resolve().parents[3]
 GENERATORI = ['canolo_resto_edifici', 'laghetto_nuova', 'bottega_nuova', 'interni_v5', 'viale_europa_nuova',
-              'luoghi_nuova', 'mezzi_nuova', 'canolo_nuova_edifici']
+              'luoghi_nuova', 'mezzi_nuova', 'canolo_nuova_edifici', 'natale']
 
 
 def facce(p):
@@ -76,13 +76,18 @@ def main(commit, *solo):
             dove.mkdir()
             subprocess.run('git archive {} design Assets/Resources Assets/src | tar -x -C "{}"'.format(commit, dove.as_posix()),
                            shell=True, check=True, cwd=RADICE)
+            # i generatori copiano le png per nome da obj_v3/v4: le varianti li' non ci sono
+            for n in ('legno_chiaro', 'legno_verniciato', 'legno_trave', 'pietra_liscia'):
+                for t in ('obj_v3/texture', 'obj_v4/texture'):
+                    shutil.copy(dove / 'design/modelli-3d' / t / 'legno.png', dove / 'design/modelli-3d' / t / (n + '.png'))
         shutil.copytree(Path(__file__).parent, b / 'design/modelli-3d/strumenti', dirs_exist_ok=True)
         for dove in (a, b):
             for g in generatori:
                 r = subprocess.run([sys.executable, str(dove / 'design/modelli-3d/strumenti' / (g + '.py'))],
                                    capture_output=True, text=True, errors='replace', cwd=dove)
                 if r.returncode:
-                    print(dove.name, g, 'ERRORE', r.stderr.strip()[-200:])
+                    # a meta' sarebbe un danno: le lettere vecchie sparirebbero senza le nuove
+                    sys.exit('{} {} ERRORE {}'.format(dove.name, g, r.stderr.strip()[-600:]))
         tot = collections.Counter()
         for pa in (a / 'design/modelli-3d/obj_v5').rglob('*.obj'):
             rel = pa.relative_to(a / 'design/modelli-3d/obj_v5')

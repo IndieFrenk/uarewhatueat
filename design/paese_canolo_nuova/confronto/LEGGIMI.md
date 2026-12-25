@@ -11,7 +11,7 @@ Geografia utile: bottega a x 0..6 (porta x=3, z=0), fila di case a z>0, Viale Eu
 | `gioco_00_vista_dall_alto.png` | (2, -48), y 300 | ortografica dall'alto, nord in alto, size 75 (150 m in verticale) | nessuna (mappa dell'area) |
 | `gioco_01_viale_europa_incrocio_parco_giochi.png` | (22, -5) | 270° / 0° / 60° | 01 Viale Europa 22 |
 | `gioco_02_viale_europa_cedro_e_tettoia.png` | (8, -7,5) | 262° / 0° / 60° | 02 Viale Europa 8 |
-| `gioco_03_bottega_facciata.png` | (3,2, -7,8) | 0° / +3° / 60° | 03 facciata Alimentari Stilo |
+| `gioco_03_bottega_facciata.png` | (3,2, -7,8) | 0° / +3° / 60° | 03 facciata Alimentari da Anna |
 | `gioco_04_bottega_da_via_manzoni.png` | (5, -13) | 355° / +2° / 65° | 04 bottega da Via Manzoni |
 | `gioco_05_viale_europa_marciapiede_e_giardino.png` | (4, -9,7) | 238° / -3° / 65° | 05 pannello destro |
 | `gioco_05b_viale_europa_marciapiede_case.png` | (-18, -1,8) | 100° / +8° / 65° | 05 pannelli sinistro/centrale |

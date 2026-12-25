@@ -8,7 +8,7 @@ using UnityEngine.Rendering;
 /// Dati in Resources/canolo_osm.json (metri locali: x est, z sud) e canolo_quote.json (griglia 81x81 non uniforme, fitta al centro).
 /// TRASFORMAZIONE OSM -> Unity: rotazione + traslazione, (E, N) = (x_osm, -z_osm); x_unity = cos*E - sin*N + TX, z_unity = sin*E + cos*N + TZ, y = quota - quota di Viale Europa
 /// davanti alla bottega. I tre numeri (rot, TX, TZ) stanno in Resources/canolo_nuova.json, scritti da design/modelli-3d/strumenti/canolo_nuova.py: la sagoma vera della bottega
-/// (Alimentari Stilo, Viale Europa 28) coincide con il negozio di WorldBuilder, fronte a z = -0,45 verso -z, in asse con Via Manzoni; il nord e' ruotato di ~-137 gradi.
+/// (Alimentari da Anna, Viale Europa 28) coincide con il negozio di WorldBuilder, fronte a z = -0,45 verso -z, in asse con Via Manzoni; il nord e' ruotato di ~-137 gradi.
 /// Resources/canolo_nuova.json descrive anche l'area giocabile: Viale Europa (raddrizzata, z = -6), cordoli e marciapiedi, un tratto di Via Manzoni, il piazzale con il
 /// chiosco-bar di fronte alla bottega, la fila di case a nord (bottega, casa ocra del protagonista, grigia, schiere), parco giochi, tettoia, cedri e la pineta fitta dietro il chiosco.
 /// Il giocatore cammina in tutto il paese: collider in CanoloMuri.cs, bordo esterno (chiave "confine") in Confine.cs.
