@@ -45,7 +45,7 @@ def tamburello(c, v=1, tipo='tum'):
     if tipo == 'tac': q = corpo(c, .12, c.var(330, .04), 'piastra', 'cartone', .6); y[:len(q)] += q * .8
     for _ in range(9 if tipo != 'giro' else 26):  # sonagli: latta sottile, sparsi attorno al colpo
         q = modi(.09, [c.u(5200, 8800), c.u(8000, 11500)], [.09, .06], [1, .6]); i = n(c.u(.001, .03 if tipo != 'giro' else .28)); y[i:i + len(q)] += q * c.u(.03, .1)
-    return y * v
+    return np.tanh(y * v * 1.7) / 1.7  # pelle che satura: meno picco, stesso corpo
 
 def tastiera(m, dur, v=1, timbro=0):
     """Tastiera economica: temperata, identica a ogni nota."""
