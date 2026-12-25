@@ -371,10 +371,9 @@ public static class Sagoma
                 B("Scialle", 0x17151a, 0, .43f, -.01f, .46f, .17f, .32f, -34); B("Scialle", 0x17151a, 0, .28f, -.15f, .28f, .3f, .08f, 60);
                 B("Nodo", 0x17151a, 0, .39f, .14f, .055f, .05f, .03f);
                 for (int i = 0; i < 6; i++) B("Rosario", 0xb69765, (i < 3 ? -1 : 1) * (.07f - .02f * (i % 3)), .33f - .045f * (i % 3), .155f, .018f, .018f, .018f);
-                // fazzoletto annodato sotto il mento, tirato indietro
+                // fazzoletto tirato indietro; il nodo è quello dello scialle, niente blocchi sotto il mento
                 T("Fazzoletto", 0x1c191e, 0, .292f, -.04f, .29f, .09f, .23f, -24); T("Fazzoletto", 0x1c191e, 0, .17f, -.1f, .29f, .25f, .1f, -10);
                 for (int i = -1; i <= 1; i += 2) T("Fazzoletto", 0x1c191e, i * .132f, .13f, -.025f, .045f, .25f, .14f);
-                T("Nodo", 0x1c191e, 0, -.022f, .05f, .07f, .03f, .045f);
                 break;
             case "vittorio":
                 Falde(a.Cappotto, .26f); Stivali(); Polso(0, 0x14140f);
