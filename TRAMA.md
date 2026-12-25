@@ -1,6 +1,6 @@
 # TRAMA
 
-Legenda: il testo normale è deciso da Francesco. Le voci **[proposta]** sono idee dello sceneggiatore. Tutte quelle rimaste nel file sono state **approvate da Francesco**; quelle scartate sono state tolte.
+Tutto il contenuto di questo file è approvato da Francesco (25/12/2026). Le idee nuove vanno segnate **[proposta]** finché non le approva.
 
 **Asse tematico (deciso):** industriale contro naturale. Cibo industriale, alcol e simili fanno sparire il marchio, il cibo naturale lo mantiene. Il gioco lascia l'amaro in bocca: ci si affeziona ai paesani e poi vengono portati via.
 
@@ -13,15 +13,15 @@ Un bottegaio vedovo, in un paesino di montagna dimenticato dal mondo, deve capir
 - Anni 90, un paese di pochissimi abitanti in mezzo alla montagna. Deve dare l'idea del posto dimenticato.
 - **Il negozio:** bottega di paese di circa 5x8 metri. La cassa è subito a sinistra dell'ingresso, poco più avanti il banco di affettati e pane, il resto sono scaffali di merce.
 - **Luoghi del paese:** la piazza con la chiesa, il bar, una macelleria, un negozio di piante, una specie di osteria.
-- **[proposta] Altri luoghi:** cabina telefonica a gettoni (l'unico contatto con l'esterno), ufficio postale aperto due mattine a settimana, scuola pluriclasse chiusa o semivuota, cimitero, distributore di benzina con una sola pompa, funivia dismessa, rifugio alpino, capanno dei cacciatori. Il camion dei rifornimenti arriva a giorni fissi.
-- **[proposta] Dettagli anni 90:** lire, videocassette, TG con le sigle d'epoca, radio a onde corte, giornali che arrivano in ritardo, segnale TV che va e viene con il meteo.
+- **Altri luoghi:** cabina telefonica a gettoni (l'unico contatto con l'esterno), ufficio postale aperto due mattine a settimana, scuola pluriclasse chiusa o semivuota, cimitero, distributore di benzina con una sola pompa, funivia dismessa, rifugio alpino, capanno dei cacciatori. Il camion dei rifornimenti arriva a giorni fissi.
+- **Dettagli anni 90:** lire, videocassette, TG con le sigle d'epoca, radio a onde corte, giornali che arrivano in ritardo, segnale TV che va e viene con il meteo.
 
 ## Personaggi
 
 - **Il protagonista:** uomo di mezza età, gestisce il negozio. Vedovo, o con la moglie «chiamata al cielo». Affranto, trascura la figlia. **Non ha il marchio perché ha iniziato a bere troppo al bar**: quindi è vulnerabile, e il bar che gli serve per informarsi è anche la sua colpa.
-- **La figlia:** mangia di nascosto i dolci. **[proposta]** Età 8-9 anni, abbastanza grande per nascondere le cose, abbastanza piccola da non capire il pericolo.
-- **Il cospirazionista:** si collabora con lui per scoprire la verità in anticipo. **[proposta]** Ex radioamatore, parla di rado con il paese perché lo credono pazzo, ha il bunker o la cantina piena di ritagli e mappe. Ha ragione sull'essenziale e torto sui dettagli, così il giocatore deve verificare.
-- **Paesani:** parroco, barista, macellaio, proprietario del negozio di piante, oste. **[proposta]** Ognuno ha un legame con il cibo e un rapporto diverso con il marchio:
+- **La figlia:** mangia di nascosto i dolci. Età 8-9 anni, abbastanza grande per nascondere le cose, abbastanza piccola da non capire il pericolo.
+- **Il cospirazionista:** si collabora con lui per scoprire la verità in anticipo. Ex radioamatore, parla di rado con il paese perché lo credono pazzo, ha il bunker o la cantina piena di ritagli e mappe. Ha ragione sull'essenziale e torto sui dettagli, così il giocatore deve verificare.
+- **Paesani:** parroco, barista, macellaio, proprietario del negozio di piante, oste. Ognuno ha un legame con il cibo e un rapporto diverso con il marchio:
   - il parroco, Don Mario, continua a credere in Gesù ed è convinto che la «chiamata» sia qualcosa di malvagio e non vero (deciso);
   - il macellaio ha il marchio e si sente intoccabile, poi lo perde;
   - la proprietaria del negozio di piante coltiva erbe e ortaggi e li regala, è la chiave del cibo sano;
@@ -37,15 +37,17 @@ Un bottegaio vedovo, in un paesino di montagna dimenticato dal mondo, deve capir
 5. **Verità (a fine gioco):** la scritta decifrata dice **«non commestibile»**. Chi non ha il marchio è stato mangiato.
 6. **Regola nascosta:** più cibo spazzatura si mangia, più il marchio scompare e più si è «commestibili». Il cibo sano fa tenere o ottenere il marchio.
 
-**[proposta] Chi mangia?** Va deciso presto, anche se non si mostra mai. Soluzione consigliata: qualcosa che si vede solo come luce o ombra sopra la valle, mai un mostro in primo piano. L'horror resta un tocco: il terrore è nella scatola di biscotti, non nel mostro.
+**Chi mangia?** Va deciso presto, anche se non si mostra mai. Soluzione consigliata: qualcosa che si vede solo come luce o ombra sopra la valle, mai un mostro in primo piano. L'horror resta un tocco: il terrore è nella scatola di biscotti, non nel mostro.
 
-**[proposta] La filiera.** Il camion che porta i prodotti confezionati è il vero collegamento: la merce industriale più economica arriva sempre in offerta e sempre in quantità maggiore. Il cospirazionista lo scopre tardi. Il bottegaio capisce di essere lui l'anello, perché è il suo negozio che vende il cibo che rende il paese commestibile. Aggiunge una colpa personale e fa funzionare il gestionale come tema.
+**La filiera.** Il camion che porta i prodotti confezionati è il vero collegamento: la merce industriale più economica arriva sempre in offerta e sempre in quantità maggiore. Il cospirazionista lo scopre tardi. Il bottegaio capisce di essere lui l'anello, perché è il suo negozio che vende il cibo che rende il paese commestibile. Aggiunge una colpa personale e fa funzionare il gestionale come tema.
 
 ## Le due chiese (deciso il 25/12/2026)
 
 - **I falsi profeti e la nuova chiesa:** predicano che chi viene chiamato va in paradiso. Attirano i paesani e li convincono.
 - **La chiesa di Don Mario:** resta fedele a Gesù e vede nella chiamata un male. Durante il mese, ogni domenica è più vuota, perché la nuova chiesa le porta via i fedeli.
 - **Il cospirazionista (Vittorio):** va contro la spinta ad «andare in cielo». È ateo, ma indirettamente sta dalla parte del parroco, e i due possono collaborare.
+- **Cosa vuole la setta:** fronti pulite. Predica che il marchio è una condanna e offre rinfreschi di dolci confezionati e vino per «purificarsi». Così rende la gente commestibile.
+- **Discorsi, fede e abitudini:** ogni paesano ha una fiducia verso il protagonista e una tendenza tra chiesa e setta. I discorsi le spostano; cambiano dove va la domenica, cosa compra e quindi il rischio, mai con certezza.
 - **Il protagonista:** nei giorni parla con tutti, setta e chiesa comprese, e **con i discorsi può spingere i paesani da un lato o dall'altro**.
 
 ## La presa: casuale e graduale
@@ -57,7 +59,7 @@ Il paese scompare piano piano. La scelta di chi viene preso è **casuale**, non 
 **Archetipi della dinamica del marchio** (casi diversi, stessa regola):
 - **Il salutista che si deprime:** mangia sano, ha il marchio, poi cade in depressione e mangia solo cibi brutti. Perde il marchio e viene preso. Il cibo sano non basta se si smette di curarsi.
 - **Quelli che lo capiscono troppo tardi o a metà:** intuiscono che industriale e alcol fanno sparire il marchio, e **lo fanno apposta** per liberarsene, convinti che il marchio sia una condanna. Scoprono l'amara realtà.
-- **[proposta] Il caso inverso:** un vizioso che per caso inizia a mangiare bene (un periodo di digiuno, un regalo di verdure) e acquista il marchio senza sapere perché.
+- **Il caso inverso:** un vizioso che per caso inizia a mangiare bene (un periodo di digiuno, un regalo di verdure) e acquista il marchio senza sapere perché.
 
 ## Il paese e il protagonista
 
@@ -74,28 +76,28 @@ Il paese scompare piano piano. La scelta di chi viene preso è **casuale**, non 
 - **Bar, la sera:** dopo aver messo a letto la figlia il protagonista va al bar e parla con la gente.
 - **TV (TG):** si accende la mattina oppure in negozio. Il giocatore decide se guardarlo.
 - **Cospirazionista:** fonte alternativa, collaborazione.
-- **[proposta] Costo di ogni scelta:** ogni ora passata a informarsi è un'ora tolta alla figlia, al negozio o al sonno. Andare al bar la sera significa lasciare la bambina sola in casa.
-- **[proposta] Specchio:** il protagonista non vede la propria fronte se non guardandosi allo specchio. Controllare lo specchio (e la fronte della figlia al mattino) è un gesto da ripetere.
+- **Costo di ogni scelta:** ogni ora passata a informarsi è un'ora tolta alla figlia, al negozio o al sonno. Andare al bar la sera significa lasciare la bambina sola in casa.
+- **Specchio:** il protagonista non vede la propria fronte se non guardandosi allo specchio. Controllare lo specchio (e la fronte della figlia al mattino) è un gesto da ripetere.
 
 ## Il gioco dentro la trama
 
 Il gestionale del supermercato **è** la trama: quello che il giocatore ordina, mette in vetrina e a che prezzo vende cambia chi sopravvive.
 
-- **[proposta]** Ordini al camion: alimenti freschi e locali costano di più e rendono meno; confezionati e dolci rendono molto e durano.
-- **[proposta]** Il negozio ha bisogno di incassi per restare aperto, quindi la tentazione è sempre economica.
-- **[proposta]** Ogni famiglia ha le sue abitudini d'acquisto. Il giocatore vede cosa comprano e può intuire chi è a rischio.
-- **[proposta]** Prima diario alimentare, poi decisioni: la domanda del giocatore diventa «cosa ha mangiato oggi mia figlia?».
+- Ordini al camion: alimenti freschi e locali costano di più e rendono meno; confezionati e dolci rendono molto e durano.
+- Il negozio ha bisogno di incassi per restare aperto, quindi la tentazione è sempre economica.
+- Ogni famiglia ha le sue abitudini d'acquisto. Il giocatore vede cosa comprano e può intuire chi è a rischio.
+- Prima diario alimentare, poi decisioni: la domanda del giocatore diventa «cosa ha mangiato oggi mia figlia?».
 
 ## La figlia
 
 - Mangia di nascosto i dolci.
 - Il padre, affranto per la moglie, non ci bada e **la perde**: è il fallimento centrale.
-- **[proposta] Non è un game over improvviso.** Il giocatore ha segnali piccoli e ripetuti: carte di caramelle nascoste nello zaino, il marchio che si sbiadisce, risposte evasive, scatole che si svuotano.
-- **[proposta] Il confronto con la madre:** la moglie era una cuoca o la maggiore compratrice di dolci? Un finale può ribaltare il ricordo che il protagonista ha di lei.
+- **Non è un game over improvviso.** Il giocatore ha segnali piccoli e ripetuti: carte di caramelle nascoste nello zaino, il marchio che si sbiadisce, risposte evasive, scatole che si svuotano.
+- **Il confronto con la madre:** la moglie era una cuoca o la maggiore compratrice di dolci? Un finale può ribaltare il ricordo che il protagonista ha di lei.
 
 ## Finali (in base a cosa mangia il protagonista e cosa fa mangiare alla figlia)
 
-Il marchio resta o scompare a seconda del cibo. **[proposta]** Quattro finali:
+Il marchio resta o scompare a seconda del cibo. Quattro finali:
 
 1. **Perdita:** la figlia viene presa. Il protagonista ha ignorato i segnali.
 2. **Salvo da soli:** la figlia sopravvive, il paese no. Il protagonista ha salvato la famiglia ma non ha avvisato nessuno.
@@ -104,18 +106,18 @@ Il marchio resta o scompare a seconda del cibo. **[proposta]** Quattro finali:
 
 ## Durata e ritmo
 
-- Una partita dura **circa una settimana di gioco** (7 giorni), pari a **1-2 ore reali** senza essere prolissi. Oltre sarebbe troppo lungo.
+- Una partita dura **un mese intero di gioco: 28 giorni tutti giocati** (deciso il 25/12/2026, prima era una settimana), circa 7-8 ore reali, con quattro domeniche (giorni 7, 14, 21, 28). Servono contenuti che cambiano di settimana in settimana.
 - Si rigioca per vedere gli altri finali, quindi la durata complessiva sale.
 - **L'orologio di gioco si ferma** nei momenti di respiro: prima di aprire il negozio, al bar, mentre si esplora il paese. Il tempo corre solo mentre si lavora, si bada alla figlia o si cerca di sopravvivere alla giornata.
-- Con `timeScale = 60` (1 minuto reale = 1 ora di gioco) un giorno intero dalle 7 a mezzanotte dura circa 17 minuti, quindi 7 giorni sono circa 2 ore. Con le pause l'orologio va un po' più veloce o si riduce l'arco della giornata, da tarare nel gioco.
+- Con `timeScale = 60` (1 minuto reale = 1 ora di gioco) un giorno intero dalle 7 a mezzanotte dura circa 17 minuti, quindi 28 giorni sono circa 8 ore. Con le pause l'orologio va un po' più veloce o si riduce l'arco della giornata, da tarare nel gioco.
 
 ## Struttura in atti
 
-1. **Giorni 1-2:** vita normale, compare il marchio, prima sparizione. Si impara la routine, si conoscono i paesani.
-2. **Giorni 3-5:** le sparizioni aumentano, la teoria del paradiso si diffonde. Si incontra il cospirazionista. Primi segnali sulla figlia. Il marchio passa da persona a persona.
-3. **Giorni 6-7:** decifrazione dei simboli, resa dei conti sulla figlia, finale.
+1. **Prima settimana:** vita normale, compare il marchio, prima sparizione. Si impara la routine, si conoscono i paesani.
+2. **Seconda e terza settimana:** apre la nuova chiesa, la chiesa di Don Mario si svuota di domenica in domenica. le sparizioni aumentano, la teoria del paradiso si diffonde. Si incontra il cospirazionista. Primi segnali sulla figlia. Il marchio passa da persona a persona.
+3. **Quarta settimana:** decifrazione dei simboli, resa dei conti sulla figlia, finale.
 
-## Decifrare la scritta **[proposta]**
+## Decifrare la scritta
 
 Sulla fronte di ogni persona compaiono pezzi diversi dello stesso testo. Il giocatore ne raccoglie le copie (disegni, foto della bambina, un ritaglio del cospirazionista) e le mette insieme. Prima intuisce solo «non…», poi la parola intera.
 
@@ -126,11 +128,10 @@ Sulla fronte di ogni persona compaiono pezzi diversi dello stesso testo. Il gioc
 - Il giocatore può avvertire il paese, ma viene deriso. Può solo spingerli non vendendo industriale.
 - Il **fumo** toglie il marchio, come alcol e cibo industriale.
 - Il saldo del negozio non va mai sotto zero: i risparmi si erodono ma non c'è bancarotta.
-- Durata: una settimana di gioco (1-2 ore reali), con l'orologio fermo nei momenti di respiro.
+- Durata: un mese di gioco, 28 giorni (7-8 ore reali), con l'orologio fermo nei momenti di respiro.
 
 ## Cose da decidere
 
-- **Durata:** le domeniche che si svuotano «durante il mese» non stanno nella settimana di gioco decisa prima. Da scegliere come far passare il mese.
 
 - **Quanto vale X** (i risparmi di partenza) e di quanto possono scendere gli incassi: da tarare con il bilanciamento.
 - Tono: quanto horror, quanta tristezza? Il finale amaro è deciso, ma va dosato.

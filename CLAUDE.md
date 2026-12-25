@@ -10,7 +10,7 @@ Gestionale di un supermercato in prima persona (Unity 6, URP) con un tocco di ho
 
 ## Trama
 
-Vedi `TRAMA.md` (ambientazione, personaggi, mistero, finali). Le voci segnate «[proposta]» non sono ancora approvate da Francesco.
+Vedi `TRAMA.md` (ambientazione, personaggi, mistero, finali). Il contenuto attuale è approvato; solo le idee nuove segnate «[proposta]» aspettano l'approvazione di Francesco.
 
 Sintesi: bottegaio vedovo di un paesino di montagna anni 90, con una figlia. Alcuni paesani hanno un marchio in fronte, chi non ce l'ha viene «chiamato al cielo». Il marchio dice «non commestibile»: gli altri vengono mangiati. Cibo spazzatura = marchio che scompare. I finali dipendono da cosa mangiano il protagonista e la figlia.
 
