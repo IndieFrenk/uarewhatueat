@@ -213,11 +213,13 @@ public sealed partial class Prologo : MonoBehaviour
     }
 
     /// <summary>Aspetta E. Il suggerimento compare solo la prima volta.</summary>
+    public static bool Auto; // prove: i gesti si fanno da soli
+
     IEnumerator Premi(Func<bool> mirato = null)
     {
         float inizio = Time.time;
         yield return null;
-        while (!(Input.GetKeyDown(KeyCode.E) && (mirato == null || mirato() || Time.time - inizio > 20)))
+        while (!(Auto && Time.time - inizio > 3 || Input.GetKeyDown(KeyCode.E) && (mirato == null || mirato() || Time.time - inizio > 20)))
         {
             if (!suggerito && Time.time - inizio > 1.5f) tasto.text = "[E]";
             yield return null;
@@ -232,7 +234,7 @@ public sealed partial class Prologo : MonoBehaviour
         while (k < 1)
         {
             float mosso = Mathf.Abs(Input.GetAxis("Mouse X")) + Mathf.Abs(Input.GetAxis("Mouse Y"));
-            float spinta = Input.GetKey(KeyCode.E) ? 1 : Mathf.Clamp01(mosso * 2);
+            float spinta = Auto || Input.GetKey(KeyCode.E) ? 1 : Mathf.Clamp01(mosso * 2);
             fermo = spinta > 0 ? 0 : fermo + Time.deltaTime;
             if (!suggerito && fermo > 2) tasto.text = "[E]";
             else if (spinta > 0) tasto.text = "";
@@ -600,7 +602,7 @@ public sealed partial class Prologo : MonoBehaviour
         bool acceso = false;
         while (s < fine)
         {
-            bool va = Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow) || Input.GetKey(KeyCode.E);
+            bool va = Auto || Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow) || Input.GetKey(KeyCode.E);
             if (va) s += 1.5f * Time.deltaTime;
             tempo += Time.deltaTime;
             tasto.text = !va && s < 3 && tempo > 3 ? "[W]" : "";
@@ -778,7 +780,7 @@ public sealed partial class Prologo : MonoBehaviour
         var v = s.velocityOverLifetime;
         v.enabled = true; v.space = ParticleSystemSimulationSpace.World;
         v.x = new ParticleSystem.MinMaxCurve(-.05f, .05f); v.y = new ParticleSystem.MinMaxCurve(salita * .7f, salita); v.z = new ParticleSystem.MinMaxCurve(-.05f, .05f);
-        g.GetComponent<ParticleSystemRenderer>().sharedMaterial = new Material(Shader.Find("Universal Render Pipeline/Particles/Unlit")) { color = c };
+        g.GetComponent<ParticleSystemRenderer>().sharedMaterial = new Material(Resources.Load<Material>("Particelle")) { color = c }; // in Resources: lo shader resta nella build
         return s;
     }
 }
