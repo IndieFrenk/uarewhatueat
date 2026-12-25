@@ -97,3 +97,9 @@ Nome del paese: Serranivera (deciso il 25/12/2026), sostituito in testi, insegne
 ## Coerenza della mappa (25/12/2026)
 
 Corretti: scalinata accanto al bar (ora porta a un sentiero e all'area pic-nic nella pineta), ingresso del parco da Via Manzoni, neve lungo i cordoli e sul piazzale del bar, finestre di casa, vaso al pranzo, lenzuolo della setta davanti a una finestra. Aperti: Via Volta finisce contro la ringhiera del viale (aspetta la decisione sul varco); la neve a terra copre solo il centro (x -62..60, z -80..38); lunghi muri ciechi in periferia.
+
+## Fine settimana e mappa (25/12/2026, notte)
+- Funghi (73,92), radura (107,106), casotto (119,124): bosco vero a nord-est. Confine spostato a z 150 (`canolo_nuova.json`, `Isolamento.Perimetro`). Percorso a piedi verificato con ricerca su griglia.
+- Provato in Unity (azioni da codice): arrivo nel bosco, scena dello spiraglio, Giulia nella radura, organo della domenica, Adeste a mezzanotte. **Non provato:** la gita dall'inizio alla fine a mano (proposta a pranzo, raccolta, allontanamento, abbraccio, pasta coi funghi), battute di Vittorio e Don Mario dopo il rifugio.
+- Rampa del bar: ora porta a un sentiero e a un'area pic-nic. Foto in `design/confronti/mappa` e `design/confronti/bosco`.
+- Decide Francesco: aprire Via Volta sul viale? Va bene il varco del parco e il sentiero nel centro approvato?
