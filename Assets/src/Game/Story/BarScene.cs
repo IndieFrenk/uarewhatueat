@@ -57,10 +57,14 @@ public static class BarScene
             var d = WorldAnchors.Player.position - go.transform.position; d.y = 0;
             if (d.sqrMagnitude > 0.01f) go.transform.rotation = Quaternion.LookRotation(d);
         }
-        VillageFigure.Build(go,v);
+        var figure = VillageFigure.Build(go,v);
+        figure.Gesto = v.Drinker ? Gesture.Beve : v.Smoker ? Gesture.Fuma : Gesture.Parla;
         go.AddComponent<BarPatron>().V = v;
         spawned.Add(go);
     }
+
+    /// <summary>È seduto al bar stasera? (la vita di paese non lo fa comparire anche fuori)</summary>
+    internal static bool Has(Villager v) => spawned.Exists(g => g && g.GetComponent<BarPatron>().V == v);
 
     // ---------------------------------------------------------------- dialogo
 
