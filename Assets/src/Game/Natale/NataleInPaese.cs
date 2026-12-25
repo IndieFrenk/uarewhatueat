@@ -111,15 +111,14 @@ public sealed class NataleInPaese : MonoBehaviour
             if (kv.Value.activeSelf != accesa) kv.Value.SetActive(accesa);
         }
         float quanta = Coperta ?? Mathf.Clamp01(s.Day / (float)Natale.UltimoGiorno);
-        if (giorno != s.Day || quanta != posata) { bool nuovo = giorno != s.Day; giorno = s.Day; posata = quanta; StartCoroutine(Posa(quanta, nuovo)); }
+        if (giorno != s.Day || quanta != posata) { giorno = s.Day; posata = quanta; StartCoroutine(Posa(quanta)); }
     }
 
     // ponytail: un solo manto a griglia posato con raggi dall'alto (non shader sul Terrain):
     // sui tetti dipende dai collider. Per una copertura vera serve uno shader di neve nei materiali.
-    IEnumerator Posa(float quanta, bool avvisa)
+    IEnumerator Posa(float quanta)
     {
         yield return null; yield return null;
-        if (avvisa && giorno == Natale.UltimoGiorno) UIKit.Toast("È Natale, la bottega resta chiusa. [N] siediti a tavola.", 12f, true);
         var centro = WorldAnchors.ShopEntrance ? WorldAnchors.ShopEntrance.position : Vector3.zero;
         if (manto) Destroy(manto.gameObject);
         manto = WorldBuilder.Group("Manto di neve", transform);

@@ -199,7 +199,7 @@ public sealed partial class Prologo : MonoBehaviour
 
     // ---------------- mattoni del racconto ----------------
 
-    static IEnumerator Attendi(float s) { yield return new WaitForSeconds(s * .75f); } // sotto i 5 minuti
+    static IEnumerator Attendi(float s) { yield return new WaitForSeconds(s * .62f); } // sotto i 5 minuti
 
     IEnumerator Sfuma(float a, float durata)
     {

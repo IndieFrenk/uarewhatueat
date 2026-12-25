@@ -122,8 +122,8 @@ public class GameFlow : MonoBehaviour
             UIKit.Toast("Giulia si mette la cartella. «Allora vado da sola.»", 6f);
     }
 
-    /// <summary>Il piazzale della scuola (edificio OSM 947602180), raggiungibile da Via Quattro Novembre.</summary>
-    public static readonly Vector2 PortoneScuola = new Vector2(155f, 5f);
+    /// <summary>Davanti al portone della scuola (edificio OSM 947602180), giù per Via Manzoni.</summary>
+    public static readonly Vector2 PortoneScuola = new Vector2(47f, -161f);
     static bool AllaScuola(Vector3 p) => (new Vector2(p.x, p.z) - PortoneScuola).sqrMagnitude < 81;
 
     /// <summary>La serata comincia qui: l'unico posto in cui si registra arrivando.</summary>
