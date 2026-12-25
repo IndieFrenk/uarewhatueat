@@ -6,7 +6,7 @@ public static class Consegne
     public const int Cassone = 20, Portapacchi = 1;
 
     /// <summary>Parcheggi (x, z, verso in gradi): fuori dai muri e dai passaggi dei paesani.</summary>
-    public static readonly float[] ParcheggioApecar = { 9.5f, -8f, 90f }, ParcheggioVespina = { 8.6f, -3.6f, 90f };
+    public static readonly float[] ParcheggioApecar = { 9.5f, -8f, 90f }, ParcheggioVespina = { 8.6f, -4.4f, 90f };
 
     public sealed class Consegna
     {
@@ -38,7 +38,7 @@ public static class Consegne
         for (int i = 0; i < quante && chi.Count > 0; i++)
         {
             int k = Sorte(seme, giorno, i + 1) % chi.Count;
-            var p = Catalog.Get(Spesa[Sorte(seme, giorno, i + 10) % Spesa.Length]);
+            var p = Catalog.Get(Spesa[Sorte(seme, giorno, i + 10) % (chi[k] == "vecchia" ? Spesa.Length - 2 : Spesa.Length)]); // Nonna Caterina non tocca i confezionati, in fondo alla lista
             int n = 1 + Sorte(seme, giorno, i + 20) % 3;
             lista.Add(new Consegna { Chi = chi[k], Prodotto = p.Id, Quantita = n, Paga = n * p.BasePrice + 500 });
             chi.RemoveAt(k);
