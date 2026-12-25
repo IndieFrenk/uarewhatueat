@@ -172,7 +172,10 @@ public class PlayerInteraction : MonoBehaviour
         if (Input.GetKeyDown(grabKey))
         {
             if ((heldItem != null || !TryGrabItem()) && Looking != null && Looking.CanInteract)
+            {
+                Braccia.Fai(Looking.Gesto, lookPoint); // prima: Interact può scegliere un gesto più preciso
                 Looking.Interact();
+            }
         }
 
         // Place
@@ -207,6 +210,7 @@ public class PlayerInteraction : MonoBehaviour
             GameState.Current.Cassa.Scarti += TruckOrders.UnitCost(heldItem.Product);
             UIKit.Toast($"{heldItem.itemName} buttato.", 2f);
             Destroy(heldItem.gameObject);
+            Braccia.Fai(Gesto.Lancia);
             CleanupAfterRelease();
         }
     }
@@ -240,11 +244,14 @@ public class PlayerInteraction : MonoBehaviour
         return false;
     }
 
+    Vector3 lookPoint;
+
     Interactable FindInteractable()
     {
         Ray ray = playerCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
-        return Physics.Raycast(ray, out RaycastHit hit, grabDistance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Collide) // niente "Ignore Raycast": barriere invisibili dell'area giocabile
-            ? hit.collider.GetComponentInParent<Interactable>() : null;
+        if (!Physics.Raycast(ray, out RaycastHit hit, grabDistance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Collide)) return null; // niente "Ignore Raycast": barriere invisibili dell'area giocabile
+        lookPoint = hit.point;
+        return hit.collider.GetComponentInParent<Interactable>();
     }
 
     /// <summary>
@@ -252,6 +259,7 @@ public class PlayerInteraction : MonoBehaviour
     /// </summary>
     internal void GrabItem(ShopItem item)
     {
+        Braccia.Fai(Gesto.Prendi, item.transform.position);
         heldItem = item;
         currentRotation = 0f;
         
@@ -285,6 +293,8 @@ public class PlayerInteraction : MonoBehaviour
             Debug.Log($"Target position: {placePos}");
             Debug.Log($"Target rotation: {placeRot.eulerAngles}");
         }
+
+        Braccia.Fai(Gesto.Posa, placePos);
 
         // STEP 1: Clear held item FIRST so Update() doesn't move it
         heldItem = null;
@@ -362,6 +372,7 @@ public class PlayerInteraction : MonoBehaviour
         Vector3 throwVelocity = throwDirection * throwForce + Vector3.up * throwUpForce;
         
         heldItem.OnThrow(throwVelocity);
+        Braccia.Fai(Gesto.Lancia);
 
         if (debugMode)
             Debug.Log($"Threw: {heldItem.itemName}");

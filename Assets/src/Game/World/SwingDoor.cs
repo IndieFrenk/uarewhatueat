@@ -7,6 +7,7 @@ public class SwingDoor : Interactable
     bool open;
 
     public override string Prompt => (open ? "Chiudi " : "Apri ") + label;
+    public override Gesto Gesto => Gesto.Porta;
     public override void Interact()
     {
         open = !open;

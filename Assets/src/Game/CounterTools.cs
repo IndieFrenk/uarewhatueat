@@ -66,6 +66,8 @@ public sealed class CounterSpot : Interactable
     public override string Prompt => Label();
     public override bool CanInteract => Label()!=null;
     public override void Interact() => Use();
+    internal Gesto mossa=global::Gesto.Tocca;
+    public override Gesto Gesto => mossa;
 
     internal static CounterSpot Add(Transform t,Vector3 center,Vector3 size,System.Func<string> label,System.Action use)
     {
@@ -121,11 +123,12 @@ public sealed class TillDrawer : MonoBehaviour
             bin.localPosition=BinPosition(i);
             var size=i<Cassa.Banconote ? new Vector3(.19f,.03f,.072f) : new Vector3(.10f,.03f,.11f);
             bins[i]=(BoxCollider)CounterSpot.Add(bin,Vector3.up*.008f,size,()=>BinLabel(cut),()=>UseBin(cut)).GetComponent<BoxCollider>();
+            bins[i].GetComponent<CounterSpot>().mossa=Gesto.Riponi;
         }
         var handle=new GameObject("Frontale").transform;
         handle.SetParent(drawer,false);
         handle.localPosition=new Vector3(-.19f,.02f,0);
-        CounterSpot.Add(handle,Vector3.zero,new Vector3(.04f,.09f,.50f),()=>open?"Chiudi il cassetto":null,CloseDrawer);
+        CounterSpot.Add(handle,Vector3.zero,new Vector3(.04f,.09f,.50f),()=>open?"Chiudi il cassetto":null,CloseDrawer).mossa=Gesto.Cassetto;
         front=handle.GetComponent<BoxCollider>();
 
         table=new GameObject("Soldi sul banco").transform;
@@ -190,8 +193,9 @@ public sealed class TillDrawer : MonoBehaviour
             {
                 if(!sale.RestoGiusto()) UIKit.Toast("Non ci sono i tagli per il resto giusto.",2.5f);
                 dirty=true;
+                Braccia.Fai(Gesto.Soldi,drawer.position);
             }
-            if(Input.GetKeyDown(KeyCode.Backspace)){sale.Rimetti();dirty=true;}
+            if(Input.GetKeyDown(KeyCode.Backspace)){sale.Rimetti();dirty=true;Braccia.Fai(Gesto.Riponi,drawer.position);}
         }
 
         slide=Mathf.MoveTowards(slide,open?1:0,Time.deltaTime*4);
@@ -244,7 +248,7 @@ public sealed class TillDrawer : MonoBehaviour
                     var piece=CounterTools.Money(table,i,new Vector3(paper?1.56f+.14f*(placed%2):1.45f,
                         1.002f+.002f*(placed/12),1.22f+.075f*(placed/2%6)));
                     CounterSpot.Add(piece,Vector3.up*.006f,paper?new Vector3(.13f,.016f,.066f):new Vector3(.05f,.016f,.05f),
-                        ()=>"Prendi L. "+HUD.Lire(Cassa.Tagli[cut]),()=>{sale.Prendi(cut);dirty=true;});
+                        ()=>"Prendi L. "+HUD.Lire(Cassa.Tagli[cut]),()=>{sale.Prendi(cut);dirty=true;}).mossa=Gesto.Soldi;
                 }
                 // in mano: a destra i soldi del cliente, a sinistra il resto
                 for(int side=0;side<2;side++)
@@ -254,6 +258,7 @@ public sealed class TillDrawer : MonoBehaviour
                     var piece=CounterTools.Money(inHand,i,new Vector3((side==0?.17f:-.17f)+.012f*(n%6),-.14f+.014f*(n%6)-.03f*(n/6),.44f-.002f*n));
                     piece.localRotation=Quaternion.Euler(-72,0,0)*Quaternion.Euler(0,90,0);
                     piece.localScale=Vector3.one*.75f;
+                    if(n==0) Braccia.Reggi(side==0?1:0,piece,new Vector3(0,-.05f,-.015f)); // la mano sotto il ventaglio
                 }
             }
         }
@@ -275,6 +280,7 @@ public sealed class TillDrawer : MonoBehaviour
     /// <summary>E sul banco: apre, chiude o sfoglia il registro.</summary>
     public void Use()
     {
+        Braccia.Fai(sale==null?Gesto.Scrivi:Gesto.Cassetto,drawer.position);
         if(sale==null){Ledger();return;}
         if(open) CloseDrawer();
         else{open=true;dirty=true;}
@@ -303,6 +309,7 @@ public sealed class TillDrawer : MonoBehaviour
     {
         if(ChangeFor(c)==null) return false;
         var t=instance;
+        Braccia.Fai(Gesto.Resto);
         switch(t.sale.Porgi(GlobalConfig.Instance.tolleranzaResto))
         {
             case EsitoResto.Poco:

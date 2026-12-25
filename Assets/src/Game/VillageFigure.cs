@@ -31,14 +31,14 @@ public sealed class VillageFigure : MonoBehaviour
         return mesh;
     }
 
-    static Transform Joint(Transform parent,string label,float x,float y,float z)
+    internal static Transform Joint(Transform parent,string label,float x,float y,float z)
     {
         var t=new GameObject(label).transform;
         t.SetParent(parent,false); t.localPosition=new Vector3(x,y,z);
         return t;
     }
 
-    static Transform Part(Transform parent,string label,int rgb,float x,float y,float z,float w,float h,float d,int taper=0)
+    internal static Transform Part(Transform parent,string label,int rgb,float x,float y,float z,float w,float h,float d,int taper=0)
     {
         var t=Joint(parent,label,x,y,z);
         t.localScale=new Vector3(w,h,d);

@@ -396,4 +396,14 @@ public class GlobalConfig : MonoBehaviour
     public int caffePrezzo = 1000;
     public int bibitaPrezzo = 1500;
     public int piattoPrezzo = 6000;
+
+    [Header("=== SPECCHIO E BRACCIA ===")]
+    [Tooltip("Altezza in pixel del riflesso (la larghezza segue lo schermo)")]
+    public int specchioRisoluzione = 720;
+    [Tooltip("Oltre questa distanza (m) lo specchio non riflette")]
+    public float specchioDistanza = 6f;
+    [Tooltip("Guardandosi: distanza dal vetro (m) e campo visivo (gradi)")]
+    public float specchioPosa = .65f;
+    public float specchioCampo = 50f;
+    public bool bracciaAttive = true;
 }

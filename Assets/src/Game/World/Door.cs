@@ -14,6 +14,7 @@ public class Door : Interactable
     public override bool UsabileConOggetto => true;
     public override bool CanInteract => !busy && target != null;
     public override void Interact() => TeleportPlayer(target);
+    public override Gesto Gesto => Gesto.Porta;
 
     /// <summary>Teletrasporto del giocatore con dissolvenza (usabile anche dagli altri sistemi: Door.TeleportPlayer(WorldAnchors.ShopSpawn)).</summary>
     public static void TeleportPlayer(Transform to)

@@ -8,6 +8,7 @@ public class TruckOrders : MonoBehaviour
     {
         public override string Prompt => "Ordina al camion";
         public override void Interact() => TruckOrders.Instance?.OpenMenu();
+        public override Gesto Gesto => Gesto.Scrivi;
     }
 
     public static TruckOrders Instance { get; private set; }
