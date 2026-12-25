@@ -118,6 +118,18 @@ Comandi in gioco: WASD e mouse, E usa e prende, clic sinistro posa, clic destro 
 - [x] Vento e richiami in paese, ronzio negli interni, passi e campanello. Verificati in Play i livelli degli ambienti tra interno ed esterno.
 - [x] Il menu di pausa indica l'ultimo risveglio salvato con successo. Provati annullamento, ripresa e conferma di uscita. Ripetuta la settimana accelerata fino al finale e verificato il riavvio senza residui di salvataggio.
 
+## Paese, bosco, cassa e luci (25/12/2026)
+- [x] Un solo passo dentro e fuori casa: 1,5 m/s, corsa 2,4, niente oscillazione, mouse smorzato. Da confermare con mouse e tastiera.
+- [x] Paese infittito fuori dal centro: 502 costruzioni nuove (`case_nuove.py`, chiave `case` di `canolo_nuova.json`), 12 modelli nuovi, strade senza buchi. Le vie nuove si vedono ma non si percorrono: le barriere dell'area giocabile sono quelle di prima.
+- [x] Bosco (`Bosco.cs`, `Understory.cs`): quattro specie, felci, sottobosco, LOD. Attorno al paese e' generato: i boschi di OpenStreetMap stanno oltre 400 m a sud.
+- [x] Lampioni con cono di luce nella nebbia volumetrica, orizzonte fuso con la foschia.
+- [x] Chiosco e interno del bar senza sovrapposizioni (`controlla_bar.py`).
+- [x] Cassa con tagli in lire, resto e quadratura, prezzatrice con visore, scadenze. In Play provata una vendita con importo esatto.
+- [ ] Provare in Play: resto da dare, resto sbagliato, cliente che se ne va, prezzatrice, chiusura serale, scadenze, vecchi salvataggi.
+- [x] Routine dei paesani, chiosco, trattoria, chiesa: viste in Play. Restano messa della domenica, finestre notturne e mattina dopo una presa.
+- [ ] Bilanciamento: scadenze e domanda sensibile al prezzo non sono simulate da WeekTests.
+- [ ] Prestazioni in build: sul viale, di notte, 14 ms per fotogramma a 1080p nell'editor e circa 5.900 chiamate di disegno.
+
 ## Da fare ancora
 - [ ] Ripetere la settimana in tempo reale con mouse e tastiera e verificare in gioco gli altri percorsi narrativi.
 - [x] Prova di magazzino (playtest-2): la porta era chiusa dalla scrivania (20 cm dietro il varco), scrivania spostata, varco 1,1 m, cardine a ovest, zona di scarico tra i bancali con registro ordini sulla scrivania. Presa e posa provate con i metodi veri di PlayerInteraction. Ancora da provare con mouse e tastiera veri.
