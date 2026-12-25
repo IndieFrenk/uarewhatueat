@@ -26,6 +26,14 @@ Questa sezione vale più di tutto quello che segue nel file: dove il resto parla
   5. Nacatole, i dolci fritti all'anice della Locride: le uova di Nonna Caterina.
 - **L'alternativa industriale** è comoda e festosa: lasagne surgelate, tortellini in busta, panettone in scatola, torrone, spumante, bibite.
 
+### Il tempo con Giulia (deciso il 25/12/2026)
+
+- **La giornata di Giulia:** scuola la mattina (fino alle vacanze), poi compiti, o giochi con gli altri bambini. **I bambini rimasti sono sempre meno**, perché non tutti i genitori li facevano mangiare bene. Non si mostra e non si spiega: un banco vuoto, una corda per saltare lasciata lì, un nome che Giulia smette di dire.
+- **Il tempo va trovato:** qualche sera, oppure **chiudendo prima la bottega**. Chiudere prima vuol dire non vendere e non guadagnare.
+- **Cucinare insieme:** ogni ricetta di Anna è un piccolo gioco con le mani, saltabile, che aggiunge momenti con Giulia.
+- **23 dicembre: le nacatole**, per ricordare i sapori di casa. **24 dicembre: le zeppole fritte salate** della Vigilia.
+- **Rosa** dà la farina e il lievito madre fatto da lei: servono per le zeppole, per il pane e per i maccheroni fatti in casa.
+
 ### Prologo interattivo: «Anna»
 
 Quattro o cinque minuti, senza dialoghi, a quadri brevi. Quasi sempre lo stesso posto, la cucina, e **lo stesso gesto: apparecchiare la tavola**. Una melodia originale che torna ogni volta diversa. Anna saluta sempre con **un bacio in fronte, proprio dove poi c'è il simbolo**: nessuno lo spiega.
