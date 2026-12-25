@@ -376,7 +376,7 @@ public sealed class Mezzo : Interactable
         if ((player.position - ultimaPosa).sqrMagnitude > .04f) { Scendi(false); return; }
         if (!FPSController.InputBlocked && Cursor.lockState == CursorLockMode.Locked && Time.timeScale > 0)
         {
-            float x = Input.GetAxis("Mouse X") * 2, y = Input.GetAxis("Mouse Y") * 2;
+            float x = Input.GetAxis("Mouse X") * 2 * Opzioni.Sensibilita, y = Input.GetAxis("Mouse Y") * 2 * Opzioni.Sensibilita * Opzioni.VersoY;
             fermo = Mathf.Abs(x) + Mathf.Abs(y) > .05f ? 0 : fermo + Time.deltaTime;
             sguardoX = Mathf.Clamp(sguardoX + x, -120, 120);
             sguardoY = Mathf.Clamp(sguardoY - y, -35, 55);

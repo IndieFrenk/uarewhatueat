@@ -101,6 +101,7 @@ public static class Regia
     {
         if (chi && !salta) chi.Parla(testo, Sala);
         bool nuvoletta = Fumetto.Sta(chi);
+        secondi /= Mathf.Min(1, Opzioni.VelocitaTesto); // con il testo lento la battuta resta di più
         for (float t = 0; t < secondi && !salta;)
         {
             Didascalia(Sotto(chi, nome, testo, nuvoletta));
@@ -125,6 +126,7 @@ public static class Regia
         if ((chi.Testa.position - cam.transform.position).sqrMagnitude > Sala * Sala) return ""; // non si sente
         if (!nuvoletta) return scritta; // troppe voci insieme: la nuvoletta non c'è
         if (!Fumetto.Sta(chi)) return ""; // ha finito
+        if (Opzioni.ScritteSempre) return scritta;
         var v = cam.WorldToViewportPoint(chi.Testa.position);
         return v.z > 0 && v.x > .05f && v.x < .95f && v.y > .05f && v.y < .95f ? "" : scritta;
     }
