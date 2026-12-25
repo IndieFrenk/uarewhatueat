@@ -27,47 +27,25 @@ internal sealed class Corpo
         this.player=player; this.cam=cam;
         cc=player.GetComponent<CharacterController>();
         prima=player.position;
-        const int capelli=0x2f251f, grigio=0x8a8275, scuro=0x251d1b, lana=0xeee0bf, pantaloni=0x3a3833, grembiule=0xcdbb99;
+        var a=Aspetto.Per("protagonista");
 
         radice=Joint(player,"Corpo del protagonista",0,0,-.11f); // gli occhi appena davanti al viso
         figura=Joint(radice,"Figura",0,0,0);
         // gli occhi della figura stanno a 1,62: si scala su quelli della camera
         figura.localScale=Vector3.one*((cam.transform.position.y-player.position.y)/1.62f);
         busto=Joint(figura,"Busto",0,.89f,0);
-        Part(busto,"Maglia",Maglia,0,.26f,0,.45f,.6f,.28f,18);
-        Part(busto,"Colletto",lana,0,.525f,0,.28f,.07f,.24f,-28);
-        Part(busto,"Collo",Pelle,0,.57f,0,.15f,.158f,.155f);
-        Part(busto,"Grembiule",grembiule,0,.01f,.118f,.37f,.72f,.09f,-36);
-        Part(busto,"Pettorina",grembiule,0,.36f,.132f,.22f,.19f,.03f);
-        Part(busto,"Laccio",grembiule,-.085f,.48f,.128f,.022f,.13f,.014f);
-        Part(busto,"Laccio",grembiule,.085f,.48f,.128f,.022f,.13f,.014f);
-        Part(busto,"Tasca",0xb3a080,0,-.08f,.166f,.2f,.11f,.014f);
-
-        testa=Joint(busto,"Testa",0,.58f,.012f);
-        Part(testa,"Viso",Pelle,0,.144f,0,.253f,.293f,.231f,22);
-        Part(testa,"Capelli",capelli,0,.276f,-.022f,.286f,.096f,.265f,-20);
-        Part(testa,"Nuca",capelli,0,.16f,-.09f,.274f,.19f,.112f);
-        Part(testa,"Naso",Pelle,0,.11f,.115f,.044f,.072f,.051f,-44);
-        Part(testa,"Labbra",0x783c36,0,.061f,.1045f,.063f,.009f,.012f);
-        Part(testa,"Barba di due giorni",0x8d6a58,0,.042f,.066f,.17f,.07f,.09f,30);
+        testa=Joint(busto,"Testa",0,.58f+a.Collo,.012f);
+        testa.localScale=new Vector3(a.Larga,a.Lunga,1);
+        var giunti=new System.Collections.Generic.Dictionary<string,Transform> { ["busto"]=busto, ["testa"]=testa };
         for(int i=0;i<2;i++)
         {
             int side=i*2-1;
-            occhi[i]=Joint(testa,"Occhio",side*.052f,.14f,.108f);
-            Part(occhi[i],"Sclera",0xc9ac91,0,0,0,.037f,.017f,.013f);
-            Part(occhi[i],"Iride",scuro,0,0,.007f,.016f,.017f,.008f);
-            Part(testa,"Sopracciglio",capelli,side*.052f,.161f,.107f,.05f,.009f,.01f).localRotation=Quaternion.Euler(0,0,side*7);
-            Part(testa,"Occhiaia",0x96664f,side*.052f,.121f,.108f,.038f,.007f,.006f);
-            Part(testa,"Orecchio",Pelle,side*.122f,.117f,0,.034f,.069f,.05f);
-            Part(testa,"Tempia",grigio,side*.124f,.19f,-.012f,.026f,.09f,.11f);
-
-            var anca=anche[i]=Joint(figura,"Anca",side*.103f,.91f,0);
-            Part(anca,"Pantaloni",pantaloni,0,-.2f,0,.19f,.496f,.209f,20);
-            var ginocchio=ginocchia[i]=Joint(anca,"Ginocchio",0,-.415f,0);
-            Part(ginocchio,"Gamba",pantaloni,0,-.19f,0,.147f,.43f,.154f,24);
-            Part(ginocchio,"Scarpa",scuro,0,-.43f,.045f,.155f,.13f,.277f);
+            occhi[i]=giunti["occhio"+i]=Joint(testa,"Occhio",side*a.Occhi,.14f,.116f);
+            anche[i]=giunti["anca"+i]=Joint(figura,"Anca",side*Sagoma.AncaX(a),.91f,0);
+            ginocchia[i]=giunti["ginocchio"+i]=Joint(anche[i],"Ginocchio",0,-.415f,0);
             arti[i]=new Arto(busto,side,Maglia,Pelle);
         }
+        VillageFigure.Vesti(giunti,"protagonista",false); // stesse regole dei paesani
         segno=Joint(testa,"Marchio",0,.192f,.121f);
         InscriptionGlyphs.Forehead(segno);
         inchiostro=segno.GetComponentInChildren<MeshRenderer>().material; // copia: la trasparenza è solo del protagonista
