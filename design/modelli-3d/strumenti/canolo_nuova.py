@@ -515,7 +515,7 @@ def main():
     metti('cassonetto_grigio', GAP_S[0][1] + 2.6, Z_CS - 0.6, 180, dy=0.15)
     metti('auto_panda', -22.0, -3.95, 90)
     metti('auto_uno', 30.0, -3.95, 90)
-    metti('auto_panda', 13.0, -12.3, 80)
+    metti('auto_panda', 20.5, -13.0, 80)   # non davanti alla scalinata
     metti('auto_uno', 41.2, -12.6, 300)
     metti('cartello_precedenza', gap[0] - 0.7, Z_CS - 0.8, 0, dy=0.15)
     # parco giochi APERTO (senza recinto ne' tettuccio blu, foto 01/04/05; ripiego sul vecchio parco_giochi), cedri, pini laricio sul lato ovest di Via Manzoni (dietro il muretto)
@@ -534,7 +534,7 @@ def main():
     # Chiosco di fronte alla bottega (decisione di Francesco); la scarpata (+1,2 m, Canolo.Base) comincia dietro la scalinata e dietro chiosco e fontana
     metti('chiosco_bar', CHIOSCO_X, CHIOSCO_Z, 180, blocco=[10.5, 6.1, 3.6, -0.16, 3.05], foot=(10.6, 8.9, -0.16, 1.7))
     metti('fontana_tettoia', CHIOSCO_X - FONTANA_DX, CHIOSCO_Z - 1.4, 180, blocco=[2.1, 1.95, 1.9, 0, -0.4], foot=(2.2, 2.1, 0, -0.4))
-    metti('scalinata_steccato', CHIOSCO_X - SCALINATA_DX, CHIOSCO_Z - 1.2, 180, foot=(3.6, 4.9, 0, 1.4))
+    metti('scalinata_steccato', CHIOSCO_X - SCALINATA_DX, CHIOSCO_Z - 1.2, 180, foot=(3.6, 4.9, 0, 1.4), zg=-15.4)   # in cima parte il sentiero (strada 'footway' x 11,5 -> 20) per area_picnic (24, -38, yaw 120)
     # steccato a croce (modulo 2,5 m) senza 'foot': la pineta lo tiene solo a 1,5 m (steccati), cosi' i pini arrivano a z ~ -24 dietro lo steccato e il chiosco (R1 N9)
     steccati = []                                       # (centro x, z, yaw) dei moduli per il test della pineta
     def steccato(x, z, yaw, **k):
@@ -751,7 +751,7 @@ def main():
         'bar': {'id_osm_impronta': id_bar, 'punto_osm_unity': [round(bar_u[0], 2), round(bar_u[1], 2)], 'porta': por_bar},
         # confine del mondo percorribile (Confine.cs) e cancelli aperti davanti a porte chiuse da recinti (verifica_percorsi.py)
         'confine': [-485, -470, 510, 115],
-        'varchi': [[-168.2, -42.4], [-161.8, -42.9], [142.9, 8.8], [175.0, 11.8], [221.1, 64.7]],
+        'varchi': [[-168.2, -42.4], [-161.8, -42.9], [142.9, 8.8], [175.0, 11.8], [221.1, 64.7], [-1.9, -22.3]],   # l'ultimo: ingresso del parco giochi da Via Manzoni
         'area': [[round(a, 2), round(b, 2)] for a, b in area],
         'piazzale': [[round(a, 2), round(b, 2)] for a, b in piazzale],
         'piazzale_z': [Z_CS, Z_PIAZZALE],

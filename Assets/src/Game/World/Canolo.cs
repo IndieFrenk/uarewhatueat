@@ -246,11 +246,11 @@ public static partial class Canolo
         return h + Scarpata(X, Z);
     }
 
-    // Scarpata di +1,2 m dietro il piazzale: sale subito dietro la scalinata (x < 13,3, a partire da z = -15,5) e dietro chiosco, fontana e tettoie (da z = -20,5). Si raccorda in x
+    // Scarpata di +1,2 m dietro il piazzale: sale subito dietro la scalinata (x < 14,9: comprende la colonna di vertici a x 14,65, altrimenti il pianerottolo resta sospeso; a partire da z = -15,5) e dietro chiosco, fontana e tettoie (da z = -20,5). Si raccorda in x
     // sul lato di Via Manzoni (7..10) e a est (44..52), e a sud oltre z = -110.
     static float Scarpata(float X, float Z)
     {
-        float start = Mathf.Lerp(-15.5f, -20.5f, Mathf.SmoothStep(0, 1, (X - 13.3f) / 1.5f));
+        float start = Mathf.Lerp(-15.5f, -20.5f, Mathf.SmoothStep(0, 1, (X - 14.9f) / 1.5f));
         float up = Mathf.SmoothStep(0, 1, (start - Z) / 2.6f);
         float wx = Mathf.SmoothStep(0, 1, (X - 7f) / 3f) * (1 - Mathf.SmoothStep(0, 1, (X - 44f) / 8f));
         float wz = 1 - Mathf.SmoothStep(0, 1, (-110f - Z) / 20f);

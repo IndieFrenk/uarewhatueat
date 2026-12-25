@@ -87,6 +87,10 @@ Novena, messa della domenica, ex cinema e pranzo di Natale non sono più filmati
 
 Bloccanti trovati e corretti: neve sul pavimento della bottega, corda/cartella/casco viola nella build, indizio di Nives su Giulia (ora il camionista guarda la pancia al padre). Muri viola risolti con la ricottura (89204440).
 Corretti dopo: bacheca della chiesa senza volti (la lista con le foto sta solo nel finale), messa di mezzanotte dalle 22:30, Anna coi capelli lunghi, nuvolette senza parole orfane, niente chiacchiere in chiesa, nome del programma «You Are What You Eat» (il salvataggio vecchio viene copiato).
-Aperti minori: vaso di fiori nel piatto al pranzo, finestre di casa nere di giorno, TV spenta quando il testo dice accesa, strisce nere lungo i cordoli con la neve.
+Aperti minori: TV spenta quando il testo dice accesa.
 Non provati: ex cinema giorni 6-9, mezzi, bar di sera, quaderno, prologo intero, partita vera di dieci giorni con tastiera e mouse.
 Nome del paese: Serranivera (deciso il 25/12/2026), sostituito in testi, insegne, lapide e crediti. Vecchi suoni in `CanoloAudio`: Francesco li ascolta da `Docs/Audio/ascolta.html` e decide.
+
+## Coerenza della mappa (25/12/2026)
+
+Corretti: scalinata accanto al bar (ora porta a un sentiero e all'area pic-nic nella pineta), ingresso del parco da Via Manzoni, neve lungo i cordoli e sul piazzale del bar, finestre di casa, vaso al pranzo, lenzuolo della setta davanti a una finestra. Aperti: Via Volta finisce contro la ringhiera del viale (aspetta la decisione sul varco); la neve a terra copre solo il centro (x -62..60, z -80..38); lunghi muri ciechi in periferia.
