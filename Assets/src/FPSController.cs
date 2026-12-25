@@ -161,7 +161,7 @@ public class FPSController : MonoBehaviour
         if (!wasLocked || Time.frameCount <= ignoreLookThrough) { wasLocked=true; return; }
         mouseDelta = Vector2.SmoothDamp(mouseDelta, new Vector2(
             Input.GetAxis("Mouse X") * mouseSensitivityX,
-            Input.GetAxis("Mouse Y") * mouseSensitivityY), ref mouseDeltaVelocity, 1f / lookSmoothing);
+            Input.GetAxis("Mouse Y") * mouseSensitivityY * Opzioni.VersoY) * Opzioni.Sensibilita, ref mouseDeltaVelocity, 1f / lookSmoothing);
 
         // Rotazione orizzontale del corpo
         transform.Rotate(Vector3.up * mouseDelta.x);

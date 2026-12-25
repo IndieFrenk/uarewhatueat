@@ -68,7 +68,7 @@ public static class FinaleScena
         s.SetPhase(GamePhase.Ending);
         yield return Regia.Scegli(Endings.Title(finale), // niente racconto: l'ha appena visto
             "Chi c'è ancora: " + (restano.Count == 0 ? "Nessuno." : string.Join(", ", restano)) + "\n\nLe ricette di Anna riuscite: " + riuscite.Count + "\n" + string.Join("\n", riuscite),
-            new[] { "Ricomincia" }, _ => { Regia.Velo(Color.clear); Regia.Fine(); ricomincia(); }, UIKit.Page.Letter);
+            new[] { "Ricomincia" }, _ => Crediti.Apri(() => { Regia.Velo(Color.clear); Regia.Fine(); ricomincia(); }), UIKit.Page.Letter); // i crediti scorrono dopo, si saltano
     }
 
     // ---------------------------------------------------------------- il primo della lista

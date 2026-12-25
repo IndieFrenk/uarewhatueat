@@ -200,7 +200,7 @@ public sealed class Fumetto : MonoBehaviour
             p.quando = new float[testo.Length];
             p.sillaba = new bool[testo.Length];
         }
-        p.durata = Voce.Tempi(testo, p.timbro.Sillaba, p.quando, p.sillaba);
+        p.durata = Voce.Tempi(testo, p.timbro.Sillaba / Opzioni.VelocitaTesto, p.quando, p.sillaba);
         p.t = 0;
         p.lettere = 0;
         p.inizioVerso = -1;
@@ -279,7 +279,7 @@ public sealed class Fumetto : MonoBehaviour
         float fase = p.inizioVerso < 0 ? 1 : (p.t - p.inizioVerso) / p.timbro.Verso;
         p.chi.Bocca(fase < 1 ? .35f + .65f * Mathf.Sin(fase * Mathf.PI) : 0);
 
-        float resta = p.muto ? 0 : 1.3f + .035f * testo.Length; // il tempo di leggere
+        float resta = p.muto ? 0 : (1.3f + .035f * testo.Length) / Opzioni.VelocitaTesto; // il tempo di leggere
         float fine = p.durata + resta;
         if (!p.muto)
         {

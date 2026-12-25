@@ -82,7 +82,7 @@ public class PostFx : MonoBehaviour
 
         night = Mathf.MoveTowards(night, Target(), Time.deltaTime / Mathf.Max(0.01f, cfg.postFxSmoothTime));
         spike = Mathf.MoveTowards(spike, 0f, Time.deltaTime / Mathf.Max(0.01f, cfg.postFxSpikeDuration));
-        float t = Mathf.Clamp01(night + spike * cfg.postFxSpikeAmount);
+        float t = Mathf.Clamp01(night + (Opzioni.MenoLampi ? 0 : spike * cfg.postFxSpikeAmount));
 
         vignette.intensity.Override(Mathf.Lerp(cfg.postFxVignette.x, cfg.postFxVignette.y, t));
         grain.intensity.Override(Mathf.Lerp(cfg.postFxGrain.x, cfg.postFxGrain.y, t));

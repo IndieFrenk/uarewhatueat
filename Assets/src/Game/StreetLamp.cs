@@ -32,6 +32,7 @@ public class StreetLamp : MonoBehaviour
     void Update()
     {
         if (!flicker || !lamp.enabled) return;
+        if (Opzioni.MenoLampi) { lamp.intensity = baseIntensity; return; }
         // quasi sempre accesa; ogni tanto si spegne di colpo e torna con un guizzo
         float n = Mathf.PerlinNoise(Time.time * 3f, seed);
         lamp.intensity = n < .15f ? 0f : baseIntensity * (n < .25f ? .5f : 1f);

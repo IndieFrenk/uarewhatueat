@@ -174,8 +174,8 @@ public sealed partial class Prologo : MonoBehaviour
         TimeManager.Paused = true;
         TimeManager.SetClock(ora); // a negozio aperto GameFlow riaccende l'orologio: qui resta fermo
         // si può guardare un po' intorno; nessuna oscillazione
-        yaw = Mathf.Clamp(yaw + Input.GetAxis("Mouse X") * 1.6f, -35, 35);
-        pitch = Mathf.Clamp(pitch - Input.GetAxis("Mouse Y") * 1.6f, -22, 22);
+        yaw = Mathf.Clamp(yaw + Input.GetAxis("Mouse X") * 1.6f * Opzioni.Sensibilita, -35, 35);
+        pitch = Mathf.Clamp(pitch - Input.GetAxis("Mouse Y") * 1.6f * Opzioni.Sensibilita * Opzioni.VersoY, -22, 22);
         player.rotation = Quaternion.Euler(0, baseYaw + yaw, 0);
         cam.transform.localRotation = Quaternion.Euler(basePitch + pitch, 0, 0);
     }

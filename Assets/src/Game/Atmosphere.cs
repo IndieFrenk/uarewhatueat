@@ -149,7 +149,7 @@ public class Atmosphere : MonoBehaviour
                 chance *= 1.3f;
 
             if (Random.value < chance)
-                StartCoroutine(FlickerLights());
+                if (!Opzioni.MenoLampi) StartCoroutine(FlickerLights());
 
             ComputeNextFlickerInterval();
         }

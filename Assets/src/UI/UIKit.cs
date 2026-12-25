@@ -48,9 +48,10 @@ public class UIKit : MonoBehaviour
         if(Input.GetKeyDown(KeyCode.Escape))
         {
             if(!menu && !FPSController.InputBlocked && GameState.Current!=null) Pause();
-            else if(menu && Time.frameCount>menuFrame) escape?.Invoke();
+            else if(menu && Time.frameCount>menuFrame && escape!=null) { Suono.Ui("indietro"); escape(); }
             return;
         }
+        TieniFuoco();
         if (menu && Time.frameCount>menuFrame && Input.anyKeyDown)
         {
             for(int i=0;i<shortcuts.Length && i<9;i++)
@@ -88,7 +89,90 @@ public class UIKit : MonoBehaviour
         ui.message.gameObject.SetActive(!MenuOpen && !string.IsNullOrWhiteSpace(ui.toast.text));
     }
 
-    static float TextScale => PlayerPrefs.GetFloat("testo",1f);
+    static float TextScale => Opzioni.TestoScala;
+
+    internal static void ApplicaTesto()
+    {
+        if(I) I.Canvas.GetComponent<CanvasScaler>().referenceResolution=new Vector2(1600,900)/TextScale;
+    }
+
+    // Il fuoco resta sempre su qualcosa: un clic a vuoto non deve lasciare la tastiera senza appiglio.
+    GameObject fuoco;
+    void TieniFuoco()
+    {
+        var e=EventSystem.current;
+        if(!menu || !e) return;
+        var scelto=e.currentSelectedGameObject;
+        if(scelto && scelto.transform.IsChildOf(menu.transform)) { fuoco=scelto; return; }
+        if(fuoco && fuoco.transform.IsChildOf(menu.transform)) e.SetSelectedGameObject(fuoco);
+        else if(menu.GetComponentInChildren<Selectable>() is Selectable primo) e.SetSelectedGameObject(primo.gameObject);
+    }
+
+    // a gioco finito (non nell'editor, dove le prove girano senza fuoco) perdere la finestra mette in pausa
+    void OnApplicationFocus(bool davanti)
+    {
+        if(!davanti && !Application.isEditor && !menu && !FPSController.InputBlocked && GameState.Current!=null) Pause();
+    }
+
+    /// <summary>Apre una schermata vuota a menu (tempo fermo, mouse libero): il contenuto lo mette chi chiama.</summary>
+    internal static RectTransform Apri(Color velo,Action onEscape)
+    {
+        Ensure();
+        CloseMenu();
+        I.previousScale=Time.timeScale;
+        Time.timeScale=0;
+        I.escape=onEscape;
+        I.message.gameObject.SetActive(false);
+        I.toast.text="";
+        I.menu=Panel(I.Canvas.transform,velo);
+        I.menuFrame=Time.frameCount;
+        I.shortcuts=new Button[0];
+        Place((RectTransform)I.menu.transform,Vector2.zero,Vector2.one);
+        FPSController.InputBlocked=true;
+        Cursor.lockState=CursorLockMode.None;
+        Cursor.visible=true;
+        return (RectTransform)I.menu.transform;
+    }
+
+    /// <summary>Evidenziazione, mouse che porta il fuoco e suono di scorrimento: uguali per ogni voce di menu.</summary>
+    internal static void Stile(Selectable s,Graphic fondo,Color normale,Color acceso)
+    {
+        s.targetGraphic=fondo;
+        var colors=s.colors;
+        colors.normalColor=normale;
+        colors.highlightedColor=normale;
+        colors.selectedColor=acceso;
+        colors.pressedColor=new Color(acceso.r,acceso.g,acceso.b,Mathf.Min(1,acceso.a+.1f));
+        colors.fadeDuration=.08f;
+        s.colors=colors;
+        var trigger=s.gameObject.AddComponent<EventTrigger>();
+        var passa=new EventTrigger.Entry { eventID=EventTriggerType.PointerEnter };
+        passa.callback.AddListener(_=>s.Select());
+        var scorre=new EventTrigger.Entry { eventID=EventTriggerType.Select };
+        scorre.callback.AddListener(_=>{ if(I && Time.frameCount>I.menuFrame) Suono.Ui("scorri"); });
+        trigger.triggers.Add(passa);
+        trigger.triggers.Add(scorre);
+    }
+
+    /// <summary>Un tasto di menu: testo su carta, con la sua riga sotto.</summary>
+    internal static Button Tasto(Transform p,string testo,float x,float y,float w,float h,Action azione,
+        TextAnchor allinea=TextAnchor.MiddleLeft,int corpo=25,Color? inchiostro=null)
+    {
+        var fondo=Box(p,Color.white,x,y,w,h);
+        fondo.raycastTarget=true;
+        var btn=fondo.gameObject.AddComponent<Button>();
+        Stile(btn,fondo,Color.clear,C(0x943c2e,.30f));
+        var t=Print(fondo.transform,testo,corpo,inchiostro??Ink,14,0,w-28,h,allinea,BottegaUI.Type,true);
+        Fit(t,16,corpo);
+        Box(fondo.transform,C(0x736047,.53f),0,h-1,w,2);
+        btn.onClick.AddListener(()=>{ Suono.Ui(testo=="Indietro"||testo=="Chiudi" ? "indietro" : "conferma"); azione(); });
+        return btn;
+    }
+
+    internal static void Fuoco(Selectable s)
+    {
+        if(s && EventSystem.current) EventSystem.current.SetSelectedGameObject(s.gameObject);
+    }
 
     /// <summary>L'ultimo appello intero: il quaderno lo riporta per esteso.</summary>
     public static string Mattina { get; private set; }
@@ -107,23 +191,20 @@ public class UIKit : MonoBehaviour
         int saved=MorningSave.LastSavedDay;
         string checkpoint=saved>0 ? $"Ultimo risveglio salvato   ·   giorno {saved}"
             : s.Day==1 ? "Il primo salvataggio avviene al prossimo risveglio." : "Nessun risveglio salvato.";
+        string perso=saved>0
+            ? $"Ripartirai dal mattino del giorno {saved}.\nI progressi successivi andranno persi."
+            : "Non hai ancora un salvataggio.\nUscendo perderai questa partita.";
+        Suono.Ui("apri");
         Choices("Pausa",$"Risparmi   L. {HUD.Lire(s.Money.Savings)}\n{checkpoint}\n<size=14>{Canolo.Credit}</size>",
-            new[]{"Riprendi","Comandi","Esci dal gioco","Rivedi il prologo",TextScale>1?"Testo: grande":"Testo: normale"}, i=>{
-                if(i==4) { PlayerPrefs.SetFloat("testo",TextScale>1?1f:1.15f); I.Canvas.GetComponent<CanvasScaler>().referenceResolution=new Vector2(1600,900)/TextScale; Pause(); return; }
-                if(i==3) { CloseMenu(); Prologo.Vai(); return; }
-                if(i==2) Choices("Esci dal gioco?",saved>0
-                    ? $"Ripartirai dal mattino del giorno {saved}.\nI progressi successivi andranno persi."
-                    : "Non hai ancora un salvataggio.\nUscendo perderai questa partita.",
-                    new[]{"Annulla","Esci"},k=>{
-                        if(k==0) { Pause(); return; }
-#if UNITY_EDITOR
-                        UnityEditor.EditorApplication.isPlaying=false;
-#else
-                        Application.Quit();
-#endif
-                    },Page.Book,Pause);
-                if(i==1) Choices("Comandi","WASD    Cammina\nMaiusc  Corri\nE       Interagisci o prendi\nJ       Quaderno\nT       Da seduti, fa passare il tempo\n\nCon un prodotto in mano\nSX      Posa     DX    Lancia\nR       Ruota    P     Prezzatrice\nFrecce e Invio    Regola e stampa\nCassa   E per incassare, 1–4 per il resto",
-                    new[]{"Indietro"},_=>Pause(),Page.Book,Pause);
+            new[]{"Riprendi","Opzioni","Rivedi il prologo","Torna al menu principale","Esci dal gioco"}, i=>{
+                if(i==1) Opzioni.Apri(Pause);
+                if(i==2) Prologo.Vai();
+                if(i==3) Choices("Tornare al menu principale?",perso,new[]{"Annulla","Torna al menu"},k=>{
+                    if(k==0) Pause(); else MenuPrincipale.Torna();
+                },Page.Book,Pause);
+                if(i==4) Choices("Esci dal gioco?",perso,new[]{"Annulla","Esci"},k=>{
+                    if(k==0) Pause(); else MenuPrincipale.Esci();
+                },Page.Book,Pause);
             },Page.Book,CloseMenu);
     }
 
@@ -137,20 +218,11 @@ public class UIKit : MonoBehaviour
     public static void Choices(string title,string body,string[] options,Action<int> onPick,
         Page style=Page.Letter,Action onEscape=null)
     {
-        Ensure();
-        CloseMenu();
-        I.previousScale=Time.timeScale;
-        Time.timeScale=0;
-        I.escape=onEscape;
-        I.message.gameObject.SetActive(false);
         bool dialogue=style==Page.Dialogue;
         bool news=style==Page.News;
         bool dark=dialogue||news;
-        I.menu=Panel(I.Canvas.transform,C(0x0b0908,dialogue?.20f:.67f));
-        I.toast.text="";
-        I.menuFrame=Time.frameCount;
+        Apri(C(0x0b0908,dialogue?.20f:.67f),onEscape);
         I.shortcuts=new Button[options.Length];
-        Place((RectTransform)I.menu.transform,Vector2.zero,Vector2.one);
         var s=GameState.Current;
         bool end=s?.Phase==GamePhase.Ending;
         bool journal=style==Page.Book;
@@ -241,21 +313,12 @@ public class UIKit : MonoBehaviour
             panel.raycastTarget=true;
             var btn=panel.gameObject.AddComponent<UnityEngine.UI.Button>();
             I.shortcuts[i]=btn;
-            btn.targetGraphic=panel;
-            var colors=btn.colors;
-            colors.normalColor=dark?C(0x080705,.46f):Color.clear;
-            colors.highlightedColor=colors.normalColor;
-            colors.selectedColor=news?C(0x1a2fd0):dialogue?C(0xd9c69c,.24f):C(0x943c2e,.30f);
-            colors.pressedColor=news?C(0x12219a):dialogue?C(0xd9c69c,.34f):C(0x77331c,.28f);
-            colors.fadeDuration=.08f;
-            btn.colors=colors;
-            var passa=new EventTrigger.Entry { eventID=EventTriggerType.PointerEnter };
-            passa.callback.AddListener(_=>btn.Select());
-            panel.gameObject.AddComponent<EventTrigger>().triggers.Add(passa);
+            Stile(btn,panel,dark?C(0x080705,.46f):Color.clear,news?C(0x1a2fd0):dialogue?C(0xd9c69c,.24f):C(0x943c2e,.30f));
             var owner=I.menu;
             btn.onClick.AddListener(() =>
             {
                 if(I.menu!=owner) return;
+                Suono.Ui(options[idx]=="Riprendi" ? "chiudi" : options[idx]=="Indietro"||options[idx]=="Annulla"||options[idx]=="Chiudi"||options[idx]=="Non ancora" ? "indietro" : "conferma");
                 CloseMenu();
                 if(options[idx].Contains("caffè")) Braccia.Fai(Gesto.Caffe); // il bar non si tocca: basta la scelta
                 onPick?.Invoke(idx);
@@ -268,10 +331,7 @@ public class UIKit : MonoBehaviour
             Box(panel.transform,dark?C(0xf1dfbc,.35f):C(0x736047,.53f),0,-3,inner,2);
             if(!first) first=btn;
         }
-        if(first && EventSystem.current) EventSystem.current.SetSelectedGameObject(first.gameObject);
-        FPSController.InputBlocked=true;
-        Cursor.lockState=CursorLockMode.None;
-        Cursor.visible=true;
+        Fuoco(first);
     }
 
     static void Fit(Text t,int min,int max)

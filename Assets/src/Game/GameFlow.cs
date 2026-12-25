@@ -32,36 +32,47 @@ public class GameFlow : MonoBehaviour
         if (FindAnyObjectByType<TimeManager>() == null) new GameObject(nameof(TimeManager)).AddComponent<TimeManager>();
         cfg.currentDayOfWeek = (cfg.startDayOfWeek + s.Day - 1) % 7;
         Enter(GamePhase.Morning);
-        if (MorningSave.Loaded != null) ResumeMenu();
-        else if (MorningSave.ReadError) UIKit.Toast(MorningSave.Vecchio ? "La partita salvata era di una versione vecchia. Si ricomincia dal 16 dicembre." : "Salvataggio illeggibile. Si ricomincia dal 16 dicembre.",8);
-        if (MorningSave.Loaded == null) { s.PrologoVisto = true; Prologo.Avvia(() => { Enter(GamePhase.Morning); if (MorningSave.Vecchio) UIKit.Toast("La partita salvata era di una versione vecchia. Si ricomincia dal 16 dicembre.", 8, true); }); } // solo a partita nuova
+        if (MenuPrincipale.Diretto) { MenuPrincipale.Diretto = false; Comincia(); }
+        else MenuPrincipale.Apri(Continua, NuovaPartita);
     }
 
-    void ResumeMenu()
+    void Continua()
     {
-        var save = MorningSave.Loaded;
-        UIKit.Choices("Il registro di famiglia", $"Risparmi   L. {HUD.Lire(s.Money.Savings)}\n\n{save.news}",
-            new[] { "Continua", "Nuova partita" }, i =>
-            {
-                if (i == 0) { if (s.Day < GameState.LastDay) FindAnyObjectByType<Daughter>()?.ShowMorningSigns(); return; }
-                UIKit.Choices("Ricominciare dal 16 dicembre?", "Perderai i giorni salvati.",
-                    new[] { "Torna al registro", "Cancella e ricomincia" }, j =>
-                    {
-                        if(j==0) ResumeMenu();
-                        else Restart();
-                    });
-            });
+        if (s.Day < GameState.LastDay) FindAnyObjectByType<Daughter>()?.ShowMorningSigns();
+        if (!string.IsNullOrEmpty(MorningSave.Loaded?.news)) UIKit.Toast(MorningSave.Loaded.news, 10f, true);
     }
 
-    void Restart()
+    // dal menu: se c'è un salvataggio si chiede prima di cancellarlo
+    void NuovaPartita()
+    {
+        if (MorningSave.Loaded == null) { Comincia(); return; }
+        UIKit.Choices("Ricominciare dal 16 dicembre?", "Perderai i giorni salvati.",
+            new[] { "Annulla", "Cancella e ricomincia" }, j =>
+            {
+                if (j == 0) MenuPrincipale.Schermata();
+                else Restart(true);
+            }, UIKit.Page.Letter, MenuPrincipale.Schermata);
+    }
+
+    void Comincia()
+    {
+        s.PrologoVisto = true;
+        Prologo.Avvia(() => { Enter(GamePhase.Morning); if (MorningSave.Vecchio) UIKit.Toast("La partita salvata era di una versione vecchia. Si ricomincia dal 16 dicembre.", 8, true); }); // solo a partita nuova
+    }
+
+    // dopo un finale si torna al menu principale; da «Nuova partita» si riparte subito
+    void Restart() => Restart(false);
+
+    void Restart(bool diretto)
     {
         if (!MorningSave.Clear())
         {
-            UIKit.Choices("Registro occupato", "Impossibile cancellare il salvataggio.", new[]{"Riprova"}, _=>Restart());
+            Suono.Ui("errore");
+            UIKit.Choices("Registro occupato", "Impossibile cancellare il salvataggio.", new[]{"Riprova"}, _=>Restart(diretto));
             return;
         }
-        UIKit.Choices("Si riparte dal 16 dicembre", "Caricamento in corso…", System.Array.Empty<string>(), null);
-        SceneManager.LoadSceneAsync(SceneManager.GetActiveScene().buildIndex);
+        MenuPrincipale.Diretto = diretto;
+        MenuPrincipale.Ricarica();
     }
 
     void OnDestroy()

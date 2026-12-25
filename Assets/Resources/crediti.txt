@@ -1,0 +1,33 @@
+// Testo dei crediti mostrato nel gioco. Righe con "# " = titoletto, righe con "//" = ignorate.
+// {mappa} diventa Canolo.Credit. Tenerlo allineato a CREDITS.md e a Docs/Audio/CREDITS.md
+// (quando quest'ultimo esiste va aggiunta qui la sezione "# Audio").
+
+# YOU ARE WHAT YOU EAT
+
+# Gioco e storia
+Francesco
+
+# Il paese
+Canolo Nuovo
+{mappa}
+Dati della mappa: openstreetmap.org/copyright
+Quote del terreno scaricate tramite opentopodata.org
+
+# Modelli e oggetti
+Kit di Kenney (www.kenney.nl), licenza CC0:
+Nature, Fantasy Town, Survival, City Kit Suburban,
+Modular Buildings, Building, Prototype, Furniture,
+Mini Market, Blocky Characters
+Modelli del paese e della bottega generati per il gioco con script Python
+
+# Cieli
+AllSky, © Richard Whitelock
+Licenza Unity Asset Store
+
+# Strumenti
+Unity 6 con Universal Render Pipeline
+Python
+Blender
+Claude (Anthropic), assistente alla programmazione
+
+# Grazie per aver fatto la spesa
