@@ -4,9 +4,9 @@ map_Kd texture/intonaco.png
 newmtl liscio_1b1b1d
 Kd 0.106 0.106 0.114
 newmtl liscio_e8701a
-Kd 0.910 0.439 0.102
+Kd 0.910 0.528 0.255
 newmtl tessuto_b0202a
-Kd 0.690 0.125 0.165
+Kd 0.690 0.193 0.228
 map_Kd texture/tessuto.png
 newmtl tessuto_2a2a30
 Kd 0.165 0.165 0.188

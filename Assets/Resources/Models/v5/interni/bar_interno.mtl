@@ -1,6 +1,6 @@
 newmtl legno_3a2a1c
 Kd 0.227 0.165 0.110
-map_Kd texture/legno.png
+map_Kd texture/legno_trave.png
 newmtl piastrelle_5b5a52
 Kd 0.357 0.353 0.322
 map_Kd texture/piastrelle.png
@@ -24,7 +24,7 @@ Kd 0.851 0.788 0.639
 map_Kd texture/intonaco.png
 newmtl legno_3d2a1c
 Kd 0.239 0.165 0.110
-map_Kd texture/legno.png
+map_Kd texture/legno_trave.png
 newmtl vetro_2c3b43
 Kd 0.173 0.231 0.263
 map_Kd texture/vetro.png
@@ -32,7 +32,7 @@ newmtl metallo_b08d3c
 Kd 0.690 0.553 0.235
 map_Kd texture/metallo.png
 newmtl stampa_a_d12e2e
-Kd 0.820 0.180 0.180
+Kd 0.820 0.230 0.230
 map_Kd texture/stampa_a.png
 newmtl liscio_fff0c8_e
 Kd 1.000 0.941 0.784
@@ -41,7 +41,7 @@ newmtl vetro_26343b
 Kd 0.149 0.204 0.231
 map_Kd texture/vetro.png
 newmtl tessuto_c43b2d
-Kd 0.769 0.231 0.176
+Kd 0.769 0.267 0.215
 map_Kd texture/tessuto.png
 newmtl liscio_26332b
 Kd 0.149 0.200 0.169
@@ -51,10 +51,10 @@ newmtl metallo_c8cdd0
 Kd 0.784 0.804 0.816
 map_Kd texture/metallo.png
 newmtl stampa_b_2e86de
-Kd 0.180 0.525 0.871
+Kd 0.244 0.557 0.871
 map_Kd texture/stampa_b.png
 newmtl stampa_a_d6279a
-Kd 0.839 0.153 0.604
+Kd 0.839 0.235 0.632
 map_Kd texture/stampa_a.png
 newmtl liscio_efe6d0
 Kd 0.937 0.902 0.816
@@ -72,7 +72,7 @@ Kd 0.478 0.322 0.188
 map_Kd texture/legno.png
 newmtl pietra_c9c4b4
 Kd 0.788 0.769 0.706
-map_Kd texture/pietra.png
+map_Kd texture/pietra_liscia.png
 newmtl metallo_b9bec2
 Kd 0.725 0.745 0.761
 map_Kd texture/metallo.png
@@ -113,19 +113,19 @@ newmtl liscio_f4f1e6
 Kd 0.957 0.945 0.902
 newmtl legno_3b2a1c
 Kd 0.231 0.165 0.110
-map_Kd texture/legno.png
+map_Kd texture/legno_trave.png
 newmtl legno_4a3322
 Kd 0.290 0.200 0.133
 map_Kd texture/legno.png
 newmtl pietra_7a766a
 Kd 0.478 0.463 0.416
-map_Kd texture/pietra.png
+map_Kd texture/pietra_liscia.png
 newmtl vetro_aebcc2
 Kd 0.682 0.737 0.761
 map_Kd texture/vetro.png
 newmtl legno_9a7448
 Kd 0.604 0.455 0.282
-map_Kd texture/legno.png
+map_Kd texture/legno_chiaro.png
 newmtl liscio_ffb64d_e
 Kd 1.000 0.714 0.302
 Ke 1.000 0.714 0.302
@@ -136,25 +136,25 @@ newmtl stampa_a_d8d2c0
 Kd 0.847 0.824 0.753
 map_Kd texture/stampa_a.png
 newmtl metallo_c9a227
-Kd 0.788 0.635 0.153
+Kd 0.788 0.651 0.221
 map_Kd texture/metallo.png
 newmtl vetro_2f6fcf
-Kd 0.184 0.435 0.812
+Kd 0.227 0.461 0.812
 map_Kd texture/vetro.png
 newmtl stampa_a_efe6c8
 Kd 0.937 0.902 0.784
 map_Kd texture/stampa_a.png
 newmtl vetro_8a1f1f
-Kd 0.541 0.122 0.122
+Kd 0.541 0.151 0.151
 map_Kd texture/vetro.png
 newmtl stampa_a_e8dcb8
 Kd 0.910 0.863 0.722
 map_Kd texture/stampa_a.png
 newmtl vetro_4a2a14
-Kd 0.290 0.165 0.078
+Kd 0.290 0.167 0.081
 map_Kd texture/vetro.png
 newmtl stampa_a_c9a227
-Kd 0.788 0.635 0.153
+Kd 0.788 0.651 0.221
 map_Kd texture/stampa_a.png
 newmtl vetro_2f5a34
 Kd 0.184 0.353 0.204
@@ -166,7 +166,7 @@ newmtl metallo_1b1b1f
 Kd 0.106 0.106 0.122
 map_Kd texture/metallo.png
 newmtl liscio_ff3b2f_e
-Kd 1.000 0.231 0.184
+Kd 1.000 0.321 0.280
 Ke 1.000 0.231 0.184
 newmtl metallo_b9bcc0
 Kd 0.725 0.737 0.753
@@ -185,11 +185,11 @@ Kd 0.165 0.176 0.188
 map_Kd texture/metallo.png
 newmtl pietra_e4ded0
 Kd 0.894 0.871 0.816
-map_Kd texture/pietra.png
+map_Kd texture/pietra_liscia.png
 newmtl liscio_d8c14a
 Kd 0.847 0.757 0.290
 newmtl stampa_a_c43b2d
-Kd 0.769 0.231 0.176
+Kd 0.769 0.267 0.215
 map_Kd texture/stampa_a.png
 newmtl tessuto_7a2323
 Kd 0.478 0.137 0.137
@@ -200,27 +200,27 @@ newmtl stampa_a_f2c94c
 Kd 0.949 0.788 0.298
 map_Kd texture/stampa_a.png
 newmtl liscio_d12e2e
-Kd 0.820 0.180 0.180
+Kd 0.820 0.230 0.230
 newmtl liscio_f2d21b
-Kd 0.949 0.824 0.106
+Kd 0.949 0.848 0.266
 newmtl liscio_3aa0ff
-Kd 0.227 0.627 1.000
+Kd 0.280 0.653 1.000
 newmtl metallo_d0d4d6
 Kd 0.816 0.831 0.839
 map_Kd texture/metallo.png
 newmtl liscio_ffd23f_e
-Kd 1.000 0.824 0.247
+Kd 1.000 0.832 0.280
 Ke 1.000 0.824 0.247
 newmtl stampa_b_d6279a_e
-Kd 0.839 0.153 0.604
+Kd 0.839 0.235 0.632
 map_Kd texture/stampa_b.png
 Ke 0.839 0.153 0.604
 newmtl stampa_b_2f6fcf_e
-Kd 0.184 0.435 0.812
+Kd 0.227 0.461 0.812
 map_Kd texture/stampa_b.png
 Ke 0.184 0.435 0.812
 newmtl liscio_d12e2e_e
-Kd 0.820 0.180 0.180
+Kd 0.820 0.230 0.230
 Ke 0.820 0.180 0.180
 newmtl liscio_2b2b2e
 Kd 0.169 0.169 0.180
@@ -240,7 +240,7 @@ newmtl stampa_b_8a5a32
 Kd 0.541 0.353 0.196
 map_Kd texture/stampa_b.png
 newmtl stampa_b_3aa0ff
-Kd 0.227 0.627 1.000
+Kd 0.280 0.653 1.000
 map_Kd texture/stampa_b.png
 newmtl stampa_b_ff7eb6
 Kd 1.000 0.494 0.714

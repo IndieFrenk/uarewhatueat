@@ -33,7 +33,7 @@ Kd 0.165 0.196 0.220
 map_Kd texture/vetro.png
 newmtl legno_d9d0b8
 Kd 0.851 0.816 0.722
-map_Kd texture/legno.png
+map_Kd texture/legno_chiaro.png
 newmtl pietra_b8b2a0
 Kd 0.722 0.698 0.627
 map_Kd texture/pietra.png
@@ -64,4 +64,4 @@ newmtl liscio_2a2a30
 Kd 0.165 0.165 0.188
 newmtl legno_2a1d16
 Kd 0.165 0.114 0.086
-map_Kd texture/legno.png
+map_Kd texture/legno_trave.png

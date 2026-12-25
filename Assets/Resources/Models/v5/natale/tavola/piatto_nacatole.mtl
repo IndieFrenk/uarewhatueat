@@ -6,10 +6,10 @@ newmtl tessuto_f8f4ea
 Kd 0.973 0.957 0.918
 map_Kd texture/tessuto.png
 newmtl crosta_b87428
-Kd 0.722 0.455 0.157
+Kd 0.722 0.476 0.202
 map_Kd texture/crosta.png
 newmtl crosta_c88430
-Kd 0.784 0.518 0.188
+Kd 0.784 0.532 0.220
 map_Kd texture/crosta.png
 newmtl liscio_fbf8f0
 Kd 0.984 0.973 0.941

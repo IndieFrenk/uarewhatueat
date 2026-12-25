@@ -27,13 +27,13 @@ Kd 0.227 0.173 0.149
 map_Kd texture/metallo.png
 newmtl legno_d9d0b8
 Kd 0.851 0.816 0.722
-map_Kd texture/legno.png
+map_Kd texture/legno_chiaro.png
 newmtl vetro_2a3238
 Kd 0.165 0.196 0.220
 map_Kd texture/vetro.png
 newmtl legno_2f5b3a
 Kd 0.184 0.357 0.227
-map_Kd texture/legno.png
+map_Kd texture/legno_verniciato.png
 newmtl legno_4a3326
 Kd 0.290 0.200 0.149
 map_Kd texture/legno.png

@@ -5,7 +5,7 @@ newmtl metallo_34363a
 Kd 0.204 0.212 0.227
 map_Kd texture/metallo.png
 newmtl vetro_c89a18
-Kd 0.784 0.604 0.094
+Kd 0.784 0.637 0.220
 map_Kd texture/vetro.png
 newmtl liscio_f8dc70
 Kd 0.973 0.863 0.439

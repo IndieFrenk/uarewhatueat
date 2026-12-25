@@ -3,10 +3,10 @@ Kd 0.439 0.329 0.212
 map_Kd texture/legno.png
 newmtl legno_55603f
 Kd 0.333 0.376 0.247
-map_Kd texture/legno.png
+map_Kd texture/legno_verniciato.png
 newmtl legno_5f6b4e
 Kd 0.373 0.420 0.306
-map_Kd texture/legno.png
+map_Kd texture/legno_verniciato.png
 newmtl metallo_585a58
 Kd 0.345 0.353 0.345
 map_Kd texture/metallo.png

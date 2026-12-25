@@ -1,19 +1,19 @@
 newmtl liscio_f4eedc
 Kd 0.957 0.933 0.863
 newmtl liscio_b0402a
-Kd 0.690 0.251 0.165
+Kd 0.690 0.275 0.193
 newmtl liscio_8a2414
-Kd 0.541 0.141 0.078
+Kd 0.541 0.204 0.151
 newmtl liscio_c85a24
-Kd 0.784 0.353 0.141
+Kd 0.784 0.406 0.220
 newmtl liscio_d8742c
-Kd 0.847 0.455 0.173
+Kd 0.847 0.492 0.237
 newmtl liscio_dca048
 Kd 0.863 0.627 0.282
 newmtl liscio_e8b860
 Kd 0.910 0.722 0.376
 newmtl crosta_6a2c18
-Kd 0.416 0.173 0.094
+Kd 0.416 0.190 0.116
 map_Kd texture/crosta.png
 newmtl erba_3a7a2a
 Kd 0.227 0.478 0.165

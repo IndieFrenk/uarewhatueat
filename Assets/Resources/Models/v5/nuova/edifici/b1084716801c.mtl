@@ -51,7 +51,7 @@ Kd 0.639 0.365 0.275
 map_Kd texture/mattone.png
 newmtl legno_2f5b3a
 Kd 0.184 0.357 0.227
-map_Kd texture/legno.png
+map_Kd texture/legno_verniciato.png
 newmtl metallo_c9a227
 Kd 0.788 0.635 0.153
 map_Kd texture/metallo.png
@@ -64,7 +64,7 @@ Kd 0.165 0.196 0.220
 map_Kd texture/vetro.png
 newmtl legno_d9d0b8
 Kd 0.851 0.816 0.722
-map_Kd texture/legno.png
+map_Kd texture/legno_chiaro.png
 newmtl pietra_b8b2a0
 Kd 0.722 0.698 0.627
 map_Kd texture/pietra.png
@@ -73,7 +73,7 @@ Kd 0.290 0.200 0.149
 map_Kd texture/legno.png
 newmtl legno_2a1d16
 Kd 0.165 0.114 0.086
-map_Kd texture/legno.png
+map_Kd texture/legno_trave.png
 newmtl tessuto_b59a6a
 Kd 0.710 0.604 0.416
 map_Kd texture/tessuto.png

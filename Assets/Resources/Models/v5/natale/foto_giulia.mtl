@@ -5,7 +5,7 @@ newmtl cartone_e9e0c8
 Kd 0.914 0.878 0.784
 map_Kd texture/cartone.png
 newmtl metallo_c9a227
-Kd 0.788 0.635 0.153
+Kd 0.788 0.651 0.221
 map_Kd texture/metallo.png
 newmtl foto_giulia_immagine
 Kd 0.350 0.330 0.310

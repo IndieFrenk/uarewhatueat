@@ -21,7 +21,7 @@ Kd 0.227 0.239 0.251
 map_Kd texture/metallo.png
 newmtl legno_26502e
 Kd 0.149 0.314 0.180
-map_Kd texture/legno.png
+map_Kd texture/legno_verniciato.png
 newmtl insegna_dfe6cc
 Kd 0.875 0.902 0.800
 map_Kd texture/insegna.png
@@ -53,7 +53,7 @@ newmtl liscio_e8e4f0
 Kd 0.910 0.894 0.941
 newmtl legno_2f5b3a
 Kd 0.184 0.357 0.227
-map_Kd texture/legno.png
+map_Kd texture/legno_verniciato.png
 newmtl pietra_a8a290
 Kd 0.659 0.635 0.565
 map_Kd texture/pietra.png
@@ -82,7 +82,7 @@ Kd 0.145 0.169 0.200
 map_Kd texture/vetro.png
 newmtl legno_e8e2d0
 Kd 0.910 0.886 0.816
-map_Kd texture/legno.png
+map_Kd texture/legno_chiaro.png
 newmtl vetro_f0c070_e
 Kd 0.941 0.753 0.439
 map_Kd texture/vetro.png

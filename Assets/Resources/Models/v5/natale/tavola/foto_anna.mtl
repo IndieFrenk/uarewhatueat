@@ -1,6 +1,6 @@
 newmtl legno_3a2416
 Kd 0.227 0.141 0.086
-map_Kd texture/legno.png
+map_Kd texture/legno_trave.png
 newmtl cartone_e9e0c8
 Kd 0.914 0.878 0.784
 map_Kd texture/cartone.png

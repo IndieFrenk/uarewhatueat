@@ -3,7 +3,7 @@ Kd 0.420 0.267 0.149
 map_Kd texture/legno.png
 newmtl legno_3a2416
 Kd 0.227 0.141 0.086
-map_Kd texture/legno.png
+map_Kd texture/legno_trave.png
 newmtl pelle_4a3020
 Kd 0.290 0.188 0.125
 map_Kd texture/pelle.png
@@ -14,7 +14,7 @@ newmtl tessuto_5a3a24
 Kd 0.353 0.227 0.141
 map_Kd texture/tessuto.png
 newmtl tessuto_7a2a22
-Kd 0.478 0.165 0.133
+Kd 0.478 0.166 0.134
 map_Kd texture/tessuto.png
 newmtl pelle_d8a078
 Kd 0.847 0.627 0.471
@@ -31,7 +31,7 @@ newmtl pelle_b89870
 Kd 0.722 0.596 0.439
 map_Kd texture/pelle.png
 newmtl legno_7a4a22
-Kd 0.478 0.290 0.133
+Kd 0.478 0.290 0.134
 map_Kd texture/legno.png
 newmtl liscio_d8a078
 Kd 0.847 0.627 0.471

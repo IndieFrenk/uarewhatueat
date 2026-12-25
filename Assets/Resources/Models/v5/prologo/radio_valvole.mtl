@@ -3,7 +3,7 @@ Kd 0.353 0.196 0.102
 map_Kd texture/legno.png
 newmtl legno_2a180c
 Kd 0.165 0.094 0.047
-map_Kd texture/legno.png
+map_Kd texture/legno_trave.png
 newmtl tessuto_b89868
 Kd 0.722 0.596 0.408
 map_Kd texture/tessuto.png

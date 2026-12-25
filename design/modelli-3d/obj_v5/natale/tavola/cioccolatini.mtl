@@ -1,13 +1,13 @@
 newmtl liscio_6a1a7a
-Kd 0.416 0.102 0.478
+Kd 0.421 0.134 0.478
 newmtl metallo_e8c030
-Kd 0.910 0.753 0.188
+Kd 0.910 0.768 0.255
 map_Kd texture/metallo.png
 newmtl metallo_d81840
-Kd 0.847 0.094 0.251
+Kd 0.847 0.237 0.364
 map_Kd texture/metallo.png
 newmtl metallo_2060d8
-Kd 0.125 0.376 0.847
+Kd 0.237 0.449 0.847
 map_Kd texture/metallo.png
 newmtl liscio_ffffff
 Kd 1.000 1.000 1.000

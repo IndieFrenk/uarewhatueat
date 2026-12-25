@@ -1,13 +1,13 @@
 newmtl vetro_e86a10
-Kd 0.910 0.416 0.063
+Kd 0.910 0.528 0.255
 map_Kd texture/vetro.png
 newmtl metallo_e8202a
-Kd 0.910 0.125 0.165
+Kd 0.910 0.255 0.288
 map_Kd texture/metallo.png
 newmtl liscio_20c0e0
-Kd 0.125 0.753 0.878
+Kd 0.246 0.773 0.878
 newmtl stampa_b_ffe020
-Kd 1.000 0.878 0.125
+Kd 1.000 0.900 0.280
 map_Kd texture/stampa_b.png
 newmtl liscio_ffffff
 Kd 1.000 1.000 1.000

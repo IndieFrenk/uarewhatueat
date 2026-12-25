@@ -63,7 +63,7 @@ Kd 0.180 0.384 0.675
 map_Kd texture/gomma.png
 newmtl legno_e8e2d0
 Kd 0.910 0.886 0.816
-map_Kd texture/legno.png
+map_Kd texture/legno_chiaro.png
 newmtl insegna_a84a38
 Kd 0.659 0.290 0.220
 map_Kd texture/insegna.png
