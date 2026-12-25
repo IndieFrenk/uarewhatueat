@@ -117,7 +117,7 @@ public static class Giornata
     public static string Appunto(GameState s, bool aperto)
     {
         if (s.Day >= GameState.LastDay) return "È Natale. Cucinare quello che si può, poi sedersi a tavola.";
-        if (AspettaScuola(s)) return "Portare Giulia a scuola, su per Via Quattro Novembre.";
+        if (AspettaScuola(s)) return "Portare Giulia a scuola, giù per Via Manzoni.";
         if (Serale(s.Phase))
             return Natale.SeraDi(s, s.Day) == null ? "È suonata la campana. La sera è dove vai; Giulia viene se le dai la mano."
                 : Cenato(s) ? "A letto." : "La cena, poi a letto.";

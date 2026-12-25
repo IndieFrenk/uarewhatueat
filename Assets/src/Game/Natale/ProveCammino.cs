@@ -12,7 +12,7 @@ public sealed class ProveCammino : MonoBehaviour
     public static readonly Dictionary<string, Vector2[]> Percorsi = new Dictionary<string, Vector2[]>
     {
         { "bottega", new[] { Casa, new Vector2(3.03f, -1.5f) } },
-        { "scuola", new[] { Casa, new Vector2(46, -1.65f), new Vector2(96, -.6f), new Vector2(122, 1.8f), new Vector2(142, 3.6f), GameFlow.PortoneScuola } },
+        { "scuola", new[] { Casa, new Vector2(11f, -11f), new Vector2(10f, -55f), new Vector2(11f, -97f), new Vector2(13f, -98f), new Vector2(46f, -98f), new Vector2(67.5f, -111f), new Vector2(66.5f, -129.5f), new Vector2(68.5f, -153.5f), new Vector2(67.5f, -159f), new Vector2(48.5f, -160f), GameFlow.PortoneScuola } },
         { "chiesa", null }, // lungo la rete dei paesani fino al sagrato, poi la porta
         { "bar", new[] { Casa, new Vector2(27, -1.65f), new Vector2(27, -13.1f) } },
         { "excinema", new[] { Casa, new Vector2(-7.1f, -1.65f), new Vector2(-7.1f, 29.6f) } },
@@ -43,6 +43,15 @@ public sealed class ProveCammino : MonoBehaviour
         var prova = p.gameObject.AddComponent<ProveCammino>();
         prova.via = via;
         prova.tappa = 1;
+    }
+
+    /// <summary>Cammina da dove si è, tappa dopo tappa, senza spostare nessuno.</summary>
+    public static void Percorri(params Vector2[] via)
+    {
+        var p = WorldAnchors.Player;
+        foreach (var vecchio in FindObjectsByType<ProveCammino>(FindObjectsSortMode.None)) Destroy(vecchio);
+        var prova = p.gameObject.AddComponent<ProveCammino>();
+        prova.via = via;
     }
 
     void Update()
