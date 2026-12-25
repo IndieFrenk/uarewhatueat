@@ -14,6 +14,7 @@ public sealed class Mezzo : Interactable
     public static readonly List<Mezzo> Tutti = new List<Mezzo>();
     public static Mezzo Guida { get; private set; }
     public static bool Guidato => Guida != null;
+    internal static Transform Passeggera; // Giulia seduta sul mezzo: non è un ostacolo
 
     public string Id { get; private set; }
     bool ape;
@@ -212,7 +213,7 @@ public sealed class Mezzo : Interactable
         var inv = Quaternion.Inverse(rot);
         foreach (var f in figure)
         {
-            if (!f || !f.isActiveAndEnabled) continue;
+            if (!f || !f.isActiveAndEnabled || f.transform == Passeggera) continue;
             var l = inv * (f.transform.position - pos);
             if (Mathf.Abs(l.x) < mezzaW + .25f && Mathf.Abs(l.z) < mezzaL + .25f && Mathf.Abs(l.y) < 2) return false;
         }
@@ -294,7 +295,7 @@ public sealed class Mezzo : Interactable
         if (dir != 0)
             foreach (var f in figure)
             {
-                if (!f || !f.isActiveAndEnabled) continue;
+                if (!f || !f.isActiveAndEnabled || f.transform == Passeggera) continue;
                 var l = transform.InverseTransformPoint(f.transform.position);
                 float avanti = l.z * dir - mezzaL;
                 if (Mathf.Abs(l.x) > mezzaW + .45f || l.z * dir <= 0 || Mathf.Abs(l.y) > 2) continue;

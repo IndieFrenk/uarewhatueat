@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
@@ -28,6 +29,7 @@ public class Daughter : Interactable
         transform.position = WorldAnchors.HomeSpawn.position + new Vector3(-1.5f, 0f, 1.8f);
         transform.rotation = Quaternion.LookRotation(Vector3.ProjectOnPlane(WorldAnchors.HomeSpawn.position-transform.position, Vector3.up));
         VillageFigure.Build(gameObject,Data,true);
+        gameObject.AddComponent<PerMano>();
         s.DayEnding += OnDayEnding;
         s.PhaseChanged += OnPhase;
     }
@@ -39,7 +41,10 @@ public class Daughter : Interactable
         s.PhaseChanged -= OnPhase;
     }
 
-    public override string Prompt => "Parla con Giulia";
+    public override string Prompt => Aspetta ? "Dalle la mano" : "Parla con Giulia";
+
+    // con la cartella la mattina, col cappotto la sera
+    bool Aspetta => !PerMano.Tenuta && (Giornata.AspettaScuola(s) || s.Phase == GamePhase.Evening && Natale.SeraDi(s, s.Day) == null);
     public override bool CanInteract => Data != null && !Data.Taken && s.Phase != GamePhase.Night;
 
     public override bool UsabileConOggetto => true;
@@ -48,17 +53,21 @@ public class Daughter : Interactable
     {
         var mani = WorldAnchors.Player.GetComponent<PlayerInteraction>();
         if (mani.IsHoldingItem()) { Regala(mani); return; }
+        if (Aspetta) { PerMano.Prendi(); return; }
         string body = Mood() + "\n\n«" + Fumetto.Riga(Data, Contesto.Saluto) + "»";
-        UIKit.Choices("Giulia", body, new[] { "Parlate un po'", "Guardale la fronte", "Chiedile cosa ha mangiato", "Dalle un frutto", "Chiudi" }, i =>
+        var voci = new List<(string nome, System.Action fa)>
         {
-            if (i == 0)
-            {
-                if (!Parlata.Apri("figlia", "Giulia", GetComponent<VillageFigure>())) UIKit.Toast("Disegna zitta. Ne riparlate domani.");
-            }
-            else if (i == 1) UIKit.Toast(Forehead(Data.Mark), 5f);
-            else if (i == 2) { var risposta = WhatAte(); UIKit.Toast(risposta, 5f); Fumetto.Versi(GetComponent<VillageFigure>(), risposta, false); }
-            else if (i == 3) GiveFruit();
-        },UIKit.Page.Dialogue,UIKit.CloseMenu);
+            (PerMano.Tenuta ? "Lasciale la mano" : "Dalle la mano", () => { if (PerMano.Tenuta) PerMano.Lascia(); else PerMano.Prendi(); }),
+            ("Parlate un po'", () => { if (!Parlata.Apri("figlia", "Giulia", GetComponent<VillageFigure>())) UIKit.Toast("Disegna zitta. Ne riparlate domani."); }),
+            ("Guardale la fronte", () => UIKit.Toast(Forehead(Data.Mark), 5f)),
+            ("Chiedile cosa ha mangiato", () => { var r = WhatAte(); UIKit.Toast(r, 5f); Fumetto.Versi(GetComponent<VillageFigure>(), r, false); }),
+            ("Dalle un frutto", GiveFruit),
+        };
+        // in casa, a bottega chiusa: il tempo per stare insieme
+        if (!GlobalConfig.Instance.isShopOpen && !Giulia.FattoOggi(s) && GameFlow.LuogoDi(transform.position) == Luogo.Casa)
+            voci.Add(("Facciamo qualcosa insieme", GameFlow.Io.Insieme));
+        voci.Add(("Chiudi", () => { }));
+        UIKit.Choices("Giulia", body, voci.ConvertAll(v => v.nome).ToArray(), i => voci[i].fa(), UIKit.Page.Dialogue, UIKit.CloseMenu);
         Fumetto.Versi(GetComponent<VillageFigure>(), body);
     }
 
