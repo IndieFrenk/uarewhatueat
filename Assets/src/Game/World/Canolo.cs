@@ -505,6 +505,7 @@ public static partial class Canolo
     {
         int n = 0;
         var cellLoad = new Dictionary<(int, int), Vector2Int>();   // (tri, renderer) per cella
+        var lod = new Dictionary<(int, int), (List<Renderer>, List<Renderer>)>();
         foreach (var kv in placed)
         {
             var mesh = new Mesh { indexFormat = IndexFormat.UInt32 };
@@ -520,7 +521,29 @@ public static partial class Canolo
             var ck = (kv.Key.Item2, kv.Key.Item3);
             cellLoad.TryGetValue(ck, out var load);
             cellLoad[ck] = new Vector2Int(load.x + (int)(mesh.GetIndexCount(0) / 3), load.y + 1);
+            if (kv.Key.Item2 > 150000)
+            {
+                bool leggero = kv.Key.Item2 > (LodPieno + LodLeggero) / 2;
+                var cella = (kv.Key.Item2 - (leggero ? LodLeggero : LodPieno), kv.Key.Item3);
+                if (!lod.TryGetValue(cella, out var due)) lod[cella] = due = (new List<Renderer>(), new List<Renderer>());
+                (leggero ? due.Item2 : due.Item1).Add(r);
+            }
             n++;
+        }
+        foreach (var kv in lod)
+        {
+            var gruppo = new GameObject("Case " + kv.Key).AddComponent<LODGroup>();
+            var b = kv.Value.Item1[0].bounds;
+            foreach (var r in kv.Value.Item1) b.Encapsulate(r.bounds);
+            gruppo.transform.SetParent(g, false);
+            gruppo.transform.position = b.center;
+            foreach (var r in kv.Value.Item1) r.transform.SetParent(gruppo.transform, true);
+            foreach (var r in kv.Value.Item2) r.transform.SetParent(gruppo.transform, true);
+            gruppo.SetLODs(new[] { new LOD(.5f, kv.Value.Item1.ToArray()), new LOD(.01f, kv.Value.Item2.ToArray()) });
+            gruppo.RecalculateBounds();
+            // altezza relativa sullo schermo alla distanza voluta (campo visivo di 60 gradi)
+            float Soglia(float metri) => Mathf.Clamp(gruppo.size * QualitySettings.lodBias / (2 * metri * Mathf.Tan(30 * Mathf.Deg2Rad)), .001f, .98f);
+            gruppo.SetLODs(new[] { new LOD(Soglia(LodVicino), kv.Value.Item1.ToArray()), new LOD(Mathf.Min(Soglia(LodVia), Soglia(LodVicino) * .9f), kv.Value.Item2.ToArray()) });
         }
         placed.Clear();
         foreach (var kv in meshes)
@@ -755,6 +778,12 @@ public static partial class Canolo
         return vegParts[name] = list.ToArray();
     }
 
+    // Case nuove: celle di 40 m con due livelli (indici da 200000 il modello pieno, da 300000 il _l1). Flush le mette sotto un LODGroup.
+    const int LodPieno = 200000, LodLeggero = 300000;
+    const float CellLod = 40, LodVicino = 75, LodVia = 450;   // metri: fin dove il modello pieno, fin dove la casa
+    static (int, int)? lodCell;
+    static (int, int) LodCell(int livello, Vector3 p) => (livello + Mathf.FloorToInt(p.x / CellLod), Mathf.FloorToInt(p.z / CellLod));
+
     static bool Put(string name, Vector3 pos, Quaternion rot, Vector3 scale, bool shadow = false)
     {
         var parts = Veg(name);
@@ -764,6 +793,7 @@ public static partial class Canolo
         {
             var wp = world * p.local;
             var (cx, cz) = CellOf(wp.MultiplyPoint3x4(p.mesh.bounds.center));   // cella del centro del pezzo, non del pivot
+            if (lodCell != null) (cx, cz) = lodCell.Value;
             var k = (p.mat, cx, cz, shadow);
             if (!placed.TryGetValue(k, out var list)) placed[k] = list = new List<CombineInstance>();
             list.Add(new CombineInstance { mesh = p.mesh, subMeshIndex = p.sub, transform = wp });
@@ -1433,7 +1463,7 @@ public static partial class Canolo
     }
 
     // Case che infittiscono il paese (chiave "case" di canolo_nuova.json, da case_nuove.py): {m modello in nuova/edifici, x, z, yaw, p 4 angoli dell'impronta, i porte, far}.
-    // Stessa quota di EdificiNuovi; "far" (lontane da Viale Europa) = LOD1 senza ombra e senza arredo d'ingresso.
+    // Stessa quota di EdificiNuovi; Modello pieno con ombra e arredo d'ingresso da vicino, "_l1" da lontano (LODGroup per cella).
     static void CaseNuove()
     {
         if (!lay.TryGetValue("case", out var elenco)) return;
@@ -1450,10 +1480,13 @@ public static partial class Canolo
                 sum += g; min = Mathf.Min(min, g);
                 lo = Vector2.Min(lo, q); hi = Vector2.Max(hi, q);
             }
-            bool far = o.ContainsKey("far");
             var pos = new Vector3(x, Mathf.Min(sum / (p.Count / 2 + 1), min + .9f), z);
             var rot = Quaternion.Euler(0, F(o["yaw"]), 0);
-            if (!Put("nuova/edifici/" + (string)o["m"] + (far ? "_l1" : ""), pos, rot, Vector3.one, !far)) continue;
+            string modello = "nuova/edifici/" + (string)o["m"];
+            lodCell = LodCell(LodLeggero, pos);
+            Put(modello + "_l1", pos, rot, Vector3.one);
+            lodCell = LodCell(LodPieno, pos);   // anche l'arredo d'ingresso, qui sotto
+            if (!Put(modello, pos, rot, Vector3.one, true)) { lodCell = null; continue; }
             MuroCasa(o, pos, rot);
             if (o.TryGetValue("i", out var porte))
                 foreach (var porta in L(porte))
@@ -1461,6 +1494,7 @@ public static partial class Canolo
                     var q = L(porta);
                     Ingresso(pos + rot * new Vector3(F(q[0]), 0, F(q[1])), rot * new Vector3(F(q[2]), 0, F(q[3])), 1, false);
                 }
+            lodCell = null;
             boxes.Add(new Vector4(lo.x - 3, lo.y - 3, hi.x + 3, hi.y + 3));
             nNuovi++;
         }

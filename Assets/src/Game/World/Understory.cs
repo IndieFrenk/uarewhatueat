@@ -154,10 +154,8 @@ public sealed class Understory : MonoBehaviour
             if (!celle.TryGetValue(k, out var l)) celle[k] = l = new List<Voce>();
             l.Add(v);
 
-            // collider solo dove si puo' camminare (area di gioco e sentiero, con margine)
-            var q = new Vector2(p.x, p.z);
-            bool vicino = (p.x > -96 && p.x < 96 && p.z > -130 && p.z < 40) || Sentiero.Near(q, 30);
-            if (!vicino || (p.tipo >= Bosco.Caduto && p.tipo != Bosco.Secco)) continue;
+            // si cammina in tutto il paese e nel bosco attorno: collider su ogni tronco in piedi
+            if (p.tipo >= Bosco.Caduto && p.tipo != Bosco.Secco) continue;
             var c = new GameObject("Tronco").AddComponent<CapsuleCollider>();
             c.transform.SetParent(tronchi, false);
             c.transform.position = pos;
