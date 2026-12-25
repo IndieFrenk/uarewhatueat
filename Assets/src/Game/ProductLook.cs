@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
@@ -71,7 +71,8 @@ public static class ProductLook
     /// <summary>Crea il prodotto: root con BoxCollider + pezzi visivi. pos = punto d'appoggio (base del prodotto).</summary>
     public static GameObject Build(Product p, Vector3 pos)
     {
-        var prefab = Resources.Load<GameObject>("Models/v5/prodotti/" + p.Id); // modello v5 (prodotti_v5.py), se c'e'
+        var prefab = Resources.Load<GameObject>("Models/v5/prodotti/" + p.Id)
+            ?? (p.Id == "lasagne" ? Resources.Load<GameObject>("Models/v5/natale/tavola/lasagne_surgelate") : p.Id == "tortellini" ? Resources.Load<GameObject>("Models/v5/natale/tavola/tortellini_busta") : null); // modello v5 (prodotti_v5.py), se c'e'
         if (prefab != null) return BuildModel(p, prefab, pos);
         if (!Table.TryGetValue(p.Id, out var l)) l = Fallback;
         var root = new GameObject(p.Name);

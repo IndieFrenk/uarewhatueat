@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -18,8 +18,8 @@ public static class PranzoScena
         var root = new GameObject("Pranzo").transform;
         Tavola.Apparecchia(root);
         var giulia = Regia.Figura(root, s.Daughter, Tavola.Giulia, 180, true);
-        Vector3 occhi = Tavola.Padre + Vector3.up * 1.35f, mio = Tavola.Davanti(Tavola.Padre), suo = Tavola.Davanti(Tavola.Anna);
-        Regia.Occhi(occhi, Tavola.Centro + Vector3.up * Tavola.Piano);
+        Vector3 occhi = Tavola.Padre + new Vector3(-.3f, 1.45f, 0), mio = Tavola.Davanti(Tavola.Padre), suo = Tavola.Davanti(Tavola.Anna);
+        Regia.Occhi(occhi, Tavola.Centro + new Vector3(0, Tavola.Piano + .1f, .22f)); // Giulia tutta dentro
         Regia.Didascalia(Natale.DataScritta(s.Day) + ". Il pranzo di Natale.");
         yield return Regia.Sfuma(Color.clear, 1.2f);
         yield return Regia.Aspetta(2);
