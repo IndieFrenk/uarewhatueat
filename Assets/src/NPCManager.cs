@@ -31,7 +31,7 @@ public class NPCManager : MonoBehaviour
         get
         {
             var s = GameState.Current;
-            return s != null && GlobalConfig.Instance != null && GlobalConfig.Instance.isShopOpen
+            return s != null && GlobalConfig.Instance != null && GlobalConfig.Instance.isShopOpen && !Giulia.Chiuso(s)
                 && (s.Phase == GamePhase.ShopMorning || s.Phase == GamePhase.ShopAfternoon);
         }
     }
