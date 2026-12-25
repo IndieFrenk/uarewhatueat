@@ -3,8 +3,6 @@ using System.Collections.Generic;
 
 public enum GamePhase { Morning, ShopMorning, Lunch, ShopAfternoon, Evening, Bar, Night, Ending }
 
-public enum Ending { None, Loss, SavedAlone, SharedSalvation, Bitter }
-
 /// <summary>
 /// Stato della partita, logica pura. Unico punto di verità condiviso dai sistemi.
 /// Creato da GameBootstrap (Unity) o dai test.
@@ -13,7 +11,7 @@ public class GameState
 {
     public static GameState Current;
 
-    public const int LastDay = 28;
+    public const int LastDay = Natale.UltimoGiorno;
     public ParametriMese Par = new ParametriMese();
     public int Seed;
     /// <summary>Passo della missione Don Mario + Vittorio: vedi Discorsi.AlleanzaPronta e seguenti.</summary>
@@ -42,6 +40,7 @@ public class GameState
     public int SymbolFragments;                              // pezzi della scritta (servono per decifrare)
     public const int FragmentsToDecode = 5;
     public bool MetConspiracist;
+    public bool PrologoVisto;                                // lo mette il prologo «Anna»
     public int IndustrialSoldTotal, NaturalSoldTotal;
     public int NightsDaughterAlone;                          // sere al bar lasciandola sola
 

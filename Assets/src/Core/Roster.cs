@@ -5,19 +5,18 @@ using System.Collections.Generic;
 public static class Roster
 {
     /// <summary>Giorno in cui Vittorio compare al bar per la prima volta.</summary>
-    public const int ConspAppearDay = 3;
+    public const int ConspAppearDay = 2;
 
     /// <summary>Riempie state.Protagonist, state.Daughter e state.Villagers.</summary>
     public static void Populate(GameState state)
     {
-        // Protagonista: bevitore, beve alcol e mangia industriale
+        // Protagonista e figlia partono col segno ben visibile: cucinava Anna. Lo perdono col dolore.
         state.Protagonist = new Villager
         {
             Id = "protagonista",
             Name = "Tu",
             Role = "bottegaio",
-            Mark = 0f,
-            Drinker = true,
+            Mark = .8f,
             Habits = new Dictionary<FoodKind, float>
             {
                 { FoodKind.Natural, 0.2f },
@@ -27,13 +26,13 @@ public static class Roster
             }
         };
 
-        // Figlia: mangia dolci (Industrial), ma naturale base, Mark ancora alto
+        // Figlia
         state.Daughter = new Villager
         {
             Id = "figlia",
             Name = "Giulia",
             Role = "figlia",
-            Mark = 0.6f,
+            Mark = .85f,
             Habits = new Dictionary<FoodKind, float>
             {
                 { FoodKind.Natural, 0.7f },
@@ -47,6 +46,7 @@ public static class Roster
         state.Villagers.Add(new Villager
         {
             Id = "parroco",
+            FirstTakeDay = Natale.GiornoEpilogo, // serve alla messa di mezzanotte
             Name = "Don Mario",
             Role = "parroco",
             Mark = 0.7f,

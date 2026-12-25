@@ -10,7 +10,7 @@ public class HUD : MonoBehaviour
     public static string Date(GameState s)
     {
         int index=(GlobalConfig.Instance.startDayOfWeek+s.Day-1)%Days.Length;
-        return $"{Days[index]}, giorno {s.Day}";
+        return $"{Days[index]} {Natale.Data(s.Day)} dicembre";
     }
 
     RectTransform root, action, advance, held;

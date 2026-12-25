@@ -29,9 +29,9 @@ public static class Battute
         ["parroco"] = new[]
         {
             "S|Pace a questa bottega, figliolo.",
-            "S|Buona giornata. Ti aspetto domenica, eh. Ti aspetto sempre.",
+            "S|Buona giornata. Ti aspetto stasera, eh. Ti aspetto sempre.",
             "G|Onesto. Il Signore se lo segna, sai.",
-            "C|Figliolo, con queste lire ci accendo le candele per un mese.",
+            "C|Figliolo, con queste lire ci accendo le candele fino a Natale.",
             "V|Scaffale vuoto... pazienza. Si digiuna, ogni tanto.",
             "A|Troppa attesa, figliolo. Ripasso dopo la Messa.",
             "R|Deo gratias. Tutto torna.",
@@ -334,7 +334,7 @@ public static class Battute
     public static readonly Scambio[] Scambi =
     {
         S(1, "", "", "Che si dice?", "Niente di niente.", "E allora è una buona giornata."),
-        S(1, "", "", "Domani piove, secondo me.", "Lo dici da una settimana."),
+        S(1, "", "", "Domani piove, secondo me.", "Lo dici da lunedì."),
         S(1, "", "", "Hai visto quanto costa il pane?", "Non me ne parlare.", "E invece te ne parlo."),
         S(5, "", "", "L'hai vista la luce, stanotte?", "Io dormivo.", "Beato te."),
         S(5, "", "", "In bottega solo roba in scatola.", "Costa poco.", "Appunto. Mah."),
@@ -344,7 +344,7 @@ public static class Battute
         S(10, "", "", "Al ponte non mi fanno passare.", "Manco a me.", "Gentili, però."),
         S(15, "", "", "Hai sentito la musica al cinema?", "Fino alle tre.", "E il coprifuoco?", "Vale per chi non balla."),
         S(1, "macellaio", "oste", "La carne di ieri com'era?", "Dura come te.", "Allora era buona!"),
-        S(1, "parroco", "vecchia", "Domenica non vi ho vista.", "Vi ho visto io. Dormivate."),
+        S(1, "parroco", "vecchia", "Ieri non vi ho vista.", "Vi ho visto io. Dormivate."),
         S(1, "barista", "mimmo", "Mimmo, il conto.", "Quale conto?", "Quello lungo quanto il paese."),
         S(1, "fioraia", "salvatore", "Le patate quest'anno?", "Piccole ma sincere.", "Come voi."),
         S(1, "lucia", "rosa", "I bambini mangiano a casa?", "Mangiano quello che c'è.", "È quello che temevo."),

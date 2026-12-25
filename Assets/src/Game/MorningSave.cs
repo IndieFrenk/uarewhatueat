@@ -28,10 +28,10 @@ internal sealed class MorningSave
     }
     [Serializable] class Order { public string id; public int count; }
 
-    const int Version = 1;
+    const int Version = 2; // 1 = partita da 28 giorni
     public int version, day, seed, starting, savings, fragments, industrial, natural, nights;
     public int sweets, totalSweets, drawings, complaints, alliance; // alliance 0 nei salvataggi vecchi
-    public bool met;
+    public bool met, prologo;
     public string[] clues;
     public string news;
     [SerializeField] Person[] people;
@@ -49,6 +49,7 @@ internal sealed class MorningSave
 
     internal static MorningSave Loaded { get; private set; }
     internal static bool ReadError { get; private set; }
+    internal static bool Vecchio { get; private set; }
     internal static int LastSavedDay { get; private set; }
     static string FileName => Path.Combine(Application.persistentDataPath, "risveglio.json");
 
@@ -62,7 +63,7 @@ internal sealed class MorningSave
                 mezzi=Mezzo.Stato(),
                 version=Version, day=s.Day, news=news, seed=s.Rng.Next(),
                 starting=s.Money.StartingSavings, savings=s.Money.Savings,
-                fragments=s.SymbolFragments, clues=s.Clues.ToArray(), met=s.MetConspiracist,
+                fragments=s.SymbolFragments, clues=s.Clues.ToArray(), met=s.MetConspiracist, prologo=s.PrologoVisto,
                 industrial=s.IndustrialSoldTotal, natural=s.NaturalSoldTotal, nights=s.NightsDaughterAlone,
                 sweets=daughter.sweetsLastNight, totalSweets=daughter.sweetsTotal, drawings=daughter.drawings,
                 complaints=customers.complaintsToday, alliance=s.Alleanza,
@@ -100,17 +101,19 @@ internal sealed class MorningSave
     {
         Loaded=null;
         ReadError=false;
+        Vecchio=false;
         LastSavedDay=0;
         if(!File.Exists(FileName)) return fresh;
         try
         {
             var a=JsonUtility.FromJson<MorningSave>(File.ReadAllText(FileName));
+            if(a.version==1) { Vecchio=true; ReadError=true; return fresh; }
             if(a.version!=Version || a.day<2 || a.day>GameState.LastDay || a.savings<0 || a.starting<0 ||
                 a.items.Any(i=>Catalog.Get(i.id)==null || i.price<0 || i.held && i.placed) ||
                 a.items.Count(i=>i.held)>1 || a.orders.Any(o=>Catalog.Get(o.id)==null || o.count<=0) ||
                 a.clues.Any(string.IsNullOrEmpty)) throw new InvalidDataException();
             var s=new GameState(a.seed,a.starting) {
-                Day=a.day, SymbolFragments=a.fragments, MetConspiracist=a.met,
+                Day=a.day, SymbolFragments=a.fragments, MetConspiracist=a.met, PrologoVisto=a.prologo,
                 IndustrialSoldTotal=a.industrial, NaturalSoldTotal=a.natural, NightsDaughterAlone=a.nights,
                 Alleanza=a.alliance, Par=fresh.Par
             };

@@ -8,7 +8,7 @@ using System.Linq;
 /// </summary>
 public static class Fede
 {
-    public const int GiornoVoci = 5, GiornoApertura = 11;
+    public const int GiornoVoci = 2, GiornoApertura = 4;
 
     // fiducia, tendenza iniziale, quanto lo attira la setta, legami
     static readonly Dictionary<string, (float fiducia, float tendenza, float presa, string[] legami)> caratteri =
@@ -112,7 +112,7 @@ public static class Fede
     /// <summary>La notte la gente ci ripensa: prediche, amici, sedie vuote.</summary>
     public static void Deriva(GameState s, bool qualcunoSparito)
     {
-        int settimana = Math.Min((s.Day - 1) / 7, s.Par.forzaSetta.Length - 1);
+        int settimana = Math.Min(Discorsi.Settimana(s.Day) - 1, s.Par.forzaSetta.Length - 1);
         var chiesa = InChiesa(s, s.Day);
         var setta = NellaSetta(s, s.Day);
         bool domenica = s.Day % 7 == 0;

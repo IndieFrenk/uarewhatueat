@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 /// <summary>
 /// Regola nascosta del marchio. Logica pura (testabile con tools/LogicTests).
@@ -56,44 +57,53 @@ public static class MarkRules
         v.EatenToday.Clear();
     }
 
-    /// <summary>Probabilità (0..1) di essere preso stanotte. Cresce di settimana in settimana e col marchio basso.</summary>
-    public static float TakeProbability(Villager v, int day, ParametriMese par = null, bool famiglia = false)
+    /// <summary>Probabilità (0..1) che un paesano sia preso stanotte. Cresce di notte in notte e col marchio basso.</summary>
+    public static float TakeProbability(Villager v, int day, ParametriMese par = null)
     {
         par = par ?? new ParametriMese();
-        if (v.Taken || day < v.FirstTakeDay || famiglia && day <= par.giorniProtetti) return 0f;
-        var settimane = par.presaPerSettimana;
-        float prob = (1f - v.Mark) * (1f - v.Mark) * settimane[Math.Max(0, Math.Min((day - 1) / 7, settimane.Length - 1))];
+        if (v.Taken || day < v.FirstTakeDay) return 0f;
+        float prob = (1f - v.Mark) * (1f - v.Mark) * Notte(par.presaPerNotte, day);
         if (v.Mark >= VisibleThreshold) // col segno il rischio è piccolo, mai nullo
-        {
-            float tetto = famiglia ? par.tettoFamiglia : par.tettoMarchio;
-            prob = Math.Max(tetto * .5f, Math.Min(prob, tetto));
-        }
+            prob = Math.Max(par.tettoMarchio * .5f, Math.Min(prob, par.tettoMarchio));
         return Math.Max(0f, Math.Min(1f, prob));
     }
 
+    static T Notte<T>(T[] valori, int day) => valori[Math.Max(0, Math.Min(day - 1, valori.Length - 1))];
+
     /// <summary>
-    /// Notte: ritorna chi viene preso (senza segnarlo). I paesani hanno un tetto cumulato per settimana,
-    /// così il paese si svuota piano e non si svuota mai del tutto.
+    /// Notte: ritorna chi viene preso (senza segnarlo). Giulia mai: si decide alla passeggiata di Natale.
+    /// Il protagonista solo se beve. I paesani hanno un tetto cumulato, così il paese non si svuota del tutto;
+    /// chi ha il segno debole viene comunque preso secondo il calendario.
     /// </summary>
     public static List<Villager> ResolveNight(GameState s)
     {
         var taken = new List<Villager>();
-        foreach (var v in new[] { s.Protagonist, s.Daughter })
-            if (!v.Taken && s.Rng.NextDouble() < TakeProbability(v, s.Day, s.Par, true)) taken.Add(v);
+        if (s.Day >= Natale.UltimoGiorno) return taken;
+        if (!s.Protagonist.Taken && Natale.PrendonoTe(s)) taken.Add(s.Protagonist);
 
         var par = s.Par;
-        int posti = par.maxPresiEntro[Math.Max(0, Math.Min((s.Day - 1) / 7, par.maxPresiEntro.Length - 1))];
-        foreach (var v in s.Villagers) if (v.Taken) posti--;
+        int gia = s.Villagers.Count(v => v.Taken);
+        int posti = Notte(par.maxPresiEntro, s.Day);
+        if (s.Alleanza == Discorsi.AlleanzaRiuscita) posti = Math.Min(posti, par.maxPresiAlleanza);
+        posti -= gia;
         var ordine = new List<Villager>(s.Villagers); // a sorte: il tetto non favorisce nessuno
         for (int i = ordine.Count - 1; i > 0; i--)
         {
             int j = s.Rng.Next(i + 1);
             var x = ordine[i]; ordine[i] = ordine[j]; ordine[j] = x;
         }
+        int presi = 0;
         foreach (var v in ordine)
         {
-            if (posti <= 0) break;
-            if (!v.Taken && s.Rng.NextDouble() < TakeProbability(v, s.Day, par)) { taken.Add(v); posti--; }
+            if (presi >= posti) break;
+            if (s.Rng.NextDouble() < TakeProbability(v, s.Day, par)) { taken.Add(v); presi++; }
+        }
+        int minimo = Notte(par.minSenzaSegno, s.Day) - gia;
+        foreach (var v in s.Villagers.Where(v => !v.Taken && !taken.Contains(v) && s.Day >= v.FirstTakeDay).OrderBy(v => v.Mark))
+        {
+            bool prima = gia + presi == 0 && s.Day >= 3; // la prima sparizione arriva entro la terza notte
+            if (presi >= posti || !prima && (presi >= minimo || v.Mark >= par.segnoSaldo)) break;
+            taken.Add(v); presi++;
         }
         return taken;
     }

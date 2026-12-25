@@ -1,23 +1,321 @@
+using System;
 using System.Collections.Generic;
+using System.Linq;
 
-// PROVVISORIO: solo per compilare. All'unione viene sostituito dal file vero, non metterci logica.
 public enum Sera { Novena, Bar, ExCinema }
 public enum Portata { Confezionata, Povera, Vera }
 public enum Finale { Passeggiata, PrimoDellaLista, Tavola, TavolaLunga }
-public class PiattoTavola { public string Chi, Nome; public bool Presente; }
 
+/// <summary>Cena di casa: vera, confezionata, saltata.</summary>
+public enum Cena { Vera, Confezionata, Saltata }
+
+public struct PiattoTavola
+{
+    public string Chi, Nome;
+    public bool Presente;
+}
+
+/// <summary>Una pagina del quaderno di cucina di Anna.</summary>
+public sealed class Ricetta
+{
+    public string Id;
+    public string Chi;         // il paesano che dà l'ingrediente chiave
+    public string Nome, Ingrediente, Testo, Nota;
+}
+
+/// <summary>
+/// Dieci giorni, dal 16 al 25 dicembre 1996: sere, pranzo, passeggiata e finali. Logica pura.
+/// Quello che va salvato sta in GameState.Clues (sera:, piatto:, giulia:, bevuto:, pranzo:): il salvataggio lo porta già.
+/// </summary>
 public static class Natale
 {
     public const int UltimoGiorno = 10;
     public const int GiornoEpilogo = 11;
+
+    // --- pranzo e passeggiata (manopole di bilanciamento) ---
+    public const float PesoConfezionata = -.25f, PesoPovera = 0f, PesoVera = .15f;
+    public const float SogliaPasseggiata = .62f;     // media del segno di Giulia + pranzo
+    public const float GuadagnoMassimoGiulia = .16f; // in una sera non si recupera più di una cena vera
+    public const int PaesaniPerTavolaLunga = 8;      // vivi (su 12) perché la tavola si allunghi
+    public const int RicettePerFesta = 4;            // su 5: sotto, la tavola è povera
+    // --- il protagonista ---
+    public const int PrimaNotteProtagonista = 5, SereDiBevute = 4;
+
     public static int Data(int giorno) => 15 + giorno;
-    public static string DataScritta(int giorno) => Data(giorno) + " dicembre 1996";
-    public static void ScegliSera(GameState s, Sera sera) { }
-    public static Sera? SeraDi(GameState s, int giorno) => null;
-    public static List<string> AllaNovena(GameState s, int giorno) => new List<string>();
-    public static List<PiattoTavola> Piatti(GameState s) => new List<PiattoTavola>();
-    public static void AggiungiPiatto(GameState s, string chi) { }
-    public static Portata Pranzo(GameState s) => Portata.Povera;
-    public static void Mangia(GameState s) { }
-    public static Finale Decidi(GameState s) => Finale.Passeggiata;
+
+    static readonly string[] settimana = { "lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato", "domenica" };
+    public static string DataScritta(int giorno) => $"{settimana[(giorno - 1) % 7]} {Data(giorno)} dicembre 1996";
+
+    // ---------- la sera ----------
+    public static void ScegliSera(GameState s, Sera sera)
+    {
+        if (SeraDi(s, s.Day) != null) return;
+        s.Clues.Add($"sera:{s.Day}:{(int)sera}");
+        if (sera != Sera.Novena) { s.NightsDaughterAlone++; return; }
+        // alla Novena ci si vede: chi c'è si fida un poco di più
+        foreach (var id in AllaNovena(s, s.Day))
+        {
+            var v = s.Find(id);
+            v.Fiducia = Fede.Limita(v.Fiducia + .03f, 0, 1);
+        }
+    }
+
+    public static Sera? SeraDi(GameState s, int giorno)
+    {
+        for (int i = 0; i < 3; i++)
+            if (s.Clues.Contains($"sera:{giorno}:{i}")) return (Sera)i;
+        return null;
+    }
+
+    /// <summary>Chi c'è in chiesa quella sera (senza di te).</summary>
+    public static List<string> AllaNovena(GameState s, int giorno) => Fede.InChiesa(s, giorno);
+
+    /// <summary>-2..2: la Novena insieme la rimette a posto, lasciarla sola la guasta.</summary>
+    public static int Umore(GameState s)
+    {
+        int u = 0;
+        for (int g = 1; g <= s.Day; g++)
+        {
+            var sera = SeraDi(s, g);
+            if (sera == Sera.Novena) u = Math.Min(2, Math.Max(0, u) + 1); // basta andarci insieme una volta
+            else if (sera != null) u = Math.Max(-2, u - 1);
+        }
+        return u;
+    }
+
+    public static bool Indisposta(GameState s) => Umore(s) < 0;
+
+    /// <summary>La cena di stasera. Ritorna cosa succede a tavola.</summary>
+    public static string Cenare(GameState s, Cena cena)
+    {
+        var lei = s.Daughter.EatenToday;
+        switch (cena)
+        {
+            case Cena.Vera:
+                if (!Indisposta(s))
+                {
+                    s.FamilyDinner(FoodKind.Natural);
+                    return "Mangia tutto, e racconta. Si fa anche il bis.";
+                }
+                s.Protagonist.EatenToday.Add(FoodKind.Natural);
+                lei.Add(FoodKind.Industrial);
+                return "Spinge via il piatto. «Non mi va.» Più tardi senti frusciare una carta, in camera sua.";
+            case Cena.Confezionata:
+                s.FamilyDinner(FoodKind.Industrial);
+                return "Finisce in un minuto. È contenta.";
+            default:
+                lei.Add(FoodKind.Industrial);
+                return "Niente cena. Si arrangia con quello che trova: una merendina, in piedi.";
+        }
+    }
+
+    /// <summary>Dolci presi di nascosto stanotte: solo se in bottega ce ne sono. Di più se è indisposta.</summary>
+    public static int Dolci(GameState s, double probabilita)
+    {
+        if (s.Daughter.Taken || !s.Stock.Any(k => k.Value > 0 && Catalog.Get(k.Key)?.Sweet == true)) return 0;
+        if (Indisposta(s)) probabilita += .3;
+        if (s.Rng.NextDouble() >= probabilita) return 0;
+        s.Daughter.EatenToday.Add(FoodKind.Industrial);
+        return 1;
+    }
+
+    /// <summary>Sere in cui il protagonista ha bevuto.</summary>
+    public static int Bevute(GameState s) => s.Clues.Count(c => c.StartsWith("bevuto:"));
+
+    /// <summary>Prima della notte: segna se stasera ha bevuto.</summary>
+    public static void SegnaBevute(GameState s)
+    {
+        if (s.Protagonist.EatenToday.Contains(FoodKind.Alcohol)) s.Clues.Add($"bevuto:{s.Day}");
+    }
+
+    /// <summary>Solo chi beve molto, dalla notte 5 alla 9, e solo una sera in cui ha bevuto.</summary>
+    public static bool PrendonoTe(GameState s) =>
+        s.Day >= PrimaNotteProtagonista && s.Day < UltimoGiorno
+        && s.Clues.Contains($"bevuto:{s.Day}") && Bevute(s) >= SereDiBevute
+        && s.Protagonist.Mark < s.Par.segnoSaldo; // chi mangia ancora come Anna resta segnato
+
+    /// <summary>I segnali del mattino, prima che sia tardi. Null se non ce n'è bisogno.</summary>
+    public static string Avvertimento(GameState s)
+    {
+        int n = Bevute(s);
+        if (n < 2) return null;
+        if (n == 2) return "Ti tremano le mani mentre alzi la serranda. Ci metti due tentativi.";
+        if (n == 3) return "Allo specchio il segno si vede appena. Giulia ti guarda: «Papà, stasera resti? Hai la faccia liscia.»\n"
+                         + "Don Mario, sulla porta: «Un altro bicchiere e non ti trovo più. Lo dico sul serio.»";
+        return "Le mani non stanno ferme. Sotto la porta c'è un nastro bianco. Stanotte, se bevi, vengono.";
+    }
+
+    /// <summary>Segno di Giulia a fine serata: la passeggiata guarda tutta la storia, non solo l'ultima cena.</summary>
+    public static void RegistraGiulia(GameState s) =>
+        s.Clues.Add($"giulia:{s.Day}:{(int)Math.Round(s.Daughter.Mark * 100)}");
+
+    // ---------- il pranzo: le ricette di Anna ----------
+    static Ricetta R(string id, string chi, string nome, string ingrediente, string testo, string nota) =>
+        new Ricetta { Id = id, Chi = chi, Nome = nome, Ingrediente = ingrediente, Testo = testo, Nota = nota };
+
+    /// <summary>Il quaderno di cucina di Anna: cinque ricette, ognuna con una sua nota a margine.</summary>
+    public static readonly Ricetta[] Quaderno =
+    {
+        R("pane", "rosa", "Pane di grano nel forno a legna", "farina e lievito madre di Rosa",
+          "Farina, acqua tiepida, il lievito della volta prima. Si lascia crescere sotto la coperta, poi forno a legna, sportello chiuso.",
+          "Il pane di Rosa dopo sei giorni è duro. Se uno dura un mese, chiediti per chi è stato fatto."),
+        R("maccheroni", "macellaio", "Maccheroni al ferretto col sugo di capra", "la carne di Rocco",
+          "Semola e acqua, ogni maccherone tirato sul ferretto. La capra nel sugo per tre ore, a fuoco basso.",
+          "Rocco dice che dalla carne si sente cosa ha mangiato la bestia. Ha ragione: non vale solo per le bestie."),
+        R("stocco", "salvatore", "Stocco alla mammolese", "olio e olive di Salvatore",
+          "Cipolla nell'olio, patate a tocchi, lo stocco sopra, olive e peperone secco. Non si gira: si scuote il tegame.",
+          "La roba che non va mai a male non è fatta per nutrire te. Serve a tenerti fino a quando serve."),
+        R("cicoria", "fioraia", "Cicoria selvatica e fagioli", "l'orto di Assunta",
+          "Cicoria lessata, fagioli cotti nella pignata, aglio e peperoncino nell'olio. Insieme, cinque minuti.",
+          "Amara, e Giulia fa le facce. Ma la sera ha la fronte bella, scura. Quello che mangia si vede in faccia."),
+        R("nacatole", "vecchia", "Nacatole", "le uova di Nonna Caterina",
+          "Farina, uova, zucchero, anice. Si arrotolano sulla canna, si friggono finché sono bionde.",
+          "A Giulia dolce solo se l'ho fatto io. O tu, se segui il quaderno."),
+    };
+
+    /// <summary>I prodotti confezionati con cui si può riempire la tavola.</summary>
+    public static readonly string[] Confezioni = { "lasagne", "tortellini", "panettone", "torrone", "spumante", "bibite" };
+
+    public static Ricetta Ricetta(string id) => Array.Find(Quaderno, r => r.Id == id);
+
+    static bool DaLui(GameState s, Ricetta r)
+    {
+        var v = s.Find(r.Chi);
+        return v != null && !v.Taken && (v.Fiducia >= .35f || s.Alleanza == Discorsi.AlleanzaRiuscita);
+    }
+
+    /// <summary>L'ingrediente comprato e tenuto in dispensa: resta anche se chi l'ha dato sparisce.</summary>
+    public static bool MettiDaParte(GameState s, string id) =>
+        Ricetta(id) != null && DaLui(s, Ricetta(id)) && s.Clues.Add("dispensa:" + id);
+
+    public static bool SiPuoFare(GameState s, string id) =>
+        Ricetta(id) != null && (s.Clues.Contains("dispensa:" + id) || DaLui(s, Ricetta(id)));
+
+    /// <summary>Una ricetta cucinata (id del quaderno) o una confezione messa in tavola (id del Catalog).</summary>
+    public static void AggiungiPiatto(GameState s, string id)
+    {
+        if (SiPuoFare(s, id) || Array.IndexOf(Confezioni, id) >= 0) s.Clues.Add("piatto:" + id);
+    }
+
+    /// <summary>Le cinque ricette; Presente = cucinata. Il posto di Anna resta vuoto, con la sua foto.</summary>
+    public static List<PiattoTavola> Piatti(GameState s) =>
+        Quaderno.Select(r => new PiattoTavola { Chi = r.Chi, Nome = r.Nome, Presente = s.Clues.Contains("piatto:" + r.Id) }).ToList();
+
+    /// <summary>Vera: almeno quattro ricette. Con le confezioni al posto del resto, confezionata.</summary>
+    public static Portata Pranzo(GameState s)
+    {
+        int ricette = Piatti(s).Count(p => p.Presente);
+        int confezioni = Confezioni.Count(c => s.Clues.Contains("piatto:" + c));
+        if (confezioni > ricette) return Portata.Confezionata;
+        if (ricette >= RicettePerFesta) return Portata.Vera;
+        return confezioni > 0 ? Portata.Confezionata : Portata.Povera;
+    }
+
+    static float Peso(Portata p) => p == Portata.Vera ? PesoVera : p == Portata.Povera ? PesoPovera : PesoConfezionata;
+
+    static Portata? Mangiato(GameState s)
+    {
+        for (int i = 0; i < 3; i++)
+            if (s.Clues.Contains("pranzo:" + i)) return (Portata)i;
+        return null;
+    }
+
+    /// <summary>Applica il pranzo a padre e figlia. Una volta sola.</summary>
+    public static void Mangia(GameState s)
+    {
+        if (Mangiato(s) != null) return;
+        var portata = Pranzo(s);
+        s.Clues.Add("pranzo:" + (int)portata);
+        foreach (var v in new[] { s.Protagonist, s.Daughter })
+            v.Mark = Fede.Limita(v.Mark + Peso(portata), 0, 1);
+    }
+
+    // ---------- la passeggiata ----------
+    /// <summary>Quanto è protetta Giulia: 60% la media delle sere, 40% l'ultima, più il pranzo. Nessun caso.</summary>
+    public static float Riparo(GameState s)
+    {
+        var sere = new List<(int g, float m)>();
+        foreach (var c in s.Clues)
+            if (c.StartsWith("giulia:"))
+            {
+                var p = c.Split(':');
+                sere.Add((int.Parse(p[1]), int.Parse(p[2]) / 100f));
+            }
+        float storia = sere.Count == 0 ? s.Daughter.Mark
+            : .6f * sere.Average(x => x.m) + .4f * sere.OrderBy(x => x.g).Last().m;
+        return storia + Peso(Mangiato(s) ?? Pranzo(s));
+    }
+
+    public static Finale Decidi(GameState s)
+    {
+        if (s.Protagonist.Taken) return Finale.PrimoDellaLista;
+        Mangia(s);
+        if (Riparo(s) < SogliaPasseggiata)
+        {
+            s.Daughter.Taken = true;
+            s.Daughter.TakenOnDay = UltimoGiorno;
+            return Finale.Passeggiata;
+        }
+        return s.Villagers.Count(v => !v.Taken) >= PaesaniPerTavolaLunga ? Finale.TavolaLunga : Finale.Tavola;
+    }
+
+    // ---------- testi ----------
+    /// <summary>Una predica breve per ciascuna delle nove sere.</summary>
+    static readonly string[] prediche =
+    {
+        "«Nove sere per aspettare uno che nasce in una mangiatoia. Pensate dove l'hanno messo: dove mangiano le bestie.»",
+        "«C'è chi vi promette il cielo senza fatica. La fatica è il pane impastato. Il resto ve lo danno già pronto, e chiedetevi perché.»",
+        "«Ieri eravate di più. Non lo dico per rimproverare: li conto perché qualcuno deve contarli.»",
+        "«Il corpo è un tempio. Bada a chi fai entrare.»",
+        "«Hanno chiuso le strade. La porta della chiesa no. E neanche quella del forno.»",
+        "«Non tutto quello che luccica in carta nutre. Guardatevi in faccia, stasera, prima di dormire.»",
+        "«Domenica. Nel Vangelo nessuno sale in cielo di notte, senza salutare. Nessuno.»",
+        "«Chi vi ingrassa di dolcezze non vi sta facendo un regalo. Chiedete a chi alleva.»",
+        "«È nato. Se domani a tavola avete pane vostro, sedetevi vicini. Se avete un posto vuoto, lasciate il piatto.»",
+    };
+    public static string Predica(int giorno) => prediche[Math.Max(1, Math.Min(giorno, prediche.Length)) - 1];
+
+    /// <summary>All'ex cinema, sera per sera (apre il 19): le intenzioni, sempre un poco più scoperte.</summary>
+    static readonly string[] exCinema =
+    {
+        "Nives ti riempie il bicchiere. «Qui nessuno ti chiede niente. Solo di lasciarti andare.»",
+        "Elia, sul palco: «Il corpo è un tempio: spalancate le porte!» Ridono tutti e stappano.",
+        "«Chi si tiene a dieta si tiene il segno», dice Nives. «E chi ha il segno resta giù.» Lo dice come una disgrazia.",
+        "Alle pareti, una tabella coi nomi e accanto: «pronto», «quasi». Elia la copre col cappotto.",
+        "Elia prova il discorso a bassa voce: «...la purificazione completa prima della consegna.» Si corregge: «...della festa.»",
+        "«Per il pranzo di Natale mandiamo noi», dice Nives. «Tutto sigillato. Voi non dovete cucinare niente.»",
+    };
+    public static string ExCinema(int giorno) => exCinema[Math.Max(0, Math.Min(giorno - Fede.GiornoApertura, exCinema.Length - 1))];
+
+    /// <summary>Quello che dice la setta dopo che Giulia è stata portata via.</summary>
+    public static readonly string[] SettaDopo =
+    {
+        "Elia si toglie il cappello. «È in paradiso, fratello. Dovresti essere contento.»",
+        "Nives ti mette in mano un vassoio sigillato. «Mangia qualcosa. Da soli si mangia male.»",
+        "«Non cercarla», dice Elia. «Lassù non si sente freddo, non si ha fame.» Guarda l'orologio.",
+    };
+
+    /// <summary>Il telegiornale del 26, uno per finale.</summary>
+    public static string[] TgEpilogo(Finale f)
+    {
+        switch (f)
+        {
+            case Finale.Passeggiata: return new[] {
+                "26 dicembre. Riaperte le strade della valle: l'emergenza sanitaria è dichiarata conclusa.",
+                "Nel comune isolato risultano «trasferiti» numerosi residenti, tra cui alcuni minori. Le autorità parlano di partenze volontarie.",
+                "Economia: record di consegne natalizie. Il gruppo annuncia: «Raccolto eccellente, l'anno prossimo nuove province»." };
+            case Finale.PrimoDellaLista: return new[] {
+                "26 dicembre. Riaperte le strade della valle. Tra gli irreperibili un commerciante, vedovo.",
+                "La figlia, affidata ai vicini, non risulta più all'indirizzo da questa mattina.",
+                "Economia: il gruppo alimentare chiude l'anno in forte crescita." };
+            case Finale.Tavola: return new[] {
+                "26 dicembre. Riaperte le strade della valle. Il paese appare in gran parte disabitato.",
+                "I pochi rimasti, tra cui un bottegaio e la figlia, non hanno rilasciato dichiarazioni sensate. Parlano di una luce.",
+                "Economia: la grande distribuzione annuncia l'arrivo nei comuni della valle vicina." };
+            default: return new[] {
+                "26 dicembre. Strade riaperte. Nel paese isolato la messa di Natale è stata, dicono, affollatissima.",
+                "Ritirato dagli scaffali della provincia un intero lotto di confezioni natalizie: residenti si rifiutano di riceverle.",
+                "Economia: il gruppo parla di «annata sotto le attese in una zona di montagna»." };
+        }
+    }
 }

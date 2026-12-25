@@ -107,10 +107,10 @@ static class RulesTests
             Check(prob <= 0.02f, "TakeProbability: Mark pieno deve limitare a max 0.02");
         }
 
-        // Test: Mark 0 al giorno 7 → probabilità alta
+        // Test: Mark 0 alla nona notte → probabilità alta
         {
             var v = new Villager { Mark = 0f, Taken = false };
-            float prob = MarkRules.TakeProbability(v, 28);
+            float prob = MarkRules.TakeProbability(v, 9);
             Check(prob > 0.15f, "TakeProbability: Mark 0, ultima settimana → probabilità alta");
         }
 
@@ -121,17 +121,17 @@ static class RulesTests
             Check(prob == 0f, "TakeProbability: Taken deve dare 0");
         }
 
-        // Test: il tetto settimanale ferma le prese anche con tutti senza marchio
+        // Test: il tetto cumulato ferma le prese anche con tutti senza marchio; Giulia mai
         {
             var s = new GameState(42, 0);
             Roster.Populate(s);
-            for (s.Day = 1; s.Day <= 28; s.Day++)
+            for (s.Day = 1; s.Day <= GameState.LastDay; s.Day++)
             {
                 foreach (var v in s.Villagers) v.Mark = 0f;
                 foreach (var v in MarkRules.ResolveNight(s)) { v.Taken = true; v.TakenOnDay = s.Day; }
                 int presi = s.Villagers.FindAll(v => v.Taken).Count;
-                Check(presi <= s.Par.maxPresiEntro[(s.Day - 1) / 7], "ResolveNight: tetto sforato il giorno " + s.Day);
-                if (s.Day <= 7) Check(!s.Protagonist.Taken && !s.Daughter.Taken, "famiglia protetta la prima settimana");
+                Check(presi <= s.Par.maxPresiEntro[System.Math.Min(s.Day, 9) - 1], "ResolveNight: tetto sforato il giorno " + s.Day);
+                Check(!s.Protagonist.Taken && !s.Daughter.Taken, "chi non beve e Giulia non si toccano");
             }
         }
 

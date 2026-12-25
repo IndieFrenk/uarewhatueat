@@ -17,7 +17,7 @@ public static class StoryTexts
              "Don Mario non sa cosa sia il segno, ma è certo che non sia una condanna di Dio."),
             ("«Non è mai capitato che il Signore chiamasse chi porta il segno. Solo gli altri. E il Signore non fa sparire la gente di notte. Questo è altro, e non è buono.»",
              "Don Mario ha notato che vengono presi solo quelli senza segno. Per lui non è opera di Dio."),
-            ("«Domenica ho letto il Vangelo a sei persone e a una sedia. Dicono paradiso. Io credo in Gesù, e proprio per questo non ci credo. Ma non ho più il coraggio di guardare i bambini in fronte.»",
+            ("«Ieri sera ho letto il Vangelo a sei persone e a una sedia. Dicono paradiso. Io credo in Gesù, e proprio per questo non ci credo. Ma non ho più il coraggio di guardare i bambini in fronte.»",
              "Don Mario crede in Gesù, non nel «paradiso» della chiamata. Ha paura per i bambini."),
         },
         ["barista"] = new[]
@@ -126,13 +126,13 @@ public static class StoryTexts
     {
         switch (id)
         {
-            case "parroco": return "Don Mario ti posa una mano sulla spalla. «Figliolo, il dolore ti mostra ombre. Il Signore non mangia nessuno. Va' a letto, e domenica vieni a Messa.»";
+            case "parroco": return "Don Mario ti posa una mano sulla spalla. «Figliolo, il dolore ti mostra ombre. Il Signore non mangia nessuno. Va' a letto, e domani vieni alla Novena.»";
             case "barista": return "Tonino ride e ti riempie il bicchiere. «Mangiati! Ma sentitelo. Offre la casa, così la smetti di dire stupidaggini.»";
             case "macellaio": return "Rocco ride così forte che il bancone trema. «Mangiati! A me? Ragazzi, il bottegaio dice che ci mangiano!» Ride ancora, ma un po' meno di prima. Gli altri ridono con lui, e a te viene da guardare il pavimento.";
             case "fioraia": return "Assunta ti guarda a lungo. «Sei stanco, ti vedo.» Non ti dà torto, ma nemmeno ragione. Poi cambia discorso, e tutti fanno finta che tu non abbia parlato.";
             case "oste": return "Peppe sbuffa. «Mangiati! Qui l'unico che mangia sono io, e non ho mai fatto male a nessuno. Siediti, che ti metto qualcosa nel piatto.» Ridono tutti. Tu non hai fame.";
             case "vecchia": return "Caterina scuote la testa. «Hai bevuto troppo, bottegaio. Va' a casa dalla bambina.» Ti fa male, perché in parte ha ragione.";
-            case "lucia": return "Lucia spegne la sigaretta. «Ti capisco, ti hanno tolto tua moglie. Ma non dire queste cose davanti ai bambini. Mi fai paura.»";
+            case "lucia": return "Lucia spegne la sigaretta. «Ti capisco, da quando non c'è più Anna non sei tu. Ma non dire queste cose davanti ai bambini. Mi fai paura.»";
             default: return $"{name} ride. «Ti sei bevuto il cervello, bottegaio?» Qualcuno al tavolo alza il bicchiere alla tua salute.";
         }
     }
@@ -171,7 +171,7 @@ public static class StoryTexts
     public const string ConspBody =
         "Vittorio ha steso sul tavolo il quaderno, due ritagli di giornale e un pezzo di carta velina. Il caffè davanti a lui è freddo da un'ora. Parla piano, senza guardare nessuno.";
 
-    public static string ConspClueId(int day) => day <= 7 ? "consp_lights" : day <= 11 ? "consp_stamp" : day <= 16 ? "consp_truck" : day <= 21 ? "consp_letters" : "consp_label";
+    public static string ConspClueId(int day) => day <= 3 ? "consp_lights" : day <= 4 ? "consp_stamp" : day <= 6 ? "consp_truck" : day <= 7 ? "consp_letters" : "consp_label";
 
     public static string Theory(int day)
     {
@@ -182,7 +182,7 @@ public static class StoryTexts
             case "consp_stamp":
                 return "«Il segno è un timbro. Come quello sanitario sulle carni, hai presente? Quello tondo, viola, che dice che la bestia è passata dal controllo. Lo avrà messo il Ministero, ci scommetto, con un'autorizzazione che nessuno ha mai letto.»";
             case "consp_truck":
-                return "«Ho seguito il camion col binocolo dalla strada di sopra. Non porta solo le consegne: ogni settimana più roba confezionata, a metà prezzo. Nessuno la compra così se non per ingrassare un vitello. E chi la mangia perde il segno. L'autista è uno di loro, sicuro.» Abbassa la voce. «E chi la mette sugli scaffali, bottegaio? Chi la vende ai nostri figli?»";
+                return "«Ho seguito il camion col binocolo dalla strada di sopra. Non porta solo le consegne: ogni giorno più roba confezionata, a metà prezzo. Nessuno la compra così se non per ingrassare un vitello. E chi la mangia perde il segno. L'autista è uno di loro, sicuro.» Abbassa la voce. «E chi la mette sugli scaffali, bottegaio? Chi la vende ai nostri figli?»";
             case "consp_letters":
                 return "«Ho messo insieme i calchi. Non sono simboli, sono lettere. Un alfabeto storto, ma lettere. La prima parola è NON. La seconda comincia per C, e credo sia 'condannato'. O 'confermato'. Ci sono altre lettere che non riconosco.»";
             default:
@@ -198,7 +198,7 @@ public static class StoryTexts
     public const string ConspFragmentNone =
         "«Oggi non ho altro. Torna con quello che vedi, e confrontiamo. Le fronti, bottegaio: guardale con calma, quando nessuno ti vede.»";
 
-    public static bool ConspGivesFragment(int day) => day == 5 || day == 11 || day == 16 || day == 22;
+    public static bool ConspGivesFragment(int day) => day == 3 || day == 5 || day == 6 || day == 8;
 
     // ---------------------------------------------------------------- QUADERNO: appunti
 
@@ -217,13 +217,13 @@ public static class StoryTexts
     }
 
     // ---------------------------------------------------------------- TG DEL MATTINO
-    // Sette notiziari scritti (i primi sei giorni e l'ultimo); in mezzo il fatto del giorno e il comunicato. Lire, sigle, segnale che va e viene.
+    // Un notiziario per ogni mattina, dal 16 al 25 dicembre. Lire, sigle, segnale che va e viene.
 
     static readonly string[][] tg =
     {
         new[] {
-            "(Sigla. Il conduttore ha la giacca marrone, la scrivania è di legno finto.)\n\nBuongiorno. Il Governo conferma la manovra: ritoccate le accise, il pieno costerà in media quattromila lire in più. I sindacati minacciano lo sciopero. E c'è già polemica per il prezzo del pane, aumentato di cinquanta lire in alcune regioni.\n\nIn campionato, la Nazionale prepara l'amichevole di mercoledì.",
-            "Dalle province. Grande distribuzione: da questa settimana arrivano nei piccoli centri delle zone interne le nuove confezioni famiglia, pasti pronti e merendine a prezzi promozionali. «Un'occasione per le botteghe isolate», dice il portavoce.\n\n(L'immagine ondeggia, il suono si strappa.)\n\nPrevisioni: nuvolosità in aumento sui rilievi. Buona giornata.",
+            "(Sigla. Il conduttore ha la giacca marrone, la scrivania è di legno finto.)\n\nBuongiorno. Il Governo conferma la manovra: ritoccate le accise, il pieno costerà in media quattromila lire in più. I sindacati minacciano lo sciopero. E c'è già polemica per il prezzo del pane, aumentato di cinquanta lire in alcune regioni.\n\nMancano nove giorni a Natale: è partita la corsa ai regali.",
+            "Dalle province. Grande distribuzione: per le feste arrivano nei piccoli centri delle zone interne le nuove confezioni famiglia, pasti pronti, panettoni e torroni a prezzi promozionali. «Un'occasione per le botteghe isolate», dice il portavoce.\n\n(L'immagine ondeggia, il suono si strappa.)\n\nPrevisioni: nuvolosità in aumento sui rilievi. Buona giornata.",
         },
         new[] {
             "(Sigla. Il volume salta, poi ritorna.)\n\nApertura: la lira resta sotto pressione. Il ministro rassicura: «nessuna svalutazione». Intanto il Totocalcio premia un solo tredici: montepremi di quasi due miliardi.\n\nCronaca: ritrovati sani e salvi due escursionisti dispersi nei boschi dell'entroterra.",
@@ -239,11 +239,23 @@ public static class StoryTexts
         },
         new[] {
             "(Sigla. Il conduttore sembra non aver dormito.)\n\nMaltempo: neve sopra i mille metri, strade interrotte nelle zone interne. I soccorsi invitano a restare in casa. I rifornimenti saranno garantiti «solo lungo le direttrici principali».\n\nE intanto il caro-benzina fa litigare maggioranza e opposizione.",
-            "Industria. Il gruppo conferma che anche la prossima settimana le forniture ai piccoli negozi saranno aumentate: «quantità doppie, a prezzi di favore». L'inviato chiede: «Ma perché tanta generosità?» Risposta del portavoce, a mezza voce: «Perché ci conviene che tutti...»\n\n(Il segnale cade proprio qui. Il resto della frase non si sente.)",
+            "Industria. Il gruppo conferma che per tutte le feste le forniture ai piccoli negozi saranno aumentate: «quantità doppie, a prezzi di favore». L'inviato chiede: «Ma perché tanta generosità?» Risposta del portavoce, a mezza voce: «Perché ci conviene che tutti...»\n\n(Il segnale cade proprio qui. Il resto della frase non si sente.)",
         },
         new[] {
             "(Sigla. Edizione ridotta per un guasto al ripetitore.)\n\nGoverno: fiducia incassata. Lira stabile. Sport: la Nazionale vince due a uno, e nei bar di città si applaude. Da voi, immagino, no.\n\n(Il conduttore si corregge, sorride a metà. «Da voi» non era nel copione.)",
             "Un appello: «chi avesse notizie di familiari residenti nei comuni interni è pregato di rivolgersi alla prefettura, telefonando al numero...» (Il suono si spegne a metà cifra. L'immagine resta, senza voce, per un lungo minuto. Poi tornano le previsioni, come se nessuno avesse parlato.)",
+        },
+        new[] {
+            "(Sigla. In studio c'è un albero di Natale con le luci spente.)\n\nDomenica di acquisti in tutta Italia. Record per i dolci confezionati: «quest'anno nessuno cucina», sorride l'inviata davanti a un carrello pieno.",
+            "Salute. Un nutrizionista in collegamento: «Per le feste lasciatevi andare. Chi si controlla troppo...» Cerca le parole. «...resta indietro.»\n\n(Il conduttore ringrazia in fretta. Si passa al meteo: neve.)",
+        },
+        new[] {
+            "(Sigla. Il conduttore legge senza alzare gli occhi.)\n\nTraffico intenso per il grande esodo di Natale. Nelle zone interne «la circolazione è regolata per la sicurezza delle feste»: si entra, con la merce. Di uscire non si parla.",
+            "Economia. Il gruppo alimentare comunica agli azionisti: «La partita di montagna sarà pronta per il venticinque, peso medio superiore alle attese».\n\n«Panettoni», precisa il conduttore. Nessuno glielo aveva chiesto.",
+        },
+        new[] {
+            "(Sigla con le campanelle, stonata.)\n\nÈ la Vigilia. Code nelle pescherie, capitone e baccalà a prezzi record. Il Papa prepara la messa di mezzanotte.",
+            "Dalle province: nei comuni isolati le funzioni religiose sono «sconsigliate». In un paese, riferisce una nota, un parroco ha risposto suonando le campane per un'ora.\n\n(La nota si interrompe. Il resto del foglio il conduttore lo gira dall'altra parte.)",
         },
         new[] {
             "(Ultimo notiziario. La sigla parte storta, senza musica.)\n\nA reti unificate: la situazione nei comuni interni è «sotto controllo». Nessun cittadino segnalato come disperso. Le autorità ringraziano la popolazione per la collaborazione.\n\n(Il conduttore guarda un punto fuori inquadratura. Poi guarda te. Ti sembra che guardi proprio te.)",
@@ -253,17 +265,18 @@ public static class StoryTexts
 
     static readonly string[] tgNotes =
     {
-        "TG: i grandi gruppi portano nei paesini di montagna pasti pronti e merendine a prezzi da saldo.",
-        "TG: strane luci nelle vallate interne, di notte. Per le autorità sono riflessi. Nessun servizio dal nostro paese.",
-        "TG: sconti fino al 40% su dolci e bevande per i negozi isolati. Nel fruscio, per un attimo, una voce che non era del TG.",
-        "TG: alcuni comuni di montagna non danno più notizie. Prefettura: «accertamenti di routine». Il nostro paese non è mai nominato.",
-        "TG: forniture doppie e a prezzi di favore ai piccoli negozi. Il portavoce dice «ci conviene che tutti...» e il segnale cade.",
-        "TG: un appello per chi cerca notizie dei familiari nei comuni interni, interrotto a metà. Del mio paese, nulla.",
-        "TG: «sotto controllo», e il conduttore sembra guardare me. Dice: «buon appetito».",
+        "TG 16: per le feste i grandi gruppi portano nei paesini di montagna pasti pronti e dolci a saldo.",
+        "TG 17: strane luci nelle vallate interne, di notte. Nessun servizio dal nostro paese.",
+        "TG 18: sconti fino al 40% su dolci e bevande per i negozi isolati. Nel fruscio, una voce che non era del TG.",
+        "TG 19: alcuni comuni di montagna non danno più notizie. «Accertamenti di routine».",
+        "TG 20: forniture doppie ai piccoli negozi. «Ci conviene che tutti...» e il segnale cade.",
+        "TG 21: un appello per chi cerca notizie dei familiari nei comuni interni, interrotto a metà.",
+        "TG 22: un nutrizionista: chi si controlla troppo a Natale «resta indietro».",
+        "TG 23: «la partita di montagna sarà pronta per il venticinque, peso medio superiore alle attese».",
+        "TG 24: un parroco di un paese isolato ha suonato le campane per un'ora.",
+        "TG 25: «sotto controllo», e il conduttore sembra guardare me. Dice: «buon appetito».",
     };
 
-    public static string[] Tg(int day) => day <= 6 ? tg[System.Math.Max(1, day) - 1] : day >= GameState.LastDay ? tg[6]
-        : new[] { "(Sigla. Il conduttore legge senza alzare gli occhi.)\n\n" + Calendario.Fatto(day), "Comunicato della prefettura.\n\n«" + Quarantena.Comunicato(day) + "»" };
-    public static string TgNote(int day) => day <= 6 ? tgNotes[System.Math.Max(1, day) - 1] : day >= GameState.LastDay ? tgNotes[6]
-        : $"TG del giorno {day}: «{Quarantena.Comunicato(day)}»";
+    public static string[] Tg(int day) => tg[System.Math.Max(1, System.Math.Min(day, tg.Length)) - 1];
+    public static string TgNote(int day) => tgNotes[System.Math.Max(1, System.Math.Min(day, tgNotes.Length)) - 1];
 }

@@ -13,11 +13,10 @@ static class Program
             EndingsTests.Run();
             PriceTests.Run();
             CassaTests.Run();
-            WeekTests.Run();
             VillageTests.Run();
             BottegheTests.Run();
             BalanceTests.Run();
-            MeseTests.Run();
+            NataleTests.Run();
             MezziTests.Run();
             DialoghiTests.Run();
             Console.WriteLine("=== Tutti i test passati ===");
