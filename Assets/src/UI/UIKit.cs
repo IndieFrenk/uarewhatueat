@@ -114,7 +114,7 @@ public class UIKit : MonoBehaviour
         if(I==this && shortcuts!=null) Time.timeScale=previousScale;
     }
 
-    public enum Page { Letter, Book, Ledger, Dialogue, News }
+    public enum Page { Letter, Book, Ledger, Dialogue, News, Notice }
 
     public static void Choices(string title,string body,string[] options,Action<int> onPick,
         Page style=Page.Letter,Action onEscape=null)
@@ -137,7 +137,8 @@ public class UIKit : MonoBehaviour
         bool end=s?.Phase==GamePhase.Ending;
         bool journal=style==Page.Book;
         bool ledger=style==Page.Ledger;
-        string head=end?"CANOLO NUOVA":ledger?"ALIMENTARI STILO":news?"TG   /   EDIZIONE LOCALE":"";
+        bool notice=style==Page.Notice;
+        string head=end?"CANOLO NUOVA":ledger?"ALIMENTARI STILO":news?"TG   /   EDIZIONE LOCALE":notice?"COMUNE DI CANOLO NUOVA":"";
         // il riquadro del dialogo sta tutto a sinistra del centro: non copre il volto di chi parla, anche seduto
         float width=dialogue?660:936, pad=dialogue?40:68, inner=width-2*pad;
         float row=options.Length>6 ? 55 : 65;
@@ -146,7 +147,7 @@ public class UIKit : MonoBehaviour
         var sheet=dialogue ? Rect(I.menu.transform,"Dialogo",16,-22,width,790,BL)
             : Rect(I.menu.transform,"Foglio",0,0,width,790,Center);
         Color text=dark?Milk:Ink, accent=news?C(0xffe600):dark?Gold:Red;
-        if(!dark) Sheet(sheet,Paper,ledger);
+        if(!dark) Sheet(sheet,notice?C(0xe8e6dc):Paper,ledger);
         if(news) { Box(sheet,Color.black,0,0,width,790).rectTransform.name="Schermo"; Box(sheet,C(0x1a2fd0),pad-12,32,inner+24,38); }
         if(head.Length>0) Print(sheet,head,21,accent,pad,32,420,38,TextAnchor.MiddleLeft,BottegaUI.Type,true);
         if(!dialogue)
@@ -154,17 +155,17 @@ public class UIKit : MonoBehaviour
             Print(sheet,HUD.Date(s),23,text,width-pad-390,32,390,38,TextAnchor.MiddleRight,BottegaUI.Type,true);
             if(!news) Box(sheet,Ink,pad,76,inner,2);
         }
-        var heading=Print(sheet,title,43,news?C(0x35e0e0):dialogue?Gold:text,pad,93,inner,64,TextAnchor.MiddleLeft,news?BottegaUI.Type:Serif,true);
+        var heading=Print(sheet,title,43,news?C(0x35e0e0):dialogue?Gold:text,pad,93,inner,64,TextAnchor.MiddleLeft,news||notice?BottegaUI.Type:Serif,true);
         if(dialogue) Shadowed(heading);
         Fit(heading,26,43);
 
         int baseSize=journal||ledger?25:28;
-        var copy=Print(sheet,body,baseSize,text,pad,171,inner,430,TextAnchor.UpperLeft,journal||ledger||news?BottegaUI.Type:Serif);
+        var copy=Print(sheet,body,baseSize,text,pad,171,inner,430,TextAnchor.UpperLeft,journal||ledger||news||notice?BottegaUI.Type:Serif);
         if(dialogue) Shadowed(copy);
         if(journal||ledger) copy.fontStyle=FontStyle.Bold;
         copy.lineSpacing=1.08f;
         float maxHeight=Mathf.Min(838,900/TextScale-30);
-        float maxBody=maxHeight-236-choicesHeight;
+        float maxBody=maxHeight-236-choicesHeight-(notice?76:0);
         while(copy.preferredHeight>maxBody && copy.fontSize>21) copy.fontSize--;
         float height=Mathf.Clamp(copy.preferredHeight+8,78,maxBody);
         if(copy.preferredHeight>maxBody)
@@ -186,6 +187,17 @@ public class UIKit : MonoBehaviour
 
         float y=171+height+27;
         float total=y+choicesHeight+38;
+        if(notice)
+        {
+            // protocollo e timbro del Comune, sotto il testo battuto a macchina
+            Print(sheet,$"Prot. n. {117+7*(s?.Day??1)}/96",22,Ink,pad,total-12,360,60);
+            var stamp=Rect(sheet,"Timbro",width-pad-280,total-20,260,76);
+            stamp.localRotation=Quaternion.Euler(0,0,7);
+            Color blu=C(0x39408a,.82f);
+            Box(stamp,blu,0,0,260,4); Box(stamp,blu,0,72,260,4); Box(stamp,blu,0,0,4,76); Box(stamp,blu,256,0,4,76);
+            Print(stamp,"IL SINDACO",28,blu,0,0,260,76,TextAnchor.MiddleCenter,BottegaUI.Type,true);
+            total+=76;
+        }
         sheet.sizeDelta=new Vector2(width,total);
         if(news)
         {
