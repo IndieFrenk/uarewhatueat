@@ -10,7 +10,7 @@ public sealed class Blocchi : MonoBehaviour
     static readonly string[][] Battute =
     {
         new[] { "Di qui non si passa. Ordini.", "Torni a casa, per favore.", "Domani? Domani non lo so.", "Solo il camion dei rifornimenti." },
-        new[] { "Indietro. Non me lo faccia ripetere.", "Chi manca? Noi non abbiamo liste.", "Di notte qui non ci voglio stare.", "Ha sentito anche lei quella luce? Niente. Vada." },
+        new[] { "Indietro. Non me lo faccia ripetere.", "Chi manca? Noi non abbiamo liste.", "Di notte qui non ci voglio stare.", "Ha visto anche lei quella luce? Niente. Vada." },
     };
     // Manifesti sui muri di Viale Europa: si cerca la facciata con un raggio dal marciapiede.
     static readonly float[] Muri = { -34f, -18f, -7.5f, 9f, 15.5f, 22.5f, 31f, 39f, 49f };

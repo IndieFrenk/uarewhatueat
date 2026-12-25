@@ -6,7 +6,7 @@ public static class BottegheTesti
         "rosa" => atto == 1 ? "«Il pane è di stamattina. Il forno lo tengo io, finché qualcuno non se ne ricorda un altro.»"
             : atto == 2 ? "«Faccio meno pagnotte. Non mi va di buttarle.»" : "«Accendo il forno lo stesso. Se lo lascio freddo è peggio.»",
         "macellaio" => atto == 1 ? "«Salsiccia di casa, finocchietto e peperoncino. Roba che si riconosce.»"
-            : atto == 2 ? "«Taglio per chi resta. La mano va da sola.»" : "«Non mi chiedere come dormo. Chiedimi quanta ne vuoi.»",
+            : atto == 2 ? "«Taglio per chi resta. La mano va da sola.»" : "«Di come dormo non ne parliamo. Quanta ne volevi?»",
         "fioraia" => atto == 1 ? "«Fiori per la chiesa, verdura per chi ha fame. È lo stesso orto.»"
             : atto == 2 ? "«Le erbe prendile fresche. Secche non sanno di niente.»" : "«Vendo più fiori che cavoli, in questi giorni. Non mi piace.»",
         _ => "«Dite pure.»"
@@ -31,14 +31,14 @@ public static class BottegheTesti
             : "«Leggo i nomi piano, per non saltarne nessuno. Non li ha chiamati il Signore. Liberaci dal male.»";
         string offerte = totaleOfferte == 0 ? "«La cassetta fa poco rumore. Non vi rimprovero.»"
             : totaleOfferte < 40000 ? "«Grazie a chi ha messo qualcosa. Il tetto non si ripara con le intenzioni.»"
-            : "«Qualcuno è stato generoso. Il Signore vede, ma non si compra niente, qui: né il perdono né la salvezza.»";
+            : "«Qualcuno è stato generoso. Il Signore vede, ma non si compra niente, qui: manco il perdono.»";
         string setta = vistoDallaSetta ? "\n\nAlza gli occhi su di te. «E qualcuno porta le sue lire anche a chi predica il falso.»" : "";
         return panche + "Don Mario posa le mani sul leggio.\n\n" + parola + "\n\n" + offerte + setta;
     }
 
     public static string Parroco(int atto) =>
         atto == 1 ? "«La porta è aperta, figliolo. Quella gente nuova sorride troppo.»"
-        : atto == 2 ? "«Accendi un lume, se ti va. Non ferma il male da solo. Ricorda a te da che parte stai.»"
+        : atto == 2 ? "«Accendi un lume, se ti va. Non ferma niente, ma ti ricordi da che parte stai.»"
         : "«Siamo rimasti in pochi. Prego lo stesso, e sorveglio.»";
 
     public const string ConfessionaleVuoto = "La tendina è tirata. Dall'altra parte della grata non c'è nessuno.";
@@ -49,8 +49,8 @@ public static class BottegheTesti
     {
         0 => "«Ognuno campa del suo banco. Guardati in coscienza cosa ci metti. Tre Ave Maria.»",
         1 => "«Il vino consola mezz'ora. La bambina resta sveglia di più. Torna a casa presto, stasera.»",
-        _ => atto < 3 ? "«La paura è il loro pulpito. Non ascoltarli: tienila vicina e prega con lei.»"
-            : "Silenzio lungo. «Anch'io ho paura, figliolo. Ma non è Dio che viene la notte. Stalle vicino.»"
+        _ => atto < 3 ? "«Quelli campano sulla paura. Non dargli retta: tienila vicina e prega con lei.»"
+            : "Per un pezzo non parla. «Anch'io ho paura, figliolo. Ma non è Dio che viene la notte. Stalle vicino.»"
     };
 
     public const string Lumino = "Un lumino per chi è stato portato via. Sul biglietto, di pugno di Don Mario: «Liberaci dal male». ";
@@ -63,9 +63,9 @@ public static class BottegheTesti
     public static readonly string[] Predicatori = { "Fratello Elia", "Signora Nives" };
 
     public static string PredicaSetta(int atto) =>
-        atto == 1 ? "«Quel segno che portate è un marchio di condanna. Si lava coi piaceri: chi si nega niente resta pesante. Chi gode è leggero.»"
-        : atto == 2 ? "«I primi sono saliti, e avevano la fronte pulita. La purezza passa dal corpo: mangiate, bevete, stringetevi. Il cielo non ama i digiuni.»"
-        : "«Restano poche notti. Non fatevi trovare segnati. Lasciate l'orto, lasciate il pudore: salite leggeri.»";
+        atto == 1 ? "«Quel segno vi pesa, lo so. Si leva: mangiate, bevete, fatevi abbracciare. Chi si nega tutto resta pesante.»"
+        : atto == 2 ? "«I primi saliti avevano la fronte pulita, li avete visti. Stringetevi, riempitevi il piatto: il cielo non vuole gente a digiuno.»"
+        : "«Restano poche notti. Non fatevi trovare segnati. Venite stasera, c'è il torrone. Il pudore lasciatelo col cappotto.»";
 
     public static string Predicatore(int atto) =>
         atto < 3 ? "«Benvenuto, fratello. Qui nessuno le chiede di rinunciare a niente.»"

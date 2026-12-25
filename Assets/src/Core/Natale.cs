@@ -169,10 +169,10 @@ public static class Natale
           "Rocco dice che dalla carne si sente cosa ha mangiato la bestia. Ha ragione: non vale solo per le bestie."),
         R("stocco", "salvatore", "Stocco alla mammolese", "olio e olive di Salvatore",
           "Cipolla nell'olio, patate a tocchi, lo stocco sopra, olive e peperone secco. Non si gira: si scuote il tegame.",
-          "La roba che non va mai a male non è fatta per nutrire te. Serve a tenerti fino a quando serve."),
+          "Diffida della roba che non va mai a male. Non la fanno per nutrirti: serve a tenerti buono finché serve."),
         R("cicoria", "fioraia", "Cicoria selvatica e fagioli", "l'orto di Assunta",
           "Cicoria lessata, fagioli cotti nella pignata, aglio e peperoncino nell'olio. Insieme, cinque minuti.",
-          "Amara, e Giulia fa le facce. Ma la sera ha la fronte bella, scura. Quello che mangia si vede in faccia."),
+          "Amara, e Giulia fa le facce. La sera però ha la fronte bella scura. Quello che mangia si vede in faccia."),
         R("nacatole", "vecchia", "Nacatole", "le uova di Nonna Caterina",
           "Farina, uova, zucchero, anice. Si arrotolano sulla canna, si friggono finché sono bionde.",
           "A Giulia dolce solo se l'ho fatto io. O tu, se segui il quaderno."),
@@ -269,13 +269,13 @@ public static class Natale
     static readonly string[] prediche =
     {
         "«Nove sere per aspettare uno che nasce in una mangiatoia. Pensate dove l'hanno messo: dove mangiano le bestie.»",
-        "«C'è chi vi promette il cielo senza fatica. La fatica è il pane impastato. Il resto ve lo danno già pronto, e chiedetevi perché.»",
+        "«C'è chi vi promette il cielo senza fatica. Rosa alle cinque sta già a impastare. Quelli ve lo danno pronto: chiedetevi perché.»",
         "«Ieri eravate di più. Non lo dico per rimproverare: li conto perché qualcuno deve contarli.»",
         "«Il corpo è un tempio. Bada a chi fai entrare.»",
         "«Hanno chiuso le strade. La porta della chiesa no. E neanche quella del forno.»",
-        "«Non tutto quello che luccica in carta nutre. Guardatevi in faccia, stasera, prima di dormire.»",
+        "«Non vi fidate della carta lucida. Guardatevi in faccia, stasera, prima di dormire.»",
         "«Domenica. Nel Vangelo nessuno sale in cielo di notte, senza salutare. Nessuno.»",
-        "«Chi vi ingrassa di dolcezze non vi sta facendo un regalo. Chiedete a chi alleva.»",
+        "«Chi vi ingrassa a torroncini non vi sta facendo un regalo. Domandate a chi cresce il maiale.»",
         "«È nato. Se domani a tavola avete pane vostro, sedetevi vicini. Se avete un posto vuoto, lasciate il piatto.»",
     };
     public static string Predica(int giorno) => prediche[Math.Max(1, Math.Min(giorno, prediche.Length)) - 1];
@@ -283,7 +283,7 @@ public static class Natale
     /// <summary>All'ex cinema, sera per sera (apre il 19): le intenzioni, sempre un poco più scoperte.</summary>
     static readonly string[] exCinema =
     {
-        "Nives ti riempie il bicchiere. «Qui nessuno ti chiede niente. Solo di lasciarti andare.»",
+        "Nives ti riempie il bicchiere. «Bevi, che sei teso. Qui ti puoi lasciare andare.»",
         "Elia, sul palco: «Il corpo è un tempio: spalancate le porte!» Ridono tutti e stappano.",
         "«Chi si tiene a dieta si tiene il segno», dice Nives. «E chi ha il segno resta giù.» Lo dice come una disgrazia.",
         "Alle pareti, una tabella coi nomi e accanto: «pronto», «quasi». Elia la copre col cappotto.",
@@ -315,7 +315,7 @@ public static class Natale
                 "Economia: il gruppo alimentare chiude l'anno in forte crescita." };
             case Finale.Tavola: return new[] {
                 "26 dicembre. Riaperte le strade della valle. Il paese appare in gran parte disabitato.",
-                "I pochi rimasti, tra cui un bottegaio e la figlia, non hanno rilasciato dichiarazioni sensate. Parlano di una luce.",
+                "I pochi rimasti, tra cui un bottegaio e la figlia, non hanno rilasciato dichiarazioni attendibili. Parlano di una luce.",
                 "Economia: la grande distribuzione annuncia l'arrivo nei comuni della valle vicina." };
             default: return new[] {
                 "26 dicembre. Strade riaperte. Nel paese isolato la messa di Natale è stata, dicono, affollatissima.",

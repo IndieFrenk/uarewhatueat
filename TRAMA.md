@@ -6,7 +6,7 @@ Tutto il contenuto di questo file è approvato da Francesco (25/12/2026). Le ide
 
 ## IL NATALE: struttura definitiva (deciso il 25/12/2026)
 
-Questa sezione vale più di tutto quello che segue nel file: dove il resto parla di 28 giorni, settimane, domeniche o finali diversi, vale questa.
+La struttura del gioco: dieci giorni, sere, pranzo, prologo e finali.
 
 - **Dieci giorni, dal 16 al 25 dicembre 1996** (giorno 1 = lunedì 16, giorno 7 = domenica 22), più l'epilogo del 26. Circa 3 ore.
 - **Novena:** messa ogni sera dal 16 al 24, l'ultima è la messa di mezzanotte. La chiesa di Don Mario si svuota sera dopo sera. Andarci **con Giulia** la fa stare meglio e le fa accettare cibo migliore.
@@ -16,7 +16,7 @@ Questa sezione vale più di tutto quello che segue nel file: dove il resto parla
   - Rocco: «Dalla carne si sente sempre cosa ha mangiato la bestia.»
   - Senza parole: incarti nelle case vuote, Nonna Caterina sempre al suo posto, il segno che scurisce allo specchio dopo una cena vera.
 - **Il pranzo di Natale:** Giulia vuole la tavola delle feste e si indispone se è povera. Tre strade: confezionato e ricco (lei è felice, il segno sparisce), vero ma povero (si offende), vero e ricco (faticoso: ingredienti da Rocco, Assunta, Rosa e dagli altri, preparato nei giorni prima).
-- **Anna**, la moglie, è morta di **malattia** prima che il gioco cominci. Teneva più di tutto a far stare bene loro due: cucinava lei, con roba del posto. **Per questo padre e figlia iniziano la partita con il simbolo in fronte.** Se mantengono quello che diceva Anna si salvano, ma il dolore li spinge ad affogare il dispiacere: lui nel vino e nella roba pronta, lei nei dolci. Il compito del padre è essere più forte. (Annulla la vecchia regola: il protagonista senza marchio all'inizio.)
+- **Anna**, la moglie, è morta di **malattia** prima che il gioco cominci. Teneva più di tutto a far stare bene loro due: cucinava lei, con roba del posto. **Per questo padre e figlia iniziano la partita con il simbolo in fronte.** Se mantengono quello che diceva Anna si salvano, ma il dolore li spinge ad affogare il dispiacere: lui nel vino e nella roba pronta, lei nei dolci. Il compito del padre è essere più forte.
 - A tavola resta il suo **posto vuoto, con la sua foto**.
 - **Le ricette di Anna:** cinque piatti, dal suo quaderno, tipici della Calabria. Ognuno ha un ingrediente locale che si trova solo da un paesano; se sparisce e non è stato messo da parte, la ricetta è persa. Mangiando così a Natale si salvano, perché è tutto del posto e niente è industriale.
   1. Pane di grano nel forno a legna: farina e lievito madre di Rosa.
@@ -75,8 +75,8 @@ Un bottegaio vedovo, in un paesino di montagna dimenticato dal mondo, deve capir
 
 ## Personaggi
 
-- **Il protagonista:** uomo di mezza età, gestisce il negozio. Vedovo, o con la moglie «chiamata al cielo». Affranto, trascura la figlia. **Non ha il marchio perché ha iniziato a bere troppo al bar**: quindi è vulnerabile, e il bar che gli serve per informarsi è anche la sua colpa.
-- **La figlia:** mangia di nascosto i dolci. Età 8-9 anni, abbastanza grande per nascondere le cose, abbastanza piccola da non capire il pericolo.
+- **Il protagonista:** uomo di mezza età, gestisce il negozio. Vedovo di Anna. Comincia con il marchio (vedi «Il Natale»). Affranto, trascura la figlia: il bar gli serve per informarsi ed è anche la sua colpa., gestisce il negozio. Vedovo, o con la moglie «chiamata al cielo». Affranto, trascura la figlia. **Non ha il marchio perché ha iniziato a bere troppo al bar**: quindi è vulnerabile, e il bar che gli serve per informarsi è anche la sua colpa.
+- **La figlia:** Giulia, 8 anni. Mangia di nascosto i dolci: abbastanza grande per nascondere le cose, abbastanza piccola da non capire il pericolo. i dolci. Età 8-9 anni, abbastanza grande per nascondere le cose, abbastanza piccola da non capire il pericolo.
 - **Il cospirazionista:** si collabora con lui per scoprire la verità in anticipo. Ex radioamatore, parla di rado con il paese perché lo credono pazzo, ha il bunker o la cantina piena di ritagli e mappe. Ha ragione sull'essenziale e torto sui dettagli, così il giocatore deve verificare.
 - **Paesani:** parroco, barista, macellaio, proprietario del negozio di piante, oste. Ognuno ha un legame con il cibo e un rapporto diverso con il marchio:
   - il parroco, Don Mario, continua a credere in Gesù ed è convinto che la «chiamata» sia qualcosa di malvagio e non vero (deciso);
@@ -88,7 +88,7 @@ Un bottegaio vedovo, in un paesino di montagna dimenticato dal mondo, deve capir
 ## Il mistero
 
 1. Un fenomeno paranormale: su alcune persone compare sulla fronte un marchio con simboli. Nessuno sa cosa sia.
-2. Nelle settimane successive vengono «chiamate al cielo» persone **senza** marchio.
+2. Nei giorni successivi vengono «chiamate al cielo» persone **senza** marchio.
 3. Andando avanti, alcuni perdono il marchio e altri lo acquistano. Chi non ce l'ha continua a sparire.
 4. Il paese crede al paradiso perché ci sono dei **falsi profeti** che lo predicano: una chiesa appena nata, una specie di setta, attira la gente e la convince. Don Mario non ci crede (vedi «Le due chiese»).
 5. **Verità (a fine gioco):** la scritta decifrata dice **«non commestibile»**. Chi non ha il marchio è stato mangiato.
@@ -101,11 +101,11 @@ Un bottegaio vedovo, in un paesino di montagna dimenticato dal mondo, deve capir
 ## Le due chiese (deciso il 25/12/2026)
 
 - **I falsi profeti e la nuova chiesa:** predicano che chi viene chiamato va in paradiso. Attirano i paesani e li convincono.
-- **La chiesa di Don Mario:** resta fedele a Gesù e vede nella chiamata un male. Durante il mese, ogni domenica è più vuota, perché la nuova chiesa le porta via i fedeli.
+- **La chiesa di Don Mario:** resta fedele a Gesù e vede nella chiamata un male. Ogni sera di Novena è più vuota, perché la nuova chiesa le porta via i fedeli.
 - **Il cospirazionista (Vittorio):** va contro la spinta ad «andare in cielo». È ateo, ma indirettamente sta dalla parte del parroco, e i due possono collaborare.
 - **Cosa vuole la setta:** fronti pulite. Predica che il marchio è una condanna e offre rinfreschi di dolci confezionati e vino per «purificarsi». Così rende la gente commestibile.
 - **Come convince:** spinge sulla lussuria e sui piaceri del mondo: goderseli tutti, senza colpa, è la strada per la «purificazione». Tra adulti, sempre allusa e mai mostrata; Giulia ne resta fuori.
-- **Discorsi, fede e abitudini:** ogni paesano ha una fiducia verso il protagonista e una tendenza tra chiesa e setta. I discorsi le spostano; cambiano dove va la domenica, cosa compra e quindi il rischio, mai con certezza.
+- **Discorsi, fede e abitudini:** ogni paesano ha una fiducia verso il protagonista e una tendenza tra chiesa e setta. I discorsi le spostano; cambiano dove va la sera, cosa compra e quindi il rischio, mai con certezza.
 - **Il protagonista:** nei giorni parla con tutti, setta e chiesa comprese, e **con i discorsi può spingere i paesani da un lato o dall'altro**.
 
 ## Il paese isolato (deciso il 25/12/2026)
@@ -142,7 +142,7 @@ Il paese scompare piano piano. La scelta di chi viene preso è **casuale**, non 
 
 ## Come si raccoglie l'informazione
 
-- **Bar, la sera:** dopo aver messo a letto la figlia il protagonista va al bar e parla con la gente.
+- **Bar, la sera:** si parla con la gente; quella sera Giulia resta a casa da sola..
 - **TV (TG):** si accende la mattina oppure in negozio. Il giocatore decide se guardarlo.
 - **Cospirazionista:** fonte alternativa, collaborazione.
 - **Costo di ogni scelta:** ogni ora passata a informarsi è un'ora tolta alla figlia, al negozio o al sonno. Andare al bar la sera significa lasciare la bambina sola in casa.
@@ -160,31 +160,14 @@ Il gestionale del supermercato **è** la trama: quello che il giocatore ordina, 
 ## La figlia
 
 - Mangia di nascosto i dolci.
-- Il padre, affranto per la moglie, non ci bada e **la perde**: è il fallimento centrale.
+- Se il padre, affranto, non ci bada, **la perde**: è il fallimento centrale.
 - **Non è un game over improvviso.** Il giocatore ha segnali piccoli e ripetuti: carte di caramelle nascoste nello zaino, il marchio che si sbiadisce, risposte evasive, scatole che si svuotano.
-- **Il confronto con la madre:** la moglie era una cuoca o la maggiore compratrice di dolci? Un finale può ribaltare il ricordo che il protagonista ha di lei.
-
-## Finali (in base a cosa mangia il protagonista e cosa fa mangiare alla figlia)
-
-Il marchio resta o scompare a seconda del cibo. Quattro finali:
-
-1. **Perdita:** la figlia viene presa. Il protagonista ha ignorato i segnali.
-2. **Salvo da soli:** la figlia sopravvive, il paese no. Il protagonista ha salvato la famiglia ma non ha avvisato nessuno.
-3. **Salvezza condivisa:** la figlia e molti paesani si salvano, perché il protagonista ha cambiato il negozio e ha collaborato con il cospirazionista.
-4. **Finale amaro:** la verità è completa, il negozio è fallito, il paese ha smesso di comprare da lui.
 
 ## Durata e ritmo
 
-- Una partita dura **un mese intero di gioco: 28 giorni tutti giocati** (deciso il 25/12/2026, prima era una settimana), circa 7-8 ore reali, con quattro domeniche (giorni 7, 14, 21, 28). Servono contenuti che cambiano di settimana in settimana.
-- Si rigioca per vedere gli altri finali, quindi la durata complessiva sale.
+- Dieci giorni, dal 16 al 25 dicembre 1996, più l'epilogo del 26. Circa 3 ore.
+- Si rigioca per vedere gli altri finali.
 - **L'orologio di gioco si ferma** nei momenti di respiro: prima di aprire il negozio, al bar, mentre si esplora il paese. Il tempo corre solo mentre si lavora, si bada alla figlia o si cerca di sopravvivere alla giornata.
-- Con `timeScale = 60` (1 minuto reale = 1 ora di gioco) un giorno intero dalle 7 a mezzanotte dura circa 17 minuti, quindi 28 giorni sono circa 8 ore. Con le pause l'orologio va un po' più veloce o si riduce l'arco della giornata, da tarare nel gioco.
-
-## Struttura in atti
-
-1. **Prima settimana:** vita normale, compare il marchio, prima sparizione. Si impara la routine, si conoscono i paesani.
-2. **Seconda e terza settimana:** apre la nuova chiesa, la chiesa di Don Mario si svuota di domenica in domenica. le sparizioni aumentano, la teoria del paradiso si diffonde. Si incontra il cospirazionista. Primi segnali sulla figlia. Il marchio passa da persona a persona.
-3. **Quarta settimana:** decifrazione dei simboli, resa dei conti sulla figlia, finale.
 
 ## Decifrare la scritta
 
@@ -192,22 +175,20 @@ Sulla fronte di ogni persona compaiono pezzi diversi dello stesso testo. Il gioc
 
 ## Cose decise
 
-- Il protagonista non ha il marchio all'inizio (beveva troppo).
+- Il protagonista e Giulia cominciano con il marchio.
 - Industriale contro naturale. Il cibo grasso ma casalingo conta come naturale.
 - Il giocatore può avvertire il paese, ma viene deriso. Può solo spingerli non vendendo industriale.
 - Il **fumo** toglie il marchio, come alcol e cibo industriale.
 - Il saldo del negozio non va mai sotto zero: i risparmi si erodono ma non c'è bancarotta.
-- Durata: un mese di gioco, 28 giorni (7-8 ore reali), con l'orologio fermo nei momenti di respiro.
 
 ## Cose da decidere
 
-
 - **Quanto vale X** (i risparmi di partenza) e di quanto possono scendere gli incassi: da tarare con il bilanciamento.
-- Tono: quanto horror, quanta tristezza? Il finale amaro è deciso, ma va dosato.
+- Tono: quanto horror, quanta tristezza? L'amaro in bocca è deciso (vedi in cima), ma va dosato.
 
 ## Le Fronti Pulite (nomi e personaggi) [proposta]
 
-Si ritrovano nell'ex cinema (voci e volantini dal giorno 5, sala aperta dal giorno 11). Due predicatori forestieri, mai presi; non è detto quanto sappiano.
+Si ritrovano nell'ex cinema (volantini il 18 dicembre, sala aperta dal 19). Due predicatori forestieri, mai presi; non è detto quanto sappiano.
 
 - **Fratello Elia**, il carismatico: seducente e ragionevole. Dubbio nascosto: una notte la luce si è fermata alla sua finestra e lui si è nascosto sotto il letto.
 - **Signora Nives**, la pratica: sedie, vassoi, bolle del fornitore. Dubbio nascosto: il marito è tra i primi «chiamati» e lei ha bisogno che sia felice.
@@ -221,14 +202,19 @@ Si ritrovano nell'ex cinema (voci e volantini dal giorno 5, sala aperta dal gior
 
 ## L'alleanza [proposta nei dettagli]
 
-Don Mario e Vittorio si detestano. Il protagonista fa la spola (parroco, Vittorio, parroco, Vittorio) e si arriva a un pranzo di cibo vero sul sagrato, la domenica, contro il rinfresco della setta. Riesce se vengono almeno quattro paesani che si fidano di lui; altrimenti si può ritentare. Vittorio non può essere preso prima dell'ultima settimana.
+Don Mario e Vittorio si detestano. Il protagonista fa la spola (parroco, Vittorio, parroco, Vittorio) fino a una tavola comune di cibo vero dopo la Messa di mezzanotte, contro la festa della setta. Riesce se vengono abbastanza paesani che si fidano di lui; altrimenti si può ritentare. Vittorio non può essere preso prima del 24.
 
-## Il mese in quattro settimane [proposta]
+## I dieci giorni [proposta]
 
-| Settimana | Paese | Setta | Quarantena | Prese (senza interventi) |
-|---|---|---|---|---|
-| 1 (1-7) | routine, marchi, Vittorio al bar (giorno 3) | voci e volantini dal 5 | voci, primo avviso al 7 | 0-1 |
-| 2 (8-14) | festa patronale, funerale senza salma | prediche, sala aperta all'11 | confini chiusi al 9, coprifuoco al 12 | circa 2 |
-| 3 (15-21) | scuola chiusa, offerte del camion | feste, la chiesa si svuota | inasprimenti dal 19 | circa 2 |
-| 4 (22-28) | finestre chiuse, resa dei conti | «ultima festa» di domenica | stanchezza, falso allentamento 23-24 | circa 3 |
-
+| Giorno | Cosa succede |
+|---|---|
+| lun 16 | comincia la Novena; volantino del camion: cesti di Natale a metà prezzo |
+| mar 17 | due forestieri in bianco offrono da bere al bar |
+| mer 18 | volantini sui muri: «FRONTI PULITE, CUORI LEGGERI» |
+| gio 19 | apre la sala delle Fronti Pulite nell'ex cinema |
+| ven 20 | posti di blocco al ponte e sulla provinciale |
+| sab 21 | il camion arriva scortato: il doppio dei panettoni, niente verdura |
+| dom 22 | sul sagrato avanzano sedie |
+| lun 23 | in piazza bruciano i vecchi ricettari; nacatole |
+| mar 24 | Vigilia, neve; zeppole, Messa di mezzanotte |
+| mer 25 | Natale: pranzo e passeggiata |

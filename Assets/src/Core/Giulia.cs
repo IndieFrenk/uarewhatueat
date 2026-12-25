@@ -177,7 +177,7 @@ public static class Giulia
             P(Tipo.Momento, 14, "Schiva la palla di neve.", "«Presa! Ti ho presa la faccia!»")),
         A("lettera", "La lettera di Natale",
             P(Tipo.Parla, 12, "Detta, tu scrivi.", "«Caro Gesù Bambino, quest'anno non voglio giocattoli tanti.»"),
-            P(Tipo.Tieni, 18, "Scrivi piano.", "«Scrivi che mamma sta bene. Lui lo sa.»"),
+            P(Tipo.Tieni, 18, "Scrivi piano.", "«Scrivi che mamma sta bene.»"),
             P(Tipo.Ritmo, 14, "Disegnate il bordo.", "«Non leggere l'ultima riga.»")),
     });
 
