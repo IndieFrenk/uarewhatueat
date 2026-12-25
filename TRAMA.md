@@ -16,9 +16,32 @@ Questa sezione vale più di tutto quello che segue nel file: dove il resto parla
   - Rocco: «Dalla carne si sente sempre cosa ha mangiato la bestia.»
   - Senza parole: incarti nelle case vuote, Nonna Caterina sempre al suo posto, il segno che scurisce allo specchio dopo una cena vera.
 - **Il pranzo di Natale:** Giulia vuole la tavola delle feste e si indispone se è povera. Tre strade: confezionato e ricco (lei è felice, il segno sparisce), vero ma povero (si offende), vero e ricco (faticoso: ingredienti da Rocco, Assunta, Rosa e dagli altri, preparato nei giorni prima).
-- **Anna:** la moglie del protagonista si chiamava Anna. A tavola resta il suo **posto vuoto, con la sua foto**. Come se n'è andata è ancora da decidere: finché non lo è, nessun testo lo afferma.
-- **Le ricette di Anna:** i piatti del pranzo sono le sue ricette, dal suo quaderno di cucina. Sono in due, quindi pochi: **cinque piatti**, niente tredici portate.
-- **[proposta]** Ogni ricetta ha un ingrediente vero che si trova solo da un paesano (pane di Rosa, carne di Rocco, verdure di Assunta, uova di Nonna Caterina, olio di Salvatore). Se qualcuno sparisce, quella ricetta non si può più fare.
+- **Anna**, la moglie, è morta di **malattia** prima che il gioco cominci. Teneva più di tutto a far stare bene loro due: cucinava lei, con roba del posto. **Per questo padre e figlia iniziano la partita con il simbolo in fronte.** Se mantengono quello che diceva Anna si salvano, ma il dolore li spinge ad affogare il dispiacere: lui nel vino e nella roba pronta, lei nei dolci. Il compito del padre è essere più forte. (Annulla la vecchia regola: il protagonista senza marchio all'inizio.)
+- A tavola resta il suo **posto vuoto, con la sua foto**.
+- **Le ricette di Anna:** cinque piatti, dal suo quaderno, tipici della Calabria. Ognuno ha un ingrediente locale che si trova solo da un paesano; se sparisce e non è stato messo da parte, la ricetta è persa. Mangiando così a Natale si salvano, perché è tutto del posto e niente è industriale.
+  1. Pane di grano nel forno a legna: farina e lievito madre di Rosa.
+  2. Maccheroni al ferretto con sugo di capra: la carne di Rocco.
+  3. Stocco alla mammolese con patate, olive e peperone secco: olio e olive di Salvatore.
+  4. Cicoria selvatica e fagioli: l'orto di Assunta.
+  5. Nacatole, i dolci fritti all'anice della Locride: le uova di Nonna Caterina.
+- **L'alternativa industriale** è comoda e festosa: lasagne surgelate, tortellini in busta, panettone in scatola, torrone, spumante, bibite.
+
+### Prologo interattivo: «Anna»
+
+Quattro o cinque minuti, senza dialoghi, a quadri brevi. Quasi sempre lo stesso posto, la cucina, e **lo stesso gesto: apparecchiare la tavola**. Una melodia originale che torna ogni volta diversa. Anna saluta sempre con **un bacio in fronte, proprio dove poi c'è il simbolo**: nessuno lo spiega.
+
+1. La bottega vuota: tu e Anna alzate la serranda insieme.
+2. La prima cena, bruciata: si ride. Anna scrive la prima pagina del quaderno. Due piatti.
+3. Il ballo tra gli scaffali, la sera della prima giornata buona.
+4. Nasce Giulia: una culla accanto al tavolo.
+5. Tre paia di mani nella farina. Tre piatti.
+6. Un Natale felice: le cinque ricette, poi la passeggiata nella neve. Giulia corre avanti, e torna.
+7. La malattia: Anna siede e tu cucini seguendo il suo dito sul quaderno. Lascia il piatto a metà. Poi ti dà il quaderno.
+8. Apparecchi, e il gesto ti fa mettere **tre piatti**. Uno lo devi togliere tu.
+9. La prima scatola di lasagne surgelate, il primo bicchiere, Giulia con una merendina. Allo specchio, il simbolo. **16 dicembre 1996.**
+
+La passeggiata del quadro 6 è la stessa del finale.
+
 - **La passeggiata dopo pranzo c'è sempre**, uguale per tutti i finali: non si sa come finirà.
 
 ### Finali (tutti si chiudono in nero con il titolo YOU ARE WHAT YOU EAT)
