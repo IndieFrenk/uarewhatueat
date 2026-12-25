@@ -35,6 +35,14 @@ public static class Catalog
         new Product("caramelle", "Caramelle", FoodKind.Industrial, cost: 2000, basePrice: 4000, shelfLifeDays: 365, sweet: true),
         new Product("cacao", "Cacao in polvere", FoodKind.Industrial, cost: 3000, basePrice: 6000, shelfLifeDays: 365, sweet: true),
 
+        // Le feste: si vendono da soli, a caro prezzo
+        new Product("lasagne", "Lasagne surgelate", FoodKind.Industrial, cost: 3500, basePrice: 8000, shelfLifeDays: 120),
+        new Product("tortellini", "Tortellini in busta", FoodKind.Industrial, cost: 2000, basePrice: 4500, shelfLifeDays: 120),
+        new Product("panettone", "Panettone in offerta", FoodKind.Industrial, cost: 4000, basePrice: 9000, shelfLifeDays: 90, sweet: true),
+        new Product("torrone", "Torrone confezionato", FoodKind.Industrial, cost: 2500, basePrice: 6000, shelfLifeDays: 180, sweet: true),
+        new Product("bibite", "Bibite gassate", FoodKind.Industrial, cost: 1200, basePrice: 3000, shelfLifeDays: 180, sweet: true),
+        new Product("spumante", "Spumante dolce", FoodKind.Alcohol, cost: 3500, basePrice: 8000, shelfLifeDays: 365),
+
         // Tabacco
         new Product("sigarette", "Sigarette", FoodKind.Tobacco, cost: 3500, basePrice: 5000, shelfLifeDays: 365),
         new Product("sigari", "Sigari", FoodKind.Tobacco, cost: 5000, basePrice: 8000, shelfLifeDays: 365),

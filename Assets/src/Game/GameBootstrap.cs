@@ -19,7 +19,7 @@ public class GameBootstrap : MonoBehaviour
         if (GlobalConfig.Instance == null) new GameObject("GlobalConfig").AddComponent<GlobalConfig>();
         var cfg = GlobalConfig.Instance;
         GameState.Current = new GameState(seed != 0 ? seed : Environment.TickCount, cfg.startingSavings);
-        GameState.Current.Par = cfg.mese;
+        GameState.Current.Par = cfg.feste;
         Roster.Populate(GameState.Current);
         GameState.Current = MorningSave.Read(GameState.Current);
         UIKit.Ensure();

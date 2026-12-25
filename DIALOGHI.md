@@ -10,9 +10,9 @@ Correggi pure qui: le modifiche vanno poi riportate in `Battute.cs`.
 | Quando | Battuta | |
 |---|---|---|
 | saluto | Pace a questa bottega, figliolo. |  |
-| saluto | Buona giornata. Ti aspetto domenica, eh. Ti aspetto sempre. |  |
+| saluto | Buona giornata. Ti aspetto stasera, eh. Ti aspetto sempre. |  |
 | prezzo giusto | Onesto. Il Signore se lo segna, sai. |  |
-| prezzo caro | Figliolo, con queste lire ci accendo le candele per un mese. |  |
+| prezzo caro | Figliolo, con queste lire ci accendo le candele fino a Natale. |  |
 | scaffale vuoto | Scaffale vuoto... pazienza. Si digiuna, ogni tanto. |  |
 | attesa | Troppa attesa, figliolo. Ripasso dopo la Messa. |  |
 | resto giusto | Deo gratias. Tutto torna. |  |
@@ -333,7 +333,7 @@ Correggi pure qui: le modifiche vanno poi riportate in `Battute.cs`.
 | Chi | Scambio | |
 |---|---|---|
 | chiunque | Che si dice? — Niente di niente. — E allora è una buona giornata. |  |
-| chiunque | Domani piove, secondo me. — Lo dici da una settimana. |  |
+| chiunque | Domani piove, secondo me. — Lo dici da lunedì. |  |
 | chiunque | Hai visto quanto costa il pane? — Non me ne parlare. — E invece te ne parlo. |  |
 | chiunque | L'hai vista la luce, stanotte? — Io dormivo. — Beato te. | [da approvare] dal giorno 5 |
 | chiunque | In bottega solo roba in scatola. — Costa poco. — Appunto. Mah. | [da approvare] dal giorno 5 |
@@ -343,7 +343,7 @@ Correggi pure qui: le modifiche vanno poi riportate in `Battute.cs`.
 | chiunque | Al ponte non mi fanno passare. — Manco a me. — Gentili, però. | [da approvare] dal giorno 10 |
 | chiunque | Hai sentito la musica al cinema? — Fino alle tre. — E il coprifuoco? — Vale per chi non balla. | [da approvare] dal giorno 15 |
 | Rocco (macellaio) e Peppe (oste) | La carne di ieri com'era? — Dura come te. — Allora era buona! |  |
-| Don Mario (parroco) e Nonna Caterina (vecchia) | Domenica non vi ho vista. — Vi ho visto io. Dormivate. |  |
+| Don Mario (parroco) e Nonna Caterina (vecchia) | Ieri non vi ho vista. — Vi ho visto io. Dormivate. |  |
 | Tonino (barista) e Mimmo (paesano) | Mimmo, il conto. — Quale conto? — Quello lungo quanto il paese. |  |
 | Assunta (fioraia) e Salvatore (paesano) | Le patate quest'anno? — Piccole ma sincere. — Come voi. |  |
 | Lucia (maestra) e Rosa (paesano) | I bambini mangiano a casa? — Mangiano quello che c'è. — È quello che temevo. |  |
@@ -372,12 +372,6 @@ Da `Assets/src/Core/DiscorsiDati.cs`. Tono: R rassicura, D dubbio, C chiesa, S s
 - [V] Vieni a cena da me, piuttosto. → A casa tua? Con la bambina che racconta la scuola? Mi sa che vengo.
 - [C] Don Mario ti cercava. → Don Mario ti fa sentire in colpa pure se respiri. Quelli là no, è questo il bello.
 
-**barista_chiusi** — Dicono i comunicati che il bar può stare aperto se nessuno ci si assembra. Che è un bar senza gente?
-
-- [R] La gente torna. → Speriamo. Intanto spolvero le sedie, che almeno loro stanno bene.
-- [D] Ma tu ci credi, a questa malattia? → Io credo che i poliziotti al ponte non sanno manco loro cosa guardano.
-- [S] All'ex cinema non controllano. → E infatti. Strano, no? Lì ci puoi stare in cento. Quasi quasi...
-
 **barista_vuoti** — Ho un foglietto con i conti in sospeso. Metà dei nomi non posso più riscuoterli. Non riesco a cancellarli.
 
 - [T] (Gli lasci il tempo.) → Grazie. Sei l'unico che non mi dice che stanno meglio dove sono.
@@ -390,7 +384,7 @@ Da `Assets/src/Core/DiscorsiDati.cs`. Tono: R rassicura, D dubbio, C chiesa, S s
 **macellaio_1** — Guarda qua che braccia! Io mi mangio la mia carne e campo cent'anni. E tu che vendi, plastica?
 
 - [V] Vendo pure verdura. Passa. → Verdura! Vabbè, per la bambina è giusto. E pure per me, ogni tanto. Non dirlo a Peppe.
-- [R] Cent'anni e uno. → Così si parla! Te lo taglio io il pezzo buono, domenica.
+- [R] Cent'anni e uno. → Così si parla! Te lo taglio io il pezzo buono, a Natale.
 - [D] E quel segno in fronte? → Che segno... è salute. È salute, sì?
 
 **macellaio_specchio** — Stamattina allo specchio... niente, la luce del bagno. La lampadina è vecchia. Tu mi vedi come ieri?
@@ -403,7 +397,7 @@ Da `Assets/src/Core/DiscorsiDati.cs`. Tono: R rassicura, D dubbio, C chiesa, S s
 **macellaio_setta** — Alle feste dei forestieri dicono che il segno è una catena. Che un uomo come me non ha bisogno di catene.
 
 - [D] Chi te la vuole togliere, che ci guadagna? → Niente... ci regalano tutto. Appunto. Un macellaio lo sa: a chi regalano il mangime?
-- [C] Tua madre ti portava in chiesa. → Mi teneva per l'orecchio. ...Domenica faccio un salto, ma resto in fondo.
+- [C] Tua madre ti portava in chiesa. → Mi teneva per l'orecchio. ...Stasera alla Novena faccio un salto, ma resto in fondo.
 - [S] Un uomo si vede da come si diverte. → Giusto! Stasera vino e ballo, e la mannaia aspetta.
 
 **macellaio_banco** — Ho preparato il solito pacco per uno che non viene più. L'ho rimesso in cella. Che faccio, lo butto?
@@ -429,14 +423,8 @@ Da `Assets/src/Core/DiscorsiDati.cs`. Tono: R rassicura, D dubbio, C chiesa, S s
 **fioraia_setta** — Una donna in bianco mi ha chiesto i fiori per la sala. Paga bene. Solo che vogliono che porti anch'io il vino, e che resti.
 
 - [D] Perché vogliono proprio te? → Per il mio segno, me l'ha guardato tutto il tempo. No, i fiori li vendono altrove.
-- [C] I fiori stanno meglio sull'altare. → Don Mario paga in benedizioni. ...Va bene, glieli porto domenica.
+- [C] I fiori stanno meglio sull'altare. → Don Mario paga in benedizioni. ...Va bene, glieli porto stasera.
 - [S] Resta, un po' di compagnia fa bene. → Sola sono sola, è vero. Magari un bicchiere. Uno.
-
-**fioraia_chiusi** — Hanno fermato mio cugino al ponte. Voleva portarmi le sementi. Gentili, eh. Ma le sementi sono rimaste di là.
-
-- [V] Semina quelle che hai. Te le compro. → Allora non le secco per bellezza, le pianto. Qualcuno qui mangerà vero.
-- [R] Apriranno presto. → Il manifesto dice presto. Il manifesto diceva pure che non c'era nessuna malattia.
-- [D] Il camion però passa. → Il camion passa sempre. Curioso, per una malattia così schizzinosa.
 
 ## Peppe (oste)
 
@@ -446,7 +434,7 @@ Da `Assets/src/Core/DiscorsiDati.cs`. Tono: R rassicura, D dubbio, C chiesa, S s
 - [R] Sto bene, Peppe. → Bene. La faccia tua dice altro, ma io faccio l'oste, non il dottore.
 - [D] Il tuo sugo è di barattolo? → Ma come ti permetti! ...Una volta. Per la fretta. Non lo faccio più.
 
-**oste_vino** — Il camion mi offre tre cartoni di vino al prezzo di uno. E pure il sugo pronto. Con quello che entra, mi salvo il mese.
+**oste_vino** — Il camion mi offre tre cartoni di vino al prezzo di uno. E pure il sugo pronto. Con quello che entra, mi salvo le feste.
 
 - [V] Poi quello che metti nel piatto non è più tuo. → Ahia. Nonno mi avrebbe tirato il mestolo. Il sugo lo faccio io.
 - [D] Perché te lo regalano adesso? → Eh. Adesso che la gente non può scendere in città. Fanno i furbi, o peggio.
@@ -511,12 +499,6 @@ Da `Assets/src/Core/DiscorsiDati.cs`. Tono: R rassicura, D dubbio, C chiesa, S s
 - [V] Faccia lezione nel retro della bottega. → Tra le patate? Perché no. E gli insegno a leggere le etichette.
 - [T] (Le tieni il registro mentre si accende la sigaretta.) → Lei è una persona gentile. Ce ne restano poche.
 
-**lucia_chiusi** — Il comunicato di oggi ha tre errori e due contraddizioni. L'ho corretto con la penna rossa, sul manifesto.
-
-- [D] Secondo lei chi li scrive? → Qualcuno che non ha mai visto questo paese. O che lo conosce troppo bene.
-- [R] L'importante è stare attenti. → Attenti a cosa? Non lo dicono. Voto: quattro.
-- [C] Don Mario li legge dal pulpito ridendo. → Questa me la voglio sentire. Domenica vengo.
-
 ## Salvatore (paesano)
 
 **salvatore_1** — Coltivo la vigna di mio padre e le patate di mio cugino, che sta in Germania. Chi mangia le patate se il paese resta chiuso in casa con le buste?
@@ -534,14 +516,8 @@ Da `Assets/src/Core/DiscorsiDati.cs`. Tono: R rassicura, D dubbio, C chiesa, S s
 **salvatore_setta** — Mi hanno invitato. Dicono che un uomo che ha zappato tutta la vita si è meritato qualche piacere, senza conto da pagare.
 
 - [D] E il conto chi lo paga, poi? → Giusto. Niente viene senza zappare. Niente.
-- [C] La domenica riposati in chiesa. → Lì le panche sono dure, ma sono oneste. Ci vado.
+- [C] La sera riposati in chiesa. → Lì le panche sono dure, ma sono oneste. Ci vado.
 - [S] Qualche piacere non ha mai ucciso. → Dici? Allora una sera ci faccio un giro.
-
-**salvatore_chiusi** — Il terreno buono è oltre il posto di blocco. I ragazzi in divisa mi fanno passare la zappa ma non me.
-
-- [V] Zappa l'orto in paese, con Assunta. → Con Assunta. Parla troppo, ma la mano ce l'ha.
-- [R] Finirà. → Le stagioni non aspettano che finisca.
-- [T] (Scrolli le spalle con lui.) → Eh. Così è.
 
 ## Concetta (paesano)
 
@@ -564,12 +540,6 @@ Da `Assets/src/Core/DiscorsiDati.cs`. Tono: R rassicura, D dubbio, C chiesa, S s
 - [R] Sei ancora qui, e non sei sola. → Non sola. Detto da te ci credo più che da quelli in bianco.
 - [C] Confessati, ti alleggerisce. → Da Don Mario? Poi lo sa pure il campanile. ...Ci penso.
 
-**concetta_chiusi** — L'altoparlante parla alle sette, a mezzogiorno e alle sette. L'ho imparato a memoria. Ieri ha detto il contrario di stamattina e nessuno se n'è accorto.
-
-- [D] Allora non credergli quando ti consiglia le buste. → Lunga conservazione, dice. Pure io vorrei conservarmi a lungo. Mah.
-- [R] Ti tiene compagnia. → Pensa che gli rispondo.
-- [S] All'ex cinema non si sente. → Lì coprono tutto coi dischi. È per quello che ci sto bene.
-
 ## Mimmo (paesano)
 
 **mimmo_1** — Compà! Guidavo la corriera, io. Poi un bicchiere di troppo e addio patente. Adesso la corriera non passa più, quindi siamo pari.
@@ -581,7 +551,7 @@ Da `Assets/src/Core/DiscorsiDati.cs`. Tono: R rassicura, D dubbio, C chiesa, S s
 **mimmo_setta** — Da quelli il vino non finisce mai e nessuno mi dice «basta, Mimmo». È il paradiso, e senza nemmeno morire!
 
 - [D] Uno che non ti dice basta ti vuole bene? → ...Mia sorella mi diceva basta. Mi voleva bene, lei.
-- [C] Il parroco ti cerca per le campane. → Le campane! Da sobrio le suonavo bene. Domenica ci provo.
+- [C] Il parroco ti cerca per le campane. → Le campane! Da sobrio le suonavo bene. Per la Vigilia ci provo.
 - [V] Vieni a mangiare da me, pago io. → Pasta vera? Allora stasera salto la festa.
 - [S] Brindiamo! → Lo vedi che sei un amico? Andiamo stasera.
 
@@ -599,7 +569,7 @@ Da `Assets/src/Core/DiscorsiDati.cs`. Tono: R rassicura, D dubbio, C chiesa, S s
 
 ## Rosa (paesano)
 
-**rosa_1** — Faccio la sarta, orli e lutti. Questo mese ho stretto tanti vestiti: la gente dimagrisce, o si fa bella per le feste.
+**rosa_1** — La mattina faccio il pane, il pomeriggio la sarta: orli e lutti. In pochi giorni ho stretto tanti vestiti: la gente dimagrisce, o si fa bella per le feste.
 
 - [V] E voi, mangiate? → Minestra col soffritto. Finché trovo le verdure.
 - [R] Almeno il lavoro c'è. → C'è, c'è. Sono i clienti che a ritirare non vengono.
@@ -607,7 +577,7 @@ Da `Assets/src/Core/DiscorsiDati.cs`. Tono: R rassicura, D dubbio, C chiesa, S s
 
 **rosa_setta** — Una mi ha detto: Rosa, sempre a cucire per gli altri, quand'è che ti godi la vita? Mi ha fatto piangere, lo sai?
 
-- [C] Domenica vieni a Messa, poi pranzo insieme. → La Messa e il pranzo. Questo me lo godo sì.
+- [C] Vieni alla Novena, poi mangiamo insieme. → La Novena e la cena. Questo me lo godo sì.
 - [D] Voleva te, o voleva la tua fronte? → Mi ha spostato i capelli per guardarla. Con la scusa della carezza.
 - [S] Ha ragione, godetevela un poco. → Un poco. Mi metto il vestito verde e vado a sentire la musica.
 - [V] Godetevi una cena fatta bene. → Se la cucina un altro, sì. Vengo io e cucini tu.
@@ -629,7 +599,7 @@ Da `Assets/src/Core/DiscorsiDati.cs`. Tono: R rassicura, D dubbio, C chiesa, S s
 **parroco_1** — Figliolo, ti vedo poco. Non ti faccio la predica: ti chiedo solo come state, tu e la bambina.
 
 - [R] Tiriamo avanti. → Avanti è già molto. La porta della chiesa non ha chiave, ricordalo.
-- [C] Domenica veniamo. → Deo gratias. Siedo la bambina davanti, così mi controlla la predica.
+- [C] Stasera veniamo. → Deo gratias. Siedo la bambina davanti, così mi controlla la predica.
 - [D] Voi ci credete, a queste chiamate? → Io credo in Gesù Cristo. E Gesù non porta via la gente di notte senza salutare.
 - [T] (Ti stringi nelle spalle.) → Va bene anche tacere. Il Signore ci sente lo stesso.
 
@@ -637,7 +607,7 @@ Da `Assets/src/Core/DiscorsiDati.cs`. Tono: R rassicura, D dubbio, C chiesa, S s
 
 - [C] La gente ha bisogno di voi. → La gente ha bisogno di essere ascoltata. Io ho fatto troppi discorsi e pochi caffè.
 - [D] Perché vogliono fronti pulite? → Questo è il punto. Chi ti vuole bene non ti chiede di cancellare niente.
-- [V] Fate voi un rinfresco, ma con pane vero. → Un pranzo sul sagrato... con che soldi? Ci penserò.
+- [V] Fate voi un rinfresco, ma con pane vero. → Una tavolata sul sagrato... con che soldi? Ci penserò.
 
 **parroco_carne** — Alle loro serate si va soli e si esce abbracciati. Non li giudico: sono stanchi. Ma chi ti consola per una notte al mattino non ti fa l'appello.
 
@@ -648,7 +618,7 @@ Da `Assets/src/Core/DiscorsiDati.cs`. Tono: R rassicura, D dubbio, C chiesa, S s
 **parroco_fede** — Ieri ho contato le panche. Ho pregato e mi è uscita solo rabbia. Se è il demonio, lavora con la posta ordinaria.
 
 - [R] Non è colpa vostra. → Un po' sì. Ma il rimorso non riempie le panche.
-- [C] Senza di voi non resta nessuno a dire che è male. → Allora lo dico. Domenica lo dico forte, anche a due sedie.
+- [C] Senza di voi non resta nessuno a dire che è male. → Allora lo dico. Stanotte lo dico forte, anche a due sedie.
 - [T] (Accendi una candela accanto alla sua.) → Grazie. Non sapevo di averne bisogno.
 
 **parroco_chiusi** — Vietati gli assembramenti di culto. All'ex cinema ballano in sessanta. La prefettura dice che non è culto. Su questo hanno ragione.
@@ -657,7 +627,7 @@ Da `Assets/src/Core/DiscorsiDati.cs`. Tono: R rassicura, D dubbio, C chiesa, S s
 - [C] Dite Messa in bottega, tra gli scaffali. → Tra i pelati? Il Signore è nato in posti peggiori.
 - [R] Passerà l'emergenza. → Passerà. Speriamo di passare anche noi.
 
-**parroco_finale** — Ultima settimana, dicono loro. Ultima festa. Io apro il portone e metto il pane sul tavolo. Di più non so fare.
+**parroco_finale** — Ultimi giorni, dicono loro. Ultima festa. Io apro il portone e metto il pane sul tavolo. Di più non so fare.
 
 - [C] Vi porto chi mi ascolta. → Portali. Anche quelli che non credono: per sedersi non serve.
 - [V] Il pane lo metto io. → Allora è una bottega benedetta, la tua. Finalmente.
@@ -671,7 +641,7 @@ Da `Assets/src/Core/DiscorsiDati.cs`. Tono: R rassicura, D dubbio, C chiesa, S s
 
 **parroco_all3** — Dunque il matto accetta di ascoltare. E cosa dovremmo fare, noi due, a parte azzuffarci?
 
-- [V] Messa e pranzo di cibo vero, di domenica, contro il loro rinfresco. → Pranzo sul sagrato. Io metto la tovaglia, tu il pane. Se lui porta le prove, non lo caccio. Diglielo. *(alleanza 3)*
+- [V] Messa di mezzanotte e tavola comune, contro la loro festa. → La tavola comune, dopo la Messa di mezzanotte. Io metto la tovaglia, tu il pane. Se lui porta le prove, non lo caccio. Diglielo. *(alleanza 3)*
 - [C] Una processione, solo fedeli. → Fedeli ne ho tre. No, serve qualcosa a cui venga anche chi non crede.
 - [R] Basta che non litighiate. → Non prometto miracoli, non è il mio reparto. Torna con un'idea.
 
@@ -719,10 +689,10 @@ Da `Assets/src/Core/DiscorsiDati.cs`. Tono: R rassicura, D dubbio, C chiesa, S s
 - [V] Vuole tenere la gente a tavola, con cibo vero. → Cibo vero. Questa è strategia, non catechismo. Ci sto a sentire. *(alleanza 2)*
 - [C] Vuole che torniate in chiesa. → Digli che può aspettare seduto. Riprova con argomenti seri.
 
-**vittorio_all4** — Pranzo sul sagrato. Io, in chiesa. Se mi vede mia madre resuscita per la sorpresa. Che devo portare?
+**vittorio_all4** — La messa di mezzanotte. Io, in chiesa. Se mi vede mia madre resuscita per la sorpresa. Che devo portare?
 
-- [V] Portate il vostro nastro e la fame. → La fame ce l'ho. Domenica ci sono. Spalle al muro della canonica. *(alleanza 4)*
-- [D] Le prove. La gente vi deve sentire. → Mi prenderanno in giro a stomaco pieno: meglio che a stomaco vuoto. Domenica ci sono. *(alleanza 4)*
+- [V] Portate il vostro nastro e la fame. → La fame ce l'ho. A mezzanotte ci sono. Spalle al muro della canonica. *(alleanza 4)*
+- [D] Le prove. La gente vi deve sentire. → Mi prenderanno in giro a stomaco pieno: meglio che a stomaco vuoto. A mezzanotte ci sono. *(alleanza 4)*
 - [R] Niente, state zitto e mangiate. → Zitto? Allora non vengo. Ripensaci.
 
 ## Giulia (la figlia)
@@ -744,11 +714,35 @@ Da `Assets/src/Core/DiscorsiDati.cs`. Tono: R rassicura, D dubbio, C chiesa, S s
 - [T] (Le prendi senza dire niente.) → Non ti arrabbi? Allora domani mangio la mela.
 - [R] Grazie che me l'hai detto. → A te posso dirlo. Però tu stasera stai a casa.
 
-**figlia_mamma** — La mamma dov'è? Non dirmi «in cielo» come gli altri. Dimmi la verità.
+**figlia_mamma** — La mamma le scalille le faceva girare sul bastoncino. Tu lo sai fare, o le facciamo storte?
 
-- [R] Non lo so, e la cerco anch'io. → Va bene. Allora cerchiamo in due.
-- [T] (La abbracci forte.) → Anche tu non lo sai. Va bene, papà.
-- [C] Gesù la custodisce. → Me lo dice anche Don Mario. Lui però diventa triste.
+- [V] Le facciamo storte, col miele vero. → Lei leccava il cucchiaio per prima. Stavolta tocca a me.
+- [T] (La abbracci forte.) → Quando era malata stavi zitto uguale. Va bene, papà.
+- [R] Guardiamo sul suo quaderno. → C'è la sua scrittura storta. E una macchia di sugo: quella è di quando ridevo.
+
+**figlia_letterina** — Sto scrivendo la letterina. La metto sotto il tuo piatto, a Natale. Non sbirciare.
+
+- [R] Prometto, occhi chiusi. → Te ne dico solo una: una cosa non si compra.
+- [T] (Le temperi la matita.) → Grazie. La mamma la temperava col coltello, veniva meglio.
+- [D] Che cosa hai chiesto? → Non si dice! Però non sono caramelle.
+
+**figlia_presepe** — Nel presepe ho messo il pane nel forno, ma il pastore che dorme ha la faccia bianca. Gli faccio il segno?
+
+- [V] Fagli il segno, e dagli il pane. → Così quando si sveglia mangia. E nessuno se lo porta.
+- [R] Fallo come vuoi tu. → Allora lo faccio. A tutti. Anche al bue.
+- [T] (Sposti il pastore vicino al fuoco.) → Lì sta bene. Vicino a casa.
+
+**figlia_recita** — La recita di Natale non si fa. La maestra dice che mancano due pastori e l'angelo.
+
+- [R] La facciamo in cucina, io e te. → Tu fai il bue. E non ridere.
+- [D] Dove sono andati? → In gita, dicono. Senza zaino.
+- [T] (Ti siedi ad ascoltare la sua parte.) → «Vi annuncio una grande gioia.» La so tutta. Peccato.
+
+**figlia_panettone** — Gli altri hanno il panettone. Quello col campanellino. Noi niente?
+
+- [V] Noi facciamo i dolci della mamma. → Quelli appiccicosi? Allora va bene. Il campanellino lo disegno.
+- [R] Vediamo, se fai la brava. → Io sono brava. È il panettone che è in alto.
+- [T] (Guardi lo scaffale e non dici niente.) → Va bene. Ho capito. Vado a giocare.
 
 **figlia_chiusi** — Perché i carabinieri non ci fanno uscire? Siamo stati cattivi?
 
@@ -799,7 +793,7 @@ Da `Assets/src/Core/DiscorsiDati.cs`. Tono: R rassicura, D dubbio, C chiesa, S s
 - [C] Offro un posto dove si conta chi manca. → Contare fa male. Noi abbiamo smesso. ...Qualche volta di notte conto.
 - [V] Venite a cena voi, senza buste. → Un invito. Non me ne fanno da molto. Ci penserò.
 
-**elia_ultima** — Domenica nessuno resterà fuori. Lo annuncio e mi trema la voce, ha notato? Sarà l'emozione.
+**elia_ultima** — A Natale nessuno resterà fuori. Lo annuncio e mi trema la voce, ha notato? Sarà l'emozione.
 
 - [D] Se non sapete dove vanno, fermatevi. → Se mi fermo, quelli andati via dove li ho mandati?
 - [T] (Lo guardi e basta.) → Non mi guardi così. Lei sa qualcosa.
@@ -817,7 +811,7 @@ Da `Assets/src/Core/DiscorsiDati.cs`. Tono: R rassicura, D dubbio, C chiesa, S s
 
 - [D] Perché solo roba confezionata? → È la regola del fornitore. Niente che vada a male. Non l'ho scritta io.
 - [V] Vendo quello che do a mia figlia. → Allora guadagnerà poco. La rispetto, ma guadagnerà poco.
-- [S] Mandate pure le casse. → Giovedì. Vedrà che fine settimana.
+- [S] Mandate pure le casse. → Giovedì. Vedrà che vigilia.
 
 **nives_corte** — Vedovo, bella bottega, mai una serata. Da noi c'è chi la guarda volentieri, sa? Adulti, liberi. Nessuno chiede niente al mattino.
 
@@ -829,7 +823,7 @@ Da `Assets/src/Core/DiscorsiDati.cs`. Tono: R rassicura, D dubbio, C chiesa, S s
 
 - [R] Capisco, anch'io aspetto qualcuno. → Allora non mi tolga questo. Mi resta solo da apparecchiare bene.
 - [D] E se non lo fosse? → ...Avrei portato io gli altri alla stessa porta. Non lo ripeta.
-- [T] (Resti in silenzio con lei.) → Lei non mi consola. È la prima cosa onesta del mese.
+- [T] (Resti in silenzio con lei.) → Lei non mi consola. È la prima cosa onesta di queste feste.
 
 **nives_bolle** — Guardi queste bolle: sessanta persone, merce per seicento. Il fornitore non sbaglia mai i conti. Li fa per quando saremo di più, o di meno?
 
@@ -837,7 +831,7 @@ Da `Assets/src/Core/DiscorsiDati.cs`. Tono: R rassicura, D dubbio, C chiesa, S s
 - [R] Sarà abbondanza. → Sarà. L'abbondanza di solito non ha una data.
 - [V] Smettete di distribuirla. → E cosa offro? Il vuoto? Mi lasci pensare.
 
-**nives_ultima** — Ho quaranta vassoi per domenica. Uno lo tengo chiuso in dispensa: non so perché.
+**nives_ultima** — Ho quaranta vassoi per Natale. Uno lo tengo chiuso in dispensa: non so perché.
 
 - [D] Perché sapete già. → Vada via, per favore. ...No, resti un momento.
 - [V] Buttateli, portate pane. → Pane per quaranta. Dovrei impastare tutta la notte. Ho tempo, non dormo.

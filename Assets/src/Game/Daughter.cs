@@ -65,7 +65,7 @@ public class Daughter : Interactable
     string Mood()
     {
         int nightsHome = s.Day - 1 - s.NightsDaughterAlone;
-        string mood = s.NightsDaughterAlone > nightsHome ? "Non ti guarda quasi. Ti aspettava ieri sera." : "Ti racconta della scuola, a pezzi.";
+        string mood = Natale.Indisposta(s) ? "Non ti guarda quasi. «Gli altri hanno il panettone.»" : "Ti racconta del presepe, a pezzi.";
         return $"Giulia, otto anni. {mood}";
     }
 
@@ -117,15 +117,8 @@ public class Daughter : Interactable
     {
         sweetsLastNight = 0;
         if (Data == null || Data.Taken) return;
-        bool sweetsInShop = false;
-        foreach (var kv in s.Stock)
-            if (kv.Value > 0 && Catalog.Get(kv.Key)?.Sweet == true) { sweetsInShop = true; break; }
-        if (!sweetsInShop) return;
-        float p = GlobalConfig.Instance.daughterSweetProbability + 0.1f * s.NightsDaughterAlone;
-        if (s.Rng.NextDouble() >= p) return;
-        sweetsLastNight = s.Rng.Next(1, GlobalConfig.Instance.daughterSweets + 2);
+        sweetsLastNight = Natale.Dolci(s, GlobalConfig.Instance.daughterSweetProbability);
         sweetsTotal += sweetsLastNight;
-        for (int i = 0; i < sweetsLastNight; i++) Data.EatenToday.Add(FoodKind.Industrial);
     }
 
     static readonly string[] signs =

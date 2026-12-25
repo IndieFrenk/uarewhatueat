@@ -37,10 +37,14 @@ public static class Night
         s.Botteghe.FineGiorno(s); // la spesa al banco sostituisce una porzione
         Fede.Pasti(s, s.Protagonist); // se si è lasciato tirare dalla setta, beve anche lui
         if (s.Daughter.PastiVeri > 0) { s.Daughter.PastiVeri--; s.Daughter.EatenToday.Add(FoodKind.Natural); }
+        Natale.SegnaBevute(s);
+        float prima = s.Daughter.Mark;
         foreach (var v in s.Everyone().Where(v => !v.Taken)) MarkRules.ApplyDay(v);
+        s.Daughter.Mark = System.Math.Min(s.Daughter.Mark, prima + Natale.GuadagnoMassimoGiulia);
+        Natale.RegistraGiulia(s);
         var taken = MarkRules.ResolveNight(s);
         foreach (var v in taken) { v.Taken = true; v.TakenOnDay = s.Day; s.RaiseTaken(v); }
-        if (s.Day % 7 == 0) Discorsi.DomenicaAlleanza(s);
+        if (s.Day >= 7) Discorsi.DomenicaAlleanza(s);
         Fede.Deriva(s, taken.Count > 0);
         s.Money.EndDay();
         return taken;

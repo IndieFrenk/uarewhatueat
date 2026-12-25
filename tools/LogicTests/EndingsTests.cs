@@ -6,87 +6,45 @@ using System.Runtime.CompilerServices;
 // Test dei finali e della dieta notturna. GameState a mano, senza Roster/MarkRules.
 static class EndingsTests
 {
-    static void Check(bool ok, string what)
+    static void Check(bool ok, string msg)
     {
-        if (!ok) { Console.WriteLine("FALLITO: " + what); Environment.Exit(1); }
+        if (!ok) throw new Exception("Finali: " + msg);
     }
-
-    // Se Economy è ancora lo stub (costruttore che lancia) costruisce lo stato aggirando i costruttori.
-    static GameState Make(int savings, int start)
-    {
-        GameState s;
-        try { s = new GameState(1, start); }
-        catch (NotImplementedException)
-        {
-            s = (GameState)RuntimeHelpers.GetUninitializedObject(typeof(GameState));
-            s.Rng = new Random(1);
-            s.Villagers = new List<Villager>();
-            s.Money = (Economy)RuntimeHelpers.GetUninitializedObject(typeof(Economy));
-            Set(s.Money, "StartingSavings", start);
-        }
-        Set(s.Money, "Savings", savings);
-        s.Protagonist = new Villager { Id = "p" };
-        s.Daughter = new Villager { Id = "d" };
-        for (int i = 0; i < 10; i++) s.Villagers.Add(new Villager { Id = "v" + i });
-        return s;
-    }
-
-    static void Set(object o, string prop, int value)
-    {
-        var f = o.GetType().GetField("<" + prop + ">k__BackingField", BindingFlags.Instance | BindingFlags.NonPublic);
-        if (f != null) f.SetValue(o, value);
-    }
-
-    static void Take(GameState s, int n) { for (int i = 0; i < n; i++) s.Villagers[i].Taken = true; }
-
-    static void Derided(GameState s, int n) { for (int i = 0; i < n; i++) s.Villagers[i].Derided = true; }
 
     public static void Run()
     {
-        // Perdita: figlia presa, qualunque cosa sia successa
-        var s = Make(500000, 500000);
-        s.Daughter.Taken = true; s.MetConspiracist = true;
-        Check(Endings.Evaluate(s) == Ending.Loss, "figlia presa = Loss");
-
-        // Salvo da soli: figlia salva, 7/10 presi, nessuna collaborazione
-        s = Make(500000, 500000);
-        Take(s, 7);
-        s.IndustrialSoldTotal = 50; s.NaturalSoldTotal = 10;
-        Check(Endings.Evaluate(s) == Ending.SavedAlone, "maggior parte presa = SavedAlone");
-
-        // Salvezza condivisa: pochi presi, ha incontrato il cospirazionista, poco industriale
-        s = Make(500000, 500000);
-        Take(s, 2); s.MetConspiracist = true;
-        s.IndustrialSoldTotal = 5; s.NaturalSoldTotal = 60;
-        Check(Endings.Evaluate(s) == Ending.SharedSalvation, "paese salvo + collaborazione = SharedSalvation");
-
-        // Senza cospirazionista o con tanto industriale non è condivisa
-        s.MetConspiracist = false;
-        Check(Endings.Evaluate(s) == Ending.SavedAlone, "senza cospirazionista = SavedAlone");
-        s.MetConspiracist = true; s.IndustrialSoldTotal = 80;
-        Check(Endings.Evaluate(s) == Ending.SavedAlone, "troppo industriale = SavedAlone");
-
-        // Amaro: verità completa, risparmi a pezzi, il paese ha smesso di comprare
-        s = Make(50000, 500000);
-        s.SymbolFragments = GameState.FragmentsToDecode;
-        Derided(s, 6);
-        Check(Endings.Evaluate(s) == Ending.Bitter, "verità + fallimento + boicottaggio = Bitter");
-        s.SymbolFragments = GameState.FragmentsToDecode - 1;
-        Check(Endings.Evaluate(s) != Ending.Bitter, "senza verità completa non è Bitter");
-        s = Make(400000, 500000);
-        s.SymbolFragments = GameState.FragmentsToDecode;
-        Derided(s, 6);
-        Check(Endings.Evaluate(s) != Ending.Bitter, "risparmi alti non è Bitter");
-
-        // Testi: ogni finale ha titolo e corpo; la scritta decifrata compare solo se decifrata
-        s.SymbolFragments = 0;
-        foreach (var e in new[] { Ending.Loss, Ending.SavedAlone, Ending.SharedSalvation, Ending.Bitter })
+        // Ogni finale ha titolo e corpo; la scritta decifrata compare solo se decifrata
+        var s = new GameState(1, 500000);
+        Roster.Populate(s);
+        foreach (Finale f in Enum.GetValues(typeof(Finale)))
         {
-            Check(Endings.Title(e) != "" && Endings.Body(e, s) != "", "testo " + e);
-            Check(!Endings.Body(e, s).Contains("non commestibile"), "scritta non decifrata " + e);
+            Check(Endings.Title(f) != "" && Endings.Body(f, s) != "", "testo " + f);
+            Check(!Endings.Body(f, s).Contains("non commestibile"), "scritta non decifrata " + f);
         }
         s.SymbolFragments = GameState.FragmentsToDecode;
-        Check(Endings.Body(Ending.Bitter, s).Contains("non commestibile"), "scritta decifrata");
+        Check(Endings.Body(Finale.Tavola, s).Contains("non commestibile"), "scritta decifrata");
+
+        // Il segno di Giulia decide la passeggiata: il pranzo pesa forte ma non tutto
+        Finale Con(float segno, bool ricco)
+        {
+            var g = new GameState(1, 0) { Day = GameState.LastDay };
+            Roster.Populate(g);
+            g.Clues.Add($"giulia:9:{(int)(segno * 100)}");
+            if (ricco) foreach (var r in Natale.Quaderno) Natale.AggiungiPiatto(g, r.Id);
+            else foreach (var c in Natale.Confezioni) Natale.AggiungiPiatto(g, c);
+            Check(Natale.Pranzo(g) == (ricco ? Portata.Vera : Portata.Confezionata), "portata");
+            return Natale.Decidi(g);
+        }
+        Check(Con(.95f, false) != Finale.Passeggiata, "un pranzo solo non condanna");
+        Check(Con(.75f, false) == Finale.Passeggiata && Con(.75f, true) == Finale.TavolaLunga, "il pranzo pesa");
+        Check(Con(.3f, true) == Finale.Passeggiata, "un pranzo solo non salva");
+
+        // Se chi dà l'ingrediente sparisce la ricetta salta, a meno di averlo messo da parte
+        var q = new GameState(1, 0);
+        Roster.Populate(q);
+        Check(Natale.MettiDaParte(q, "pane"), "dispensa");
+        q.Find("rosa").Taken = q.Find("salvatore").Taken = true;
+        Check(Natale.SiPuoFare(q, "pane") && !Natale.SiPuoFare(q, "stocco"), "ingrediente");
 
         // Dieta notturna: 2-3 voci dalle abitudini (fumo e alcol li conta MarkRules), chi ha già mangiato non cambia
         var v = new Villager { Smoker = true, Drinker = true };

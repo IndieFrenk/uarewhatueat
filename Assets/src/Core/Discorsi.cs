@@ -68,7 +68,8 @@ public static partial class Discorsi
 
     public static Conversazione Trova(string id) => Tutte.First(c => c.Id == id);
 
-    public static int Settimana(int giorno) => Math.Min(4, (giorno - 1) / 7 + 1);
+    /// <summary>I quattro tratti della storia (condizioni s2, s3, s4): giorni 1-3, 4-5, 6-7, 8-10.</summary>
+    public static int Settimana(int giorno) => giorno <= 3 ? 1 : giorno <= 5 ? 2 : giorno <= 7 ? 3 : 4;
 
     static Villager Chi(GameState s, string id) => id == s.Daughter.Id ? s.Daughter : s.Find(id); // null per profeti e agenti
 
@@ -148,7 +149,7 @@ public static partial class Discorsi
         if (!fermo) v.Tendenza = Fede.Limita(t, -1, 1);
     }
 
-    /// <summary>Domenica sera: se Don Mario e Vittorio si sono accordati, il pranzo si fa. Può fallire.</summary>
+    /// <summary>Dal giorno 7: se Don Mario e Vittorio si sono accordati, si apparecchia la tavola comune. Può fallire.</summary>
     public static void DomenicaAlleanza(GameState s)
     {
         if (s.Alleanza != AlleanzaPronta) return;
@@ -159,7 +160,7 @@ public static partial class Discorsi
             s.Alleanza = 2; // si riprova: tornare da Don Mario
             s.Clues.Remove("disc:parroco_all3");
             s.Clues.Remove("disc:vittorio_all4");
-            s.Say("Il pranzo sul sagrato è andato quasi deserto. Don Mario sparecchia in silenzio. Si può riprovare.");
+            s.Say("La tavola comune è andata quasi deserta. Don Mario sparecchia in silenzio. Si può riprovare.");
             return;
         }
         s.Alleanza = AlleanzaRiuscita;
@@ -168,6 +169,6 @@ public static partial class Discorsi
             v.Tendenza = Fede.Limita(v.Tendenza - .3f, -1, 1);
             v.PastiVeri = 3;
         }
-        s.Say("Il pranzo sul sagrato è riuscito: pane, verdura, gente. All'ex cinema la musica si è sentita di meno.");
+        s.Say("La tavola comune è riuscita: pane, verdura, gente. All'ex cinema la musica si è sentita di meno.");
     }
 }

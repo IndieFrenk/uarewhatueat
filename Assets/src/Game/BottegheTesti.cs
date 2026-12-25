@@ -8,7 +8,7 @@ public static class BottegheTesti
         "macellaio" => atto == 1 ? "«Salsiccia di casa, finocchietto e peperoncino. Roba che si riconosce.»"
             : atto == 2 ? "«Taglio per chi resta. La mano va da sola.»" : "«Non mi chiedere come dormo. Chiedimi quanta ne vuoi.»",
         "fioraia" => atto == 1 ? "«Fiori per la chiesa, verdura per chi ha fame. È lo stesso orto.»"
-            : atto == 2 ? "«Le erbe prendile fresche. Secche non sanno di niente.»" : "«Vendo più fiori che cavoli, questa settimana. Non mi piace.»",
+            : atto == 2 ? "«Le erbe prendile fresche. Secche non sanno di niente.»" : "«Vendo più fiori che cavoli, in questi giorni. Non mi piace.»",
         _ => "«Dite pure.»"
     };
 
@@ -25,7 +25,7 @@ public static class BottegheTesti
     public static string Predica(int atto, int totaleOfferte, int chiamati, int presenti, bool vistoDallaSetta)
     {
         string panche = presenti <= 2 ? "Le panche sono quasi tutte vuote. La voce rimbomba.\n\n"
-            : presenti <= 5 ? "Ci sono posti vuoti che il mese scorso non lo erano.\n\n" : "";
+            : presenti <= 5 ? "Ci sono posti vuoti che a novembre non lo erano.\n\n" : "";
         string parola = chiamati == 0 ? "«Gesù non porta via nessuno di notte. Diffidate di chi promette il cielo senza la croce.»"
             : atto < 3 ? "«Dicono che sono andati in paradiso. Io dico di no. Quello che li prende non viene da Dio.»"
             : "«Leggo i nomi piano, per non saltarne nessuno. Non li ha chiamati il Signore. Liberaci dal male.»";

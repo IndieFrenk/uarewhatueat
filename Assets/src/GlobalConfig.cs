@@ -127,6 +127,9 @@ public class GlobalConfig : MonoBehaviour
     [Tooltip("Risparmi di partenza in lire (la X della trama)")]
     public int startingSavings = 500000;
 
+[Tooltip("Costo di un ingrediente messo da parte per il pranzo di Natale")]
+public int ingredienteNatale = 15000;
+
     [Tooltip("Affitto giornaliero della bottega in lire, addebitato a fine giornata")]
     public int dailyRent = 18000;
 
@@ -404,7 +407,7 @@ public class GlobalConfig : MonoBehaviour
     public bool bracciaAttive = true;
 
     [Header("=== IL MESE: PRESE, SETTA, DISCORSI ===")]
-    public ParametriMese mese = new ParametriMese();
+    public ParametriMese feste = new ParametriMese(); // nome nuovo: nella scena restano i valori dei 28 giorni
 
     [Header("=== MEZZI (Mezzi.cs) ===")]
     public float vespinaVelocita = 8.3f;   // m/s, circa 30 km/h

@@ -14,8 +14,8 @@ public static class Story
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     static void ResetNotebook() => notebookOpen=false;
 
-    /// <summary>Atto 1: prima settimana, atto 2: seconda e terza, atto 3: quarta.</summary>
-    public static int Act(int day) => day <= 7 ? 1 : day <= 21 ? 2 : 3;
+    /// <summary>Atto 1: fino al 18, atto 2: dal 19 al 22, atto 3: dal 23.</summary>
+    public static int Act(int day) => day <= 3 ? 1 : day <= 7 ? 2 : 3;
 
     /// <summary>Un pezzo della scritta per fonte (una volta sola per fonte). Ritorna true se era nuovo.</summary>
     public static bool AddFragment(string fonte)

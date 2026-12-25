@@ -81,17 +81,17 @@ static class BottegheTests
         Check(messa.Any(t => t.Who == "parroco") && messa.Count >= 3 && messa.All(t => t.Luogo == Botteghe.Chiesa || t.Luogo == Botteghe.Setta), "messa");
         Check(messa.Select(t => t.Who).Distinct().Count() == messa.Count, "fedele doppio");
 
-        // 28 giorni: domeniche 7, 14, 21, 28; la chiesa si svuota e la setta si riempie
+        // la domenica (22) con il paese che scivola: la chiesa si svuota e la setta si riempie
         var mese = Nuova();
         int chiesaPrima = 99, settaPrima = 0;
-        foreach (int g in new[] { 7, 14, 21, 28 })
+        for (int k = 0; k < 4; k++)
         {
-            mese.Day = g;
-            if (g > 7) foreach (var v in mese.Villagers) v.Tendenza = System.Math.Min(1, v.Tendenza + .3f); // il paese scivola verso la setta
+            int g = mese.Day = 7;
+            if (k > 0) foreach (var v in mese.Villagers) v.Tendenza = System.Math.Min(1, v.Tendenza + .3f); // il paese scivola verso la setta
             Check(mese.Botteghe.Weekday(g) == dom, "domenica " + g);
             var turni = mese.Botteghe.Turni(mese, 10.5f);
             int inChiesa = turni.Count(t => t.Luogo == Botteghe.Chiesa && t.Ruolo == Ruolo.Fedele), inSetta = turni.Count(t => t.Luogo == Botteghe.Setta);
-            Check(inChiesa <= chiesaPrima && inSetta >= settaPrima && (g > 7 || inSetta == 0), "svuotamento giorno " + g);
+            Check(inChiesa <= chiesaPrima && inSetta >= settaPrima, "svuotamento giorno " + g);
             Check(turni.Select(t => t.Who).Distinct().Count() == turni.Count, "in due posti, giorno " + g);
             chiesaPrima = inChiesa; settaPrima = inSetta;
         }
