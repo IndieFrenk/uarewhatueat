@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -12,6 +12,9 @@ public sealed class NataleInPaese : MonoBehaviour
     /// <summary>Moltiplica la nevicata (la passeggiata la alza).</summary>
     public static float Tormenta = 1;
 
+    /// <summary>Il prologo vuole la neve alta anche il primo giorno.</summary>
+    public static float? Coperta;
+    float posata = -1;
     ParticleSystem neve;
     readonly Dictionary<string, GameObject> luminarie = new Dictionary<string, GameObject>();
     int giorno = -1;
@@ -85,7 +88,7 @@ public sealed class NataleInPaese : MonoBehaviour
         forma.shapeType = ParticleSystemShapeType.Box; forma.scale = new Vector3(24, .5f, 24);
         var rumore = neve.noise; rumore.enabled = true; rumore.strength = .25f; rumore.frequency = .3f;
         var r = neve.GetComponent<ParticleSystemRenderer>();
-        r.sharedMaterial = WorldBuilder.Mat(new Color(.9f, .92f, .96f), true);
+        r.sharedMaterial = Fiocco(); // tondo e sfumato, non quadratini
         r.shadowCastingMode = ShadowCastingMode.Off;
     }
 
@@ -107,46 +110,93 @@ public sealed class NataleInPaese : MonoBehaviour
             bool accesa = v == null || !v.Taken;
             if (kv.Value.activeSelf != accesa) kv.Value.SetActive(accesa);
         }
-        if (giorno != s.Day) { giorno = s.Day; StartCoroutine(Posa(Mathf.Clamp01(giorno / (float)Natale.UltimoGiorno))); }
+        float quanta = Coperta ?? Mathf.Clamp01(s.Day / (float)Natale.UltimoGiorno);
+        if (giorno != s.Day || quanta != posata) { bool nuovo = giorno != s.Day; giorno = s.Day; posata = quanta; StartCoroutine(Posa(quanta, nuovo)); }
     }
 
-    // ponytail: chiazze di neve posate con raggi dall'alto intorno al negozio (non shader sul Terrain):
+    // ponytail: un solo manto a griglia posato con raggi dall'alto (non shader sul Terrain):
     // sui tetti dipende dai collider. Per una copertura vera serve uno shader di neve nei materiali.
-    IEnumerator Posa(float quanta)
+    IEnumerator Posa(float quanta, bool avvisa)
     {
         yield return null; yield return null;
-        if (giorno == Natale.UltimoGiorno) UIKit.Toast("È Natale, la bottega resta chiusa. [N] siediti a tavola.", 12f, true);
+        if (avvisa && giorno == Natale.UltimoGiorno) UIKit.Toast("È Natale, la bottega resta chiusa. [N] siediti a tavola.", 12f, true);
         var centro = WorldAnchors.ShopEntrance ? WorldAnchors.ShopEntrance.position : Vector3.zero;
         if (manto) Destroy(manto.gameObject);
         manto = WorldBuilder.Group("Manto di neve", transform);
-        var caso = new System.Random(96);
-        var vert = new List<Vector3>(); var tri = new List<int>(); var norm = new List<Vector3>();
-        const float passo = 1.1f;
-        int raggi = 0;
-        for (float x = -45; x <= 45; x += passo)
-            for (float z = -45; z <= 45; z += passo)
+        foreach (var z in FindObjectsByType<Renderer>(FindObjectsSortMode.None)) // sotto la neve alta l'orto non si vede
+            if (z.name == "Zolla") z.enabled = quanta < .5f;
+        const float passo = .5f;
+        float x0 = Mathf.Min(centro.x - 35, -30), x1 = Mathf.Max(centro.x + 35, 30);
+        float z0 = Mathf.Min(centro.z - 35, -80), z1 = Mathf.Max(centro.z + 35, 30);
+        int nx = (int)((x1 - x0) / passo) + 1, nz = (int)((z1 - z0) / passo) + 1;
+        var vert = new Vector3[nx * nz]; var uv = new Vector2[nx * nz]; var buono = new bool[nx * nz];
+        float soglia = Mathf.Lerp(.74f, .24f, quanta); // il 16 poche chiazze, il 25 quasi tutto bianco
+        for (int i = 0; i < nx; i++)
+        {
+            if (i % 8 == 7) yield return null;
+            for (int j = 0; j < nz; j++)
             {
-                float soglia = (float)caso.NextDouble(), dx = (float)caso.NextDouble() - .5f, dz = (float)caso.NextDouble() - .5f;
-                if (soglia > quanta * .9f) continue;
-                if (++raggi % 150 == 0) yield return null;
-                if (!Physics.Raycast(new Vector3(centro.x + x + dx, centro.y + 40, centro.z + z + dz), Vector3.down, out var h, 80, ~0, QueryTriggerInteraction.Ignore)
+                int k = i * nz + j;
+                float x = x0 + i * passo, z = z0 + j * passo;
+                // chiazze larghe più un bordo frastagliato
+                float n = .65f * Mathf.PerlinNoise(x * .33f + 11, z * .33f + 7) + .35f * Mathf.PerlinNoise(x * 1.25f, z * 1.25f);
+                uv[k] = new Vector2(.5f + (n - soglia) * 3.5f, Mathf.PerlinNoise(x * .9f + 40, z * .9f)); // u copertura, v ombre leggere
+                float terra = Canolo.GroundAt(x, z); // solo a terra: tetti e soffitti hanno collisori che non coincidono col disegno
+                if (!Physics.Raycast(new Vector3(x, terra + 1.9f, z), Vector3.down, out var h, 2.6f, ~0, QueryTriggerInteraction.Ignore)
                     || h.normal.y < .7f || h.collider is CapsuleCollider || h.collider is CharacterController) continue;
-                float raggio = .25f + .65f * quanta * (1 - soglia);
-                var q = Quaternion.FromToRotation(Vector3.up, h.normal);
-                int n0 = vert.Count;
-                vert.Add(h.point + h.normal * .025f); norm.Add(h.normal);
-                for (int i = 0; i < 7; i++)
-                {
-                    float a = i * 6.2832f / 7, r = raggio * (.7f + .5f * (float)caso.NextDouble());
-                    vert.Add(h.point + q * new Vector3(Mathf.Cos(a) * r, .012f, Mathf.Sin(a) * r)); norm.Add(h.normal);
-                    tri.Add(n0); tri.Add(n0 + 1 + (i + 1) % 7); tri.Add(n0 + 1 + i);
-                }
+                buono[k] = true;
+                vert[k] = h.point + Vector3.up * .022f;
+            }
+        }
+        var tri = new List<int>();
+        void Faccia(int a, int b, int c)
+        {
+            if (!buono[a] || !buono[b] || !buono[c] || uv[a].x < .3f && uv[b].x < .3f && uv[c].x < .3f) return;
+            float ya = vert[a].y, yb = vert[b].y, yc = vert[c].y;
+            if (Mathf.Max(ya, Mathf.Max(yb, yc)) - Mathf.Min(ya, Mathf.Min(yb, yc)) > .25f) return; // niente teli tra tetto e strada
+            tri.Add(a); tri.Add(b); tri.Add(c);
+        }
+        for (int i = 0; i < nx - 1; i++)
+            for (int j = 0; j < nz - 1; j++)
+            {
+                int k = i * nz + j;
+                Faccia(k, k + 1, k + nz + 1); Faccia(k, k + nz + 1, k + nz);
             }
         var mesh = new Mesh { indexFormat = IndexFormat.UInt32 };
-        mesh.SetVertices(vert); mesh.SetNormals(norm); mesh.SetTriangles(tri, 0);
+        mesh.vertices = vert; mesh.uv = uv; mesh.triangles = tri.ToArray(); mesh.RecalculateNormals();
         var go = new GameObject("Chiazze");
         go.transform.SetParent(manto);
         go.AddComponent<MeshFilter>().sharedMesh = mesh;
-        go.AddComponent<MeshRenderer>().sharedMaterial = WorldBuilder.Mat(new Color(.86f, .89f, .94f));
+        var r = go.AddComponent<MeshRenderer>();
+        r.shadowCastingMode = ShadowCastingMode.Off;
+        r.sharedMaterial = Bianco();
+    }
+
+    internal static Material Fiocco()
+    {
+        var t = new Texture2D(32, 32) { wrapMode = TextureWrapMode.Clamp };
+        for (int i = 0; i < 32; i++)
+            for (int j = 0; j < 32; j++)
+                t.SetPixel(i, j, new Color(1, 1, 1, Mathf.Clamp01(1.6f - Vector2.Distance(new Vector2(i, j), new Vector2(15.5f, 15.5f)) / 10f)));
+        t.Apply();
+        return new Material(Resources.Load<Material>("Neve")) { mainTexture = t };
+    }
+
+    static Material bianco;
+
+    /// <summary>Neve trasparente sui bordi: l'alfa sta in una sfumatura, la copertura di ogni punto nella sua u.</summary>
+    static Material Bianco()
+    {
+        if (bianco) return bianco;
+        var t = new Texture2D(64, 64) { wrapMode = TextureWrapMode.Clamp };
+        for (int i = 0; i < 64; i++)
+            for (int j = 0; j < 64; j++)
+            {
+                float l = Mathf.Lerp(.84f, 1, j / 63f);
+                t.SetPixel(i, j, new Color(l * .97f, l * .985f, l, Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.38f, .62f, i / 63f))));
+            }
+        t.Apply();
+        bianco = new Material(Resources.Load<Material>("Neve")) { mainTexture = t };
+        return bianco;
     }
 }

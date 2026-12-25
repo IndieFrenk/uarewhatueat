@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -199,7 +199,7 @@ public sealed partial class Prologo : MonoBehaviour
 
     // ---------------- mattoni del racconto ----------------
 
-    static IEnumerator Attendi(float s) { yield return new WaitForSeconds(s); }
+    static IEnumerator Attendi(float s) { yield return new WaitForSeconds(s * .75f); } // sotto i 5 minuti
 
     IEnumerator Sfuma(float a, float durata)
     {
@@ -213,7 +213,11 @@ public sealed partial class Prologo : MonoBehaviour
     }
 
     /// <summary>Aspetta E. Il suggerimento compare solo la prima volta.</summary>
+    #if UNITY_EDITOR
     public static bool Auto; // prove: i gesti si fanno da soli
+#else
+    public static bool Auto => false;
+#endif
 
     IEnumerator Premi(Func<bool> mirato = null)
     {
@@ -279,14 +283,27 @@ public sealed partial class Prologo : MonoBehaviour
         bool sedeva = anna.Seated;
         anna.Seated = false;
         var meta = chi ? chi.position : new Vector3(player.position.x, da.y, player.position.z);
-        var avanti = Vector3.ProjectOnPlane(meta - da, Vector3.up).normalized;
-        var arrivo = new Vector3(meta.x, da.y, meta.z) - avanti * .42f;
-        var verso = Quaternion.LookRotation(avanti);
-        for (float k = 0; k < 1; k += Time.deltaTime / 1.6f)
+        meta.y = da.y;
+        // il giro intorno al tavolo: mai attraverso
+        var via = new List<Vector3> { da };
+        bool aTavola = (da - Tavola.Centro).sqrMagnitude < 4;
+        if (aTavola && !chi) // da te arriva di fianco, dalla testa del tavolo
         {
-            t.SetPositionAndRotation(Vector3.Lerp(da, arrivo, Mathf.SmoothStep(0, 1, k)), verso);
-            yield return null;
+            via.Add(new Vector3(meta.x, da.y, da.z));
+            via.Add(meta + Vector3.forward * (da.z < meta.z ? -.45f : .45f));
         }
+        else if (aTavola && (da.z - Tavola.Centro.z) * (meta.z - Tavola.Centro.z) < 0) // dall'altra parte: dal fondo
+        {
+            float fondo = Tavola.Centro.x + 1.3f;
+            via.Add(new Vector3(fondo, da.y, da.z));
+            via.Add(new Vector3(fondo, da.y, meta.z));
+            via.Add(meta + Vector3.right * .45f);
+        }
+        else via.Add(meta - (meta - da).normalized * .42f);
+        var avanti = Vector3.ProjectOnPlane(meta - via[via.Count - 1], Vector3.up).normalized;
+        var verso = Quaternion.LookRotation(avanti);
+        yield return Giro(t, via, 1.6f);
+        t.rotation = verso;
         var camY = cam.transform.localPosition;
         for (float k = 0; k < 1; k += Time.deltaTime / 1.4f)
         {
@@ -300,15 +317,26 @@ public sealed partial class Prologo : MonoBehaviour
             yield return null;
         }
         if (!chi) { cam.transform.localPosition = camY; nero.color = Color.clear; }
-        for (float k = 0; k < 1; k += Time.deltaTime / 1.6f)
-        {
-            t.SetPositionAndRotation(Vector3.Lerp(arrivo, da, Mathf.SmoothStep(0, 1, k)), verso);
-            yield return null;
-        }
-        t.rotation = giro;
+        via.Reverse();
+        yield return Giro(t, via, 1.6f);
+        t.SetPositionAndRotation(da, giro);
         anna.Seated = sedeva;
     }
-
+    static IEnumerator Giro(Transform t, List<Vector3> via, float secondi)
+    {
+        var punti = via.ToArray();
+        float lungo = 0;
+        for (int i = 1; i < punti.Length; i++) lungo += Vector3.Distance(punti[i - 1], punti[i]);
+        for (float k = 0; k < 1; k += Time.deltaTime / secondi)
+        {
+            float m = lungo * Mathf.SmoothStep(0, 1, k);
+            var p = Lungo(punti, m);
+            var d = Lungo(punti, m + .05f) - p; d.y = 0;
+            t.SetPositionAndRotation(p, d.sqrMagnitude > 0 ? Quaternion.LookRotation(d) : t.rotation);
+            yield return null;
+        }
+        t.position = punti[punti.Length - 1];
+    }
     static IEnumerator Muovi(Transform t, Vector3 a, float durata)
     {
         var da = t.position;
@@ -585,19 +613,14 @@ public sealed partial class Prologo : MonoBehaviour
         var p = PasseggiataScena.Percorso;
         float fine = 0;
         for (int i = 1; i < p.Length; i++) fine += Vector3.Distance(p[i - 1], p[i]);
-        fine = Mathf.Min(fine, 62); // circa 40 secondi: il quadro non deve pesare
+        fine = Mathf.Min(fine, 42); // meno di 30 secondi: il quadro non deve pesare
         colori.saturation.Override(10);
         lampada.enabled = finestra.enabled = false;
         anna.Seated = giulia.Seated = false;
         var cielo = new GameObject("Neve").transform;
         cielo.SetParent(scena, false);
         Particelle(cielo, new Color(1, 1, 1, .9f), .045f, 500, 7, -.9f, 14);
-        for (float m = -2; m < fine + 18; m += .9f) // la neve a terra
-        {
-            var a = Lungo(p, m); var b = Lungo(p, m + 1);
-            var n = Pezzo(scena, 0xe8edf2, 0, 0, 0, 2.6f, .02f, 1.1f);
-            n.SetPositionAndRotation(a + Vector3.up * .012f, Quaternion.LookRotation(Vector3.ProjectOnPlane(b - a, Vector3.up)));
-        }
+        NataleInPaese.Coperta = .85f; // la stessa neve a terra del paese
         StartCoroutine(Sfuma(0, 2)); // il pranzo si è chiuso al nero
         float s = 0, tempo = 0;
         bool acceso = false;
@@ -630,6 +653,7 @@ public sealed partial class Prologo : MonoBehaviour
         tasto.text = "";
         yield return Attendi(1.5f);
         yield return Bacio(anna);
+        NataleInPaese.Coperta = null;
     }
 
     // 7. La malattia: Anna siede, si cucina seguendo il suo dito sul quaderno. Poi lo dà a te.
@@ -781,7 +805,7 @@ public sealed partial class Prologo : MonoBehaviour
         var v = s.velocityOverLifetime;
         v.enabled = true; v.space = ParticleSystemSimulationSpace.World;
         v.x = new ParticleSystem.MinMaxCurve(-.05f, .05f); v.y = new ParticleSystem.MinMaxCurve(salita * .7f, salita); v.z = new ParticleSystem.MinMaxCurve(-.05f, .05f);
-        g.GetComponent<ParticleSystemRenderer>().sharedMaterial = new Material(Resources.Load<Material>("Particelle")) { color = c }; // in Resources: lo shader resta nella build
+        g.GetComponent<ParticleSystemRenderer>().sharedMaterial = salita < 0 ? NataleInPaese.Fiocco() : new Material(Resources.Load<Material>("Particelle")) { color = c }; // in Resources: lo shader resta nella build
         return s;
     }
 }

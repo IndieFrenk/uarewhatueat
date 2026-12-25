@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -23,12 +23,18 @@ public static partial class PasseggiataScena
 
     static void Impronta(Transform root, Vector3 p, Vector3 avanti, bool piccola, float lato)
     {
-        var pos = p + Vector3.Cross(Vector3.up, avanti) * lato + Vector3.up * .03f;
+        var pos = p + Vector3.Cross(Vector3.up, avanti) * lato;
+        if (Physics.Raycast(pos + Vector3.up, Vector3.down, out var h, 2, ~0, QueryTriggerInteraction.Ignore)) pos.y = h.point.y;
+        pos.y += .035f; // sopra il manto
         float yaw = Quaternion.LookRotation(avanti).eulerAngles.y;
         var m = NataleModelli.Prova($"impronta_{(piccola ? "bambina" : "adulto")}_{(lato % 1 > 0 ? "dx" : "sx")}", root, pos, yaw);
-        if (m) return;
-        var c = NataleModelli.Cosa(root, pos, piccola ? new Vector3(.08f, .008f, .16f) : new Vector3(.12f, .008f, .27f), new Color(.45f, .5f, .62f));
-        c.transform.rotation = Quaternion.Euler(0, yaw, 0);
+        if (!m)
+        {
+            m = NataleModelli.Cosa(root, pos, piccola ? new Vector3(.08f, .008f, .16f) : new Vector3(.12f, .008f, .27f), Color.white);
+            m.transform.rotation = Quaternion.Euler(0, yaw, 0);
+        }
+        var ombra = WorldBuilder.Mat(new Color(.3f, .36f, .5f)); // l'ombra dentro la neve: si devono leggere
+        foreach (var r in m.GetComponentsInChildren<Renderer>()) r.sharedMaterial = ombra;
     }
 
     internal static IEnumerator Passeggia(Finale finale, Action ricomincia)
@@ -40,7 +46,14 @@ public static partial class PasseggiataScena
         var root = new GameObject("Passeggiata di Natale").transform;
         var via = new List<Vector3>(Percorso);
         Vector3 Dir(float m) { var d = Lungo(via, m + .5f) - Lungo(via, m); d.y = 0; return d.sqrMagnitude > 0 ? d.normalized : Vector3.forward; }
+        // nessuno in giro: i paesani spariscono finché dura la passeggiata
+        var nascosti = new List<Renderer>();
+        foreach (var f in UnityEngine.Object.FindObjectsByType<VillageFigure>(FindObjectsSortMode.None))
+            foreach (var r in f.GetComponentsInChildren<Renderer>()) if (r.enabled) { r.enabled = false; nascosti.Add(r); }
+        foreach (var r in UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None)) // le zolle dell'orto finiscono in mezzo alla strada
+            if (r.enabled && r.name == "Zolla") { r.enabled = false; nascosti.Add(r); }
         var giulia = Regia.Figura(root, s.Daughter, Lungo(via, 0), 0);
+        foreach (var c in giulia.GetComponentsInChildren<Collider>()) c.enabled = false; // niente [E] in scena
         PrologoMusica.SuonaTemaLento(root);
         float metri = 0, passo = 0;
 
@@ -48,8 +61,8 @@ public static partial class PasseggiataScena
         {
             var a = Dir(metri); var p = Lungo(via, metri);
             var lato = Vector3.Cross(Vector3.up, a);
-            giulia.transform.SetPositionAndRotation(p - lato * .45f, Quaternion.LookRotation(a));
-            Regia.Occhi(p + lato * .15f + Vector3.up * 1.62f, p + a * 8 + Vector3.up * 1.2f);
+            giulia.transform.SetPositionAndRotation(p - lato * .4f + a * 1.1f, Quaternion.LookRotation(a)); // mezzo passo avanti: la vedi
+            Regia.Occhi(p + lato * .15f + Vector3.up * 1.62f, Lungo(via, metri + 8) + Vector3.up * 1.6f);
             if (metri - passo > .45f) { passo = metri; float zampa = (int)(metri / .45f) % 2 == 0 ? .09f : -.09f; Impronta(root, p, a, false, .15f + zampa); Impronta(root, p, a, true, -.45f + zampa); }
         }
 
@@ -70,6 +83,7 @@ public static partial class PasseggiataScena
         // si stacca e corre avanti
         Regia.Mano(giulia, false);
         giulia.Parla("Guarda, papà!");
+        metri += 1.1f; // parte da dove stava
         var avanti = Dir(metri);
         float zampe = metri;
         for (float t = 0; t < 4 && !Regia.Salta; t += Time.deltaTime)
@@ -78,6 +92,8 @@ public static partial class PasseggiataScena
             var p = Lungo(via, corsa);
             giulia.transform.SetPositionAndRotation(p, Quaternion.LookRotation(Dir(corsa)));
             if (corsa - zampe > .5f) { zampe = corsa; Impronta(root, p, Dir(corsa), true, (int)(corsa * 2) % 2 == 0 ? .08f : -.08f); }
+            var occhiQui = Camera.main.transform.position;
+            Regia.Occhi(occhiQui, Vector3.Lerp(Lungo(via, metri + 8) + Vector3.up * 1.6f, p + Vector3.up * .7f, t)); // la segui con gli occhi
             yield return null;
         }
         var lei = Lungo(via, metri + 11.2f);
@@ -97,7 +113,7 @@ public static partial class PasseggiataScena
         else yield return Salvi(giulia, Lungo(via, metri + 2.5f) - Vector3.Cross(Vector3.up, avanti) * .45f, avanti, luce, disco, finale == Finale.Tavola);
 
         yield return Regia.Sfuma(Color.black, 2.5f);
-        UnityEngine.Object.Destroy(root.gameObject);
+        UnityEngine.Object.Destroy(root.gameObject); foreach (var r in nascosti) if (r) r.enabled = true;
         Braccia.Reggi(0, null, Vector3.zero);
         NataleInPaese.Tormenta = 1;
         if (finale == Finale.TavolaLunga) yield return Bussano();
@@ -162,10 +178,13 @@ public static partial class PasseggiataScena
         yield return Regia.Guarda(giulia.transform.position + Vector3.up, 1f);
         for (float t = 0; t < 2 && !Regia.Salta; t += Time.deltaTime) { giulia.transform.position = Vector3.MoveTowards(giulia.transform.position, accanto, Time.deltaTime * 4); yield return null; }
         giulia.transform.position = accanto;
+        var verso = Camera.main.transform.position - accanto; verso.y = 0;
+        giulia.transform.rotation = Quaternion.LookRotation(verso); // ti guarda
         Regia.Mano(giulia);
+        yield return Regia.Guarda(giulia.Testa.position, 1f);
         yield return Regia.Dici(giulia, "Giulia", "Dammi la mano, papà, sei gelato.");
         if (bacio) yield return Bacio(giulia);
-        yield return Regia.Guarda(Camera.main.transform.position + Vector3.Cross(Vector3.up, avanti) * 10, 2.5f);
+        yield return Regia.Guarda(Camera.main.transform.position + Vector3.Cross(Vector3.up, avanti) * 10 + Vector3.up, 2.5f);
         yield return Regia.Dici(null, "", "Le finestre del paese sono buie. Quasi tutte.", 5);
     }
 
@@ -199,7 +218,7 @@ public static partial class PasseggiataScena
         yield return Regia.Dici(giulia, "Giulia", "Papà, bussano.");
         yield return Regia.Guarda(porta, 1f);
         VillageSound.ChurchBell(porta + Vector3.forward * 30);
-        NataleModelli.Metti(NataleModelli.Asse, root, Tavola.Centro + new Vector3(1.55f, .79f, 0), new Vector3(1.3f, .05f, .9f), new Color(.85f, .8f, .72f));
+        NataleModelli.Metti(NataleModelli.Asse, root, Tavola.Centro + new Vector3(1.55f, 0, 0), new Vector3(1.3f, .05f, .9f), new Color(.85f, .8f, .72f));
         int n = 0;
         foreach (var v in s.Villagers)
         {

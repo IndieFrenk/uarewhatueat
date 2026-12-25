@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
@@ -69,6 +69,7 @@ public class UIKit : MonoBehaviour
 
     public static void Toast(string msg,float seconds=4f,bool append=false)
     {
+        if(append && Regia.InScena) return; // niente avvisi che si accumulano sopra le scene
         var ui=Ensure();
         bool mattina=msg.StartsWith("All'appello");
         string[] voci=null;
@@ -106,7 +107,7 @@ public class UIKit : MonoBehaviour
         int saved=MorningSave.LastSavedDay;
         string checkpoint=saved>0 ? $"Ultimo risveglio salvato   ·   giorno {saved}"
             : s.Day==1 ? "Il primo salvataggio avviene al prossimo risveglio." : "Nessun risveglio salvato.";
-        Choices("Pausa",$"Risparmi   L. {HUD.Lire(s.Money.Savings)}\n{checkpoint}",
+        Choices("Pausa",$"Risparmi   L. {HUD.Lire(s.Money.Savings)}\n{checkpoint}\n<size=14>{Canolo.Credit}</size>",
             new[]{"Riprendi","Comandi","Esci dal gioco","Rivedi il prologo",TextScale>1?"Testo: grande":"Testo: normale"}, i=>{
                 if(i==4) { PlayerPrefs.SetFloat("testo",TextScale>1?1f:1.15f); I.Canvas.GetComponent<CanvasScaler>().referenceResolution=new Vector2(1600,900)/TextScale; Pause(); return; }
                 if(i==3) { CloseMenu(); Prologo.Vai(); return; }
@@ -169,7 +170,7 @@ public class UIKit : MonoBehaviour
         if(head.Length>0) Print(sheet,head,21,accent,pad,32,420,38,TextAnchor.MiddleLeft,BottegaUI.Type,true);
         if(!dialogue)
         {
-            Print(sheet,HUD.Date(s),23,text,width-pad-390,32,390,38,TextAnchor.MiddleRight,BottegaUI.Type,true);
+            Print(sheet,news&&title.Contains("dicembre")?"":HUD.Date(s),23,text,width-pad-390,32,390,38,TextAnchor.MiddleRight,BottegaUI.Type,true);
             if(!news) Box(sheet,Ink,pad,76,inner,2);
         }
         var heading=Print(sheet,title,43,news?C(0x35e0e0):dialogue?Gold:text,pad,93,inner,64,TextAnchor.MiddleLeft,news||notice?BottegaUI.Type:Serif,true);
@@ -244,8 +245,8 @@ public class UIKit : MonoBehaviour
             var colors=btn.colors;
             colors.normalColor=dark?C(0x080705,.46f):Color.clear;
             colors.highlightedColor=colors.normalColor;
-            colors.selectedColor=dark?C(0x7a4f2a,.95f):C(0x943c2e,.30f);
-            colors.pressedColor=dark?C(0x684230):C(0x77331c,.28f);
+            colors.selectedColor=news?C(0x1a2fd0):dialogue?C(0xd9c69c,.24f):C(0x943c2e,.30f);
+            colors.pressedColor=news?C(0x12219a):dialogue?C(0xd9c69c,.34f):C(0x77331c,.28f);
             colors.fadeDuration=.08f;
             btn.colors=colors;
             var passa=new EventTrigger.Entry { eventID=EventTriggerType.PointerEnter };
