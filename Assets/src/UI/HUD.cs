@@ -13,15 +13,14 @@ public class HUD : MonoBehaviour
         return $"{Days[index]} {Natale.Data(s.Day)} dicembre";
     }
 
-    RectTransform root, action, advance, held;
+    RectTransform root, action, held;
     Orologio clock;
-    Text date, prompt, next, controls, till;
+    Text date, prompt, controls, till;
     Image dot;
     PlayerInteraction player;
     NPCManager customers;
     GameState state;
     int lastDay=-1;
-    GamePhase lastPhase=(GamePhase)(-1);
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void Hook() => GameBootstrap.Ready += () => new GameObject(nameof(HUD)).AddComponent<HUD>();
@@ -49,9 +48,6 @@ public class HUD : MonoBehaviour
         var journal=Rect(root,"Quaderno",43,-33,225,44,BL);
         Key(journal,"J",0,5);
         Shadowed(Print(journal,"Quaderno",25,Milk,48,0,173,44,TextAnchor.MiddleLeft,Serif));
-        advance=Rect(root,"Passaggio",-43,-33,360,44,BR);
-        Key(advance,"N",326,5);
-        next=Shadowed(Print(advance,"",25,Milk,0,0,312,44,TextAnchor.MiddleRight,Serif));
 
         var aim=Rect(root,"Mirino",0,0,10,10,Center);
         Box(aim,C(0x100e09,.78f),0,0,10,10);
@@ -81,12 +77,10 @@ public class HUD : MonoBehaviour
         if (!visible) return;
         var cfg=GlobalConfig.Instance;
         clock.SetTime((int)cfg.currentHour,(int)cfg.currentMinute);
-        if (lastDay!=state.Day || lastPhase!=state.Phase)
+        if (lastDay!=state.Day)
         {
-            lastDay=state.Day; lastPhase=state.Phase;
+            lastDay=state.Day;
             date.text=Date(state);
-            next.text=GameFlow.PromptFor(lastPhase);
-            Show(advance,next.text.Length>0);
         }
         var first=NPCManager.Open && customers && customers.Queue.Count>0 ? customers.Queue[0] : null;
         // solo da lontano: al banco parla il visore della cassa

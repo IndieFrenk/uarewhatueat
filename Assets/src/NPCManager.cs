@@ -162,9 +162,11 @@ public class Customer : Interactable
     void Update()
     {
         // negozio chiuso mentre è dentro: rimette a posto la spesa ed esce
-        if (!leaving && !NPCManager.Open)
+        // chi sta già pagando finisce, gli altri escono con una battuta
+        if (!leaving && !NPCManager.Open && !(AtFront && TillDrawer.Busy))
         {
             StopAllCoroutines();
+            Figure.Parla("Chiude? Torno un'altra volta.");
             ReturnBasket();
             StartCoroutine(Leave());
         }

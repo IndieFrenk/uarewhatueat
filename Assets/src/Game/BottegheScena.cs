@@ -28,6 +28,7 @@ public sealed partial class BottegheScena : MonoBehaviour
     readonly List<Stanza> stanze = new List<Stanza>();
     static readonly Color Calda = new Color(1f, .86f, .62f), Legno = new Color(.4f, .27f, .15f), Pietra = new Color(.55f, .53f, .48f);
     float prossimo;
+    AudioSource insegnaSonora;
 
     static GameState S => GameState.Current;
     static float Ora => GlobalConfig.Instance.currentHour + GlobalConfig.Instance.currentMinute / 60f;
@@ -69,6 +70,17 @@ public sealed partial class BottegheScena : MonoBehaviour
         scritta.text = BottegheTesti.SettaNome.ToUpper();
         BancoChiosco();
         TavoloTrattoria();
+        // la sera il ballabile si sente dalla strada
+        var fuori = stanze.Find(x => x.id == Botteghe.Setta).uscita;
+        insegnaSonora = fuori.gameObject.AddComponent<AudioSource>();
+        insegnaSonora.clip = Brano();
+        insegnaSonora.loop = true;
+        insegnaSonora.playOnAwake = false;
+        insegnaSonora.spatialBlend = 1;
+        insegnaSonora.rolloffMode = AudioRolloffMode.Linear;
+        insegnaSonora.minDistance = 3;
+        insegnaSonora.maxDistance = 35;
+        insegnaSonora.volume = .35f;
     }
 
     // ---------------------------------------------------------------- stanze
@@ -132,7 +144,10 @@ public sealed partial class BottegheScena : MonoBehaviour
             () => Aperto(s) ? "Entra: " + s.nome.ToLower() : "Chiuso: leggi il cartello",
             () =>
             {
-                if (Aperto(s)) Door.TeleportPlayer(s.comparsa);
+                var luogo = s.id == Botteghe.Chiesa ? Luogo.Chiesa : s.id == Botteghe.Setta ? Luogo.ExCinema : Luogo.Fuori;
+                var no = Giornata.Rifiuto(S, luogo, PerMano.Tenuta);
+                if (no != null) UIKit.Toast(no);
+                else if (Aperto(s)) Door.TeleportPlayer(s.comparsa);
                 else UIKit.Toast(Botteghe.Preso(S, s.id) ? BottegheTesti.Buio : BottegheTesti.Chiuso(s.nome, Botteghe.OrariScritti(S, s.id, Giorno)));
             });
         spot.ConOggetto = true;
@@ -144,7 +159,9 @@ public sealed partial class BottegheScena : MonoBehaviour
         return t;
     }
 
-    static bool Aperto(Stanza s) => Botteghe.Aperto(S, s.id, Giorno, Ora);
+    // per la Novena la chiesa resta aperta anche dopo il rosario
+    static bool Aperto(Stanza s) => Botteghe.Aperto(S, s.id, Giorno, Ora)
+        || s.id == Botteghe.Chiesa && S.Phase == GamePhase.Evening && S.Day < GameState.LastDay;
 
     // Insegna, tenda e vetrina per le due case diventate bottega.
     void Facciata(Transform t, string nome, Color tinta, float vetrinaX, params string[] mostra)
@@ -173,6 +190,8 @@ public sealed partial class BottegheScena : MonoBehaviour
     {
         if (!WorldAnchors.Player) return;
         Moneta();
+        bool richiamo = Giornata.Serale(S.Phase) && S.Day >= Fede.GiornoApertura && WorldAnchors.Player.position.x < 3000;
+        if (insegnaSonora && insegnaSonora.isPlaying != richiamo) { if (richiamo) insegnaSonora.Play(); else insegnaSonora.Stop(); }
         if (Time.unscaledTime < prossimo) return;
         prossimo = Time.unscaledTime + .5f;
         float ora = Ora;

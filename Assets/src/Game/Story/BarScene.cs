@@ -114,7 +114,6 @@ public static class BarScene
             opts.Insert(0, ("Parlate sul serio", () => { Parlata.Apri(v.Id, v.Name, figura); return null; }));
         opts.Add(("Ordina da bere per te (alcol)", () => OwnDrink(s)));
         opts.Add(("Prendi un caffè", () => StoryTexts.Coffee));
-        opts.Add(("Torna a casa", () => { s.RequestAdvance(); return null; }));
         opts.Add(("Lascia stare", () => null));
 
         UIKit.Choices(v.Name, body, opts.Select(o => o.label).ToArray(), i =>
