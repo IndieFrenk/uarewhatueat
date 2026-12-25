@@ -3,8 +3,9 @@ using System;
 // Ogni controllo è un assert: se la logica si rompe il processo esce con errore.
 static class Program
 {
-    static int Main()
+    static int Main(string[] args)
     {
+        if (args.Length > 0 && args[0] == "dialoghi") { DialoghiTests.Scrivi("DIALOGHI.md"); return 0; }
         try
         {
             RulesTests.Run();
@@ -15,6 +16,7 @@ static class Program
             WeekTests.Run();
             VillageTests.Run();
             BalanceTests.Run();
+            DialoghiTests.Run();
             Console.WriteLine("=== Tutti i test passati ===");
             return 0;
         }

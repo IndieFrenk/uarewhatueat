@@ -101,40 +101,18 @@ public class Customer : Interactable
 
     public override string Prompt => TillDrawer.ChangeFor(this) ?? $"Saluta {V.Name}";
 
-    static readonly (string role, string[] lines)[] Quips =
-    {
-        ("parroc", new[] { "Il Signore provvede. Lei ci metta il resto.", "Dio vede tutto, anche lo scontrino." }),
-        ("macell", new[] { "Oggi la carne la compro io, per cambiare.", "Mi sento forte come un toro." }),
-        ("bar", new[] { "Stasera passo da me, il caffè lo faccio meglio io.", "Il bancone non si pulisce da solo." }),
-        ("oste", new[] { "Il vino non lo prendo qui, non si offenda.", "Stasera chiudo tardi, come sempre." }),
-        ("piant", new[] { "Le mie piante stanno meglio dei miei clienti.", "Qui dentro manca un po' di verde." }),
-    };
-    static readonly string[] Complaints =
-    {
-        "Ma siamo matti? Con queste lire una volta ci facevo la spesa della settimana!",
-        "Prezzi da Milano, qui! Me ne vado dal Bepi.",
-        "Roba da ladri. Lo dico a tutto il paese!",
-        "Con questi prezzi mi tocca polenta anche a Natale.",
-    };
-    static readonly string[] Generic = { "Buona giornata.", "Strana aria, oggi.", "Si sente il freddo, eh?" };
+    VillageFigure figure;
+    VillageFigure Figure => figure ? figure : figure = GetComponent<VillageFigure>();
 
-    string Quip()
-    {
-        if (V.HasVisibleMark && NPCManager.R() < 0.25f) return "Mi guardi strano... ho qualcosa in faccia?";
-        string role = (V.Role ?? "").ToLowerInvariant();
-        foreach (var q in Quips)
-            if (role.Contains(q.role)) return q.lines[NPCManager.RInt(0, q.lines.Length)];
-        return Generic[NPCManager.RInt(0, Generic.Length)];
-    }
-
-    internal void Say(string text) => UIKit.Toast($"{V.Name}: \"{text}\"", 3f);
+    internal void Say(Contesto ctx) => Figure.Parla(Fumetto.Riga(V, ctx));
 
     public override void Interact()
     {
         if (TillDrawer.HandChange(this)) return;
         string s = $"{V.Name}, {V.Role}.";
         if (V.HasVisibleMark) s += " Ha un segno sulla fronte.";
-        UIKit.Toast($"{s}\n\"{Quip()}\"", 4f);
+        UIKit.Toast(s, 3f);
+        Say(Contesto.Saluto);
     }
 
     public static Customer Create(Villager v, NPCManager mgr)
@@ -199,6 +177,7 @@ public class Customer : Interactable
         var cfg = GlobalConfig.Instance;
         var spots = WorldAnchors.ShelfSpots;
         if (WorldAnchors.ShopSpawn != null) yield return Walk(WorldAnchors.ShopSpawn.position); // prima dal varco della porta, non attraverso il muro
+        if (Random.value < .5f) Say(Contesto.Saluto); // non consuma i numeri della simulazione
         if (spots != null && spots.Length > 0)
         {
             int visits = Mathf.Min(spots.Length, NPCManager.RInt(1, 4));
@@ -213,12 +192,12 @@ public class Customer : Interactable
         if (basket.Count == 0 && refusedForPrice)
         {
             mgr.RegisterComplaint();
-            Say(Complaints[NPCManager.RInt(0, Complaints.Length)]);
+            Say(Contesto.Caro);
             yield return Leave();
             yield break;
         }
-        if (basket.Count == 0) { Say("Oggi non c'è niente che mi serva."); yield return Leave(); yield break; }
-        if (mgr.Queue.Count >= cfg.maxQueueSize) { Say("Troppa gente, torno dopo."); ReturnBasket(); yield return Leave(); yield break; }
+        if (basket.Count == 0) { Say(Contesto.Vuoto); yield return Leave(); yield break; }
+        if (mgr.Queue.Count >= cfg.maxQueueSize) { Say(Contesto.Attesa); ReturnBasket(); yield return Leave(); yield break; }
 
         mgr.Queue.Add(this);
         float patience = cfg.maxWaitTimeInQueue * 60f / Mathf.Max(1f, cfg.timeScale); // minuti di gioco -> secondi reali
@@ -230,7 +209,7 @@ public class Customer : Interactable
             if (TillDrawer.Busy && !AtFront) t0 += Time.deltaTime;
             if (Time.time - t0 > patience + (AtFront ? cfg.attesaAllaCassa : 0f))
             {
-                Say("Non ho tempo da perdere!");
+                Say(Contesto.Attesa);
                 ReturnBasket();
                 yield return Leave();
                 yield break;
@@ -322,7 +301,8 @@ public class Customer : Interactable
         s.Money.Earn(tot);
         Paid = true;
         ShopStock.Refresh();
-        UIKit.Toast($"{V.Name} paga {HUD.Lire(tot)} lire.\n«{Quip()}»", 4f);
+        UIKit.Toast($"{V.Name} paga {HUD.Lire(tot)} lire.", 4f);
+        if (!Fumetto.Sta(Figure)) Say(Contesto.Giusto); // non copre il commento sul resto
     }
 }
 

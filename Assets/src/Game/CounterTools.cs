@@ -304,11 +304,11 @@ public sealed class TillDrawer : MonoBehaviour
         switch(t.sale.Porgi(GlobalConfig.Instance.tolleranzaResto))
         {
             case EsitoResto.Poco:
-                c.Say("Ehi, qui mancano dei soldi!");
+                c.Say(Contesto.RestoPoco);
                 if(!t.protested){t.protested=true;t.manager.RegisterComplaint();}
                 break;
-            case EsitoResto.Troppo: c.Say("Grazie mille, arrivederci!"); break;
-            default: c.Say("Giusto, grazie."); break;
+            case EsitoResto.Troppo: c.Say(Contesto.RestoTroppo); break;
+            default: c.Say(Contesto.Resto); break;
         }
         t.dirty=true;
         return true;

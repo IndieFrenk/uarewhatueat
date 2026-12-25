@@ -27,6 +27,9 @@ public sealed class VillageDay : MonoBehaviour
     /// <summary>Questo paesano è fuori casa?</summary>
     internal static bool IsOut(string id)=>current && current.byId.TryGetValue(id,out var w) && w.active;
 
+    /// <summary>Il punto del paese dove si è fermato, null se cammina o è a casa.</summary>
+    internal static string Dove(string id)=>current && current.byId.TryGetValue(id,out var w) && w.active && w.spot!=null && w.index>=w.path.Count ? w.spot.Id : null;
+
     /// <summary>Il giocatore è in strada e il punto è inquadrato: lì niente deve comparire o sparire di colpo.</summary>
     internal static bool Seen(Vector3 p)
     {
@@ -59,6 +62,7 @@ public sealed class VillageDay : MonoBehaviour
             var actor=new GameObject(v.Name).transform;
             actor.SetParent(transform,false);
             var w=new Walk{person=v,actor=actor,figure=VillageFigure.Build(actor.gameObject,v)};
+            actor.gameObject.AddComponent<Passante>();
             actor.gameObject.SetActive(false);
             walks.Add(w);
             byId[v.Id]=w;

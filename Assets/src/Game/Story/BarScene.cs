@@ -118,6 +118,8 @@ public static class BarScene
             var reply = opts[i].act();
             if (reply != null) Menu(v, reply); // risposta + stesso menu
         });
+        var seduto = spawned.Find(g => g && g.GetComponent<BarPatron>().V == v);
+        if (seduto) Fumetto.Versi(seduto.GetComponent<VillageFigure>(), body);
     }
 
     static Villager LastTaken(GameState s) =>

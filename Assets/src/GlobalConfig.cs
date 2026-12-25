@@ -377,4 +377,12 @@ public class GlobalConfig : MonoBehaviour
     [Tooltip("Oltre questa distanza (o meno, se la nebbia e' fitta) non si disegna nulla")]
     public float boscoVistaMax = 300f;
     [Range(0f, 3f)] public float boscoVento = 1f;
+
+    [Header("=== FUMETTI E VOCI ===")]
+    [Range(0f, 1f)] public float voceVolume = .35f;
+    [Tooltip("Oltre questa distanza (m) niente nuvolette")]
+    public float fumettoDistanza = 10f;
+    [Tooltip("Secondi tra una battuta spontanea e l'altra: il paese deve restare silenzioso")]
+    public float chiacchiereMin = 25f;
+    public float chiacchiereMax = 60f;
 }

@@ -44,12 +44,14 @@ public class Daughter : Interactable
 
     public override void Interact()
     {
-        UIKit.Choices("Giulia", Mood(), new[] { "Guardale la fronte", "Chiedile cosa ha mangiato", "Dalle un frutto", "Chiudi" }, i =>
+        string body = Mood() + "\n\n«" + Fumetto.Riga(Data, Contesto.Saluto) + "»";
+        UIKit.Choices("Giulia", body, new[] { "Guardale la fronte", "Chiedile cosa ha mangiato", "Dalle un frutto", "Chiudi" }, i =>
         {
             if (i == 0) UIKit.Toast(Forehead(Data.Mark), 5f);
-            else if (i == 1) UIKit.Toast(WhatAte(), 5f);
+            else if (i == 1) { var risposta = WhatAte(); UIKit.Toast(risposta, 5f); Fumetto.Versi(GetComponent<VillageFigure>(), risposta, false); }
             else if (i == 2) GiveFruit();
         },UIKit.Page.Dialogue,UIKit.CloseMenu);
+        Fumetto.Versi(GetComponent<VillageFigure>(), body);
     }
 
     string Mood()

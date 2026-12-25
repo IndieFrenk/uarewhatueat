@@ -58,6 +58,34 @@ public sealed class VillageFigure : MonoBehaviour
     static float anyGreet;
     Transform bag, broom, cup, cigarette, tray;
 
+    // --- volto e voce ---
+    public Villager Persona => person;
+    public Transform Testa => head;
+    Transform mouth, lip;
+    float voice; // quanto è aperta la bocca (0-1)
+
+    /// <summary>Dice una cosa: nuvoletta, bocca e versetti.</summary>
+    public void Parla(string testo) => Fumetto.Di(this,testo);
+
+    // lo chiama Fumetto, anche a gioco fermo (dialoghi); l'interno scuro resta appena davanti al viso
+    internal void Bocca(float aperta)
+    {
+        voice=aperta;
+        if(!mouth)
+        {
+            if(aperta<=0) return;
+            mouth=Part(head,"Bocca",0x1a0b0a,0,.061f,.105f,.04f,.001f,.008f);
+            lip=Part(head,"Labbro",0x783c36,0,.061f,.105f,.05f,.008f,.012f);
+        }
+        bool open=aperta>.02f;
+        mouth.gameObject.SetActive(open);
+        lip.gameObject.SetActive(open);
+        float h=.024f*aperta;
+        mouth.localPosition=new Vector3(0,.061f-h*.5f,.105f);
+        mouth.localScale=new Vector3(.042f,h,.008f);
+        lip.localPosition=new Vector3(0,.059f-h,.105f);
+    }
+
     // Cosa fa da fermo (la borsa si porta anche camminando); chi lo muove li imposta, il modello resta indipendente.
     public Gesture Gesto { get; set; }
     public bool Seated { get; set; }
@@ -105,7 +133,7 @@ public sealed class VillageFigure : MonoBehaviour
         Part(head,"Capelli",hair,0,.272f,-.017f,.288f,.108f,.275f,-20);
         Part(head,"Nuca",hair,0,.16f,-.09f,.274f,longHair?.35f:.185f,.112f);
         Part(head,"Naso",skin,0,.11f,.115f,.04f,.072f,.051f,-44);
-        Part(head,"Labbra",0x783c36,0,.061f,.102f,.063f,.009f,.012f);
+        Part(head,"Labbra",0x783c36,0,.061f,.1045f,.063f,.009f,.012f);
         sign=Joint(head,"Marchio",0,.192f,.121f);
         InscriptionGlyphs.Forehead(sign);
         for(int i=0;i<2;i++)
@@ -168,7 +196,7 @@ public sealed class VillageFigure : MonoBehaviour
         var act=still || Gesto==Gesture.Borsa ? Gesto : Gesture.Nessuno;
         if(still && Partner && t%14<8 && act!=Gesture.Prega) act=Gesture.Parla;
 
-        float look=0,pitch=2+breath;
+        float look=0,pitch=2+breath+4*voice; // parlando accenna col capo
         if(player && act!=Gesture.Fissa)
         {
             Vector3 local=transform.InverseTransformPoint(player.position);
