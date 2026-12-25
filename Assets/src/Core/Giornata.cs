@@ -6,6 +6,11 @@ public enum Luogo { Fuori, Casa, Chiesa, Bar, ExCinema }
 /// </summary>
 public static class Giornata
 {
+    // --- il fine settimana: sabato 21 mezza giornata, domenica 22 chiuso ---
+    public const int Sabato = 6, Domenica = 7;
+    public static bool BottegaAperta(int giorno, GamePhase p) =>
+        giorno != Domenica && !(giorno == Sabato && p != GamePhase.Morning && p != GamePhase.ShopMorning);
+
     public const float FineOrologio = 23.9f;     // il giorno cambia solo andando a letto
     public const float RitardoMessa = .75f;      // ore di gioco dopo la campana
     public const float RientroTardi = 2.5f;      // dopo, Giulia a casa dorme già
@@ -31,6 +36,7 @@ public static class Giornata
     {
         if (giorno >= GameState.LastDay || !DiGiorno(p)) return p;
         if (ora >= chiusura) return GamePhase.Evening;
+        if (giorno == Sabato && p == GamePhase.ShopMorning && ora >= pranzo) return GamePhase.Lunch;
         if (p == GamePhase.Morning && ora >= pranzo) return GamePhase.Lunch;
         if (p == GamePhase.ShopMorning && ora >= riapertura) return GamePhase.ShopAfternoon; // pranzo saltato
         return p;
@@ -39,7 +45,7 @@ public static class Giornata
     /// <summary>Si gira il cartello sulla porta: fase che ne segue. Null se a quest'ora non serve a niente.</summary>
     public static GamePhase? Cartello(GamePhase p, bool aperto, int giorno)
     {
-        if (giorno >= GameState.LastDay || !DiGiorno(p)) return null;
+        if (giorno >= GameState.LastDay || !DiGiorno(p) || !BottegaAperta(giorno, p)) return null;
         switch (p)
         {
             case GamePhase.Morning: return GamePhase.ShopMorning;
@@ -129,6 +135,9 @@ public static class Giornata
         if (Serale(s.Phase))
             return Natale.SeraDi(s, s.Day) == null ? "È suonata la campana. La sera è dove vai; Giulia viene se le dai la mano."
                 : Cenato(s) ? "A letto." : "La cena, poi a letto.";
+        if (!BottegaAperta(s.Day, s.Phase))
+            return s.Day == Domenica ? "Domenica. La bottega resta chiusa: messa, Giulia, chi vuoi tu."
+                : "Sabato pomeriggio: la bottega è chiusa. Il tempo è vostro.";
         return aperto ? "La bottega è aperta. Si chiude dal cartello sulla porta." : "La bottega è chiusa. Si apre dal cartello sulla porta.";
     }
 }

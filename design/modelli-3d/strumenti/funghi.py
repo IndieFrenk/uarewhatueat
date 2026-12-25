@@ -61,8 +61,8 @@ def costruisci():
 
     muro(-2, 2, -1.4)
     muro(-2, -.55, 1.4)
-    muro(.55, 1.3, 1.4)
-    muro(1.36, 2, 1.4)  # tra 1.30 e 1.36 lo spiraglio
+    muro(.55, 1.2, 1.4)
+    muro(1.5, 2, 1.4)  # tra 1.20 e 1.50 lo spiraglio
     muro(-1.4, 1.4, -2, False)
     muro(-1.4, 1.4, 2, False)
     for i in range(5):

@@ -62,7 +62,7 @@ static class BalanceTests
 
             float footfall = PriceRules.FootfallFactor(complaints, Cfg("gossipPerComplaint"), Cfg("gossipMaxPenalty"));
             complaints = 0;
-            for (int phase = 0; phase < 2; phase++) // mattina e pomeriggio: 4,5 ore = 270 secondi l'una
+            for (int phase = 0; phase < (Giornata.BottegaAperta(s.Day, GamePhase.ShopAfternoon) ? 2 : Giornata.BottegaAperta(s.Day, GamePhase.ShopMorning) ? 1 : 0); phase++) // mattina e pomeriggio: 4,5 ore = 270 secondi l'una
             {
                 var seen = new HashSet<Villager>();
                 for (double t = 3; t < 270; t += (spawnMin + (spawnMax - spawnMin) * s.Rng.NextDouble()) / footfall)

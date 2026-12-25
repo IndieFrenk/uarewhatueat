@@ -105,7 +105,7 @@ public static class Natale
         switch (cena)
         {
             case Cena.Vera:
-                if (!Indisposta(s))
+                if (!Indisposta(s) || s.Clues.Contains(Gita.Raccolto(s.Day))) // quello che ha trovato lei lo mangia
                 {
                     s.FamilyDinner(FoodKind.Natural);
                     return "Mangia tutto, e racconta. Si fa anche il bis.";
