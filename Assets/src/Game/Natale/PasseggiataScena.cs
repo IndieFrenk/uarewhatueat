@@ -178,10 +178,13 @@ public static partial class PasseggiataScena
         yield return Regia.Guarda(giulia.transform.position + Vector3.up, 1f);
         for (float t = 0; t < 2 && !Regia.Salta; t += Time.deltaTime) { giulia.transform.position = Vector3.MoveTowards(giulia.transform.position, accanto, Time.deltaTime * 4); yield return null; }
         giulia.transform.position = accanto;
+        var verso = Camera.main.transform.position - accanto; verso.y = 0;
+        giulia.transform.rotation = Quaternion.LookRotation(verso); // ti guarda
         Regia.Mano(giulia);
+        yield return Regia.Guarda(giulia.Testa.position, 1f);
         yield return Regia.Dici(giulia, "Giulia", "Dammi la mano, papà, sei gelato.");
         if (bacio) yield return Bacio(giulia);
-        yield return Regia.Guarda(Camera.main.transform.position + Vector3.Cross(Vector3.up, avanti) * 10, 2.5f);
+        yield return Regia.Guarda(Camera.main.transform.position + Vector3.Cross(Vector3.up, avanti) * 10 + Vector3.up, 2.5f);
         yield return Regia.Dici(null, "", "Le finestre del paese sono buie. Quasi tutte.", 5);
     }
 
@@ -215,7 +218,7 @@ public static partial class PasseggiataScena
         yield return Regia.Dici(giulia, "Giulia", "Papà, bussano.");
         yield return Regia.Guarda(porta, 1f);
         VillageSound.ChurchBell(porta + Vector3.forward * 30);
-        NataleModelli.Metti(NataleModelli.Asse, root, Tavola.Centro + new Vector3(1.55f, .79f, 0), new Vector3(1.3f, .05f, .9f), new Color(.85f, .8f, .72f));
+        NataleModelli.Metti(NataleModelli.Asse, root, Tavola.Centro + new Vector3(1.55f, 0, 0), new Vector3(1.3f, .05f, .9f), new Color(.85f, .8f, .72f));
         int n = 0;
         foreach (var v in s.Villagers)
         {
