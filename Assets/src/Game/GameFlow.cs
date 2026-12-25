@@ -161,7 +161,12 @@ public class GameFlow : MonoBehaviour
     public void GiraCartello()
     {
         bool aperto = cfg.isShopOpen;
-        if (!(Giornata.Cartello(s.Phase, aperto, s.Day) is GamePhase fase)) return;
+        if (!(Giornata.Cartello(s.Phase, aperto, s.Day) is GamePhase fase))
+        {
+            if (!Giornata.BottegaAperta(s.Day, s.Phase))
+                UIKit.Toast(s.Day == Giornata.Domenica ? "La domenica non si apre." : "Sabato pomeriggio: per oggi basta così.", 4f);
+            return;
+        }
         Suono.Fai("porte/cartello_giro", WorldAnchors.Player ? (Vector3?)(WorldAnchors.Player.position + WorldAnchors.Player.forward + Vector3.up) : null, 1, 5);
         Braccia.Fai(Gesto.Tocca);
         if (fase == s.Phase && s.Phase == GamePhase.ShopAfternoon)
@@ -234,7 +239,7 @@ public class GameFlow : MonoBehaviour
         {
             case GamePhase.ShopMorning: UIKit.Toast("APERTO.", append: delivery); break;
             case GamePhase.ShopAfternoon: UIKit.Toast(da == GamePhase.Lunch ? "APERTO." : "Il pomeriggio comincia, e la bottega è ancora aperta."); break;
-            case GamePhase.Lunch: UIKit.Toast(da == GamePhase.ShopMorning ? "CHIUSO per pranzo. Sei libero." : "La mattina è andata. La bottega è rimasta chiusa."); break;
+            case GamePhase.Lunch: UIKit.Toast(da == GamePhase.ShopMorning ? (s.Day == Giornata.Sabato ? "CHIUSO. È sabato: il pomeriggio è vostro." : "CHIUSO per pranzo. Sei libero.") : "La mattina è andata. La bottega è rimasta chiusa."); break;
             case GamePhase.Evening: Campane(); break;
             case GamePhase.Bar: UIKit.Toast(PerMano.Tenuta ? "Il bar. Giulia si arrampica sullo sgabello accanto." : "Il bar. Tua figlia è a casa da sola."); break;
             case GamePhase.Night: DoNight(); break;
@@ -283,12 +288,13 @@ public class GameFlow : MonoBehaviour
     void Cena(string detto)
     {
         UIKit.Choices("Cena per tua figlia", "Giulia ti aspetta a tavola.\nCosa le prepari?" + detto,
-            new[] { "Pasta al sugo e frutta", "Merendine e surgelato", "Salti la cena", "La dispensa di Natale", "Non ancora" }, i =>
+            new[] { s.Clues.Contains(Gita.Raccolto(s.Day)) ? "Pasta coi funghi di ceppo" : "Pasta al sugo e frutta", "Merendine e surgelato", "Salti la cena", "La dispensa di Natale", "Non ancora" }, i =>
         {
             if (i == 4) return;
             if (i == 3) { Dispensa(() => Cena("")); return; }
             string esito = Giornata.Cenare(s, (Cena)i);
             var nota = i == 0 ? Indizi.Ricettario(s) : null; // cucinando si apre il quaderno di Anna
+            if (i == 0 && s.Clues.Contains(Gita.Raccolto(s.Day))) esito += " «Li ho trovati io.»";
             Suono.Fai("casa/cena_piatti");
             if (nota != null) Suono.Ui("quaderno");
             UIKit.Choices("A tavola", esito + (nota == null ? "" : "\n\n" + nota.Testo), new[] { "Avanti" }, _ => { }, UIKit.Page.Dialogue);

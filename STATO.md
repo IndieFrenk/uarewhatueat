@@ -90,3 +90,7 @@ Corretti dopo: bacheca della chiesa senza volti (la lista con le foto sta solo n
 Aperti minori: vaso di fiori nel piatto al pranzo, finestre di casa nere di giorno, TV spenta quando il testo dice accesa, strisce nere lungo i cordoli con la neve.
 Non provati: ex cinema giorni 6-9, mezzi, bar di sera, quaderno, prologo intero, partita vera di dieci giorni con tastiera e mouse.
 Nome del paese: Serranivera (deciso il 25/12/2026), sostituito in testi, insegne, lapide e crediti. Vecchi suoni in `CanoloAudio`: Francesco li ascolta da `Docs/Audio/ascolta.html` e decide.
+
+## Fine settimana (ramo finesettimana)
+- Sabato 21 solo mattina, domenica 22 chiuso; gita a funghi, Giulia che si allontana, rifugio: Core/Gita.cs, Game/Natale/FineSettimana.cs, modelli da design/modelli-3d/strumenti/funghi.py.
+- Solo compilato e provato nei test logici: in Unity vanno guardati posizioni (funghi -10,88; radura -30,106; casotto -52,108), spiraglio, figure e alberi addosso. Prove: menu «Sabato nel bosco» e «Rifugio».

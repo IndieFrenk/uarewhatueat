@@ -11,6 +11,8 @@ public class FPSController : MonoBehaviour
     // che si aveva all'aperto quando il controllo "a terra" falliva sul Terrain (5 e 8 m/s per airControl 0,3).
     [Header("Movimento")]
     [Tooltip("Velocità di camminata normale")]
+    /// <summary>Fino a quando (Time.time) si scappa: passo più veloce, comandi invariati.</summary>
+    public static float Paura;
     [SerializeField] private float walkSpeed = 1.5f;
     
     [Tooltip("Velocità durante la corsa")]
@@ -189,6 +191,7 @@ public class FPSController : MonoBehaviour
         float targetSpeed = walkSpeed;
         if (Input.GetKey(KeyCode.LeftShift) && !isCrouching)
             targetSpeed = runSpeed;
+        if (Time.time < Paura && !isCrouching) targetSpeed = runSpeed * 1.8f;
         else if (isCrouching)
             targetSpeed = crouchSpeed;
 

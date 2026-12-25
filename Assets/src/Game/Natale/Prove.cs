@@ -31,6 +31,9 @@ public static class Prove
     }
 
     /// <summary>presenti = quante delle cinque ricette sono riuscite.</summary>
+    public static void SabatoNelBosco() => FineSettimana.Prova(false);
+    public static void Rifugio() => FineSettimana.Prova(true);
+
     public static void Pranzo(int presenti = 3, Finale? finale = null)
     {
         Giorno(Natale.UltimoGiorno);
@@ -47,6 +50,8 @@ public static class Prove
 
 #if UNITY_EDITOR
     const string M = "Prove Natale/";
+    [UnityEditor.MenuItem(M + "Sabato nel bosco")] static void SB() { if (Application.isPlaying) SabatoNelBosco(); }
+    [UnityEditor.MenuItem(M + "Rifugio")] static void RF() { if (Application.isPlaying) Rifugio(); }
     [UnityEditor.MenuItem(M + "Sera")] static void A() { if (Application.isPlaying) Sera(); }
     [UnityEditor.MenuItem(M + "Novena giorno 1")] static void B() { if (Application.isPlaying) Novena(); }
     [UnityEditor.MenuItem(M + "Novena mezzanotte")] static void C() { if (Application.isPlaying) Novena(9); }

@@ -67,7 +67,7 @@ public sealed class Cose : MonoBehaviour
         CounterTools.Part(t, "Cartoncino", Vector3.zero, new Vector3(.34f, .18f, .015f), Carta);
         scritte[i] = CounterTools.Display(t, new Vector3(0, 0, -.012f), .0075f);
         CounterSpot.Add(t, new Vector3(0, 0, -.03f), new Vector3(.38f, .24f, .06f),
-            () => Giornata.Cartello(S.Phase, GlobalConfig.Instance.isShopOpen, S.Day) == null ? null
+            () => Giornata.Cartello(S.Phase, GlobalConfig.Instance.isShopOpen, S.Day) == null && Giornata.BottegaAperta(S.Day, S.Phase) ? null
                 : GlobalConfig.Instance.isShopOpen ? "Gira il cartello: CHIUSO" : "Gira il cartello: APERTO",
             () => GameFlow.Io.GiraCartello()).ConOggetto = true;
     }

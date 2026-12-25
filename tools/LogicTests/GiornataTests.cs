@@ -28,8 +28,41 @@ static class GiornataTests
         Check(quattro.Count(v => v.Fiducia > .5f) == 3, "la pace conta per tre: " + string.Join(" ", quattro.Select(v => v.Id + "=" + v.Fiducia)));
     }
 
+    static void FineSettimana()
+    {
+        // calendario
+        Check(Giornata.BottegaAperta(6, GamePhase.ShopMorning) && !Giornata.BottegaAperta(6, GamePhase.Lunch), "sabato solo mattina");
+        Check(!Giornata.BottegaAperta(7, GamePhase.Morning), "domenica chiusa");
+        Check(Giornata.Cartello(GamePhase.Morning, false, 7) == null && Giornata.Cartello(GamePhase.Lunch, false, 6) == null, "cartello");
+        Check(Giornata.Cartello(GamePhase.ShopMorning, true, 6) == GamePhase.Lunch && Giornata.Cartello(GamePhase.Lunch, false, 8) == GamePhase.ShopAfternoon, "cartello feriale");
+        Check(Giornata.Scadenza(GamePhase.ShopMorning, 6, 18f, 13f, 16f, 20f) == GamePhase.Lunch, "sabato niente riapertura");
+
+        // ritrovamento garantito: notte, giorno dopo, lontananza
+        var s = new GameState(7, 500000);
+        Roster.Populate(s);
+        s.Day = 6;
+        s.SetPhase(GamePhase.Lunch);
+        Gita.Accetta(s);
+        Check(Gita.Accettata(s) && !Gita.Raccogli(s, 1) && Gita.Raccogli(s, 2), "si perde al secondo fungo");
+        Gita.Perdi(s);
+        Check(Gita.Persa(s) && !Gita.TornaDaSola(s, 10) && Gita.TornaDaSola(s, 100), "lontano torna");
+        s.SetPhase(GamePhase.Evening);
+        Check(Gita.TornaDaSola(s, 10), "di sera torna");
+
+        // indizio del rifugio: una volta sola, e va nel quaderno (ha spazi)
+        Check(Gita.VediRifugio(s) && !Gita.VediRifugio(s) && s.Clues.Contains(Gita.RigaRifugio), "indizio");
+        Gita.Trova(s);
+        Check(!Gita.Persa(s), "trovata");
+
+        // i funghi: la cena vera riesce
+        s.Daughter.Fiducia = 0;
+        Giornata.Cenare(s, Cena.Vera);
+        Check(s.Daughter.EatenToday.Contains(FoodKind.Natural) && !s.Daughter.EatenToday.Contains(FoodKind.Industrial), "cena coi funghi");
+    }
+
     public static void Run()
     {
+        FineSettimana();
         Messa();
         Console.WriteLine("=== GiornataTests ===");
         SeraUnaVoltaPerLuogo();
