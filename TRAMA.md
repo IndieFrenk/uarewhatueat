@@ -22,7 +22,7 @@ Un bottegaio vedovo, in un paesino di montagna dimenticato dal mondo, deve capir
 - **La figlia:** mangia di nascosto i dolci. **[proposta]** Età 8-9 anni, abbastanza grande per nascondere le cose, abbastanza piccola da non capire il pericolo.
 - **Il cospirazionista:** si collabora con lui per scoprire la verità in anticipo. **[proposta]** Ex radioamatore, parla di rado con il paese perché lo credono pazzo, ha il bunker o la cantina piena di ritagli e mappe. Ha ragione sull'essenziale e torto sui dettagli, così il giocatore deve verificare.
 - **Paesani:** parroco, barista, macellaio, proprietario del negozio di piante, oste. **[proposta]** Ognuno ha un legame con il cibo e un rapporto diverso con il marchio:
-  - il parroco legge il marchio come segno divino ed è il primo a sostenere la teoria del «paradiso»;
+  - il parroco, Don Mario, continua a credere in Gesù ed è convinto che la «chiamata» sia qualcosa di malvagio e non vero (deciso);
   - il macellaio ha il marchio e si sente intoccabile, poi lo perde;
   - la proprietaria del negozio di piante coltiva erbe e ortaggi e li regala, è la chiave del cibo sano;
   - l'oste serve piatti pesanti e cucina di tradizione, ed è un caso ambiguo: il cibo «vero» ma grasso protegge o no?
@@ -33,13 +33,20 @@ Un bottegaio vedovo, in un paesino di montagna dimenticato dal mondo, deve capir
 1. Un fenomeno paranormale: su alcune persone compare sulla fronte un marchio con simboli. Nessuno sa cosa sia.
 2. Nelle settimane successive vengono «chiamate al cielo» persone **senza** marchio.
 3. Andando avanti, alcuni perdono il marchio e altri lo acquistano. Chi non ce l'ha continua a sparire.
-4. Il paese pensa a qualcosa di divino che porta le persone in paradiso.
+4. Il paese crede al paradiso perché ci sono dei **falsi profeti** che lo predicano: una chiesa appena nata, una specie di setta, attira la gente e la convince. Don Mario non ci crede (vedi «Le due chiese»).
 5. **Verità (a fine gioco):** la scritta decifrata dice **«non commestibile»**. Chi non ha il marchio è stato mangiato.
 6. **Regola nascosta:** più cibo spazzatura si mangia, più il marchio scompare e più si è «commestibili». Il cibo sano fa tenere o ottenere il marchio.
 
 **[proposta] Chi mangia?** Va deciso presto, anche se non si mostra mai. Soluzione consigliata: qualcosa che si vede solo come luce o ombra sopra la valle, mai un mostro in primo piano. L'horror resta un tocco: il terrore è nella scatola di biscotti, non nel mostro.
 
 **[proposta] La filiera.** Il camion che porta i prodotti confezionati è il vero collegamento: la merce industriale più economica arriva sempre in offerta e sempre in quantità maggiore. Il cospirazionista lo scopre tardi. Il bottegaio capisce di essere lui l'anello, perché è il suo negozio che vende il cibo che rende il paese commestibile. Aggiunge una colpa personale e fa funzionare il gestionale come tema.
+
+## Le due chiese (deciso il 25/12/2026)
+
+- **I falsi profeti e la nuova chiesa:** predicano che chi viene chiamato va in paradiso. Attirano i paesani e li convincono.
+- **La chiesa di Don Mario:** resta fedele a Gesù e vede nella chiamata un male. Durante il mese, ogni domenica è più vuota, perché la nuova chiesa le porta via i fedeli.
+- **Il cospirazionista (Vittorio):** va contro la spinta ad «andare in cielo». È ateo, ma indirettamente sta dalla parte del parroco, e i due possono collaborare.
+- **Il protagonista:** nei giorni parla con tutti, setta e chiesa comprese, e **con i discorsi può spingere i paesani da un lato o dall'altro**.
 
 ## La presa: casuale e graduale
 
@@ -122,6 +129,8 @@ Sulla fronte di ogni persona compaiono pezzi diversi dello stesso testo. Il gioc
 - Durata: una settimana di gioco (1-2 ore reali), con l'orologio fermo nei momenti di respiro.
 
 ## Cose da decidere
+
+- **Durata:** le domeniche che si svuotano «durante il mese» non stanno nella settimana di gioco decisa prima. Da scegliere come far passare il mese.
 
 - **Quanto vale X** (i risparmi di partenza) e di quanto possono scendere gli incassi: da tarare con il bilanciamento.
 - Tono: quanto horror, quanta tristezza? Il finale amaro è deciso, ma va dosato.
