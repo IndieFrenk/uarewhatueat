@@ -769,6 +769,11 @@ def main():
         'ingombri': ingombri,
         'sostituiti': sostituiti,
     }
+    try:                                    # infittimento del paese (serve shapely): vedi case_nuove.py
+        import case_nuove
+        case_nuove.aggiungi(out)
+    except ImportError as err:
+        print('ATTENZIONE: case nuove NON generate (usa uv run --with shapely --with pillow):', err)
     USCITA.write_text(json.dumps(out, separators=(',', ':')), encoding='utf-8')
     print('rot %.4f tx %.3f tz %.3f' % (rot, tx, tz))
     print('bottega: id OSM %s (fila di case, Alimentari Stilo); casa del protagonista: casa_ocra nella stessa fila' % id_bottega)
@@ -791,7 +796,7 @@ def _dentro(p, poly):
 
 def png(dest, U, edifici, out):
     from PIL import Image, ImageDraw
-    X0, X1, Z0, Z1, S = -110, 100, -100, 30, 7
+    X0, X1, Z0, Z1, S = -250, 380, -300, 100, 3
     im = Image.new('RGB', (int((X1 - X0) * S), int((Z1 - Z0) * S)), (235, 235, 225))
     d = ImageDraw.Draw(im)
     P = lambda p: ((p[0] - X0) * S, (Z1 - p[1]) * S)
@@ -809,6 +814,8 @@ def png(dest, U, edifici, out):
         q = P((a['x'], a['z']))
         col = (200, 60, 60) if 'casa' in a['m'] or 'chiosco' in a['m'] else (60, 60, 200)
         d.ellipse([q[0] - 3, q[1] - 3, q[0] + 3, q[1] + 3], fill=col)
+    for c in out.get('case', []):
+        d.polygon([P((c['p'][i], c['p'][i + 1])) for i in range(0, 8, 2)], fill=(200, 80, 60), outline=(90, 20, 10))
     d.polygon([P(p) for p in out['area']], outline=(255, 0, 0))
     im.save(dest)
 
