@@ -1,0 +1,131 @@
+id;oggetto;materiale;dimensione;evento;file_e_riga;emozione;priorita;distanza_m;varianti;loop;canale;durata_s;note_sintesi
+ui/scorri;Voce di menu;carta;piccolo;puntatore o selezione cambia voce;UI/UIKit.cs:252;neutro;1;0;4;no;Interfaccia;0.06;fruscio di unghia su carta, transiente morbido sotto 6 kHz
+ui/conferma;Scelta di menu;legno e carta;piccolo;clic o tasto numerico su una scelta;UI/UIKit.cs:256;sicurezza;1;0;4;no;Interfaccia;0.15;timbro di gomma su registro, corpo 200-400 Hz
+ui/indietro;Uscita da sottomenu;carta;piccolo;Esc o scelta Indietro;UI/UIKit.cs:51;neutro;1;0;4;no;Interfaccia;0.15;foglio che torna giu, più grave di conferma
+ui/apri;Foglio o menu;carta;medio;si apre una finestra Choices;UI/UIKit.cs:137;attesa;1;0;4;no;Interfaccia;0.25;pagina sfogliata, variante scura per Page.Dialogue
+ui/chiudi;Foglio o menu;carta;medio;CloseMenu;UI/UIKit.cs:285;neutro;1;0;4;no;Interfaccia;0.2;pagina richiusa, non suonare se subito si apre un altro foglio
+ui/errore;Azione rifiutata;legno;piccolo;lire insufficienti o azione negata;Game/BottegheScena.cs:303;fastidio lieve;2;0;3;no;Interfaccia;0.2;due colpi sordi discendenti, niente beep
+ui/cursore;Cursore volume;legno;piccolo;scatto del cursore nelle opzioni;Game/Suono.cs:24;neutro;3;0;4;no;Interfaccia;0.04;ticchettio secco, il punto di chiamata è nel menu opzioni ancora da scrivere
+ui/avviso;Riquadro avvisi;carta;piccolo;compare un Toast;UI/UIKit.cs:70;attenzione;1;0;4;no;Interfaccia;0.3;matita su carta, molto basso, non in append durante le scene
+ui/indizio;Quaderno degli indizi;carta e matita;piccolo;indizio nuovo trascritto;Game/World/PuntoPaese.cs:29;inquietudine;2;0;2;no;Interfaccia;1.2;matita che scrive più una sola nota di carillon scordata
+ui/quaderno;Quaderno (J e ricette);carta spessa;medio;J o apertura del quaderno di Anna;Game/Story/Story.cs:74;raccoglimento;2;0;3;no;Interfaccia;0.4;copertina e pagina pesante
+ui/salvataggio;Registro di famiglia;carta;piccolo;Partita salvata al risveglio;Game/GameFlow.cs:350;sollievo;2;0;1;no;Interfaccia;0.8;penna e chiusura del libro
+passi/neve;Passi in strada;neve compatta;medio;cammina fuori su neve;Game/VillageSound.cs:117;freddo;1;0;6;no;Effetti;0.3;scricchiolio granulare 1-4 kHz più tonfo basso
+passi/selciato;Passi in strada;pietra e asfalto;medio;cammina fuori senza neve;Game/VillageSound.cs:117;quotidiano;1;0;6;no;Effetti;0.25;tacco su pietra, coda cortissima
+passi/terra;Passi sul sentiero;terra e ghiaia;medio;cammina sul sentiero o nel bosco;Game/VillageSound.cs:117;isolamento;2;0;5;no;Effetti;0.3;ghiaia rada, foglie secche
+passi/piastrelle;Passi in bottega;graniglia;medio;cammina in negozio o magazzino;Game/VillageSound.cs:117;familiare;1;0;6;no;Effetti;0.2;tacco secco con riflesso breve di stanza
+passi/legno;Passi in casa e bar;assi di legno;medio;cammina in casa o al bar;Game/VillageSound.cs:117;intimo;1;0;6;no;Effetti;0.25;tavola con lieve cigolio in 1 variante su 6
+passi/pietra;Passi in chiesa e cinema;marmo e cotto;medio;cammina in chiesa o ex cinema;Game/VillageSound.cs:117;rispetto;2;0;5;no;Effetti;0.35;tacco netto, il riverbero lo mette lo snapshot
+passi/altri;Passi di clienti e Giulia;scarpe;medio;figura che cammina entro 8 m;NPCManager.cs:177;presenza;2;8;6;no;Effetti;0.25;stessi materiali filtrati a 3 kHz, massimo 3 voci
+persone/siediti;Sedia o panca (giocatore);legno;medio;ci si siede;Game/Natale/Cose.cs:118;riposo;1;0;4;no;Effetti;0.6;legno che scricchiola sotto peso e cappotto
+persone/alzati;Sedia o panca (giocatore);legno;medio;ci si rialza;Game/Natale/Cose.cs:128;ripresa;2;0;3;no;Effetti;0.5;gamba di sedia che striscia
+persone/mano_giulia;Mano di Giulia;lana;piccolo;prende o lascia la mano;Game/Natale/PerMano.cs:25;tenerezza;2;0;3;no;Effetti;0.3;guanto di lana, delicatissimo
+porte/bottega_campanello;Campanello della porta;ottone;piccolo;entra un cliente o il giocatore;NPCManager.cs:105;lavoro;1;14;4;no;Effetti;0.9;due campanelle a molla, parziali inarmonici 2-5 kHz, sostituisce CanoloAudio/bell (anche Game/World/Door.cs:45)
+porte/vetro_apri;Porta a vetri;vetro e alluminio;grande;il battente si apre al passaggio;NPCManager.cs:73;quotidiano;2;10;3;no;Effetti;0.6;cerniera a molla e vetro che vibra
+porte/vetro_chiudi;Porta a vetri;vetro e alluminio;grande;il battente si richiude;NPCManager.cs:81;quotidiano;2;10;3;no;Effetti;0.5;colpo ammortizzato con risonanza del vetro
+porte/legno_apri;Porte di casa, bar, botteghe;legno;grande;E su una porta (dissolvenza);Game/World/Door.cs:33;passaggio;1;0;4;no;Effetti;0.7;maniglia e cigolio breve
+porte/legno_chiudi;Porte di casa, bar, botteghe;legno;grande;fine della dissolvenza;Game/World/Door.cs:46;passaggio;1;0;4;no;Effetti;0.4;battuta sorda a 120 Hz e scrocco
+porte/battente;Porta interna che ruota;legno;medio;apri o chiudi SwingDoor;Game/World/SwingDoor.cs:11;neutro;2;8;4;no;Effetti;0.5;cigolio e scrocco
+porte/chiusa;Porta di bottega chiusa;legno e vetro;grande;E su porta con cartello CHIUSO;Game/BottegheScena.cs:151;assenza;2;6;3;no;Effetti;0.4;maniglia che gira a vuoto
+porte/bussano;Porta di casa;legno;grande;bussano al pranzo (finale);Game/Natale/PasseggiataScena.cs:217;attesa;2;12;2;no;Effetti;1.2;tre nocche, secondo giro più piano, sostituisce Musica.Botto
+porte/cartello_giro;Cartello APERTO/CHIUSO;cartoncino e catenella;piccolo;si gira il cartello;Game/GameFlow.cs:150;decisione;1;5;4;no;Effetti;0.35;cartone che ruota e batte sul vetro
+porte/serranda;Serranda;lamiera;grande;si alza la serranda (prologo e bar);Game/Prologo.cs:396;inizio;2;15;4;no;Effetti;0.8;scroscio di doghe, 100 Hz-3 kHz, spezzoni ripetibili
+casa/interruttore;Interruttore luce;bachelite;piccolo;luce accesa o spenta;Game/Natale/Cose.cs:32;neutro;1;5;4;no;Effetti;0.08;scatto secco doppio
+bottega/neon_ronzio;Neon della bottega;vetro e reattore;medio;luci accese in bottega;Game/Natale/Cose.cs:80;familiare;2;6;1;si;Ambiente;4;100 Hz e armoniche, bassissimo
+bottega/neon_sfarfallio;Neon della bottega;vetro e reattore;medio;sfarfallio delle luci;Game/Atmosphere.cs:164;inquietudine;1;6;4;no;Effetti;0.5;scariche e starter, il ronzio si interrompe
+bottega/frigo;Congelatore e frigo;compressore;medio;sempre acceso in negozio e bar;Game/WorldBuilder.cs:215;familiare;2;5;1;si;Ambiente;6;compressore 50 Hz con vibrazione di griglia, anche FrigoGelati riga 274
+mani/prendi_cartone;Scatole e pacchi;cartone;piccolo;si prende un prodotto;PlayerInteraction.cs:263;lavoro;1;0;4;no;Effetti;0.2;cartone che striscia, materiale scelto dal prodotto (Core/Catalog.cs)
+mani/prendi_vetro;Bottiglie e barattoli;vetro;piccolo;si prende un prodotto;PlayerInteraction.cs:263;lavoro;1;0;4;no;Effetti;0.2;tintinnio breve
+mani/prendi_latta;Lattine e scatolame;latta;piccolo;si prende un prodotto;PlayerInteraction.cs:263;lavoro;1;0;4;no;Effetti;0.15;clic metallico smorzato
+mani/prendi_sacchetto;Patatine, pasta, farina;plastica e carta;piccolo;si prende un prodotto;PlayerInteraction.cs:263;lavoro;1;0;4;no;Effetti;0.3;crepitio di sacchetto
+mani/prendi_fresco;Pane, frutta, salumi;organico;piccolo;si prende un prodotto;PlayerInteraction.cs:263;cura;1;0;4;no;Effetti;0.2;tocco morbido, il pane ha crosta che scricchiola
+mani/posa_cartone;Scatole su scaffale;cartone su metallo;piccolo;posa sullo scaffale;PlayerInteraction.cs:311;ordine;1;6;4;no;Effetti;0.2;tonfo asciutto su ripiano
+mani/posa_vetro;Bottiglie su scaffale;vetro su metallo;piccolo;posa sullo scaffale;PlayerInteraction.cs:311;ordine;1;6;4;no;Effetti;0.25;fondo di vetro con tintinnio
+mani/posa_latta;Scatolame su scaffale;latta su metallo;piccolo;posa sullo scaffale;PlayerInteraction.cs:311;ordine;1;6;4;no;Effetti;0.2;colpo metallico netto
+mani/posa_morbido;Sacchetti e freschi;plastica e organico;piccolo;posa sullo scaffale;PlayerInteraction.cs:311;ordine;1;6;4;no;Effetti;0.25;appoggio attutito
+mani/lancia;Prodotto lanciato;aria;piccolo;lancio;PlayerInteraction.cs:375;stizza;3;0;3;no;Effetti;0.25;sibilo corto
+mani/impatto;Prodotto che cade;misto;piccolo;urto dopo il lancio (serve OnCollisionEnter);ShopItem.cs:100;goffaggine;2;10;6;no;Effetti;0.3;2 varianti dure, 2 vetro, 2 morbide
+mani/butta;Merce scaduta;sacco;piccolo;X butta il prodotto;PlayerInteraction.cs:213;spreco;3;0;3;no;Effetti;0.4;tonfo in sacco di plastica
+bottega/prezzatrice_scatto;Prezzatrice;plastica e molla;piccolo;cambia il prezzo di 50 o 100;PriceUI.cs:76;precisione;1;0;4;no;Effetti;0.05;rotella a scatti, intonazione su o giu col segno
+bottega/prezzatrice_stampa;Prezzatrice;plastica e carta;piccolo;conferma il prezzo;PriceUI.cs:99;soddisfazione;1;5;4;no;Effetti;0.25;grilletto, molla, etichetta che si incolla
+bottega/camion_consegna;Camion del fornitore;motore e cartoni;grande;consegna in magazzino;Game/TruckOrders.cs:159;attesa;2;25;2;no;Effetti;3;motore al minimo, sponda, cartoni posati
+cassa/cassetto_apri;Cassetto della cassa;metallo e legno;medio;si apre il cassetto;Game/CounterTools.cs:283;lavoro;1;6;4;no;Effetti;0.5;molla, campanello singolo e fine corsa
+cassa/cassetto_chiudi;Cassetto della cassa;metallo e legno;medio;CloseDrawer;Game/CounterTools.cs:289;chiusura;1;6;4;no;Effetti;0.4;scorrimento e colpo con monete che si assestano
+cassa/moneta;Monete in lire;lega metallica;piccolo;prendi o riponi una moneta;Game/CounterTools.cs:251;attenzione;1;4;6;no;Effetti;0.2;tintinnio 3-8 kHz, taglio grande più grave
+cassa/banconota;Banconote;carta;piccolo;prendi o riponi una banconota;Game/CounterTools.cs:251;attenzione;1;4;4;no;Effetti;0.25;fruscio secco di carta
+cassa/scomparto;Scomparto del cassetto;metallo;piccolo;il resto torna nello scomparto;Game/CounterTools.cs:278;neutro;2;4;4;no;Effetti;0.25;moneta che cade su altre monete
+cassa/resto;Resto consegnato;monete;piccolo;cliente riceve il resto;Game/CounterTools.cs:312;onestà;1;5;4;no;Effetti;0.5;manciata in mano
+cassa/incasso;Cliente paga;carta e monete;piccolo;Pay del cliente;NPCManager.cs:362;soddisfazione;1;8;4;no;Effetti;0.6;banconota posata e monete, niente jingle
+cassa/registro;Giornale di cassa e conti;carta;medio;conta la cassa o conti della sera;Game/CounterTools.cs:355;bilancio;2;4;3;no;Effetti;0.8;mazzetta sfogliata e matita
+casa/cena_piatti;Cena con Giulia;ceramica;piccolo;si sceglie la cena;Game/GameFlow.cs:280;intimità;2;0;4;no;Effetti;1.5;posate e piatto, poche
+casa/letto;Letto;molle e coperte;grande;si va a dormire;Game/GameFlow.cs:294;stanchezza;2;0;2;no;Effetti;1.2;molle e coperta
+casa/specchio;Specchio;vetro;piccolo;primo piano allo specchio;Game/Mirror.cs:135;tensione;2;0;1;no;Effetti;2;soffio appena percettibile, tutto il resto si abbassa
+casa/specchio_fronte;Mano sulla fronte;pelle e stoffa;piccolo;gesto Fronte, Viso, Grembiule;Game/Mirror.cs:181;ansia;3;0;3;no;Effetti;0.7;sfregamento ravvicinato
+casa/tv_accendi;TV a tubo;elettronica;medio;si accende la TV;Game/Story/TvSet.cs:11;attesa;2;8;2;no;Effetti;0.8;fischio di riga attenuato e tonfo di smagnetizzazione
+casa/tv_tg;Telegiornale;altoparlante piccolo;medio;pagine del TG aperte;Game/Story/TvSet.cs:21;sospetto;2;8;1;si;Ambiente;8;sigla originale di 3 note e brusio filtrato 300-3400 Hz senza parole
+casa/tv_spegni;TV a tubo;elettronica;medio;Spegni la TV;Game/Story/TvSet.cs:23;silenzio;2;8;2;no;Effetti;0.4;scatto e scarica che muore
+casa/stufa;Stufa a legna;ghisa e legna;medio;in casa di sera;Game/Natale/NataleInPaese.cs:35;calore;2;7;1;si;Ambiente;12;crepitii radi su fondo grave
+casa/telefono_squillo;Cabina e telefono;campanella e bachelite;piccolo;Solleva la cornetta;Game/World/PuntoPaese.cs:35;presagio;2;3;3;no;Effetti;2;giorni 1-2 gettone nella vaschetta, dal 3 tre squilli e ronzio
+cucina/impasto;Impasto a mano;farina e acqua;medio;pressione a ritmo;Game/Natale/CucinaInsieme.cs:120;cura;2;3;6;no;Effetti;0.35;schiaffo morbido e legno della spianatoia
+cucina/coltello;Coltello sul tagliere;acciaio e legno;piccolo;passo Tieni con coltello;Game/Natale/CucinaInsieme.cs:113;concentrazione;2;3;4;no;Effetti;0.2;taglio secco
+cucina/acqua;Ciotola e ammollo;acqua;medio;cambia acqua o lava la cicoria;Game/Natale/CucinaInsieme.cs:113;pazienza;2;3;4;no;Effetti;0.9;sciacquio in coccio
+cucina/frittura;Padella d'olio;olio bollente;medio;durante nacatole, zeppole, stocco;Game/Natale/CucinaInsieme.cs:84;festa;2;5;1;si;Effetti;6;sfrigolio granulare, sale quando è il momento
+cucina/pentola;Sugo o fagioli sul fuoco;coccio;medio;durante maccheroni e cicoria e nel prologo;Game/Natale/CucinaInsieme.cs:84;casa;2;5;1;si;Effetti;8;bolle lente gravi
+cucina/momento;Segnale del momento giusto;cucina;piccolo;scatta la finestra del passo Momento;Game/Natale/CucinaInsieme.cs:103;attenzione;2;0;2;no;Interfaccia;0.3;colpo di cucchiaio sul bordo
+cucina/pronto;Piatto finito;ceramica;piccolo;ricetta conclusa;Game/Natale/CucinaInsieme.cs:143;orgoglio;2;3;2;no;Effetti;0.6;piatto posato sul tavolo
+casa/barattolo;Barattolo del lievito;vetro e stoffa;piccolo;cura del lievito;Game/Natale/GiornataGiulia.cs:40;cura;3;3;3;no;Effetti;0.6;tappo di stoffa e cucchiaio
+mezzi/apecar_motore;Apecar;motore 2 tempi;grande;motore acceso, pitch con velocità;Game/Mezzi.cs:367;fatica;2;25;2;si;Effetti;2;sostituisce la sintesi: minimo e sotto carico, incrocio per giri
+mezzi/vespina_motore;Vespina;motore 2 tempi;medio;motore acceso, pitch con velocità;Game/Mezzi.cs:367;libertà;2;25;2;si;Effetti;2;più acuto e leggero dell'apecar
+mezzi/urto;Mezzo contro ostacolo;lamiera;grande;urto oltre 1 m/s;Game/Mezzi.cs:315;spavento;2;20;4;no;Effetti;0.4;lamiera sottile e sospensione
+mezzi/clacson;Clacson;elettrico;medio;H o spazio da fermo;Game/Mezzi.cs:273;richiamo;2;40;2;no;Effetti;0.45;una variante apecar, una vespina
+mezzi/sali_scendi;Portiera e sella;lamiera;medio;Sali e Scendi;Game/Mezzi.cs:348;neutro;2;8;4;no;Effetti;0.5;scendi a riga 402
+paese/campana_ora;Campanile;bronzo;grande;campana della Novena;Game/GameFlow.cs:235;richiamo;1;320;3;no;Effetti;8;parziali hum-prima-terza-quinta, 3 rintocchi, sostituisce la sintesi di VillageSound.cs:61
+paese/fontana;Fontana;acqua su pietra;medio;presso la fontana;Game/World/Canolo.cs:1282;quiete;2;14;1;si;Ambiente;10;getto continuo, ogni tanto colpo sordo nei tubi
+paese/cabina_ronzio;Lampione e palo;elettrico;piccolo;sotto i lampioni accesi;Game/StreetLamp.cs:30;notte;3;6;1;si;Ambiente;4;ronzio, si spezza con flicker (riga 34)
+meteo/vento_giorno;Valle di giorno;aria;grande;fuori di giorno;Game/VillageSound.cs:39;quiete montana;1;0;2;si;Ambiente;40;vento rado con voci e rintocchi lontanissimi, sostituisce village.wav
+meteo/vento_notte;Valle di notte;aria;grande;fuori la sera e di notte;Game/VillageSound.cs:106;minaccia;1;0;2;si;Ambiente;40;più cupo, fischio nei vicoli
+meteo/neve_fitta;Nevicata e tormenta;neve e aria;grande;Tormenta sopra 1;Game/Natale/NataleInPaese.cs:103;smarrimento;2;0;1;si;Ambiente;20;soffio ovattato, taglia gli acuti del resto
+ambiente/bottega;Interno bottega;stanza;medio;dentro il negozio;Game/VillageSound.cs:107;familiare;1;0;1;si;Ambiente;30;aria di stanza e traffico filtrato, sostituisce room.wav
+ambiente/casa;Interno casa;stanza;medio;dentro casa;Game/VillageSound.cs:107;intimo;1;0;1;si;Ambiente;30;quasi silenzio, travi che assestano
+ambiente/bar;Bar la sera;persone e bicchieri;medio;dentro il bar;Game/GameFlow.cs:227;compagnia;1;0;1;si;Ambiente;30;brusio senza parole, bicchieri radi, meno gente = meno voci
+ambiente/chiesa;Navata;pietra;grande;dentro la chiesa;Game/BottegheScena.cs:210;sacralità;2;0;1;si;Ambiente;30;aria grave, colpo di tosse raro
+ambiente/setta;Ex cinema;stanza e proiettore;grande;dentro l'ex cinema;Game/BottegheScena.cs:210;seduzione;2;0;1;si;Ambiente;30;brusio allegro troppo uniforme
+ambiente/botteghe;Macelleria, panificio, fioraia;stanza;piccolo;dentro una bottega del paese;Game/BottegheScena.cs:210;quotidiano;3;0;3;si;Ambiente;20;una variante per tipo (cella, forno, acqua nei secchi)
+animali/uccelli;Corvi e passeri;voce animale;piccolo;di giorno fuori, a caso;Game/VillageSound.cs:106;natura;3;40;5;no;Ambiente;1.5;radi, mai in loop
+animali/cane_lontano;Cane in lontananza;voce animale;medio;sere dei primi giorni, poi mai più;Game/VillageSound.cs:106;assenza;2;80;4;no;Ambiente;2;sparisce dal giorno 4: il silenzio è l'indizio (StoryTexts: nessun cane abbaia)
+animali/galline;Galline nel cortile;voce animale;piccolo;di giorno presso le case;Game/VillageSound.cs:106;campagna;3;15;4;no;Ambiente;1;zittite la sera in cui qualcuno è preso
+chiesa/acqua_benedetta;Acquasantiera;acqua e marmo;piccolo;segno della croce;Game/ChiesaScena.cs:53;raccoglimento;3;4;3;no;Effetti;0.6;dito nell'acqua e goccia
+chiesa/candela;Candele;fiammifero e cera;piccolo;si accende una candela;Game/ChiesaScena.cs:87;speranza;2;5;3;no;Effetti;1;strofinio e fiamma
+chiesa/offerta;Cassetta delle offerte;moneta in legno;piccolo;moneta infilata;Game/ChiesaScena.cs:354;dovere;2;6;3;no;Effetti;0.6;moneta che cade sul fondo
+chiesa/confessionale;Confessionale;legno e grata;medio;si inginocchia;Game/ChiesaScena.cs:312;colpa;3;4;2;no;Effetti;0.8;inginocchiatoio e grata
+chiesa/banchi;Fedeli nei banchi;legno e stoffa;grande;durante la Novena, a caso;Game/Natale/NovenaScena.cs:96;comunità;2;15;5;no;Effetti;1.2;scricchiolii e cappotti, sempre meno col passare dei giorni
+chiesa/risposta_fedeli;Coro dei paesani;voci;grande;Venite adoremus;Game/Natale/NovenaScena.cs:120;coralità;2;20;3;no;Voci;2.5;3 densità: piena, rada, una sola voce, senza testo intellegibile
+chiesa/catino;Catino profumato;acqua e smalto;piccolo;Lavati la fronte;Game/ChiesaScena.cs:185;seduzione;3;4;2;no;Effetti;1;acqua mossa in smalto
+voci/altoparlante;Altoparlante di quarantena;tromba metallica;grande;comunicato ogni 22 s entro 40 m;Game/Blocchi.cs:208;oppressione;1;40;3;no;Voci;5;ding a due toni poi voce nasale senza parole, banda 500-3000 Hz e eco
+voci/brusio;Clienti in coda;voci;medio;coda alla cassa da 2 in su;NPCManager.cs:285;pressione;2;8;2;si;Voci;10;mormorio senza parole, cresce con Queue.Count
+eventi/preso_ronzio;Chiamata al cielo;indefinibile;enorme;qualcuno è preso (luce nel cielo);Game/Atmosphere.cs:205;terrore;1;0;3;no;Effetti;8;sostituisce cfg.humClip (vuoto in GlobalConfig.cs:251): bordone 40-80 Hz con battimenti, tutto il resto in ducking
+eventi/risveglio_appello;Mattina dopo;campana fioca;medio;Conti e appello con assenti;Game/GameFlow.cs:333;perdita;2;0;2;no;Effetti;3;un rintocco smorzato solo se manca qualcuno
+scene/macello_cella;Stanza del finale;compressore e piastrelle;grande;si entra nel macello;Game/Natale/FinaleScena.cs:80;orrore;2;0;1;si;Ambiente;20;compressore grave, gocce, riverbero duro
+scene/macello_gancio;Ganci che dondolano;acciaio;medio;ci si cammina in mezzo;Game/Natale/FinaleScena.cs:117;orrore;2;8;4;no;Effetti;1.5;catena e gancio, lenti
+scene/macello_colpo;Colpo alle spalle;metallo;grande;ultimo istante;Game/Natale/FinaleScena.cs:133;shock;2;0;1;no;Effetti;0.8;colpo secco poi silenzio totale, sostituisce Musica.Botto
+scene/passi_neve_giulia;Passi di Giulia nella bufera;neve;piccolo;passeggiata finale;Game/Natale/PasseggiataScena.cs:66;fragilità;2;6;6;no;Effetti;0.3;passo leggero, si interrompe quando sparisce
+scene/bacio;Bacio in fronte;pelle;piccolo;bacio nel finale salvo e nel prologo;Game/Natale/PasseggiataScena.cs:199;amore;3;0;2;no;Effetti;0.4;appena udibile
+prologo/culla;Culla a dondolo;legno;medio;si dondola la culla;Game/Prologo.cs:499;tenerezza;3;3;4;no;Effetti;0.8;cigolio dolce
+prologo/surgelati;Busta di surgelati;plastica ghiacciata;piccolo;quadro finale del prologo;Game/Prologo.cs:747;desolazione;3;3;2;no;Effetti;1;busta strappata e blocco di ghiaccio in padella
+musica/menu;Menu e pausa iniziale;fisarmonica e carillon;brano;schermata principale e registro di famiglia;Game/GameFlow.cs:43;malinconia;1;0;1;si;Musica;60;tema di Anna lento e rado, il menu principale è ancora da scrivere
+musica/bottega_base;Negozio aperto, strato 1;chitarra battente e fisarmonica;brano;ShopMorning o ShopAfternoon;Game/GameFlow.cs:199;routine;1;0;1;si;Musica;48;re maggiore 3/4, 92 BPM, molto spazio
+musica/bottega_ritmo;Negozio affollato, strato 2;tamburello e basso;brano;clienti in coda;NPCManager.cs:239;lena;2;0;1;si;Musica;48;stessa griglia di base, entra con Queue.Count da 2
+musica/bottega_tensione;Strato 3 di inquietudine;archi e vetro;brano;giorno avanzato o qualcuno preso;Game/GameFlow.cs:199;disagio;2;0;1;si;Musica;48;bordone e una nota fuori scala, volume da Giorno e Quarantena.Livello
+musica/sera;Sera in strada;zampogna lontana;brano;Evening fuori;Game/GameFlow.cs:233;attesa;1;0;1;si;Musica;64;entra dopo le campane, lunghe pause
+musica/notte_casa;Casa la sera;carillon;brano;in casa di sera;Game/GameFlow.cs:271;intimità;2;0;1;si;Musica;48;ninna nanna di Anna, a giorni alterni solo silenzio
+musica/conti;Conti della sera;chitarra sola;brano;schermata dei conti;Game/GameFlow.cs:337;bilancio;2;0;1;si;Musica;32;arpeggio scarno, continua a timeScale 0
+musica/novena;Messa: zampogna e coro;zampogna e voci;brano;Novena in corso;Game/Natale/NovenaScena.cs:40;devozione;1;30;1;si;Musica;64;sostituisce Musica.Suona, spazialità 3D dall'altare, si abbassa sulla predica (riga 113)
+musica/ballabile_disco;Giradischi dell'ex cinema;vinile e orchestrina;brano;festa della setta e richiamo in strada;Game/ChiesaScena.cs:173;seduzione;2;35;1;si;Musica;32;sostituisce Brano(), usato anche fuori da Game/BottegheScena.cs:76 con taglio acuti
+musica/anna_vivace;Prologo, serranda e cena;fisarmonica;brano;quadri 1-2;Game/Prologo.cs:264;felicità;1;0;1;si;Musica;30;da PrologoMusica.Variazione.Vivace
+musica/anna_ballo;Prologo, ballo;fisarmonica e chitarra;brano;quadro 3;Game/Prologo.cs:449;amore;2;0;1;si;Musica;33;variazione Ballabile
+musica/anna_ninnananna;Prologo, culla e farina;carillon;brano;quadri 4-6;Game/Prologo.cs:492;tenerezza;2;0;1;si;Musica;35;variazione NinnaNanna
+musica/anna_festa;Prologo, pranzo felice;fisarmonica e sonagli;brano;quadro 7;Game/Prologo.cs:587;pienezza;2;0;1;si;Musica;20;variazione Festa
+musica/anna_lenta;Malattia e passeggiata;fisarmonica sola;brano;quadro 9 e passeggiata finale;Game/Natale/PasseggiataScena.cs:57;lutto;1;0;1;si;Musica;45;variazione Rallentata, con buchi, anche Game/Prologo.cs:683
+musica/anna_duenote;Ultime due note;carillon;brano;ultimo quadro;Game/Prologo.cs:785;vuoto;2;0;1;no;Musica;7;re-la, poi silenzio
+musica/finale_salvi;Finale salvi;fisarmonica e coro;brano;tavola lunga o mano stretta;Game/Natale/PasseggiataScena.cs:183;sollievo;2;0;1;no;Musica;40;tema intero finalmente risolto
+musica/finale_presi;Titolo e riepilogo;zampogna spezzata;brano;titolo dopo il finale;Game/Natale/FinaleScena.cs:61;gelo;2;0;1;no;Musica;20;bordone solo, entra dopo 2 s di nero muto
