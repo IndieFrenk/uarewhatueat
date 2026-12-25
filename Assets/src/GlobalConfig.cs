@@ -345,4 +345,12 @@ public class GlobalConfig : MonoBehaviour
 
     [Tooltip("Resto mancante (lire) che il cliente non nota: resta in cassetto come eccedenza")]
     public int tolleranzaResto = 100;
+    [Header("=== VITA DI PAESE ===")]
+    [Tooltip("Stesso seme = stesse abitudini")]
+    public int villageSeed = 1994;
+    public float villageWalkSpeed = 1.05f;
+    public float villageOldWalkSpeed = .72f;
+    [Tooltip("Oltre questa distanza i paesani non si disegnano")]
+    public float villageHideDistance = 100f;
+    public float villageSaluteDistance = 4.5f;
 }

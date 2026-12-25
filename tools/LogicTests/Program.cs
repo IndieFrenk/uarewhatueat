@@ -13,6 +13,7 @@ static class Program
             PriceTests.Run();
             CassaTests.Run();
             WeekTests.Run();
+            VillageTests.Run();
             Console.WriteLine("=== Tutti i test passati ===");
             return 0;
         }

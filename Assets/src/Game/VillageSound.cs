@@ -55,6 +55,37 @@ public sealed class VillageSound : MonoBehaviour
         if(current && current.bell && !current.bell.isPlaying) current.bell.Play();
     }
 
+    AudioSource church;
+
+    /// <summary>Tre rintocchi dal campanile (suono sintetizzato: niente file).</summary>
+    internal static void ChurchBell(Vector3 from)
+    {
+        if(!current) return;
+        if(!current.church)
+        {
+            var source=current.church=current.Source("Campana");
+            source.spatialBlend=1;
+            source.minDistance=30;
+            source.maxDistance=320;
+            source.rolloffMode=AudioRolloffMode.Linear;
+            const int rate=22050;
+            var data=new float[rate*8];
+            float[] partial={ 196,392,466,588,784 }, weight={ .35f,.3f,.16f,.11f,.08f };
+            for(int strike=0;strike<3;strike++)
+                for(int i=strike*rate*2;i<data.Length;i++)
+                {
+                    float t=(i-strike*rate*2)/(float)rate, ring=0;
+                    for(int p=0;p<partial.Length;p++) ring+=weight[p]*Mathf.Sin(2*Mathf.PI*partial[p]*t)*Mathf.Exp(-t*(.8f+.35f*p));
+                    data[i]+=ring*.45f*Mathf.Min(1,t*200);
+                }
+            var clip=AudioClip.Create("campana",data.Length,1,rate,false);
+            clip.SetData(data,0);
+            source.clip=clip;
+        }
+        current.church.transform.position=from;
+        current.church.Play();
+    }
+
     void LateUpdate()
     {
         if(!body) return;
