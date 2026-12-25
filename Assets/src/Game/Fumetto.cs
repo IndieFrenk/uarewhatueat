@@ -66,6 +66,7 @@ public sealed class Fumetto : MonoBehaviour
 
         var go = new GameObject("Nuvoletta", typeof(RectTransform));
         go.transform.SetParent(transform, false);
+        go.layer = 5; // UI: gli specchi le escludono
         var canvas = go.AddComponent<Canvas>();
         canvas.renderMode = RenderMode.WorldSpace;
         canvas.sortingOrder = i;

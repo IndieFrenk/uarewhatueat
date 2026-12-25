@@ -41,6 +41,7 @@ public class PriceUI : MonoBehaviour
             dial=CounterTools.Display(gun,new Vector3(0,0,-.088f),.0024f);
         }
         gun.gameObject.SetActive(true);
+        Braccia.Reggi(0,gun,new Vector3(-.012f,-.085f,-.02f)); // impugnata da sotto: il visore resta libero
         FPSController.InputBlocked=true;
         frame=Time.frameCount;
         Refresh();
@@ -95,6 +96,7 @@ public class PriceUI : MonoBehaviour
         }
         stickerText.text=HUD.Lire(price);
         sticker.gameObject.SetActive(true);
+        Braccia.Fai(Gesto.Prezzatrice);
         from=gun.TransformPoint(0,-.028f,.14f);
         to=target.transform.position;
         fired=0;

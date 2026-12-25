@@ -45,28 +45,34 @@ public sealed class LakeReflection : MonoBehaviour
             reflection = new RenderTexture(512, 288, 24, RenderTextureFormat.DefaultHDR) {name="Riflesso del laghetto"};
             reflection.Create();
         }
+        Specchia(mirror, source, new Vector3(0,y,0), Vector3.up, .035f, Mathf.Min(source.farClipPlane, 220), reflection);
+        mirror.cullingMask = source.cullingMask & ~(1<<gameObject.layer | 1<<Braccia.LayerPrimaPersona);
+        block.SetTexture("_ReflectionTex",reflection);
+        block.SetFloat("_ReflectionWeight",1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(60,90,Mathf.Sqrt(bounds.SqrDistance(eye)))));
+        surface.SetPropertyBlock(block);
+    }
+
+    // Parte comune con lo specchio di casa: camera riflessa rispetto a un piano, con clip obliquo.
+    // Il vettore up riflesso cambia anche la destra della camera: lo shader inverte la U.
+    internal static void Specchia(Camera mirror, Camera source, Vector3 point, Vector3 normal, float clip, float far, RenderTexture target)
+    {
         mirror.CopyFrom(source);
         mirror.depth = source.depth-5;
-        mirror.targetTexture = reflection;
-        mirror.cullingMask = source.cullingMask & ~(1<<gameObject.layer);
+        mirror.targetTexture = target;
         mirror.useOcclusionCulling = false;
         mirror.allowMSAA = false;
-        mirror.farClipPlane = Mathf.Min(source.farClipPlane, 220);
-        Vector3 up = Vector3.up;
-        Vector3 reflected = new Vector3(eye.x,2*y-eye.y,eye.z);
-        // Il vettore up invertito cambia anche la destra della camera. Lo shader inverte la U.
+        mirror.farClipPlane = far; // prima della proiezione, che poi è quella usata per scartare
+        Vector3 eye = source.transform.position;
+        Vector3 reflected = eye - 2*Vector3.Dot(eye-point,normal)*normal;
         mirror.transform.SetPositionAndRotation(reflected, Quaternion.LookRotation(
-            Vector3.Reflect(source.transform.forward,up),Vector3.Reflect(source.transform.up,up)));
+            Vector3.Reflect(source.transform.forward,normal),Vector3.Reflect(source.transform.up,normal)));
         mirror.ResetWorldToCameraMatrix();
         mirror.aspect = source.aspect;
         mirror.ResetProjectionMatrix();
         var view = mirror.worldToCameraMatrix;
-        Vector3 point = view.MultiplyPoint(new Vector3(0,y+.035f,0));
-        Vector3 n = view.MultiplyVector(up).normalized;
-        mirror.projectionMatrix = mirror.CalculateObliqueMatrix(new Vector4(n.x,n.y,n.z,-Vector3.Dot(n,point)));
-        block.SetTexture("_ReflectionTex",reflection);
-        block.SetFloat("_ReflectionWeight",1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(60,90,Mathf.Sqrt(bounds.SqrDistance(eye)))));
-        surface.SetPropertyBlock(block);
+        Vector3 p = view.MultiplyPoint(point + normal*clip);
+        Vector3 n = view.MultiplyVector(normal).normalized;
+        mirror.projectionMatrix = mirror.CalculateObliqueMatrix(new Vector4(n.x,n.y,n.z,-Vector3.Dot(n,p)));
     }
 
     void OnDisable() => Release();

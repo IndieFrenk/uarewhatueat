@@ -220,6 +220,7 @@ public class UIKit : MonoBehaviour
             {
                 if(I.menu!=owner) return;
                 CloseMenu();
+                if(options[idx].Contains("caffè")) Braccia.Fai(Gesto.Caffe); // il bar non si tocca: basta la scelta
                 onPick?.Invoke(idx);
             });
             int labelSize=ledger?24:25;

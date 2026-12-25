@@ -385,4 +385,14 @@ public class GlobalConfig : MonoBehaviour
     [Tooltip("Secondi tra una battuta spontanea e l'altra: il paese deve restare silenzioso")]
     public float chiacchiereMin = 25f;
     public float chiacchiereMax = 60f;
+
+    [Header("=== SPECCHIO E BRACCIA ===")]
+    [Tooltip("Altezza in pixel del riflesso (la larghezza segue lo schermo)")]
+    public int specchioRisoluzione = 720;
+    [Tooltip("Oltre questa distanza (m) lo specchio non riflette")]
+    public float specchioDistanza = 6f;
+    [Tooltip("Guardandosi: distanza dal vetro (m) e campo visivo (gradi)")]
+    public float specchioPosa = .65f;
+    public float specchioCampo = 50f;
+    public bool bracciaAttive = true;
 }

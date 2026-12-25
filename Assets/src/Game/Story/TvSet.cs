@@ -9,6 +9,7 @@ public class TvSet : Interactable
         GameState.Current != null && GameState.Current.Phase == GamePhase.Morning && !UIKit.MenuOpen;
 
     public override void Interact() => Show(0);
+    public override Gesto Gesto => Gesto.TV;
 
     void Show(int page)
     {
