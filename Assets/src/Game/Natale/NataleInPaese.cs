@@ -123,9 +123,15 @@ public sealed class NataleInPaese : MonoBehaviour
         manto = WorldBuilder.Group("Manto di neve", transform);
         foreach (var z in FindObjectsByType<Renderer>(FindObjectsSortMode.None)) // sotto la neve alta l'orto non si vede
             if (z.name == "Zolla") z.enabled = quanta < .5f;
-        const float passo = .5f;
-        float x0 = Mathf.Min(centro.x - 35, -62), x1 = Mathf.Max(centro.x + 35, 60);
-        float z0 = Mathf.Min(centro.z - 35, -80), z1 = Mathf.Max(centro.z + 35, 30);
+        yield return Telo(quanta, .5f, Mathf.Min(centro.x - 35, -62), Mathf.Max(centro.x + 35, 60), Mathf.Min(centro.z - 35, -80), Mathf.Max(centro.z + 35, 30));
+        // il resto del giocabile a maglia larga; i teli si sovrappongono di una decina di metri, dove sfumano
+        yield return Telo(quanta, 1, -110, 60, 20, 145);    // il bosco a nord
+        yield return Telo(quanta, 1, 50, 145, -90, 32);     // chiesa, panificio
+        yield return Telo(quanta, 1, -70, 145, -200, -70);  // scuola, Via Manzoni
+    }
+
+    IEnumerator Telo(float quanta, float passo, float x0, float x1, float z0, float z1)
+    {
         int nx = (int)((x1 - x0) / passo) + 1, nz = (int)((z1 - z0) / passo) + 1;
         var vert = new Vector3[nx * nz]; var uv = new Vector2[nx * nz]; var buono = new bool[nx * nz];
         float soglia = Mathf.Lerp(.74f, .24f, quanta); // il 16 poche chiazze, il 25 quasi tutto bianco
@@ -163,7 +169,7 @@ public sealed class NataleInPaese : MonoBehaviour
         {
             if (!buono[a] || !buono[b] || !buono[c] || uv[a].x < .3f && uv[b].x < .3f && uv[c].x < .3f) return;
             float ya = vert[a].y, yb = vert[b].y, yc = vert[c].y;
-            if (Mathf.Max(ya, Mathf.Max(yb, yc)) - Mathf.Min(ya, Mathf.Min(yb, yc)) > .25f) return; // niente teli tra tetto e strada
+            if (Mathf.Max(ya, Mathf.Max(yb, yc)) - Mathf.Min(ya, Mathf.Min(yb, yc)) > .5f * passo + (passo < 1 ? 0 : .25f)) return; // niente teli tra tetto e strada
             tri.Add(a); tri.Add(b); tri.Add(c);
         }
         for (int i = 0; i < nx - 1; i++)

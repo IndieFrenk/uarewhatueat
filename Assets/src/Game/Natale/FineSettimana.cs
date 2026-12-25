@@ -138,6 +138,7 @@ public sealed class FineSettimana : MonoBehaviour
         yield return new WaitForSeconds(.7f);
         FPSController.Paura = Time.time + 8;
         Suono.Fai("meteo/vento_notte", WorldAnchors.Player.position);
+        Suono.Fai("persone/affanno");
         UIKit.Toast("Corri. Il fiato ti brucia in gola.", 4f);
     }
 
