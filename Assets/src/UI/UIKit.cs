@@ -11,7 +11,6 @@ public class UIKit : MonoBehaviour
     public Canvas Canvas { get; private set; }
     Text toast;
     RectTransform message;
-    Image messageBack;
     float previousScale;
     Action escape;
     float toastUntil;
@@ -31,14 +30,14 @@ public class UIKit : MonoBehaviour
         I.Canvas.sortingOrder=100;
         var scaler=go.AddComponent<CanvasScaler>();
         scaler.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        scaler.referenceResolution=new Vector2(1600,900);
+        scaler.referenceResolution=new Vector2(1600,900)/TextScale;
         scaler.screenMatchMode=CanvasScaler.ScreenMatchMode.Expand;
         go.AddComponent<GraphicRaycaster>();
         if(!FindAnyObjectByType<EventSystem>())
             new GameObject("EventSystem",typeof(EventSystem),typeof(StandaloneInputModule));
-        I.message=Rect(go.transform,"Avviso",0,-163,760,80,new Vector2(.5f,0));
-        I.messageBack=Box(I.message,C(0x110e0a,.73f),0,0,760,80);
-        I.toast=Shadowed(Print(I.message,"",26,Milk,24,10,712,60,TextAnchor.MiddleCenter,Serif));
+        I.message=Rect(go.transform,"Avviso",-44,92,520,80,TR);
+        Sheet(I.message,Paper);
+        I.toast=Print(I.message,"",22,Ink,28,18,464,44,TextAnchor.UpperLeft,BottegaUI.Type,true);
         I.toast.lineSpacing=1.08f;
         I.message.gameObject.SetActive(false);
         return I;
@@ -72,15 +71,17 @@ public class UIKit : MonoBehaviour
     {
         var ui=Ensure();
         bool live=ui.toast.text.Length>0 && Time.unscaledTime<=ui.toastUntil;
-        ui.toast.text=append && live ? ui.toast.text+"\n"+msg : msg;
-        float width=Mathf.Clamp(ui.toast.preferredWidth+110,300,900);
-        ui.toast.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal,width-48);
-        float h=Mathf.Clamp(ui.toast.preferredHeight+38,68,240);
-        ui.message.sizeDelta=ui.messageBack.rectTransform.sizeDelta=new Vector2(width,h);
-        At(ui.toast.rectTransform,24,8,width-48,h-16);
+        ui.toast.text=append && live ? ui.toast.text+"\n- - - - - - - - - - - -\n"+msg : msg;
+        float width=Mathf.Clamp(ui.toast.preferredWidth+56,320,520);
+        At(ui.toast.rectTransform,28,18,width-56,400);
+        float h=Mathf.Min(ui.toast.preferredHeight+4,400);
+        At(ui.toast.rectTransform,28,18,width-56,h);
+        ui.message.sizeDelta=new Vector2(width,h+36);
         ui.toastUntil=Time.unscaledTime+seconds;
         ui.message.gameObject.SetActive(!MenuOpen && !string.IsNullOrWhiteSpace(ui.toast.text));
     }
+
+    static float TextScale => PlayerPrefs.GetFloat("testo",1f);
 
     static void Pause()
     {
@@ -89,7 +90,8 @@ public class UIKit : MonoBehaviour
         string checkpoint=saved>0 ? $"Ultimo risveglio salvato   ·   giorno {saved}"
             : s.Day==1 ? "Il primo salvataggio avviene al prossimo risveglio." : "Nessun risveglio salvato.";
         Choices("Pausa",$"Risparmi   L. {HUD.Lire(s.Money.Savings)}\n{checkpoint}",
-            new[]{"Riprendi","Comandi","Esci dal gioco","Rivedi il prologo"}, i=>{
+            new[]{"Riprendi","Comandi","Esci dal gioco","Rivedi il prologo",TextScale>1?"Testo: grande":"Testo: normale"}, i=>{
+                if(i==4) { PlayerPrefs.SetFloat("testo",TextScale>1?1f:1.15f); I.Canvas.GetComponent<CanvasScaler>().referenceResolution=new Vector2(1600,900)/TextScale; Pause(); return; }
                 if(i==3) { CloseMenu(); Prologo.Vai(); return; }
                 if(i==2) Choices("Esci dal gioco?",saved>0
                     ? $"Ripartirai dal mattino del giorno {saved}.\nI progressi successivi andranno persi."
@@ -143,25 +145,25 @@ public class UIKit : MonoBehaviour
         if(dialogue) Shade(I.menu.transform,false,1200,1);
         var sheet=dialogue ? Rect(I.menu.transform,"Dialogo",16,-22,width,790,BL)
             : Rect(I.menu.transform,"Foglio",0,0,width,790,Center);
-        Color text=dark?Milk:Ink, accent=dark?Gold:Red;
+        Color text=dark?Milk:Ink, accent=news?C(0xffe600):dark?Gold:Red;
         if(!dark) Sheet(sheet,Paper,ledger);
-        if(news) Box(sheet,C(0x101c27),0,0,width,790).rectTransform.name="Schermo";
+        if(news) { Box(sheet,Color.black,0,0,width,790).rectTransform.name="Schermo"; Box(sheet,C(0x1a2fd0),pad-12,32,inner+24,38); }
         if(head.Length>0) Print(sheet,head,21,accent,pad,32,420,38,TextAnchor.MiddleLeft,BottegaUI.Type,true);
         if(!dialogue)
         {
             Print(sheet,HUD.Date(s),23,text,width-pad-390,32,390,38,TextAnchor.MiddleRight,BottegaUI.Type,true);
-            Box(sheet,news?C(0x668aaa):Ink,pad,76,inner,2);
+            if(!news) Box(sheet,Ink,pad,76,inner,2);
         }
-        var heading=Print(sheet,title,43,dialogue?Gold:text,pad,93,inner,64,TextAnchor.MiddleLeft,Serif,true);
+        var heading=Print(sheet,title,43,news?C(0x35e0e0):dialogue?Gold:text,pad,93,inner,64,TextAnchor.MiddleLeft,news?BottegaUI.Type:Serif,true);
         if(dialogue) Shadowed(heading);
         Fit(heading,26,43);
 
         int baseSize=journal||ledger?25:28;
-        var copy=Print(sheet,body,baseSize,text,pad,171,inner,430,TextAnchor.UpperLeft,journal||ledger?BottegaUI.Type:Serif);
+        var copy=Print(sheet,body,baseSize,text,pad,171,inner,430,TextAnchor.UpperLeft,journal||ledger||news?BottegaUI.Type:Serif);
         if(dialogue) Shadowed(copy);
         if(journal||ledger) copy.fontStyle=FontStyle.Bold;
         copy.lineSpacing=1.08f;
-        const float maxHeight=838;
+        float maxHeight=Mathf.Min(838,900/TextScale-30);
         float maxBody=maxHeight-236-choicesHeight;
         while(copy.preferredHeight>maxBody && copy.fontSize>21) copy.fontSize--;
         float height=Mathf.Clamp(copy.preferredHeight+8,78,maxBody);
@@ -188,7 +190,7 @@ public class UIKit : MonoBehaviour
         if(news)
         {
             ((RectTransform)sheet.GetChild(0)).sizeDelta=sheet.sizeDelta;
-            Box(sheet,C(0x4579a0),0,0,9,total);
+            
         }
         if(journal)
         {
@@ -212,8 +214,8 @@ public class UIKit : MonoBehaviour
             btn.targetGraphic=panel;
             var colors=btn.colors;
             colors.normalColor=dark?C(0x080705,.46f):Color.clear;
-            colors.highlightedColor=dark?C(0x67503a,.9f):C(0x77331c,.19f);
-            colors.selectedColor=dark?C(0x554331,.86f):C(0x77331c,.12f);
+            colors.highlightedColor=dark?C(0x8a5a2e,.95f):C(0x943c2e,.22f);
+            colors.selectedColor=dark?C(0x7a4f2a,.95f):C(0x943c2e,.30f);
             colors.pressedColor=dark?C(0x684230):C(0x77331c,.28f);
             colors.fadeDuration=.08f;
             btn.colors=colors;
@@ -266,7 +268,7 @@ public class UIKit : MonoBehaviour
         var go=new GameObject("Text",typeof(RectTransform));
         go.transform.SetParent(parent,false);
         var t=go.AddComponent<Text>();
-        t.font=DefaultFont; t.fontSize=size; t.alignment=anchor; t.color=Color.white; t.text=text;
+        t.font=Serif; t.fontSize=size; t.alignment=anchor; t.color=Color.white; t.text=text;
         t.horizontalOverflow=HorizontalWrapMode.Wrap; t.verticalOverflow=VerticalWrapMode.Overflow;
         return t;
     }
