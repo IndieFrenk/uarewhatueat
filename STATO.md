@@ -8,6 +8,16 @@ Aggiornato il 25/12/2026. Serve a ripartire senza la conversazione. La storia st
 - **`master` locale**: come sopra, più la trama del Natale. L'integratore può portarci `integrazione` per provarla in Unity.
 - **`integrazione`** (worktree `.claude/worktrees/integrazione`): il Natale di dieci giorni, in corso di innesto e prova. NON pubblicare finché i quattro finali non funzionano in Unity.
 
+## Prova in Unity su `master` (25/12/2026 sera)
+
+**BLOCCANTE:** la scena cotta ha 1099 renderer senza materiale (muri VIOLA in tutta la periferia e verso la scuola). Non è un lampo di reimportazione: `e63537d9` ha rinominato i materiali dei `.obj` e i riferimenti della scena sono rimasti ai vecchi nomi. Serve «uarewhatueat/Cuoci il mondo nella scena» (dopo l'unione delle texture), poi ricontrollare.
+
+Provato: prologo (314 s con 3 s a gesto, poi attese ridotte, non rimisurato), giro a piedi scuola/bottega/chiesa, cartello, interruttore (dentro), Novena, cena, letto, conti, salvataggio e Continua, salvataggio vecchio, 10 giorni con bot (passivo e bevitore: La passeggiata; attento e ottimo: La tavola).
+
+Non provato: bar, ex cinema con e senza Giulia, mezzi e sedute, personaggi da vicino, specchio, interfaccia a 1280x720 e 21:9, testo grande, volantino, «Rivedi il prologo», salto, avvio da «Ricomincia», «La tavola lunga» (il bot non vende niente e restano 5 paesani su 12, ne servono 8).
+
+Da guardare: foto di Anna a tavola (sembra un uomo calvo, con una candela davanti al viso); intestazione dei conti «ALIMENTARI STILO» (l'insegna decisa è «DA ANNA»); vaso sul marciapiede fra casa e bottega a x 6; manca `Models/v5/prologo/serranda`. Prestazioni in editor, giorno 10 davanti a casa, 1920x1080: 24 ms a fotogramma, 8,3 ms di render, 4573 batch.
+
 ## Rami
 
 Già in `integrazione`: logica e scene del Natale, prologo, tempo con Giulia, modelli di Natale, testi rivisti, interfaccia nuova. Partita giocata in Unity senza errori fino a tre finali su quattro (manca «La tavola lunga»).
