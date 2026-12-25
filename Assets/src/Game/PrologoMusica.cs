@@ -17,10 +17,13 @@ public static class PrologoMusica
     static readonly int[] Terza = {  4,  3,  4,  4,  4,  4,  4,  4 };
     static readonly AudioClip[] clip = new AudioClip[6];
 
+    // se ci sono i file musica/anna_* si usano quelli
+    static readonly string[] file = { "vivace", "ballo", "ninnananna", "festa", "lenta", "duenote" };
+    
     public static AudioClip Clip(Variazione v)
     {
         int i = (int)v;
-        return clip[i] ? clip[i] : clip[i] = Sintesi(v);
+        return clip[i] ? clip[i] : clip[i] = Suono.Una("musica/anna_" + file[i]) ?? Sintesi(v);
     }
 
     /// <summary>La ninna nanna di Anna, in loop. Con 'dove' il suono viene da quel punto; si ferma distruggendo l'oggetto.</summary>
@@ -36,6 +39,7 @@ public static class PrologoMusica
         a.clip = Clip(v);
         a.loop = true;
         a.volume = volume;
+        Suono.Instrada(a, Canale.Musica).ignoreListenerPause = true;
         a.Play();
         return a;
     }

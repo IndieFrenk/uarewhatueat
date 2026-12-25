@@ -75,7 +75,7 @@ public static class Story
     {
         if (notebookOpen && UIKit.MenuOpen) { notebookOpen = false; Suono.Ui("chiudi"); UIKit.CloseMenu(); return; }
         notebookOpen = false;
-        if (!UIKit.MenuOpen) { Braccia.Fai(Gesto.Scrivi); Suono.Ui("apri"); OpenNotebook(0); }
+        if (!UIKit.MenuOpen) { Braccia.Fai(Gesto.Scrivi); Suono.Ui("quaderno"); OpenNotebook(0); }
     }
 
     public static void OpenNotebook(int page)

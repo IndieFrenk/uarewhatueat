@@ -134,6 +134,7 @@ public class Mirror : Interactable
 
     public override void Interact()
     {
+        Suono.Fai("casa/specchio");
         player = WorldAnchors.Player;
         occhio = Camera.main;
         if (!player || !occhio) return;
@@ -179,6 +180,7 @@ public class Mirror : Interactable
         if (tempo < prossimo) return;
         // prima ci si guarda, poi fronte, viso, grembiule
         Braccia.Fai((mossa++ % 3) switch { 0 => Gesto.Fronte, 1 => Gesto.Viso, _ => Gesto.Grembiule });
+        Suono.Fai("casa/specchio_fronte");
         prossimo = tempo + 2.8f;
     }
 

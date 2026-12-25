@@ -27,6 +27,7 @@ public class PuntoPaese : Interactable
             string clue=church ? "Sulla lista del coro, accanto ai nomi cancellati, qualcuno ha copiato gli stessi segni che ho visto sulle fronti."
                 : "Sul registro del forno le consegne si interrompono tutte la stessa notte. Il fornaio ha ricalcato un segno sul retro.";
             bool found=s.Clues.Add(clue);
+            if(found) Suono.Ui("indizio");
             UIKit.Choices(church?"Le prove del coro":"Il registro del pane",clue,
                 new[]{found?"Trascrivi sul quaderno":"Riponi il foglio"},_=>{
                     if(found) Story.AddFragment(church?"coro":"forno");
@@ -34,6 +35,7 @@ public class PuntoPaese : Interactable
         }
         else if (tipo == Tipo.Telefono)
         {
+            Suono.Fai("casa/telefono_squillo", GameState.Current.Day < 3 ? 0 : 1, transform.position, 1, 3);
             UIKit.Toast(GameState.Current.Day < 3
                 ? "Non c’è linea. Nella vaschetta è rimasto un gettone incastrato."
                 : "Tre squilli. Dall’altro capo, il ronzio che viene dalla valle.");

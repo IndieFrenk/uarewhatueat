@@ -195,7 +195,11 @@ def _(c):
     for i in range(k): y[i * L:(i + 1) * L] = banda(x, 260 + 90 * i, 900 + 260 * i, 1)[i * L:(i + 1) * L]
     return y * linea(s, [(0, 0), (.13, 1), (s, 0)])
 @suono('mani/impatto', 6, -24)
-def _(c): return somma((tonfo(c, .16, c.var(105, .12), .7, .04), 0, 1), (corpo(c, .2, c.var(230, .15), 'scatola', 'cartone', 1.2), 0, 1), (corpo(c, .12, c.var(260, .1), 'scatola', 'cartone', 2), c.u(.09, .13), .4))
+def _(c):  # 1-2 cose dure (latta, scatole), 3-4 vetro che regge, 5-6 cose morbide
+    urto = (tonfo(c, .16, c.var(105, .12), .7, .04), 0, 1); r = c.u(.09, .13)
+    if c.i < 2: return somma(urto, (corpo(c, .2, c.var(640, .1), 'tubo', 'latta', .8), 0, .8), (corpo(c, .15, c.var(690, .1), 'tubo', 'latta', .8), r, .35), (corpo(c, .1, c.var(720, .1), 'tubo', 'latta', .8), r * 1.6, .15))
+    if c.i < 4: return somma(urto, (corpo(c, .35, c.var(1500, .08), 'coppa', 'vetro', .4) * np.exp(-tempo(.35) / .07), 0, .8), (corpo(c, .2, c.var(1580, .08), 'coppa', 'vetro', .4) * np.exp(-tempo(.2) / .05), r, .35))
+    return somma(urto, (soffio(c, .16, 200, 1500, [(0, 0), (.008, 1), (.16, 0)]), 0, .6), (corpo(c, .15, c.var(200, .1), 'scatola', 'cartone', 3), 0, .6))
 @suono('mani/butta', 3, -27)
 def _(c): return somma((stoffa(c, .18), 0, .4), (corpo(c, .25, c.var(200, .08), 'tubo', 'plastica', 2), .17, .9), (grani(c, .2, 30, 1200, 6000), .17, .5))
 @suono('bottega/prezzatrice_scatto', 4, -28, bassi=250)
@@ -273,8 +277,9 @@ def _(c):  # brace: soffio grave e scoppi radi, mai regolari
     s = 12.6; y = somma((colore(c.bianco(s), -6) * (1 + .3 * basso(c.bianco(s), .6) * 60), 0, .35), (banda(c.bianco(s), 200, 700, 1), 0, .1))
     for t0 in c.poisson(s - .2, 2.6): q = grani(c, .03, c.u(2, 6), 900, 6000, (.4, 2)); i = n(t0 + .001); y[i:i + len(q)] += q * c.u(.3, 2.2)
     return anello(y, .6)
-@suono('casa/telefono_squillo', 3, -25, bassi=400)
+@suono('casa/telefono_squillo', 2, -26, bassi=200)
 def _(c):
+    if c.i == 0: return somma((moneta_(c, 3100), 0, .5), (corpo(c, .2, 420, 'scatola', 'latta', .8), .12, .7), (moneta_(c, 2700), .2, .3), (scatto(c, 1200, .05), .42, .4))  # gettone nella cabina
     s = 1.0; col = [(i / 24.0, 1 if i % 2 else .85) for i in range(24)]
     return somma((campanella(c, 1420, s + .3, col[::2], .25), 0, 1), (campanella(c, 1780, s + .3, col[1::2], .25), 0, .9))
 @suono('cucina/impasto', 6, -28)
@@ -309,7 +314,7 @@ def _(c): s = 2.4; return anello(motore(c, s, np.full(n(s), 52.0), .025, 380, 11
 @suono('mezzi/urto', 4, -23)
 def _(c): return somma((tonfo(c, .2, c.var(80, .1), .7, .05), 0, 1), (corpo(c, .35, c.var(240, .12), 'piastra', 'latta', 1.2, .05), 0, .9), (grani(c, .15, 20, 1500, 6000), .02, .3))
 @suono('mezzi/clacson', 2, -23, bassi=200)
-def _(c): s = .45; f = np.full(n(s), 415.3 * c.u(.99, 1.01)); return formanti(ancia(f, .2) + .7 * ancia(f * 1.19, .2), [(900, 500, 1), (2100, 900, .8), (3400, 900, .4)]) * linea(s, [(0, 0), (.015, 1), (.4, 1), (s, 0)])
+def _(c): s = .45; f = np.full(n(s), (349.0, 466.0)[c.i]); return formanti(ancia(f, .2) + .7 * ancia(f * 1.19, .2), [(900, 500, 1), (2100, 900, .8), (3400, 900, .4)]) * linea(s, [(0, 0), (.015, 1), (.4, 1), (s, 0)])
 @suono('mezzi/sali_scendi', 4, -28)
 def _(c): return somma((stoffa(c, .2), 0, .4), (corpo(c, .2, c.var(200, .1), 'piastra', 'latta', 4), .15, .8), (cigolio(c, .2, 700, 560, 50), .18, .2))
 
@@ -387,8 +392,16 @@ def _(c):
     return anello(y, 2)
 @suono('ambiente/setta', 1, -37, True, 50)
 def _(c): s = 31; return anello(fondo(c, s, 380, ((mormorio(c, s, 5), 0, .7), (rete(s, 51.91, ((1, .6), (2, 1), (4, .4), (8, .15))), 0, .35))), 1)  # il ronzio è un La bemolle
-@suono('ambiente/botteghe', 1, -40, True, 40)
-def _(c): return anello(fondo(c, 21, 380), 1)
+@suono('ambiente/botteghe', 3, -39, True, 40)
+def _(c):  # 1 macelleria: la cella; 2 panificio: il forno a legna; 3 fioraia: l'acqua nei secchi
+    s = 21; y = fondo(c, s, 380)
+    if c.i == 0: return anello(somma((y, 0, 1), (rete(s, 50, ((1, .4), (2, 1), (4, .4), (6, .2))), 0, .45)), 1)
+    if c.i == 1:
+        y = somma((y, 0, 1), (basso(c.bianco(s), 170) * (1 + .3 * np.sin(2 * np.pi * tempo(s) * 3 / 20)) * 8, 0, .6))
+        for t0 in c.poisson(s - 1, 1.3): q = grani(c, .03, c.u(2, 5), 900, 5000, (.4, 2)); i = n(t0 + .01); y[i:i + len(q)] += q * c.u(.3, 1.3)
+        return anello(y, 1)
+    for t0 in c.poisson(s - 2, .7): q = bolle(c, .15, 12, 700, 1700); i = n(t0 + .01); y[i:i + len(q)] += q * c.u(.5, 1.4)
+    return anello(y, 1)
 def mormorio(c, s, persone):
     """Voci di spalle, senza parole."""
     y = np.zeros(n(s) + HZ)
@@ -417,8 +430,9 @@ def _(c): return somma((cigolio(c, c.u(.3, .7), c.u(190, 330), c.u(170, 300), c.
 @suono('chiesa/risposta_fedeli', 3, -28, bassi=90)
 def _(c):  # «Ve-ni-te a-do-re-mus»: mormorato, voci diverse mai a tempo
     sil = [(.0, .26, 420, 1900), (.27, .2, 320, 2200), (.48, .42, 430, 1850), (1.0, .17, 720, 1250), (1.18, .3, 480, 900), (1.5, .3, 430, 1850), (1.82, .55, 330, 820)]; y = np.zeros(n(2.9))
-    for p in range(7):
-        f0 = c.u(98, 150) if p < 4 else c.u(185, 240); rit = c.u(0, .13)
+    quanti = (9, 3, 1)[c.i]  # 1 panche piene, 2 pochi, 3 una voce sola
+    for p in range(quanti):
+        f0 = c.u(98, 150) if p % 3 != 1 and quanti > 1 else c.u(185, 240); rit = c.u(0, .13 if quanti > 1 else .01)
         for t0, d, F1, F2 in sil:
             f = f0 * linea(d, [(0, 1.01), (d, .97)]) * (1.06 if t0 in (.48, 1.5) else 1); q = formanti(ancia(f, .3, .006, 5), [(F1, 120, 1), (F2, 170, .45), (2700, 300, .12)]) * linea(d, [(0, 0), (.04, 1), (d * .7, .8), (d, 0)]); k = n(t0 + rit + .001); y[k:k + len(q)] += q * c.u(.6, 1)
     return y

@@ -99,8 +99,8 @@ public sealed partial class Prologo : MonoBehaviour
         tasto = Scritta(tela.transform, 30, new Vector2(.5f, .24f), TextAnchor.MiddleCenter);
         salta = Scritta(tela.transform, 18, new Vector2(.8f, .05f), TextAnchor.MiddleRight);
 
-        musica = gameObject.AddComponent<AudioSource>(); musica.volume = .5f;
-        effetti = gameObject.AddComponent<AudioSource>(); effetti.volume = .4f;
+        musica = gameObject.AddComponent<AudioSource>(); musica.volume = .5f; Suono.Instrada(musica, Canale.Musica).ignoreListenerPause = true;
+        effetti = gameObject.AddComponent<AudioSource>(); effetti.volume = .4f; Suono.Instrada(effetti, Canale.Effetti).ignoreListenerPause = true;
         var d = new float[4410];
         for (int i = 0; i < d.Length; i++) { float t = i / 22050f; d[i] = .4f * Mathf.Exp(-28 * t) * (Mathf.Sin(t * 13200) + .5f * Mathf.Sin(t * 20500)); }
         tin = AudioClip.Create("tin", d.Length, 1, 22050, false); tin.SetData(d, 0);
@@ -393,7 +393,7 @@ public sealed partial class Prologo : MonoBehaviour
         yield return Trascina(4, k =>
         {
             serranda.position = giu + Vector3.up * (2.1f * k);
-            if (Time.time - ultimo > .5f) { ultimo = Time.time; Mano(Gesto.Porta, serranda.position + new Vector3(-.3f, .1f, 0)); }
+            if (Time.time - ultimo > .5f) { ultimo = Time.time; Suono.Fai("porte/serranda", serranda.position, 1, 15); Mano(Gesto.Porta, serranda.position + new Vector3(-.3f, .1f, 0)); }
         });
         anna.Gesto = Gesture.Nessuno;
         yield return Attendi(2);
@@ -496,7 +496,7 @@ public sealed partial class Prologo : MonoBehaviour
         yield return Trascina(10, k =>
         {
             culla.rotation = Quaternion.Euler(0, 0, 7 * Mathf.Sin(k * Mathf.PI * 10));
-            if (Time.time - ultimo > 1.4f) { ultimo = Time.time; Mano(Gesto.Tocca, culla.position + new Vector3(.2f, .65f, -.2f)); }
+            if (Time.time - ultimo > 1.4f) { ultimo = Time.time; Suono.Fai("prologo/culla", culla.position, 1, 4); Mano(Gesto.Tocca, culla.position + new Vector3(.2f, .65f, -.2f)); }
         });
         culla.rotation = Quaternion.identity;
         yield return Attendi(1.5f);
@@ -744,6 +744,7 @@ public sealed partial class Prologo : MonoBehaviour
     // 9. Surgelati, il primo bicchiere, la merendina. Lo specchio. La data.
     IEnumerator Surgelati()
     {
+        Suono.Fai("prologo/surgelati");
         Luce(0xb8bcc4, 1f, 0x7f8ea8, .9f, -50);
         Arredo(9);
         Quaderno(Casa(4.95f, Piano, 3.55f));

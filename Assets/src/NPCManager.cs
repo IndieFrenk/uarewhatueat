@@ -81,6 +81,7 @@ public class NPCManager : MonoBehaviour
         bool passing = Active.Exists(c => c && Mathf.Abs(c.transform.position.z) < 1.7f && Mathf.Abs(c.transform.position.x - WorldAnchors.ShopSpawn.position.x) < .8f);
         float target = passing ? 1 : 0;
         if (doorOpen == target) return;
+        if (doorOpen == 1 - target) Suono.Fai(target > 0 ? "porte/vetro_apri" : "porte/vetro_chiudi", door.position, 1, 10);
         doorOpen = Mathf.MoveTowards(doorOpen, target, Time.deltaTime * 6);
         door.localRotation = Quaternion.Euler(0, 90 * doorOpen, 0);
     }
@@ -363,6 +364,7 @@ public class Customer : Interactable
     {
         var s = GameState.Current;
         if(Paid) return;
+        Suono.Fai("cassa/incasso", transform.position + Vector3.up, 1, 8);
         int tot = 0;
         foreach (var i in basket)
         {

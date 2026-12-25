@@ -18,6 +18,7 @@ class Caso:
     """Caso ripetibile: stesso nome e variante, stesso suono."""
     def __init__(self, nome, i=0):
         import zlib
+        self.i = i  # alcune varianti sono cose diverse (vedi effetti.py)
         self.g = np.random.default_rng(zlib.crc32(f'{nome}:{i}'.encode()))
     def u(self, a, b): return float(self.g.uniform(a, b))
     def var(self, x, quota): return x * (1 + self.u(-quota, quota))

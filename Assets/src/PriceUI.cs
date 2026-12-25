@@ -73,6 +73,7 @@ public class PriceUI : MonoBehaviour
         int d=scroll>0 || Input.GetKeyDown(KeyCode.RightArrow) || Input.GetKeyDown(KeyCode.UpArrow)?1
             :scroll<0 || Input.GetKeyDown(KeyCode.LeftArrow) || Input.GetKeyDown(KeyCode.DownArrow)?-1:0;
         if(d==0)return;
+        Suono.Fai("bottega/prezzatrice_scatto", null, 1, 14, d>0?1.08f:.92f);
         price=Mathf.Clamp(price+d*(Input.GetKey(KeyCode.LeftShift)?50:100),50,2*list);
         Refresh();
     }
@@ -97,6 +98,7 @@ public class PriceUI : MonoBehaviour
         stickerText.text=HUD.Lire(price);
         sticker.gameObject.SetActive(true);
         Braccia.Fai(Gesto.Prezzatrice);
+        Suono.Fai("bottega/prezzatrice_stampa", gun.position, 1, 5);
         from=gun.TransformPoint(0,-.028f,.14f);
         to=target.transform.position;
         fired=0;

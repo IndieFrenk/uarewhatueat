@@ -48,6 +48,7 @@ public class MenuPrincipale : MonoBehaviour
 
     static void Chiudi()
     {
+        MusicaGioco.Menu(false);
         UIKit.CloseMenu();
         if (io) Destroy(io.gameObject);
         io = null;
@@ -86,6 +87,7 @@ public class MenuPrincipale : MonoBehaviour
 
     public static void Schermata()
     {
+        MusicaGioco.Menu(true);
         var radice = UIKit.Apri(Color.clear, null);
         var s = GameState.Current;
 

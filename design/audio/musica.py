@@ -41,7 +41,7 @@ def lira(c, note, v=1):
 
 def tamburello(c, v=1, tipo='tum'):
     y = np.zeros(n(.4))
-    if tipo == 'tum': q = tonfo(c, .3, c.var(112, .03), .82, .07); y[:len(q)] += q
+    if tipo == 'tum': q = tonfo(c, .3, c.var(90, .012), .816, .07); y[:len(q)] += q * .7  # la pelle si ferma su un Re
     if tipo == 'tac': q = corpo(c, .12, c.var(330, .04), 'piastra', 'cartone', .6); y[:len(q)] += q * .8
     for _ in range(9 if tipo != 'giro' else 26):  # sonagli: latta sottile, sparsi attorno al colpo
         q = modi(.09, [c.u(5200, 8800), c.u(8000, 11500)], [.09, .06], [1, .6]); i = n(c.u(.001, .03 if tipo != 'giro' else .28)); y[i:i + len(q)] += q * c.u(.03, .1)

@@ -162,6 +162,7 @@ public class GameFlow : MonoBehaviour
     {
         bool aperto = cfg.isShopOpen;
         if (!(Giornata.Cartello(s.Phase, aperto, s.Day) is GamePhase fase)) return;
+        Suono.Fai("porte/cartello_giro", WorldAnchors.Player ? (Vector3?)(WorldAnchors.Player.position + WorldAnchors.Player.forward + Vector3.up) : null, 1, 5);
         Braccia.Fai(Gesto.Tocca);
         if (fase == s.Phase && s.Phase == GamePhase.ShopAfternoon)
         {
@@ -288,6 +289,8 @@ public class GameFlow : MonoBehaviour
             if (i == 3) { Dispensa(() => Cena("")); return; }
             string esito = Giornata.Cenare(s, (Cena)i);
             var nota = i == 0 ? Indizi.Ricettario(s) : null; // cucinando si apre il quaderno di Anna
+            Suono.Fai("casa/cena_piatti");
+            if (nota != null) Suono.Ui("quaderno");
             UIKit.Choices("A tavola", esito + (nota == null ? "" : "\n\n" + nota.Testo), new[] { "Avanti" }, _ => { }, UIKit.Page.Dialogue);
         }, UIKit.Page.Dialogue, UIKit.CloseMenu);
     }
@@ -306,6 +309,7 @@ public class GameFlow : MonoBehaviour
     {
         PerMano.Lascia();
         Giornata.Coricarsi(s);
+        Suono.Fai("casa/letto");
         Enter(GamePhase.Night);
     }
 
@@ -358,6 +362,8 @@ public class GameFlow : MonoBehaviour
                     cfg.NextDay();
                     bool saved=MorningSave.Write(s,rollCall);
                     Enter(GamePhase.Morning);
+                    if(saved) Suono.Ui("salvataggio");
+                    if(names.Count>0) Suono.Fai("eventi/risveglio_appello");
                     UIKit.Toast(saved ? "Partita salvata" : "Salvataggio non riuscito",6f,true);
                 }
             },UIKit.Page.Ledger);

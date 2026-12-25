@@ -11,6 +11,7 @@ public class SwingDoor : Interactable
     public override void Interact()
     {
         open = !open;
+        Suono.Fai("porte/battente", transform.position, 1, 8);
         transform.localRotation = Quaternion.Euler(0, open ? 90 : 0, 0);
     }
 }

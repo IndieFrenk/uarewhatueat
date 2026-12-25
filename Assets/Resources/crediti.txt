@@ -1,6 +1,5 @@
 // Testo dei crediti mostrato nel gioco. Righe con "# " = titoletto, righe con "//" = ignorate.
 // {mappa} diventa Canolo.Credit. Tenerlo allineato a CREDITS.md e a Docs/Audio/CREDITS.md
-// (quando quest'ultimo esiste va aggiunta qui la sezione "# Audio").
 
 # YOU ARE WHAT YOU EAT
 
@@ -23,6 +22,11 @@ Modelli del paese e della bottega generati per il gioco con script Python
 # Cieli
 AllSky, © Richard Whitelock
 Licenza Unity Asset Store
+
+# Audio
+Effetti, ambienti e musiche originali, sintetizzati per il gioco
+Tema di Anna, «La novena», «Le sere» e gli altri brani: composti per il gioco
+Nessun campione sonoro di terzi nei suoni nuovi
 
 # Strumenti
 Unity 6 con Universal Render Pipeline

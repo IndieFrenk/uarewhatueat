@@ -58,6 +58,7 @@ public static class FinaleScena
         Regia.Velo(Color.black);
         AudioListener.volume = 0;
         yield return new WaitForSecondsRealtime(2);
+        if (finale == Finale.Passeggiata || finale == Finale.PrimoDellaLista) MusicaGioco.Finale(false);
         Regia.Titolo("YOU ARE WHAT YOU EAT");
         yield return new WaitForSecondsRealtime(5);
         Regia.Titolo("");
@@ -81,6 +82,7 @@ public static class FinaleScena
         var o = new Vector3(Regia.Casa.x + 1500, 0, 0);
         var dati = Interni.Leggi(NataleModelli.Macello, 6, 10, 3.2f);
         var root = new GameObject("Macello").transform;
+        Suono.Continuo("scene/macello_cella", root);
         var freddo = new Color(.6f, .85f, .8f);
         Vector3 P(string nome, float px, float py, float pz) => o + (dati.daJson ? dati[nome].pos : new Vector3(px, py, pz));
         if (!WorldBuilder.Model(NataleModelli.Macello + "_interno", root, o))
@@ -114,7 +116,9 @@ public static class FinaleScena
         AudioListener.volume = .4f;
         foreach (var a in new[] { .5f, 1f, .3f, .7f, .25f }) yield return Regia.Sfuma(new Color(.02f, .05f, .05f, a), 1.1f); // vista a fatica
         yield return Regia.Guarda(sveglia + new Vector3(.1f, .2f, 3), 4);
+        Suono.Fai("scene/macello_gancio", sveglia + new Vector3(1.2f, 2.4f, 1.5f), 1, 8);
         yield return Regia.Cammina(sveglia + new Vector3(0, 1.3f, 1f), 3);
+        Suono.Fai("scene/macello_gancio", sveglia + new Vector3(-1.2f, 2.4f, .5f), 1, 8);
         yield return Regia.Guarda(banco, 2.5f);
         yield return Regia.Premi("Leggi il cartellino");
         yield return Regia.Dici(null, "", $"Un cartellino, scritto ordinato: «{s.Protagonist.Name}. Fronte: pulita. Categoria: commestibile.»", 6);
@@ -130,7 +134,7 @@ public static class FinaleScena
         yield return Regia.Guarda(ultima, 1);
         yield return Regia.Aspetta(2.5f);
         var botto = root.gameObject.AddComponent<AudioSource>();
-        botto.clip = Musica.Botto(390); botto.Play(); // un rumore alle spalle
+        botto.clip = Suono.Una("scene/macello_colpo") ?? Musica.Botto(390); Suono.Instrada(botto, Canale.Effetti).ignoreListenerPause = true; botto.Play(); // un rumore alle spalle
         yield return Regia.Aspetta(.8f);
         Regia.Velo(Color.black);
         UnityEngine.Object.Destroy(root.gameObject);

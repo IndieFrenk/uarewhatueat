@@ -27,6 +27,8 @@ public sealed partial class BottegheScena : MonoBehaviour
 
     readonly List<Stanza> stanze = new List<Stanza>();
     static readonly Color Calda = new Color(1f, .86f, .62f), Legno = new Color(.4f, .27f, .15f), Pietra = new Color(.55f, .53f, .48f);
+    /// <summary>L'id della stanza di bottega in cui si trova il giocatore.</summary>
+    public static string Qui { get; private set; }
     float prossimo;
     AudioSource insegnaSonora;
 
@@ -81,6 +83,8 @@ public sealed partial class BottegheScena : MonoBehaviour
         insegnaSonora.minDistance = 3;
         insegnaSonora.maxDistance = 35;
         insegnaSonora.volume = .35f;
+        Suono.Instrada(insegnaSonora, Canale.Musica).ignoreListenerPause = true;
+        fuori.gameObject.AddComponent<AudioLowPassFilter>().cutoffFrequency = 2500; // da fuori arriva senza acuti
     }
 
     // ---------------------------------------------------------------- stanze
@@ -148,7 +152,7 @@ public sealed partial class BottegheScena : MonoBehaviour
                 var no = Giornata.Rifiuto(S, luogo, PerMano.Tenuta);
                 if (no != null) UIKit.Toast(no);
                 else if (Aperto(s)) Door.TeleportPlayer(s.comparsa);
-                else UIKit.Toast(Botteghe.Preso(S, s.id) ? BottegheTesti.Buio : BottegheTesti.Chiuso(s.nome, Botteghe.OrariScritti(S, s.id, Giorno)));
+                else { Suono.Fai("porte/chiusa", t.position + Vector3.up, 1, 6); UIKit.Toast(Botteghe.Preso(S, s.id) ? BottegheTesti.Buio : BottegheTesti.Chiuso(s.nome, Botteghe.OrariScritti(S, s.id, Giorno))); }
             });
         spot.ConOggetto = true;
 
@@ -195,6 +199,7 @@ public sealed partial class BottegheScena : MonoBehaviour
         if (Time.unscaledTime < prossimo) return;
         prossimo = Time.unscaledTime + .5f;
         float ora = Ora;
+        Qui = null;
         foreach (var s in stanze)
         {
             bool preso = s.id != Botteghe.Chiesa && Botteghe.Preso(S, s.id); // la setta non ha negoziante: mai
@@ -206,6 +211,7 @@ public sealed partial class BottegheScena : MonoBehaviour
                 s.cartello.color = aperto ? new Color(.1f, .35f, .15f) : new Color(.55f, .1f, .08f);
                 s.lampione.SetActive(aperto);
             }
+            if (s.Contiene(WorldAnchors.Player.position)) Qui = s.id;
             if (s.id == Botteghe.Setta) Musica(s.Contiene(WorldAnchors.Player.position) && Botteghe.Festa(S, Giorno, ora));
             if (s.Contiene(WorldAnchors.Player.position)) Riempi(s, ora);
             else if (s.firma != null) { Svuota(s.vivi); s.firma = null; }

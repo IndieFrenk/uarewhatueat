@@ -82,7 +82,7 @@ public static class PranzoScena
         tavola.enabled = false;
 
         Cosa("Il posto di Anna", suo + Vector3.up * .06f, new Vector3(.3f, .2f, .3f), () => "Guarda il suo posto",
-            () => Regia.Avvia(ScenaViva.Di(null, "", "Il piatto pulito, il bicchiere pieno. Il suo scialle sulla sedia.", 4.5f)));
+            () => { MusicaGioco.Silenzio(8); Regia.Avvia(ScenaViva.Di(null, "", "Il piatto pulito, il bicchiere pieno. Il suo scialle sulla sedia.", 4.5f)); });
         Cosa("La foto", NataleModelli.Posto("foto_anna", new Vector3(4.8f, Tavola.Piano, 2.8f)) + Vector3.up * .12f, new Vector3(.24f, .3f, .24f), () => "Guarda la foto",
             () => Regia.Avvia(ScenaViva.Di(null, "", "Anna. Rideva mentre scattavi.", 4)));
         Cosa("La tua sedia", Tavola.Padre + Vector3.up * .55f, new Vector3(.6f, .9f, .6f), () => Cose.Seduto || daServire > 0 ? null : "Siediti a mangiare",

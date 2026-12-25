@@ -20,6 +20,7 @@ public sealed class VillageSound : MonoBehaviour
         var go=new GameObject(name);
         go.transform.SetParent(transform,false);
         var source=go.AddComponent<AudioSource>();
+        Suono.Instrada(source, loop || name=="Campana" ? Canale.Ambiente : Canale.Effetti).ignoreListenerPause = loop;
         source.playOnAwake=false;
         source.loop=loop;
         if(clip!=null) source.clip=Resources.Load<AudioClip>("CanoloAudio/"+clip);
@@ -52,7 +53,9 @@ public sealed class VillageSound : MonoBehaviour
 
     internal static void ShopBell()
     {
-        if(current && current.bell && !current.bell.isPlaying) current.bell.Play();
+        if(!current || !current.bell) return;
+        if(Suono.Ha("porte/bottega_campanello")) Suono.Fai("porte/bottega_campanello", current.bell.transform.position);
+        else if(!current.bell.isPlaying) current.bell.Play();
     }
 
     AudioSource church;
@@ -61,6 +64,7 @@ public sealed class VillageSound : MonoBehaviour
     internal static void ChurchBell(Vector3 from)
     {
         if(!current) return;
+        if(Suono.Ha("paese/campana_ora")) { Suono.Fai("paese/campana_ora", from, 1, 320); return; }
         if(!current.church)
         {
             var source=current.church=current.Source("Campana");
@@ -86,6 +90,21 @@ public sealed class VillageSound : MonoBehaviour
         current.church.Play();
     }
 
+    // il terreno sotto i piedi: stanza, strada, e la neve che si è posata
+    Understory strade; // le vie salvate nella scena cotta
+
+    string Superficie(Vector3 pos, bool shop)
+    {
+        var luogo=GameFlow.LuogoDi(pos);
+        if(luogo==Luogo.Casa || luogo==Luogo.Bar) return "legno";
+        if(luogo==Luogo.Chiesa || luogo==Luogo.ExCinema) return "pietra";
+        if(shop || pos.x>3000) return "piastrelle";
+        float neve=NataleInPaese.Coperta ?? Mathf.Clamp01((GameState.Current?.Day ?? 1)/(float)Natale.UltimoGiorno);
+        if(!strade) strade=FindAnyObjectByType<Understory>();
+        if(strade && strade.SuVia(pos.x,pos.z)) return neve>.7f ? "neve" : "selciato";
+        return neve>.2f ? "neve" : "terra";
+    }
+    
     void LateUpdate()
     {
         if(!body) return;
@@ -103,8 +122,8 @@ public sealed class VillageSound : MonoBehaviour
         bool inside=shop || house;
         float mix=paused?.27f:1;
         float rate=Time.unscaledDeltaTime*.55f;
-        wind.volume=Mathf.MoveTowards(wind.volume,mix*(inside?.085f:.58f),rate);
-        room.volume=Mathf.MoveTowards(room.volume,mix*(shop?.68f:house?.48f:0),rate);
+        wind.volume=Mathf.MoveTowards(wind.volume,Suono.Ha("meteo/vento_giorno")?0:mix*(inside?.085f:.58f),rate); // con i file nuovi ci pensa Ambienti
+        room.volume=Mathf.MoveTowards(room.volume,Suono.Ha("ambiente/bottega")?0:mix*(shop?.68f:house?.48f:0),rate);
         if(paused || FPSController.InputBlocked || Mezzo.Guidato || moved>1.8f || !body.isGrounded)
         {
             distance=0;
@@ -113,7 +132,12 @@ public sealed class VillageSound : MonoBehaviour
         distance+=moved;
         if(distance<.84f) return;
         distance%=.84f;
-        feet.pitch=(inside?1.06f:.92f)+.04f*Mathf.Sin(step*2.39f);
-        feet.PlayOneShot((step++&1)==0?left:right,inside?.48f:.58f);
+        string terreno="passi/"+Superficie(pos,shop);
+        if(Suono.Ha(terreno)) Suono.Fai(terreno,null,inside?.82f:1);
+        else
+        {
+            feet.pitch=(inside?1.06f:.92f)+.04f*Mathf.Sin(step*2.39f);
+            feet.PlayOneShot((step++&1)==0?left:right,inside?.48f:.58f);
+        }
     }
 }
