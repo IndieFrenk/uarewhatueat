@@ -473,3 +473,14 @@ def _(c): return somma((soffio(c, .06, 900, 4200, [(0, 0), (.03, 1), (.06, 0)]),
 def _(c): return somma((cigolio(c, .42, c.u(210, 260), c.u(180, 230), 13), 0, .6), (corpo(c, .2, 120, 'scatola', 'legno_cavo', 7), .38, .7))
 @suono('prologo/surgelati', 2, -27)
 def _(c): return somma((soffio(c, .3, 300, 3000, [(0, 0), (.1, 1), (.3, 0)]), 0, .4), (corpo(c, .25, 180, 'scatola', 'plastica', 4), .3, .9), (grani(c, .4, 70, 1800, 9000), .35, .6), (rete(1.0, 51.91) * linea(1.0, [(0, 0), (.4, 1), (1, 0)]), .1, .12))
+
+
+@suono('persone/affanno', 3, -27, bassi=180)
+def _(c):  # il fiato di chi corre: dentro stretto e chiaro, fuori largo e scuro, mai regolare
+    y = np.zeros(n(4.2)); t0 = .01
+    while t0 < 3.4:
+        a, b = c.u(.2, .27), c.u(.27, .36)
+        for d, F, g in ((a, (900, 1900, 3600), .6), (b, (620, 1350, 2700), 1)):
+            q = c.bianco(d); q = formanti(q, [(F[0], 350, 1), (F[1], 600, .7), (F[2], 1200, .35)]) * np.sin(np.pi * np.linspace(0, 1, n(d)) ** .7) ** 1.3 * g * c.u(.8, 1.1)
+            k = n(t0); q = q[:len(y) - k]; y[k:k + len(q)] += q; t0 += d + c.u(.01, .05)
+    return y * linea(4.2, [(0, 1), (2.4, .8), (4.2, .25)])
