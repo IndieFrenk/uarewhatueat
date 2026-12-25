@@ -1,0 +1,6 @@
+newmtl pelle_d8701a
+Kd 0.847 0.439 0.102
+map_Kd texture/pelle.png
+newmtl gomma_2a1a10
+Kd 0.165 0.102 0.063
+map_Kd texture/gomma.png

@@ -1,0 +1,22 @@
+newmtl liscio_e8e0c8
+Kd 0.910 0.878 0.784
+newmtl liscio_3a6a3a
+Kd 0.227 0.416 0.227
+newmtl liscio_c8702a
+Kd 0.784 0.439 0.165
+newmtl intonaco_f0e6cc
+Kd 0.941 0.902 0.800
+map_Kd texture/intonaco.png
+newmtl intonaco_c8b890
+Kd 0.784 0.722 0.565
+map_Kd texture/intonaco.png
+newmtl crosta_e8c050
+Kd 0.910 0.753 0.314
+map_Kd texture/crosta.png
+newmtl liscio_4a5a1a
+Kd 0.290 0.353 0.102
+newmtl liscio_241a14
+Kd 0.141 0.102 0.078
+newmtl pelle_9a1410
+Kd 0.604 0.078 0.063
+map_Kd texture/pelle.png

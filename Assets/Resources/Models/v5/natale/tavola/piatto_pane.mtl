@@ -1,0 +1,16 @@
+newmtl legno_a8814c
+Kd 0.659 0.506 0.298
+map_Kd texture/legno.png
+newmtl crosta_b0743a
+Kd 0.690 0.455 0.227
+map_Kd texture/crosta.png
+newmtl crosta_e8c890
+Kd 0.910 0.784 0.565
+map_Kd texture/crosta.png
+newmtl liscio_f0e4c8
+Kd 0.941 0.894 0.784
+newmtl crosta_a86a30
+Kd 0.659 0.416 0.188
+map_Kd texture/crosta.png
+newmtl liscio_efdcb0
+Kd 0.937 0.863 0.690

@@ -1,0 +1,1664 @@
+{
+ "modelli": [
+  {
+   "nome": "foto_giulia",
+   "percorso": "Models/v5/natale/foto_giulia",
+   "dimensioni": [
+    0.2,
+    0.26,
+    0.128
+   ],
+   "min": [
+    -0.1,
+    0.0,
+    -0.116
+   ],
+   "pivot": "centro della base",
+   "triangoli": 130,
+   "foto": [
+    "foto_giulia_immagine"
+   ]
+  },
+  {
+   "nome": "albero",
+   "percorso": "Models/v5/natale/albero",
+   "dimensioni": [
+    1.132,
+    1.78,
+    1.15
+   ],
+   "min": [
+    -0.515,
+    0.0,
+    -0.51
+   ],
+   "pivot": "centro della base",
+   "triangoli": 5848,
+   "foto": []
+  },
+  {
+   "nome": "presepe_casa",
+   "percorso": "Models/v5/natale/presepe_casa",
+   "dimensioni": [
+    0.84,
+    0.393,
+    0.423
+   ],
+   "min": [
+    -0.42,
+    0.0,
+    -0.213
+   ],
+   "pivot": "centro della base",
+   "triangoli": 3396,
+   "foto": []
+  },
+  {
+   "nome": "presepe_chiesa",
+   "percorso": "Models/v5/natale/presepe_chiesa",
+   "dimensioni": [
+    2.42,
+    0.953,
+    1.238
+   ],
+   "min": [
+    -1.21,
+    0.0,
+    -0.622
+   ],
+   "pivot": "centro della base",
+   "triangoli": 6022,
+   "foto": []
+  },
+  {
+   "nome": "luminaria_6",
+   "percorso": "Models/v5/natale/luminaria_6",
+   "dimensioni": [
+    6.111,
+    1.261,
+    0.143
+   ],
+   "min": [
+    -3.056,
+    -0.351,
+    -0.049
+   ],
+   "pivot": "centro della linea tra i due attacchi (asse x); l'arco sale di 1 m",
+   "triangoli": 1032,
+   "foto": []
+  },
+  {
+   "nome": "luminaria_8",
+   "percorso": "Models/v5/natale/luminaria_8",
+   "dimensioni": [
+    8.111,
+    1.271,
+    0.143
+   ],
+   "min": [
+    -4.056,
+    -0.36,
+    -0.049
+   ],
+   "pivot": "centro della linea tra i due attacchi (asse x); l'arco sale di 1 m",
+   "triangoli": 1104,
+   "foto": []
+  },
+  {
+   "nome": "luminaria_10",
+   "percorso": "Models/v5/natale/luminaria_10",
+   "dimensioni": [
+    10.111,
+    1.277,
+    0.143
+   ],
+   "min": [
+    -5.056,
+    -0.366,
+    -0.049
+   ],
+   "pivot": "centro della linea tra i due attacchi (asse x); l'arco sale di 1 m",
+   "triangoli": 1176,
+   "foto": []
+  },
+  {
+   "nome": "stella_cometa",
+   "percorso": "Models/v5/natale/stella_cometa",
+   "dimensioni": [
+    1.363,
+    0.727,
+    0.062
+   ],
+   "min": [
+    -0.209,
+    -0.507,
+    -0.028
+   ],
+   "pivot": "centro della stella",
+   "triangoli": 636,
+   "foto": []
+  },
+  {
+   "nome": "ghirlanda",
+   "percorso": "Models/v5/natale/ghirlanda",
+   "dimensioni": [
+    0.489,
+    0.601,
+    0.103
+   ],
+   "min": [
+    -0.259,
+    -0.317,
+    0.003
+   ],
+   "pivot": "centro dell'anello, retro a z=0",
+   "triangoli": 1746,
+   "foto": []
+  },
+  {
+   "nome": "zampognaro",
+   "percorso": "Models/v5/natale/zampognaro",
+   "dimensioni": [
+    0.68,
+    1.62,
+    0.406
+   ],
+   "min": [
+    -0.34,
+    0.0,
+    -0.206
+   ],
+   "pivot": "centro della base",
+   "triangoli": 918,
+   "foto": []
+  },
+  {
+   "nome": "festone_vetrina",
+   "percorso": "Models/v5/natale/festone_vetrina",
+   "dimensioni": [
+    2.16,
+    0.356,
+    0.116
+   ],
+   "min": [
+    -1.08,
+    -0.314,
+    0.0
+   ],
+   "pivot": "centro in alto, sul vetro (z=0); largo 2 m",
+   "triangoli": 1738,
+   "foto": []
+  },
+  {
+   "nome": "pupazzo_neve",
+   "percorso": "Models/v5/natale/pupazzo_neve",
+   "dimensioni": [
+    1.008,
+    1.289,
+    0.576
+   ],
+   "min": [
+    -0.504,
+    -0.009,
+    -0.288
+   ],
+   "pivot": "centro della base",
+   "triangoli": 1500,
+   "foto": []
+  },
+  {
+   "nome": "slitta",
+   "percorso": "Models/v5/natale/slitta",
+   "dimensioni": [
+    0.48,
+    0.264,
+    1.088
+   ],
+   "min": [
+    -0.24,
+    0.0,
+    -0.42
+   ],
+   "pivot": "centro della base",
+   "triangoli": 580,
+   "foto": []
+  },
+  {
+   "nome": "pacchi",
+   "percorso": "Models/v5/natale/pacchi",
+   "dimensioni": [
+    0.583,
+    0.396,
+    0.486
+   ],
+   "min": [
+    -0.292,
+    0.0,
+    -0.133
+   ],
+   "pivot": "centro della base",
+   "triangoli": 1008,
+   "foto": []
+  },
+  {
+   "nome": "cassetta_letterina",
+   "percorso": "Models/v5/natale/cassetta_letterina",
+   "dimensioni": [
+    0.46,
+    1.24,
+    0.3
+   ],
+   "min": [
+    -0.23,
+    0.0,
+    -0.15
+   ],
+   "pivot": "centro della base",
+   "triangoli": 206,
+   "foto": []
+  },
+  {
+   "nome": "manifesto_novena",
+   "percorso": "Models/v5/natale/manifesto_novena",
+   "dimensioni": [
+    0.68,
+    1.0,
+    0.013
+   ],
+   "min": [
+    -0.34,
+    0.0,
+    0.0
+   ],
+   "pivot": "centro in basso, retro a z=0 (parete)",
+   "triangoli": 2148,
+   "foto": []
+  },
+  {
+   "nome": "cumulo_bordo",
+   "percorso": "Models/v5/natale/cumulo_bordo",
+   "dimensioni": [
+    2.0,
+    0.159,
+    0.566
+   ],
+   "min": [
+    -1.0,
+    0.0,
+    -0.284
+   ],
+   "pivot": "centro della base",
+   "triangoli": 192,
+   "foto": []
+  },
+  {
+   "nome": "cumulo_davanzale",
+   "percorso": "Models/v5/natale/cumulo_davanzale",
+   "dimensioni": [
+    1.0,
+    0.065,
+    0.187
+   ],
+   "min": [
+    -0.5,
+    0.0,
+    -0.094
+   ],
+   "pivot": "centro della base",
+   "triangoli": 80,
+   "foto": []
+  },
+  {
+   "nome": "coltre_tetto_1",
+   "percorso": "Models/v5/natale/coltre_tetto_1",
+   "dimensioni": [
+    2.0,
+    0.115,
+    2.039
+   ],
+   "min": [
+    -1.0,
+    0.0,
+    -1.015
+   ],
+   "pivot": "centro della base: ruotare sulla falda",
+   "triangoli": 192,
+   "foto": []
+  },
+  {
+   "nome": "coltre_tetto_2",
+   "percorso": "Models/v5/natale/coltre_tetto_2",
+   "dimensioni": [
+    3.0,
+    0.129,
+    2.043
+   ],
+   "min": [
+    -1.5,
+    0.0,
+    -1.02
+   ],
+   "pivot": "centro della base: ruotare sulla falda",
+   "triangoli": 272,
+   "foto": []
+  },
+  {
+   "nome": "coltre_tetto_3",
+   "percorso": "Models/v5/natale/coltre_tetto_3",
+   "dimensioni": [
+    3.0,
+    0.351,
+    0.527
+   ],
+   "min": [
+    -1.5,
+    -0.195,
+    -0.261
+   ],
+   "pivot": "centro della base, gronda con ghiaccioli a +z",
+   "triangoli": 696,
+   "foto": []
+  },
+  {
+   "nome": "impronta_bambina_sx",
+   "percorso": "Models/v5/natale/impronta_bambina_sx",
+   "dimensioni": [
+    0.065,
+    0.0,
+    0.165
+   ],
+   "min": [
+    -0.029,
+    0.004,
+    -0.083
+   ],
+   "pivot": "centro dell'impronta a terra, punta verso +z",
+   "triangoli": 22,
+   "foto": []
+  },
+  {
+   "nome": "impronta_bambina_dx",
+   "percorso": "Models/v5/natale/impronta_bambina_dx",
+   "dimensioni": [
+    0.065,
+    0.0,
+    0.165
+   ],
+   "min": [
+    -0.036,
+    0.004,
+    -0.083
+   ],
+   "pivot": "centro dell'impronta a terra, punta verso +z",
+   "triangoli": 22,
+   "foto": []
+  },
+  {
+   "nome": "impronta_adulto_sx",
+   "percorso": "Models/v5/natale/impronta_adulto_sx",
+   "dimensioni": [
+    0.11,
+    0.0,
+    0.282
+   ],
+   "min": [
+    -0.048,
+    0.004,
+    -0.142
+   ],
+   "pivot": "centro dell'impronta a terra, punta verso +z",
+   "triangoli": 22,
+   "foto": []
+  },
+  {
+   "nome": "impronta_adulto_dx",
+   "percorso": "Models/v5/natale/impronta_adulto_dx",
+   "dimensioni": [
+    0.11,
+    0.0,
+    0.282
+   ],
+   "min": [
+    -0.062,
+    0.004,
+    -0.142
+   ],
+   "pivot": "centro dell'impronta a terra, punta verso +z",
+   "triangoli": 22,
+   "foto": []
+  },
+  {
+   "nome": "tavola",
+   "percorso": "Models/v5/natale/tavola/tavola",
+   "dimensioni": [
+    2.24,
+    1.051,
+    1.465
+   ],
+   "min": [
+    -1.34,
+    0.0,
+    -0.95
+   ],
+   "pivot": "centro a terra; lato lungo su x, superficie a y=0,786",
+   "triangoli": 3782,
+   "foto": []
+  },
+  {
+   "nome": "sedia_scialle",
+   "percorso": "Models/v5/natale/tavola/sedia_scialle",
+   "dimensioni": [
+    0.42,
+    1.03,
+    0.446
+   ],
+   "min": [
+    -0.21,
+    0.0,
+    -0.236
+   ],
+   "pivot": "centro della seduta a terra, schienale a -z",
+   "triangoli": 288,
+   "foto": []
+  },
+  {
+   "nome": "sedia_spaiata_1",
+   "percorso": "Models/v5/natale/tavola/sedia_spaiata_1",
+   "dimensioni": [
+    0.4,
+    0.92,
+    0.4
+   ],
+   "min": [
+    -0.2,
+    0.0,
+    -0.2
+   ],
+   "pivot": "centro della seduta a terra, schienale a -z",
+   "triangoli": 132,
+   "foto": []
+  },
+  {
+   "nome": "sedia_spaiata_2",
+   "percorso": "Models/v5/natale/tavola/sedia_spaiata_2",
+   "dimensioni": [
+    0.44,
+    0.98,
+    0.44
+   ],
+   "min": [
+    -0.22,
+    0.0,
+    -0.22
+   ],
+   "pivot": "centro della seduta a terra, schienale a -z",
+   "triangoli": 132,
+   "foto": []
+  },
+  {
+   "nome": "sedia_spaiata_3",
+   "percorso": "Models/v5/natale/tavola/sedia_spaiata_3",
+   "dimensioni": [
+    0.403,
+    0.492,
+    0.402
+   ],
+   "min": [
+    -0.201,
+    -0.002,
+    -0.202
+   ],
+   "pivot": "centro della seduta a terra, schienale a -z",
+   "triangoli": 176,
+   "foto": []
+  },
+  {
+   "nome": "sedia_spaiata_4",
+   "percorso": "Models/v5/natale/tavola/sedia_spaiata_4",
+   "dimensioni": [
+    0.44,
+    0.9,
+    0.44
+   ],
+   "min": [
+    -0.22,
+    0.0,
+    -0.22
+   ],
+   "pivot": "centro della seduta a terra, schienale a -z",
+   "triangoli": 132,
+   "foto": []
+  },
+  {
+   "nome": "sedia_spaiata_5",
+   "percorso": "Models/v5/natale/tavola/sedia_spaiata_5",
+   "dimensioni": [
+    0.42,
+    0.957,
+    0.414
+   ],
+   "min": [
+    -0.21,
+    -0.001,
+    -0.207
+   ],
+   "pivot": "centro della seduta a terra, schienale a -z",
+   "triangoli": 704,
+   "foto": []
+  },
+  {
+   "nome": "sedia_spaiata_6",
+   "percorso": "Models/v5/natale/tavola/sedia_spaiata_6",
+   "dimensioni": [
+    0.44,
+    0.88,
+    0.44
+   ],
+   "min": [
+    -0.22,
+    0.0,
+    -0.22
+   ],
+   "pivot": "centro della seduta a terra, schienale a -z",
+   "triangoli": 132,
+   "foto": []
+  },
+  {
+   "nome": "asse_lunga",
+   "percorso": "Models/v5/natale/tavola/asse_lunga",
+   "dimensioni": [
+    1.8,
+    0.866,
+    0.929
+   ],
+   "min": [
+    -0.9,
+    0.006,
+    -0.465
+   ],
+   "pivot": "centro a terra; si accosta al lato +x della tavola (vedi posti in natale.json)",
+   "triangoli": 4278,
+   "foto": []
+  },
+  {
+   "nome": "foto_anna",
+   "percorso": "Models/v5/natale/tavola/foto_anna",
+   "dimensioni": [
+    0.2,
+    0.25,
+    0.129
+   ],
+   "min": [
+    -0.1,
+    0.0,
+    -0.111
+   ],
+   "pivot": "centro della base",
+   "triangoli": 226,
+   "foto": [
+    "foto_anna_immagine"
+   ]
+  },
+  {
+   "nome": "piatto_vuoto",
+   "percorso": "Models/v5/natale/tavola/piatto_vuoto",
+   "dimensioni": [
+    0.26,
+    0.02,
+    0.26
+   ],
+   "min": [
+    -0.13,
+    0.0,
+    -0.13
+   ],
+   "pivot": "centro della base",
+   "triangoli": 400,
+   "foto": []
+  },
+  {
+   "nome": "piatto_pane",
+   "percorso": "Models/v5/natale/tavola/piatto_pane",
+   "dimensioni": [
+    0.29,
+    0.14,
+    0.29
+   ],
+   "min": [
+    -0.145,
+    0.0,
+    -0.145
+   ],
+   "pivot": "centro della base",
+   "triangoli": 1488,
+   "foto": []
+  },
+  {
+   "nome": "piatto_maccheroni",
+   "percorso": "Models/v5/natale/tavola/piatto_maccheroni",
+   "dimensioni": [
+    0.296,
+    0.099,
+    0.296
+   ],
+   "min": [
+    -0.148,
+    0.0,
+    -0.148
+   ],
+   "pivot": "centro della base",
+   "triangoli": 2190,
+   "foto": []
+  },
+  {
+   "nome": "piatto_stocco",
+   "percorso": "Models/v5/natale/tavola/piatto_stocco",
+   "dimensioni": [
+    0.3,
+    0.101,
+    0.3
+   ],
+   "min": [
+    -0.15,
+    0.0,
+    -0.15
+   ],
+   "pivot": "centro della base",
+   "triangoli": 1156,
+   "foto": []
+  },
+  {
+   "nome": "piatto_cicoria",
+   "percorso": "Models/v5/natale/tavola/piatto_cicoria",
+   "dimensioni": [
+    0.3,
+    0.101,
+    0.232
+   ],
+   "min": [
+    -0.151,
+    0.0,
+    -0.116
+   ],
+   "pivot": "centro della base",
+   "triangoli": 2178,
+   "foto": []
+  },
+  {
+   "nome": "piatto_nacatole",
+   "percorso": "Models/v5/natale/tavola/piatto_nacatole",
+   "dimensioni": [
+    0.27,
+    0.069,
+    0.27
+   ],
+   "min": [
+    -0.135,
+    0.0,
+    -0.135
+   ],
+   "pivot": "centro della base",
+   "triangoli": 5944,
+   "foto": []
+  },
+  {
+   "nome": "quaderno_chiuso",
+   "percorso": "Models/v5/natale/tavola/quaderno_chiuso",
+   "dimensioni": [
+    0.202,
+    0.04,
+    0.3
+   ],
+   "min": [
+    -0.087,
+    0.0,
+    -0.15
+   ],
+   "pivot": "centro della base",
+   "triangoli": 129,
+   "foto": []
+  },
+  {
+   "nome": "quaderno_aperto",
+   "percorso": "Models/v5/natale/tavola/quaderno_aperto",
+   "dimensioni": [
+    0.39,
+    0.028,
+    0.26
+   ],
+   "min": [
+    -0.2,
+    0.0,
+    -0.13
+   ],
+   "pivot": "centro della base",
+   "triangoli": 1044,
+   "foto": []
+  },
+  {
+   "nome": "ing_farina",
+   "percorso": "Models/v5/natale/tavola/ing_farina",
+   "dimensioni": [
+    0.264,
+    0.222,
+    0.199
+   ],
+   "min": [
+    -0.114,
+    -0.002,
+    -0.084
+   ],
+   "pivot": "centro della base",
+   "triangoli": 367,
+   "foto": []
+  },
+  {
+   "nome": "ing_capra",
+   "percorso": "Models/v5/natale/tavola/ing_capra",
+   "dimensioni": [
+    0.292,
+    0.108,
+    0.192
+   ],
+   "min": [
+    -0.146,
+    0.0,
+    -0.096
+   ],
+   "pivot": "centro della base",
+   "triangoli": 176,
+   "foto": []
+  },
+  {
+   "nome": "ing_olio",
+   "percorso": "Models/v5/natale/tavola/ing_olio",
+   "dimensioni": [
+    0.22,
+    0.26,
+    0.13
+   ],
+   "min": [
+    -0.038,
+    0.0,
+    -0.039
+   ],
+   "pivot": "centro della base",
+   "triangoli": 1228,
+   "foto": []
+  },
+  {
+   "nome": "ing_cicoria",
+   "percorso": "Models/v5/natale/tavola/ing_cicoria",
+   "dimensioni": [
+    0.276,
+    0.071,
+    0.434
+   ],
+   "min": [
+    -0.131,
+    0.0,
+    -0.211
+   ],
+   "pivot": "centro della base",
+   "triangoli": 1048,
+   "foto": []
+  },
+  {
+   "nome": "ing_uova",
+   "percorso": "Models/v5/natale/tavola/ing_uova",
+   "dimensioni": [
+    0.226,
+    0.173,
+    0.223
+   ],
+   "min": [
+    -0.113,
+    0.0,
+    -0.111
+   ],
+   "pivot": "centro della base",
+   "triangoli": 2166,
+   "foto": []
+  },
+  {
+   "nome": "panettone_scatola",
+   "percorso": "Models/v5/natale/tavola/panettone_scatola",
+   "dimensioni": [
+    0.19,
+    0.24,
+    0.198
+   ],
+   "min": [
+    -0.095,
+    0.0,
+    -0.096
+   ],
+   "pivot": "centro della base",
+   "triangoli": 454,
+   "foto": []
+  },
+  {
+   "nome": "torrone",
+   "percorso": "Models/v5/natale/tavola/torrone",
+   "dimensioni": [
+    0.21,
+    0.045,
+    0.067
+   ],
+   "min": [
+    -0.105,
+    0.0,
+    -0.033
+   ],
+   "pivot": "centro della base",
+   "triangoli": 250,
+   "foto": []
+  },
+  {
+   "nome": "bibita",
+   "percorso": "Models/v5/natale/tavola/bibita",
+   "dimensioni": [
+    0.084,
+    0.3,
+    0.089
+   ],
+   "min": [
+    -0.042,
+    0.0,
+    -0.043
+   ],
+   "pivot": "centro della base",
+   "triangoli": 334,
+   "foto": []
+  },
+  {
+   "nome": "spumante",
+   "percorso": "Models/v5/natale/tavola/spumante",
+   "dimensioni": [
+    0.086,
+    0.31,
+    0.091
+   ],
+   "min": [
+    -0.043,
+    0.0,
+    -0.044
+   ],
+   "pivot": "centro della base",
+   "triangoli": 368,
+   "foto": []
+  },
+  {
+   "nome": "patatine",
+   "percorso": "Models/v5/natale/tavola/patatine",
+   "dimensioni": [
+    0.18,
+    0.28,
+    0.077
+   ],
+   "min": [
+    -0.09,
+    0.0,
+    -0.036
+   ],
+   "pivot": "centro della base",
+   "triangoli": 310,
+   "foto": []
+  },
+  {
+   "nome": "merendine",
+   "percorso": "Models/v5/natale/tavola/merendine",
+   "dimensioni": [
+    0.204,
+    0.11,
+    0.166
+   ],
+   "min": [
+    -0.1,
+    -0.0,
+    -0.045
+   ],
+   "pivot": "centro della base",
+   "triangoli": 440,
+   "foto": []
+  },
+  {
+   "nome": "cioccolatini",
+   "percorso": "Models/v5/natale/tavola/cioccolatini",
+   "dimensioni": [
+    0.26,
+    0.032,
+    0.181
+   ],
+   "min": [
+    -0.13,
+    0.0,
+    -0.09
+   ],
+   "pivot": "centro della base",
+   "triangoli": 694,
+   "foto": []
+  },
+  {
+   "nome": "lasagne_surgelate",
+   "percorso": "Models/v5/natale/tavola/lasagne_surgelate",
+   "dimensioni": [
+    0.3,
+    0.072,
+    0.222
+   ],
+   "min": [
+    -0.15,
+    0.0,
+    -0.11
+   ],
+   "pivot": "centro della base",
+   "triangoli": 296,
+   "foto": []
+  },
+  {
+   "nome": "lasagne_vaschetta",
+   "percorso": "Models/v5/natale/tavola/lasagne_vaschetta",
+   "dimensioni": [
+    0.27,
+    0.041,
+    0.2
+   ],
+   "min": [
+    -0.135,
+    0.0,
+    -0.1
+   ],
+   "pivot": "centro della base",
+   "triangoli": 556,
+   "foto": []
+  },
+  {
+   "nome": "tortellini_busta",
+   "percorso": "Models/v5/natale/tavola/tortellini_busta",
+   "dimensioni": [
+    0.2,
+    0.245,
+    0.068
+   ],
+   "min": [
+    -0.1,
+    0.0,
+    -0.029
+   ],
+   "pivot": "centro della base",
+   "triangoli": 958,
+   "foto": []
+  },
+  {
+   "nome": "panettone_fette",
+   "percorso": "Models/v5/natale/tavola/panettone_fette",
+   "dimensioni": [
+    0.3,
+    0.147,
+    0.3
+   ],
+   "min": [
+    -0.15,
+    0.0,
+    -0.15
+   ],
+   "pivot": "centro della base",
+   "triangoli": 1112,
+   "foto": []
+  },
+  {
+   "nome": "culla",
+   "percorso": "Models/v5/prologo/culla",
+   "dimensioni": [
+    0.691,
+    0.611,
+    0.72
+   ],
+   "min": [
+    -0.345,
+    0.009,
+    -0.36
+   ],
+   "pivot": "centro della base",
+   "triangoli": 1056,
+   "foto": []
+  },
+  {
+   "nome": "cartello_bottega",
+   "percorso": "Models/v5/prologo/cartello_bottega",
+   "dimensioni": [
+    1.6,
+    0.48,
+    0.042
+   ],
+   "min": [
+    -0.8,
+    0.0,
+    0.0
+   ],
+   "pivot": "centro in basso, retro a z=0",
+   "triangoli": 574,
+   "foto": []
+  },
+  {
+   "nome": "pentola_bruciata",
+   "percorso": "Models/v5/prologo/pentola_bruciata",
+   "dimensioni": [
+    0.387,
+    0.223,
+    0.25
+   ],
+   "min": [
+    -0.167,
+    0.0,
+    -0.125
+   ],
+   "pivot": "centro della base",
+   "triangoli": 1432,
+   "foto": []
+  },
+  {
+   "nome": "spianatoia",
+   "percorso": "Models/v5/prologo/spianatoia",
+   "dimensioni": [
+    0.8,
+    0.095,
+    0.56
+   ],
+   "min": [
+    -0.4,
+    0.0,
+    -0.28
+   ],
+   "pivot": "centro della base",
+   "triangoli": 1096,
+   "foto": []
+  },
+  {
+   "nome": "radio_valvole",
+   "percorso": "Models/v5/prologo/radio_valvole",
+   "dimensioni": [
+    0.44,
+    0.285,
+    0.243
+   ],
+   "min": [
+    -0.22,
+    0.0,
+    -0.11
+   ],
+   "pivot": "centro della base",
+   "triangoli": 636,
+   "foto": []
+  },
+  {
+   "nome": "fiori_bicchiere",
+   "percorso": "Models/v5/prologo/fiori_bicchiere",
+   "dimensioni": [
+    0.177,
+    0.264,
+    0.17
+   ],
+   "min": [
+    -0.098,
+    0.0,
+    -0.077
+   ],
+   "pivot": "centro della base",
+   "triangoli": 2848,
+   "foto": []
+  },
+  {
+   "nome": "poltrona_plaid",
+   "percorso": "Models/v5/prologo/poltrona_plaid",
+   "dimensioni": [
+    0.83,
+    1.02,
+    0.763
+   ],
+   "min": [
+    -0.415,
+    0.0,
+    -0.36
+   ],
+   "pivot": "centro della base",
+   "triangoli": 700,
+   "foto": []
+  },
+  {
+   "nome": "flaconi_acqua",
+   "percorso": "Models/v5/prologo/flaconi_acqua",
+   "dimensioni": [
+    0.26,
+    0.115,
+    0.26
+   ],
+   "min": [
+    -0.13,
+    0.0,
+    -0.13
+   ],
+   "pivot": "centro della base",
+   "triangoli": 570,
+   "foto": []
+  },
+  {
+   "nome": "cappotto_anna",
+   "percorso": "Models/v5/prologo/cappotto_anna",
+   "dimensioni": [
+    0.667,
+    1.815,
+    0.44
+   ],
+   "min": [
+    -0.333,
+    0.0,
+    -0.22
+   ],
+   "pivot": "centro della base",
+   "triangoli": 848,
+   "foto": []
+  },
+  {
+   "nome": "album_foto",
+   "percorso": "Models/v5/prologo/album_foto",
+   "dimensioni": [
+    0.54,
+    0.035,
+    0.34
+   ],
+   "min": [
+    -0.27,
+    0.0,
+    -0.17
+   ],
+   "pivot": "centro della base",
+   "triangoli": 308,
+   "foto": [
+    "foto_album_1",
+    "foto_album_2",
+    "foto_album_3",
+    "foto_album_4"
+   ]
+  },
+  {
+   "nome": "piatto_zeppole",
+   "percorso": "Models/v5/natale/tavola/piatto_zeppole",
+   "dimensioni": [
+    0.3,
+    0.088,
+    0.3
+   ],
+   "min": [
+    -0.15,
+    0.0,
+    -0.15
+   ],
+   "pivot": "centro della base",
+   "triangoli": 1920,
+   "foto": []
+  },
+  {
+   "nome": "ing_lievito",
+   "percorso": "Models/v5/natale/tavola/ing_lievito",
+   "dimensioni": [
+    0.194,
+    0.124,
+    0.191
+   ],
+   "min": [
+    -0.097,
+    0.0,
+    -0.096
+   ],
+   "pivot": "centro della base",
+   "triangoli": 940,
+   "foto": []
+  },
+  {
+   "nome": "impasto_palla",
+   "percorso": "Models/v5/natale/cucina/impasto_palla",
+   "dimensioni": [
+    0.22,
+    0.112,
+    0.19
+   ],
+   "min": [
+    -0.11,
+    -0.001,
+    -0.095
+   ],
+   "pivot": "centro della base",
+   "triangoli": 340,
+   "foto": []
+  },
+  {
+   "nome": "impasto_steso",
+   "percorso": "Models/v5/natale/cucina/impasto_steso",
+   "dimensioni": [
+    0.38,
+    0.017,
+    0.38
+   ],
+   "min": [
+    -0.19,
+    0.0,
+    -0.19
+   ],
+   "pivot": "centro della base",
+   "triangoli": 660,
+   "foto": []
+  },
+  {
+   "nome": "impasto_lievitato",
+   "percorso": "Models/v5/natale/cucina/impasto_lievitato",
+   "dimensioni": [
+    0.3,
+    0.182,
+    0.297
+   ],
+   "min": [
+    -0.15,
+    0.0,
+    -0.148
+   ],
+   "pivot": "centro della base",
+   "triangoli": 768,
+   "foto": []
+  },
+  {
+   "nome": "ferretto_maccherone",
+   "percorso": "Models/v5/natale/cucina/ferretto_maccherone",
+   "dimensioni": [
+    0.28,
+    0.019,
+    0.019
+   ],
+   "min": [
+    -0.14,
+    -0.001,
+    -0.009
+   ],
+   "pivot": "centro della base",
+   "triangoli": 312,
+   "foto": []
+  },
+  {
+   "nome": "nacatola_cruda",
+   "percorso": "Models/v5/natale/cucina/nacatola_cruda",
+   "dimensioni": [
+    0.12,
+    0.022,
+    0.078
+   ],
+   "min": [
+    -0.06,
+    0.001,
+    -0.039
+   ],
+   "pivot": "centro della base",
+   "triangoli": 526,
+   "foto": []
+  },
+  {
+   "nome": "zeppola_cruda",
+   "percorso": "Models/v5/natale/cucina/zeppola_cruda",
+   "dimensioni": [
+    0.12,
+    0.032,
+    0.068
+   ],
+   "min": [
+    -0.06,
+    0.001,
+    -0.034
+   ],
+   "pivot": "centro della base",
+   "triangoli": 314,
+   "foto": []
+  },
+  {
+   "nome": "padella_olio",
+   "percorso": "Models/v5/natale/cucina/padella_olio",
+   "dimensioni": [
+    0.655,
+    0.092,
+    0.372
+   ],
+   "min": [
+    -0.186,
+    0.0,
+    -0.186
+   ],
+   "pivot": "centro della base, manico verso +x",
+   "triangoli": 1714,
+   "foto": []
+  },
+  {
+   "nome": "schiumarola",
+   "percorso": "Models/v5/natale/cucina/schiumarola",
+   "dimensioni": [
+    0.47,
+    0.05,
+    0.142
+   ],
+   "min": [
+    -0.071,
+    0.0,
+    -0.071
+   ],
+   "pivot": "centro della base; manico verso +x",
+   "triangoli": 1544,
+   "foto": []
+  },
+  {
+   "nome": "coltello",
+   "percorso": "Models/v5/natale/cucina/coltello",
+   "dimensioni": [
+    0.3,
+    0.02,
+    0.038
+   ],
+   "min": [
+    -0.13,
+    0.0,
+    -0.022
+   ],
+   "pivot": "centro del manico/lama a terra, lungo x, punta verso +x",
+   "triangoli": 88,
+   "foto": []
+  },
+  {
+   "nome": "ciotola",
+   "percorso": "Models/v5/natale/cucina/ciotola",
+   "dimensioni": [
+    0.274,
+    0.111,
+    0.272
+   ],
+   "min": [
+    -0.137,
+    0.0,
+    -0.136
+   ],
+   "pivot": "centro della base",
+   "triangoli": 1362,
+   "foto": []
+  },
+  {
+   "nome": "stocco_mollo",
+   "percorso": "Models/v5/natale/cucina/stocco_mollo",
+   "dimensioni": [
+    0.367,
+    0.111,
+    0.365
+   ],
+   "min": [
+    -0.184,
+    0.0,
+    -0.182
+   ],
+   "pivot": "centro della base",
+   "triangoli": 1182,
+   "foto": []
+  },
+  {
+   "nome": "corda_saltare",
+   "percorso": "Models/v5/natale/giochi/corda_saltare",
+   "dimensioni": [
+    1.123,
+    0.03,
+    0.471
+   ],
+   "min": [
+    -0.561,
+    0.001,
+    -0.185
+   ],
+   "pivot": "centro della base",
+   "triangoli": 968,
+   "foto": []
+  },
+  {
+   "nome": "gessetti",
+   "percorso": "Models/v5/natale/giochi/gessetti",
+   "dimensioni": [
+    0.247,
+    0.038,
+    0.117
+   ],
+   "min": [
+    -0.07,
+    0.0,
+    -0.05
+   ],
+   "pivot": "centro della base",
+   "triangoli": 292,
+   "foto": []
+  },
+  {
+   "nome": "campana_gesso",
+   "percorso": "Models/v5/natale/giochi/campana_gesso",
+   "dimensioni": [
+    0.844,
+    0.002,
+    2.524
+   ],
+   "min": [
+    -0.422,
+    0.004,
+    -2.312
+   ],
+   "pivot": "centro in basso (casella 1 verso +z), a terra",
+   "triangoli": 126,
+   "foto": []
+  },
+  {
+   "nome": "pallone",
+   "percorso": "Models/v5/natale/giochi/pallone",
+   "dimensioni": [
+    0.227,
+    0.227,
+    0.227
+   ],
+   "min": [
+    -0.113,
+    -0.003,
+    -0.113
+   ],
+   "pivot": "centro della base",
+   "triangoli": 1672,
+   "foto": []
+  },
+  {
+   "nome": "cartella_scuola",
+   "percorso": "Models/v5/natale/giochi/cartella_scuola",
+   "dimensioni": [
+    0.35,
+    0.311,
+    0.198
+   ],
+   "min": [
+    -0.175,
+    0.0,
+    -0.112
+   ],
+   "pivot": "centro della base",
+   "triangoli": 332,
+   "foto": []
+  },
+  {
+   "nome": "quaderno_disegni",
+   "percorso": "Models/v5/natale/giochi/quaderno_disegni",
+   "dimensioni": [
+    0.501,
+    0.017,
+    0.3
+   ],
+   "min": [
+    -0.215,
+    0.0,
+    -0.15
+   ],
+   "pivot": "centro della base",
+   "triangoli": 1364,
+   "foto": []
+  },
+  {
+   "nome": "slittino",
+   "percorso": "Models/v5/natale/giochi/slittino",
+   "dimensioni": [
+    0.34,
+    0.158,
+    0.727
+   ],
+   "min": [
+    -0.17,
+    0.002,
+    -0.3
+   ],
+   "pivot": "centro della base",
+   "triangoli": 516,
+   "foto": []
+  }
+ ],
+ "posti": [
+  {
+   "nome": "padre",
+   "x": 0,
+   "y": 0.786,
+   "z": -0.33,
+   "rot": 0
+  },
+  {
+   "nome": "giulia",
+   "x": -0.66,
+   "y": 0.786,
+   "z": 0,
+   "rot": 90
+  },
+  {
+   "nome": "anna",
+   "x": 0,
+   "y": 0.786,
+   "z": 0.33,
+   "rot": 180
+  },
+  {
+   "nome": "foto_anna",
+   "x": -0.25,
+   "y": 0.786,
+   "z": 0.4,
+   "rot": 160
+  },
+  {
+   "nome": "piatto_1",
+   "x": -0.33,
+   "y": 0.786,
+   "z": 0,
+   "rot": 0
+  },
+  {
+   "nome": "piatto_2",
+   "x": 0,
+   "y": 0.786,
+   "z": 0,
+   "rot": 0
+  },
+  {
+   "nome": "piatto_3",
+   "x": 0.33,
+   "y": 0.786,
+   "z": 0,
+   "rot": 0
+  },
+  {
+   "nome": "piatto_4",
+   "x": 0.63,
+   "y": 0.786,
+   "z": -0.22,
+   "rot": 0
+  },
+  {
+   "nome": "piatto_5",
+   "x": 0.63,
+   "y": 0.786,
+   "z": 0.22,
+   "rot": 0
+  },
+  {
+   "nome": "sedia_anna",
+   "x": 0,
+   "y": 0,
+   "z": 0.74,
+   "rot": 180
+  },
+  {
+   "nome": "asse_lunga",
+   "x": 1.81,
+   "y": 0,
+   "z": 0,
+   "rot": 0
+  },
+  {
+   "nome": "sedia_extra_1",
+   "x": 1.22,
+   "y": 0,
+   "z": -0.72,
+   "rot": 0
+  },
+  {
+   "nome": "sedia_extra_2",
+   "x": 1.22,
+   "y": 0,
+   "z": 0.72,
+   "rot": 180
+  },
+  {
+   "nome": "sedia_extra_3",
+   "x": 1.81,
+   "y": 0,
+   "z": -0.72,
+   "rot": 0
+  },
+  {
+   "nome": "sedia_extra_4",
+   "x": 1.81,
+   "y": 0,
+   "z": 0.72,
+   "rot": 180
+  },
+  {
+   "nome": "sedia_extra_5",
+   "x": 2.4,
+   "y": 0,
+   "z": -0.72,
+   "rot": 0
+  },
+  {
+   "nome": "sedia_extra_6",
+   "x": 2.4,
+   "y": 0,
+   "z": 0.72,
+   "rot": 180
+  }
+ ],
+ "piatti": [
+  "piatto_pane",
+  "piatto_maccheroni",
+  "piatto_stocco",
+  "piatto_cicoria",
+  "piatto_nacatole"
+ ],
+ "punta_albero": {
+  "nome": "punta_albero",
+  "x": 0,
+  "y": 1.78,
+  "z": 0,
+  "rot": 0
+ },
+ "passo_bambina": 0.38,
+ "passo_adulto": 0.68,
+ "scarto_impronte": 0.09
+}

@@ -1,0 +1,12 @@
+newmtl pelle_8a2a22
+Kd 0.541 0.165 0.133
+map_Kd texture/pelle.png
+newmtl pelle_a8362a
+Kd 0.659 0.212 0.165
+map_Kd texture/pelle.png
+newmtl pelle_5a1a14
+Kd 0.353 0.102 0.078
+map_Kd texture/pelle.png
+newmtl metallo_c9a227
+Kd 0.788 0.635 0.153
+map_Kd texture/metallo.png

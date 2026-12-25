@@ -1,0 +1,24 @@
+newmtl cemento_9a4a2a
+Kd 0.604 0.290 0.165
+map_Kd texture/cemento.png
+newmtl cemento_a8522e
+Kd 0.659 0.322 0.180
+map_Kd texture/cemento.png
+newmtl cemento_8a3e22
+Kd 0.541 0.243 0.133
+map_Kd texture/cemento.png
+newmtl liscio_b89858
+Kd 0.722 0.596 0.345
+newmtl erba_2a421a
+Kd 0.165 0.259 0.102
+map_Kd texture/erba.png
+newmtl erba_33521e
+Kd 0.200 0.322 0.118
+map_Kd texture/erba.png
+newmtl erba_43662a
+Kd 0.263 0.400 0.165
+map_Kd texture/erba.png
+newmtl liscio_c89868
+Kd 0.784 0.596 0.408
+newmtl liscio_f0e2c0
+Kd 0.941 0.886 0.753

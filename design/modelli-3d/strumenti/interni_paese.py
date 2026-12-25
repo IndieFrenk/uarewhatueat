@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""v5: gli interni dei luoghi del paese in cui si entra con la dissolvenza: chiesa, panificio, macelleria, fioraia, setta.
+"""v5: gli interni dei luoghi del paese in cui si entra con la dissolvenza: chiesa, panificio, macelleria, fioraia, setta, piu' il macello del finale (macello.py).
 
 Uso: python3 interni_paese.py  ->  design/modelli-3d/obj_v5/interni/{chiesa,panificio,macelleria,fioraia,setta}_interno.{obj,mtl},
      candela_accesa / candela_spenta, interni.json; copia tutto (con i .meta) in Assets/Resources/Models/v5/interni/.
@@ -31,9 +31,11 @@ import json
 import math
 import random
 import shutil
+import sys
 import uuid
 
 import interni_v5 as iv
+import macello
 from genera import _orienta
 from geo import Mod, cross, sub, tutte_le_parti
 from interni_v5 import B, Cil, Qd, Sf, Tu
@@ -127,6 +129,7 @@ class Stanza:
         self.m, self.nome, self.W, self.D, self.H = Mod(nome), nome, W, D, H
         self.porta = dict(x=porta_x, larghezza=porta_w, altezza=porta_h)
         self.scatole, self.punti, self.luci = [], [], []
+        self.spawn, self.quads = None, []                 # quads: foto su oggetti separati (macello.py)
         STANZE.append(self)
 
     def ins(self, p, x, z, rot=0, y=0.0, coll=None, s=1.0):
@@ -149,7 +152,7 @@ class Stanza:
 
     def dati(self):
         return dict(nome=self.nome, chiave=self.nome.split('_')[0], larghezza=self.W, profondita=self.D, altezza=self.H, porta=self.porta,
-                    spawn=dict(x=self.porta['x'], y=0, z=1.0, rot=0), scatole=self.scatole, punti=self.punti, luci=self.luci)
+                    spawn=self.spawn or dict(x=self.porta['x'], y=0, z=1.0, rot=0), scatole=self.scatole, punti=self.punti, luci=self.luci)
 
 
 # ----------------------------------------------------------------- pezzi piccoli
@@ -1803,6 +1806,7 @@ def costruisci():
     if not STANZE:
         chiesa(), panificio(), macelleria(), fioraia(), setta()
         candela('candela_accesa', True), candela('candela_spenta', False)
+        macello.macello(sys.modules[__name__])
     return STANZE
 
 
@@ -1812,6 +1816,9 @@ def main():
     nomi = [s.nome for s in STANZE] + ['candela_accesa', 'candela_spenta']
     for nome in nomi:
         nv, nt, nm = iv.scrivi(nome, USCITA)
+        for s in STANZE:
+            if s.nome == nome and s.quads:
+                macello.appendi_quad(USCITA, nome, s.quads)
         print('{}: {} vertici, {} triangoli, {} materiali'.format(nome, nv, nt, nm))
     (USCITA / 'interni.json').write_text(json.dumps(dict(stanze=[s.dati() for s in STANZE]), indent=1), newline='\n')
     usate = set()

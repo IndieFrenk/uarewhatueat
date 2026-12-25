@@ -1,0 +1,18 @@
+newmtl cartone_d8b860
+Kd 0.847 0.722 0.376
+map_Kd texture/cartone.png
+newmtl intonaco_f4f4f0
+Kd 0.957 0.957 0.941
+map_Kd texture/intonaco.png
+newmtl intonaco_f0a0b0
+Kd 0.941 0.627 0.690
+map_Kd texture/intonaco.png
+newmtl intonaco_90c0f0
+Kd 0.565 0.753 0.941
+map_Kd texture/intonaco.png
+newmtl intonaco_f0e080
+Kd 0.941 0.878 0.502
+map_Kd texture/intonaco.png
+newmtl intonaco_a0e0a0
+Kd 0.627 0.878 0.627
+map_Kd texture/intonaco.png

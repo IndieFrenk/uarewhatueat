@@ -1,0 +1,22 @@
+newmtl vetro_bcd8dc
+Kd 0.737 0.847 0.863
+map_Kd texture/vetro.png
+newmtl vetro_e0f0f2
+Kd 0.878 0.941 0.949
+map_Kd texture/vetro.png
+newmtl erba_4f7a34
+Kd 0.310 0.478 0.204
+map_Kd texture/erba.png
+newmtl liscio_f4f0e8
+Kd 0.957 0.941 0.910
+newmtl liscio_e8a010
+Kd 0.910 0.627 0.063
+newmtl erba_5f8a3a
+Kd 0.373 0.541 0.227
+map_Kd texture/erba.png
+newmtl liscio_e8c020
+Kd 0.910 0.753 0.125
+newmtl liscio_8a5ac8
+Kd 0.541 0.353 0.784
+newmtl liscio_d84a5a
+Kd 0.847 0.290 0.353

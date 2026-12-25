@@ -1,0 +1,15 @@
+newmtl legno_6b4426
+Kd 0.420 0.267 0.149
+map_Kd texture/legno.png
+newmtl tessuto_7a2434
+Kd 0.478 0.141 0.204
+map_Kd texture/tessuto.png
+newmtl tessuto_5a1826
+Kd 0.353 0.094 0.149
+map_Kd texture/tessuto.png
+newmtl metallo_2a1a14
+Kd 0.165 0.102 0.078
+map_Kd texture/metallo.png
+newmtl tessuto_c8b8a0
+Kd 0.784 0.722 0.627
+map_Kd texture/tessuto.png
