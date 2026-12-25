@@ -43,10 +43,14 @@ public static class BarScene
         if (bar != null) { pool.Remove(bar); pool.Insert(0, bar); }
 
         int n = Mathf.Min(4, Mathf.Min(free, pool.Count));
-        for (int i = 0; i < n; i++) Make(pool[i], seats[i].position);
+        // i paesani stanno in piedi accanto a sedie e sgabelli, non dentro e non sul punto d'ingresso (4,6 / 1,2) (coordinate della stanza, origine ricavata dal primo posto a 5,3 / 1,5)
+        var stanza = seats[0].position - new Vector3(5.3f, 0, 1.5f);
+        for (int i = 0; i < n; i++) Make(pool[i], stanza + InPiedi[i]);
         // Vittorio sta in disparte, oltre l'ultimo sgabello
         if (vitt != null) Make(vitt, seats[seats.Length - 1].position + seats[seats.Length - 1].right * 1.2f);
     }
+
+    static readonly Vector3[] InPiedi = { new(4.2f, 0, 1.95f), new(7.3f, 0, 2.05f), new(4.7f, 0, 2.55f), new(4.3f, 0, 3.2f) };
 
     static void Make(Villager v, Vector3 floorPos)
     {

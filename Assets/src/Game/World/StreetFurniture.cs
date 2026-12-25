@@ -48,8 +48,8 @@ static class StreetFurniture
             Table(p.x+1.7f,p.z+2,-10,y);
             Chair(p.x+2.46f,p.z+2,90,y);
             Chair(p.x+.92f,p.z+2.1f,-95,y);
-            Box("Congelatore",p.x-1.35f,p.z+.32f,1.2f,1,.6f,0,y);
-            Box("Cassa",p.x-2.49f,p.z+.27f,.78f,.69f,.5f,0,y);
+            Box("Congelatore",p.x-1.35f,p.z+.35f,1.2f,1,.6f,0,y);
+            Box("Cassa",p.x-2.405f,p.z+.3f,.78f,.69f,.5f,0,y);
             var bulb=WorldBuilder.Lamp(root,p+new Vector3(0,1.43f,.5f),new Color(1,.79f,.54f),2.3f,7);
             bulb.gameObject.AddComponent<StreetLamp>();
             break;

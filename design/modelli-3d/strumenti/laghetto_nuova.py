@@ -148,18 +148,18 @@ def chiosco_bar():
     pluviale_gronda(m, X1 - 0.12, ZF - 0.07, YE - SP - 0.1)
 
     # ---- zoccolo sporco (a lastre, interrotto dalla porta), colature e macchie sotto la gronda
-    for a, b in ((X0 - 0.03, PORTA[0]), (PORTA[1], X1 + 0.03)):
+    for a, b in ((X0 - 0.03, PORTA[0] - 0.1), (PORTA[1] + 0.1, X1 + 0.03)):     # si ferma agli stipiti
         m.add('cemento', GRIGIO, *caja(a, 0, -0.03, b, 0.45, 0.0))
         m.add('cemento', '#a29e92', *caja(a, 0.45, -0.045, b, 0.5, 0.0))
     m.add('cemento', GRIGIO, *caja(X0 - 0.03, 0, 0, X0, 0.45, D))
     m.add('cemento', GRIGIO, *caja(X0 - 0.03, 0, D, X1 + 0.03, 0.45, D + 0.03))
     rng = random.Random(1994)
     for (x, w, h) in ((-4.45, 0.3, 1.2), (-0.8, 0.22, 0.9), (0.7, 0.2, 1.4), (2.55, 0.16, 0.8), (-2.2, 0.12, 0.5), (1.6, 0.14, 0.6)):
-        m.add('crosta', '#a8a28c', *caja(x, H - h, -0.004, x + w, H, 0.01))
+        m.add('crosta', '#a8a28c', *caja(x, H - h, -0.01, x + w, H, 0.01))
     for _ in range(8):
         x = rng.uniform(X0 + 0.1, X1 - 0.2)
-        m.add('crosta', '#9a9482', *caja(x, rng.uniform(0.5, 1.0), -0.004, x + rng.uniform(0.04, 0.12), rng.uniform(0.9, 1.4), 0.01))
-    m.add('crosta', '#8d8a78', *caja(X0, 0.5, -0.004, X1, 0.9, 0.01))         # risalita dell'umidita'
+        m.add('crosta', '#9a9482', *caja(x, rng.uniform(0.5, 1.0), -0.013, x + rng.uniform(0.04, 0.12), rng.uniform(0.9, 1.4), 0.01))
+    m.add('crosta', '#8d8a78', *caja(X0 + 0.002, 0.5, -0.007, X1 - 0.002, 0.9, 0.01))         # risalita dell'umidita'
 
     # ---- vano del banco: fondo scuro, ripiani con bottiglie, macchina del caffe', banco di legno che sporge, cornice
     xa, xb, ys, yt = WIN
@@ -249,23 +249,23 @@ def chiosco_bar():
 
     # ---- frigo dei gelati e cassa del ghiaccio davanti al fronte, sul lato della porta
     f0, f1 = 0.75, 1.95
-    m.add('liscio', '#e6e8e6', *caja(f0, 0.12, -0.62, f1, 0.9, -0.02))                       # cassone
-    m.add('liscio', '#3a5a8a', *caja(f0 - 0.01, 0.55, -0.63, f1 + 0.01, 0.72, -0.62))         # fascia blu
+    m.add('liscio', '#e6e8e6', *caja(f0, 0.12, -0.65, f1, 0.9, -0.055))                       # cassone
+    m.add('liscio', '#3a5a8a', *caja(f0 - 0.01, 0.55, -0.66, f1 + 0.01, 0.72, -0.65))         # fascia blu
     for x in (f0 + 0.1, f1 - 0.1):
-        m.add('liscio', '#6d6d6a', *caja(x - 0.04, 0.0, -0.6, x + 0.04, 0.12, -0.5))          # piedini
-        m.add('liscio', '#6d6d6a', *caja(x - 0.04, 0.0, -0.14, x + 0.04, 0.12, -0.04))
-    m.add('liscio', '#c9ccca', *caja(f0 - 0.02, 0.9, -0.64, f1 + 0.02, 0.96, 0.0))              # cornice del coperchio
+        m.add('liscio', '#6d6d6a', *caja(x - 0.04, 0.0, -0.63, x + 0.04, 0.12, -0.53))          # piedini
+        m.add('liscio', '#6d6d6a', *caja(x - 0.04, 0.0, -0.17, x + 0.04, 0.12, -0.07))
+    m.add('liscio', '#c9ccca', *caja(f0 - 0.02, 0.9, -0.67, f1 + 0.02, 0.96, -0.05))              # cornice del coperchio
     for k in range(2):                                                                         # coperchi scorrevoli di vetro (scuri e opachi)
         a = f0 + 0.04 + k * 0.57
-        m.add('liscio', '#2d3a40', *caja(a, 0.96, -0.6, a + 0.55, 0.985, -0.06))
-    m.add('liscio', '#c9ccca', *caja(f0 + 0.57, 0.96, -0.6, f0 + 0.6, 1.0, -0.06))
-    cono_gelato(m, f0 + 0.2, 0.2, -0.635, 0.6)
-    m.add('metallo', '#2a2a2a', *tubo((f1 + 0.08, 0.05, -0.1), (f1 + 0.08, 0.05, -0.04), 0.02, 0.02, 5))
-    i0, i1 = 2.1, 2.88
-    m.add('liscio', '#3a6ea5', *caja(i0, 0.0, -0.5, i1, 0.62, -0.03))                       # cassa del ghiaccio
-    m.add('liscio', '#e6e6e0', *caja(i0 - 0.02, 0.62, -0.52, i1 + 0.02, 0.69, -0.01))
-    m.add('liscio', '#2c5688', *caja(i0 + 0.05, 0.62, -0.54, i1 - 0.05, 0.66, -0.52))
-    testo(m, 'GHIACCIO', (i0 + i1) / 2, 0.28, -0.5, 0.075, '#e8e8e2')
+        m.add('liscio', '#2d3a40', *caja(a, 0.96, -0.63, a + 0.55, 0.985, -0.09))
+    m.add('liscio', '#c9ccca', *caja(f0 + 0.57, 0.96, -0.63, f0 + 0.6, 1.0, -0.09))
+    cono_gelato(m, f0 + 0.2, 0.2, -0.665, 0.6)
+    m.add('metallo', '#2a2a2a', *tubo((f1 + 0.04, 0.05, -0.13), (f1 + 0.04, 0.05, -0.07), 0.02, 0.02, 5))
+    i0, i1 = 2.03, 2.78
+    m.add('liscio', '#3a6ea5', *caja(i0, 0.0, -0.53, i1, 0.62, -0.055))                       # cassa del ghiaccio
+    m.add('liscio', '#e6e6e0', *caja(i0 - 0.02, 0.62, -0.55, i1 + 0.02, 0.69, -0.05))
+    m.add('liscio', '#2c5688', *caja(i0 + 0.05, 0.62, -0.57, i1 - 0.05, 0.66, -0.55))
+    testo(m, 'GHIACCIO', (i0 + i1) / 2, 0.28, -0.53, 0.075, '#e8e8e2')
 
     # ---- sedie e tavolini di plastica bianca sotto la tenda e vicino al banco
     m.ins(bn.tavolo(), -3.3, 0, -1.75, rot=8)
@@ -595,7 +595,7 @@ def main():
             for ext in ('.obj', '.mtl', '.obj.meta', '.mtl.meta'):
                 (UNITY / (n + ext)).unlink(missing_ok=True)
     for n, tetto in (('chiosco_bar', 24), ('fontana_tettoia', 12)):
-        prima, dopo = bn.riduci_tinte(n, tetto, proteggi=('#8a3f38',))
+        prima, dopo = bn.riduci_tinte(n, tetto, proteggi=('#8a3f38', '#6c8ab0', '#d8cfb4'))     # scritta BAR e targa GELATI tengono il colore
         print('{:22s} tinte {} -> {}'.format(n, prima, dopo))
     for m in mods:
         if m.nome in UNITY_DIRETTI:
