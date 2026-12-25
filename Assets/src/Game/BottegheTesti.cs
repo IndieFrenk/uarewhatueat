@@ -1,4 +1,4 @@
-/// <summary>Battute di botteghe e chiesa. Solo dati; nessuna rivelazione sul mistero.</summary>
+/// <summary>Battute di botteghe, chiesa e setta. Solo dati; nessuna rivelazione sul mistero.</summary>
 public static class BottegheTesti
 {
     public static string Saluto(string id, int atto) => id switch
@@ -20,22 +20,26 @@ public static class BottegheTesti
     public const string Buio = "Luci spente, serranda giù. Nessuno ha cambiato il cartello.";
 
     // ---------------------------------------------------------------- chiesa
+    // Don Mario resta fedele a Gesù: per lui la «chiamata» è qualcosa di malvagio e falso, non il paradiso.
 
-    public static string Predica(int atto, int totaleOfferte, int chiamati)
+    public static string Predica(int atto, int totaleOfferte, int chiamati, int presenti, bool vistoDallaSetta)
     {
-        string offerte = totaleOfferte == 0 ? "«La cassetta, questa settimana, fa poco rumore. Non vi rimprovero.»"
-            : totaleOfferte < 10000 ? "«Grazie a chi ha messo qualcosa. Il tetto non si ripara con le intenzioni.»"
-            : "«Qualcuno è stato generoso. Il Signore vede. Ma non fa i conti come noi: non si compra niente, qui.»";
-        string parola = chiamati == 0 ? "«Preghiamo per il paese e per chi ha il raccolto nei campi.»"
-            : atto < 3 ? "«Preghiamo per chi è stato chiamato. E lasciate il posto sulla panca: è il loro.»"
-            : "«Leggo i nomi piano. Sono diventati tanti, e non voglio saltarne nessuno.»";
-        return "Don Mario posa le mani sul leggio.\n\n" + parola + "\n\n" + offerte;
+        string panche = presenti <= 2 ? "Le panche sono quasi tutte vuote. La voce rimbomba.\n\n"
+            : presenti <= 5 ? "Ci sono posti vuoti che il mese scorso non lo erano.\n\n" : "";
+        string parola = chiamati == 0 ? "«Gesù non porta via nessuno di notte. Diffidate di chi promette il cielo senza la croce.»"
+            : atto < 3 ? "«Dicono che sono andati in paradiso. Io dico di no. Quello che li prende non viene da Dio.»"
+            : "«Leggo i nomi piano, per non saltarne nessuno. Non li ha chiamati il Signore. Liberaci dal male.»";
+        string offerte = totaleOfferte == 0 ? "«La cassetta fa poco rumore. Non vi rimprovero.»"
+            : totaleOfferte < 40000 ? "«Grazie a chi ha messo qualcosa. Il tetto non si ripara con le intenzioni.»"
+            : "«Qualcuno è stato generoso. Il Signore vede, ma non si compra niente, qui: né il perdono né la salvezza.»";
+        string setta = vistoDallaSetta ? "\n\nAlza gli occhi su di te. «E qualcuno porta le sue lire anche a chi predica il falso.»" : "";
+        return panche + "Don Mario posa le mani sul leggio.\n\n" + parola + "\n\n" + offerte + setta;
     }
 
     public static string Parroco(int atto) =>
-        atto == 1 ? "«La porta è aperta, figliolo. Anche per chi non crede di averne bisogno.»"
-        : atto == 2 ? "«Accendi un lume, se ti va. Non cambia i disegni del Signore. Cambia chi lo accende.»"
-        : "«Prego ancora. Più piano.»";
+        atto == 1 ? "«La porta è aperta, figliolo. Quella gente nuova sorride troppo.»"
+        : atto == 2 ? "«Accendi un lume, se ti va. Non ferma il male da solo. Ricorda a te da che parte stai.»"
+        : "«Siamo rimasti in pochi. Prego lo stesso, e sorveglio.»";
 
     public const string ConfessionaleVuoto = "La tendina è tirata. Dall'altra parte della grata non c'è nessuno.";
     public const string ConfessionaleApre = "Dietro la grata, il respiro di Don Mario. «Ti ascolto.»";
@@ -45,9 +49,39 @@ public static class BottegheTesti
     {
         0 => "«Ognuno campa del suo banco. Guardati in coscienza cosa ci metti. Tre Ave Maria.»",
         1 => "«Il vino consola mezz'ora. La bambina resta sveglia di più. Torna a casa presto, stasera.»",
-        _ => atto < 3 ? "«Chi è segnato dal Signore gli sta a cuore. Guardala, e ringrazia.»"
-            : "Silenzio lungo. «Anch'io ho paura, figliolo. Stalle vicino. Altro non so dirti.»"
+        _ => atto < 3 ? "«La paura è il loro pulpito. Non ascoltarli: tienila vicina e prega con lei.»"
+            : "Silenzio lungo. «Anch'io ho paura, figliolo. Ma non è Dio che viene la notte. Stalle vicino.»"
     };
 
-    public const string Lumino = "Un lumino acceso. Sotto, un biglietto: ";
+    public const string Lumino = "Un lumino per chi è stato portato via. Sul biglietto, di pugno di Don Mario: «Liberaci dal male». ";
+
+    // ---------------------------------------------------------------- setta
+    // Solo adulti: qui Giulia non entra e non si nomina. Allusioni, niente di esplicito.
+
+    // [proposta] nomi segnaposto della setta e dei predicatori: si cambiano solo qui
+    public const string SettaNome = "Le Fronti Pulite";
+    public static readonly string[] Predicatori = { "Fratello Elia", "Sorella Chiara" };
+
+    public static string PredicaSetta(int atto) =>
+        atto == 1 ? "«Quel segno che portate è un marchio di condanna. Si lava coi piaceri: chi si nega niente resta pesante. Chi gode è leggero.»"
+        : atto == 2 ? "«I primi sono saliti, e avevano la fronte pulita. La purezza passa dal corpo: mangiate, bevete, stringetevi. Il cielo non ama i digiuni.»"
+        : "«Restano poche notti. Non fatevi trovare segnati. Lasciate l'orto, lasciate il pudore: salite leggeri.»";
+
+    public static string Predicatore(int atto) =>
+        atto < 3 ? "«Benvenuto, fratello. Qui nessuno le chiede di rinunciare a niente.»"
+        : "«Lei vende quello che serve a salire, e non sale? Ci pensi.»";
+
+    public const string Rinfresco = "Vassoi di merendine ancora nella plastica, bicchieri di vino già pieni.";
+    public const string Festa = "Luci basse, il giradischi gracchia. Si balla stretti. Qualcuno ride troppo forte.";
+
+    public static string InFesta(string nome, int n) => (n % 4) switch
+    {
+        0 => nome + " ti sfiora il braccio. «Balli, bottegaio? Da vedovo si diventa rigidi.»",
+        1 => nome + ": «Qui nessuno chiede con chi torni a casa.»",
+        2 => nome + " ha le guance accese. «Mi gira la testa. Dicono che è la grazia.»",
+        _ => nome + " sposta il cuscino accanto a sé. «Siediti. Il resto viene da sé.»"
+    };
+
+    public const string Catino = "Acqua profumata in un catino di smalto. Attorno, asciugamani usati.";
+    public const string Lavato = "Ti bagni la fronte. L'acqua sa di rose e di vino. Nello specchio dell'acqua non cambia niente.";
 }

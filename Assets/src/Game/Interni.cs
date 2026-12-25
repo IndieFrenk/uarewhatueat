@@ -46,7 +46,14 @@ public class Interni
             case "candela": return P(larghezza - .5f, 1, fondo - 5f + .22f * n, 270);
             case "confessionale": return P(.6f, 0, fondo / 2, 90);
             case "scomparsi": return P(larghezza - .5f, 1, 3.2f, 270);
-            case "panca": // panca_<fila>_<posto>: due posti per lato del corridoio
+            case "predicatore": return P(cx + 1.3f * (n - 1), 0, fondo - 1.2f, 180);
+            case "rinfresco": return P(larghezza - .7f, 1, 2.6f, 270);
+            case "giradischi": return P(.7f, 1, fondo - 1.5f, 90);
+            case "catino": return P(.7f, 1, 4f, 90);
+            case "divano": return P(.8f + 1.1f * (n - 1), 0, 1.0f, 0);
+            case "pista": return P(cx - 1.4f + 1.4f * ((n - 1) % 3), 0, fondo - 4f + 1.2f * ((n - 1) / 3), 180);
+            case "sedia":
+            case "panca": // <fila>_<posto>: due posti per lato del corridoio
                 int posto = parti.Length > 2 && int.TryParse(parti[2], out int q) ? q : 1;
                 return P(posto <= 2 ? cx - 2.4f + .7f * (posto - 1) : cx + 1.7f + .7f * (posto - 3), 0, 4.6f + 1.1f * (n - 1));
             default: return P(cx, 0, fondo / 2);

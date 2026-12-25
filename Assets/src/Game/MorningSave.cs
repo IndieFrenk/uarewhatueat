@@ -38,6 +38,7 @@ internal sealed class MorningSave
     // chiesa e botteghe; assenti nei salvataggi vecchi
     [SerializeField] Order[] offerte; // id = giorno, count = lire
     [SerializeField] int[] candele;
+    public int offerteSetta;
     [SerializeField] Order[] presi; // pezzi comprati al banco nel giorno giornoBotteghe
     [SerializeField] string[] fatti;
     public int giornoBotteghe;
@@ -72,6 +73,7 @@ internal sealed class MorningSave
                 prices=s.Prices.Select(o=>new Order { id=o.Key,count=o.Value }).ToArray(),
                 offerte=s.Botteghe.Offerte.Select(o=>new Order { id=o.giorno.ToString(),count=o.lire }).ToArray(),
                 candele=s.Botteghe.Candele.ToArray(),
+                offerteSetta=s.Botteghe.OfferteSetta,
                 giornoBotteghe=s.Botteghe.Giorno,
                 presi=s.Botteghe.Presi.Select(o=>new Order { id=o.Key,count=o.Value }).ToArray(),
                 fatti=s.Botteghe.Fatti.ToArray()
@@ -115,6 +117,7 @@ internal sealed class MorningSave
             if(a.offerte!=null) foreach(var o in a.offerte) b.Offerte.Add((int.Parse(o.id),o.count));
             if(a.candele!=null) b.Candele.UnionWith(a.candele);
             b.Giorno=a.giornoBotteghe;
+            b.OfferteSetta=a.offerteSetta;
             if(a.presi!=null) foreach(var o in a.presi) b.Presi[o.id]=o.count;
             if(a.fatti!=null) b.Fatti.UnionWith(a.fatti);
             foreach(var v in s.Everyone())

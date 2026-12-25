@@ -26,7 +26,8 @@ static class BottegheTests
             Check(!Botteghe.Aperto(s, n, lun, 22), n + " aperto di notte");
         }
         Check(!Botteghe.Aperto(s, Botteghe.Panificio, lun, 17) && Botteghe.Aperto(s, Botteghe.Macelleria, lun, 17), "pomeriggio");
-        Check(Botteghe.Messa(dom, 10) && !Botteghe.Messa(lun, 10) && Botteghe.Rosario(18.5f), "funzioni");
+        Check(Botteghe.Messa(s, dom, 10) && !Botteghe.Messa(s, lun, 10) && Botteghe.Rosario(s, lun, 18.5f), "funzioni");
+        Check(Botteghe.Festa(s, lun, 21) && !Botteghe.Festa(s, lun, 19), "festa");
 
         // tutti i prodotti del banco esistono
         foreach (var n in Botteghe.Negozi)
@@ -62,15 +63,53 @@ static class BottegheTests
         Check(giro.Select(c => c.who).Distinct().Count() == giro.Count, "cliente doppio");
         Check(giro.All(c => Botteghe.Negozi.All(n => Botteghe.Negoziante(n) != c.who)), "negoziante in coda");
         Check(b.Rimasti(s, Botteghe.Panificio, "pane_forno", 12.5f) == 2, "i clienti non prendono il pane");
+        foreach (var c in giro) s.Find(c.who).EatenToday.AddRange(new[] { FoodKind.Industrial, FoodKind.Industrial, FoodKind.Alcohol });
         b.FineGiorno(s);
-        Check(giro.All(c => s.Find(c.who).EatenToday.SequenceEqual(new[] { FoodKind.Natural })), "dieta dei clienti");
+        Check(giro.All(c => s.Find(c.who).EatenToday.SequenceEqual(new[] { FoodKind.Industrial, FoodKind.Industrial, FoodKind.Natural })), "la spesa sostituisce una sola porzione");
+
+        // il forno chiude alle 13, a metà fascia: Rosa è libera e la chiave per le routine cambia
+        Check(b.AlChiuso(s, "rosa", 12.75f) && !b.AlChiuso(s, "rosa", 13), "Rosa dopo le 13");
+        Check(b.ChiaveTurni(s, 12.75f) != b.ChiaveTurni(s, 13), "chiave dei turni");
 
         // routine
         Check(b.AlChiuso(s, "macellaio", 9) && !b.AlChiuso(s, "macellaio", 14), "negoziante al chiuso");
         s.Day = 7;
         var messa = b.Turni(s, 10.5f);
-        Check(messa.Any(t => t.Who == "parroco") && messa.Count >= 6 && messa.All(t => t.Luogo == Botteghe.Chiesa), "messa");
+        Check(messa.Any(t => t.Who == "parroco") && messa.Count >= 3 && messa.All(t => t.Luogo == Botteghe.Chiesa || t.Luogo == Botteghe.Setta), "messa");
         Check(messa.Select(t => t.Who).Distinct().Count() == messa.Count, "fedele doppio");
+
+        // 28 giorni: domeniche 7, 14, 21, 28; la chiesa si svuota e la setta si riempie
+        var mese = Nuova();
+        int chiesaPrima = 99, settaPrima = 0;
+        foreach (int g in new[] { 7, 14, 21, 28 })
+        {
+            mese.Day = g;
+            Check(mese.Botteghe.Weekday(g) == dom, "domenica " + g);
+            var turni = mese.Botteghe.Turni(mese, 10.5f);
+            int inChiesa = turni.Count(t => t.Luogo == Botteghe.Chiesa && t.Ruolo == Ruolo.Fedele), inSetta = turni.Count(t => t.Luogo == Botteghe.Setta);
+            Check(inChiesa < chiesaPrima && inSetta > settaPrima, "svuotamento giorno " + g);
+            Check(turni.Select(t => t.Who).Distinct().Count() == turni.Count, "in due posti, giorno " + g);
+            chiesaPrima = inChiesa; settaPrima = inSetta;
+        }
+        var contaVecchia = Botteghe.ContaChiesa;
+        Botteghe.ContaChiesa = _ => 0;
+        Check(Botteghe.Fedeli(mese, dom, 10.5f).Count == 0, "conteggio sostituibile");
+        Botteghe.ContaChiesa = contaVecchia;
+
+        // quarantena: un solo punto cambia orari, capienza e funzioni
+        Botteghe.Regole = (g, luogo, giorno) => new Regola { Orari = new float[] { 8, 10 }, Capienza = 1, Funzioni = false };
+        var q = Nuova();
+        Check(Botteghe.Aperto(q, Botteghe.Fioraia, lun, 9) && !Botteghe.Aperto(q, Botteghe.Fioraia, lun, 11), "orari ridotti");
+        Check(q.Botteghe.Clienti(q).Count == 3 && q.Botteghe.Clienti(q).All(c => c.fascia == 1), "clienti massimi");
+        q.Day = 7;
+        Check(!Botteghe.Messa(q, dom, 9) && q.Botteghe.Turni(q, 9).All(t => t.Ruolo != Ruolo.Fedele), "funzioni vietate");
+        Botteghe.Regole = Botteghe.Normale;
+
+        // setta: offerte a parte, rinfresco nella dieta una volta al giorno per tipo
+        var z = Nuova();
+        Check(z.Botteghe.OffriSetta(z, 1000) && z.Botteghe.OfferteSetta == 1000 && z.Botteghe.TotaleOfferte == 0, "offerta alla setta");
+        Check(z.Botteghe.Rinfresco(z, FoodKind.Industrial) && !z.Botteghe.Rinfresco(z, FoodKind.Industrial) && z.Botteghe.Rinfresco(z, FoodKind.Alcohol), "rinfresco");
+        Check(z.Protagonist.EatenToday.SequenceEqual(new[] { FoodKind.Industrial, FoodKind.Alcohol }), "dieta del rinfresco");
 
         // negoziante preso: chiuso, niente turni, niente clienti
         s.Day = 2;

@@ -3,7 +3,7 @@ using System.Linq;
 using UnityEngine;
 
 /// <summary>
-/// Panificio, macelleria, fioraia, chiesa (ChiesaScena.cs), banco del chiosco e tavolo in trattoria.
+/// Panificio, macelleria, fioraia, chiesa e setta (ChiesaScena.cs), banco del chiosco e tavolo in trattoria.
 /// Costruito a runtime (non entra nel mondo cotto): stanze oltre il Terrain come il bar, porte e insegne in strada.
 /// Le regole stanno in Core/Botteghe.cs.
 /// </summary>
@@ -50,6 +50,8 @@ public sealed partial class BottegheScena : MonoBehaviour
         var carne = Crea(Botteghe.Macelleria, "La macelleria", 3500, 5, 4.5f, 3, new Color(.82f, .82f, .8f), new Color(.35f, .2f, .18f));
         var fiori = Crea(Botteghe.Fioraia, "La fioraia", 3600, 5, 4.5f, 3, new Color(.7f, .76f, .62f), new Color(.34f, .3f, .24f));
         ArredaChiesa(chiesa);
+        var setta = Crea(Botteghe.Setta, "La sede della setta", 3700, 10, 12, 4, new Color(.82f, .82f, .8f), new Color(.42f, .42f, .42f));
+        ArredaSetta(setta);
 
         if (!paese) return;
         Porta(chiesa, 111.75f, -31.1f, 90);
@@ -58,6 +60,13 @@ public sealed partial class BottegheScena : MonoBehaviour
         Facciata(t, "MACELLERIA  ROCCO", new Color(.45f, .1f, .08f), 1.25f, "carne_paese", "prosciutto");
         t = Porta(fiori, 82.60f, 3.55f, 346.1f);
         Facciata(t, "PIANTE E FIORI  ASSUNTA", new Color(.16f, .3f, .2f), -1.6f, "ortaggi", "erbe");
+        // il capannone lungo a nord del viale (casa 105, modello b962648342a): grande, spoglio, insegna fatta a mano
+        t = Porta(setta, -7.16f, 31.06f, 357.6f);
+        CounterTools.Part(t, "Lenzuolo", new Vector3(0, 3.1f, -.08f), new Vector3(3.2f, .8f, .03f), new Color(.86f, .84f, .78f));
+        var scritta = CounterTools.Display(t, new Vector3(.05f, 3.08f, -.11f), .022f);
+        scritta.color = new Color(.45f, .06f, .04f);
+        scritta.transform.localRotation = Quaternion.Euler(0, 0, -2.5f); // storta, dipinta a mano
+        scritta.text = BottegheTesti.SettaNome.ToUpper();
         BancoChiosco();
         TavoloTrattoria();
     }
@@ -74,7 +83,7 @@ public sealed partial class BottegheScena : MonoBehaviour
         if (modello == null)
         {
             Debug.Log($"Botteghe: manca il modello {id}_interno, stanza con primitive.");
-            if (id != Botteghe.Chiesa) WorldBuilder.Box("Bancone", p, s.Qui("banco"), new Vector3(3, 1, .6f), Legno);
+            if (id != Botteghe.Chiesa && id != Botteghe.Setta) WorldBuilder.Box("Bancone", p, s.Qui("banco"), new Vector3(3, 1, .6f), Legno);
         }
         foreach (var b in dati.collisioni) WorldBuilder.Block("Arredo", p, s.origine + b.center, b.size);
 
@@ -124,7 +133,7 @@ public sealed partial class BottegheScena : MonoBehaviour
             () =>
             {
                 if (Aperto(s)) Door.TeleportPlayer(s.comparsa);
-                else UIKit.Toast(Botteghe.Preso(S, s.id) ? BottegheTesti.Buio : BottegheTesti.Chiuso(s.nome, Botteghe.OrariScritti(s.id, Giorno)));
+                else UIKit.Toast(Botteghe.Preso(S, s.id) ? BottegheTesti.Buio : BottegheTesti.Chiuso(s.nome, Botteghe.OrariScritti(S, s.id, Giorno)));
             });
         spot.ConOggetto = true;
 
@@ -169,7 +178,7 @@ public sealed partial class BottegheScena : MonoBehaviour
         float ora = Ora;
         foreach (var s in stanze)
         {
-            bool preso = s.id != Botteghe.Chiesa && Botteghe.Preso(S, s.id);
+            bool preso = s.id != Botteghe.Chiesa && Botteghe.Preso(S, s.id); // la setta non ha negoziante: mai
             foreach (var l in s.luci) l.enabled = !preso;
             if (s.cartello)
             {
@@ -178,6 +187,7 @@ public sealed partial class BottegheScena : MonoBehaviour
                 s.cartello.color = aperto ? new Color(.1f, .35f, .15f) : new Color(.55f, .1f, .08f);
                 s.lampione.SetActive(aperto);
             }
+            if (s.id == Botteghe.Setta) Musica(s.Contiene(WorldAnchors.Player.position) && Botteghe.Festa(S, Giorno, ora));
             if (s.Contiene(WorldAnchors.Player.position)) Riempi(s, ora);
             else if (s.firma != null) { Svuota(s.vivi); s.firma = null; }
         }
@@ -195,28 +205,31 @@ public sealed partial class BottegheScena : MonoBehaviour
         var rimasti = banco.Select(m => S.Botteghe.Rimasti(S, s.id, m.Id, ora)).ToArray();
         bool aperto = Aperto(s);
         string firma = S.Day + "|" + aperto + "|" + string.Join(",", gente.Select(t => t.Who)) + "|" + string.Join(",", rimasti)
-            + "|" + (s.id == Botteghe.Chiesa ? FirmaChiesa(ora) : "");
+            + "|" + (s.id == Botteghe.Chiesa ? FirmaChiesa(ora) : s.id == Botteghe.Setta ? FirmaSetta(ora) : "");
         if (firma == s.firma) return;
         s.firma = firma;
         Svuota(s.vivi);
 
         int clienti = 0, fedeli = 0;
+        bool festa = s.id == Botteghe.Setta && Botteghe.Festa(S, Giorno, ora);
         foreach (var turno in gente)
         {
             var v = S.Find(turno.Who);
             if (turno.Ruolo == Ruolo.Negoziante)
             {
-                string punto = s.id != Botteghe.Chiesa ? "negoziante" : Botteghe.Messa(Giorno, ora) ? "ambone" : "altare";
+                string punto = s.id != Botteghe.Chiesa ? "negoziante" : Botteghe.Messa(S, Giorno, ora) ? "ambone" : "altare";
                 Persona(s, v, s.Qui(punto), s.Verso(punto), s.id == Botteghe.Chiesa ? Gesture.Prega : Gesture.Serve, false, () => Parla(s, v));
             }
             else if (turno.Ruolo == Ruolo.Cliente)
                 Persona(s, v, s.Qui("cliente") + Vector3.right * .7f * clienti++, s.Verso("cliente"), Gesture.Borsa, false,
                     () => UIKit.Toast(v.Name + ": " + BottegheTesti.Cliente(Story.Act(S.Day))));
+            else if (festa) Invitato(s, v, fedeli++);
             else
             {
-                string punto = $"panca_{1 + fedeli / 4}_{1 + fedeli % 4}";
+                string punto = $"{(s.id == Botteghe.Setta ? "sedia" : "panca")}_{1 + fedeli / 4}_{1 + fedeli % 4}";
                 fedeli++;
-                Persona(s, v, s.Qui(punto), s.Verso(punto), Gesture.Prega, true, () => UIKit.Toast(v.Name + " prega a bassa voce."));
+                Persona(s, v, s.Qui(punto), s.Verso(punto), s.id == Botteghe.Setta ? Gesture.Parla : Gesture.Prega, true,
+                    () => UIKit.Toast(v.Name + (s.id == Botteghe.Setta ? " non stacca gli occhi dal predicatore." : " prega a bassa voce.")));
             }
         }
 
@@ -228,6 +241,7 @@ public sealed partial class BottegheScena : MonoBehaviour
                 Pezzo(s, p, s.Qui("merce_" + posto++), rimasti[i]);
         }
         if (s.id == Botteghe.Chiesa) VivaChiesa(s, ora);
+        else if (s.id == Botteghe.Setta) VivaSetta(s, ora);
         else if (aperto && !gente.Any(t => t.Ruolo == Ruolo.Negoziante)) UIKit.Toast(BottegheTesti.Assente);
     }
 
@@ -240,7 +254,7 @@ public sealed partial class BottegheScena : MonoBehaviour
         return !BarScene.Has(v) && !(clienti && clienti.Active.Any(c => c && c.V == v));
     }
 
-    static void Persona(Stanza s, Villager v, Vector3 pos, Quaternion rot, Gesture gesto, bool seduto, System.Action parla)
+    static GameObject Persona(Stanza s, Villager v, Vector3 pos, Quaternion rot, Gesture gesto, bool seduto, System.Action parla)
     {
         var go = new GameObject("Paesano_" + v.Id);
         go.transform.SetParent(s.vivi);
@@ -251,6 +265,7 @@ public sealed partial class BottegheScena : MonoBehaviour
         var spot = go.AddComponent<CounterSpot>(); // il collider è quello della figura
         spot.Label = () => "Parla con " + v.Name;
         spot.Use = parla;
+        return go;
     }
 
     // ---------------------------------------------------------------- merce
