@@ -338,4 +338,17 @@ public class GlobalConfig : MonoBehaviour
     {
         return currentDayOfWeek == 4;
     }
+
+    [Header("Bosco (Understory.cs)")]
+    [Tooltip("Raggio (m) dal paese entro cui crescono alberi veri; serve ricuocere il mondo")]
+    public float boscoRaggio = 420f;
+    [Range(0.3f, 2f)] public float boscoDensitaAlberi = 1f;
+    [Range(0.2f, 2f)] public float boscoDensitaSottobosco = 1.25f;
+    [Tooltip("Alberi a pieno dettaglio entro questa distanza (m)")]
+    public float boscoLod0 = 32f;
+    [Tooltip("Alberi semplificati fino a questa distanza, poi sagome")]
+    public float boscoLod1 = 100f;
+    [Tooltip("Oltre questa distanza (o meno, se la nebbia e' fitta) non si disegna nulla")]
+    public float boscoVistaMax = 300f;
+    [Range(0f, 3f)] public float boscoVento = 1f;
 }

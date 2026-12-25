@@ -32,7 +32,6 @@ public static partial class Canolo
     static readonly Vector2 Center = new Vector2(3, -5);
 
     static readonly Color[] Pines = { new Color(.1f, .25f, .12f), new Color(.12f, .28f, .14f), new Color(.08f, .22f, .13f) };
-    static readonly Color[] Chests = { new Color(.22f, .38f, .12f), new Color(.28f, .42f, .15f), new Color(.3f, .36f, .12f) };
     static readonly Color Dirt = new Color(.5f, .42f, .3f), Water = new Color(.16f, .28f, .36f), Litter = new Color(.2f, .16f, .1f);
 
     // ---------------- LAYOUT (canolo_nuova.json) ----------------
@@ -144,7 +143,7 @@ public static partial class Canolo
         Strade(Polys(osm, "strade", false));
         Recinti(Polys(osm, "recinti", false));
         for (int k = 0; k < water.Count; k++) Acqua(water[k], waterY[k]);
-        Alberi();
+        Alberi(osm);
         Nuova(g);
         var (nRend, cells) = Flush(g);
 
@@ -1294,6 +1293,7 @@ public static partial class Canolo
         {
             var a = L(t);
             float x = F(a[0]), z = F(a[1]), d = float.MaxValue;
+            if (!Bosco.Centro.Contains(new Vector2(x, z))) continue;   // fuori dal centro il bosco lo fa Understory.cs
             for (int i = 0; i < area.Count; i++)
             {
                 Vector2 p0 = V2(area[i]), p1 = V2(area[(i + 1) % area.Count]), e = p1 - p0, w = new Vector2(x, z) - p0;
@@ -1378,47 +1378,38 @@ public static partial class Canolo
         return false;
     }
 
-    // Tre anelli attorno alla piazza: bosco fitto (pini e castagni) fino a 350 m, bosco a coni singoli fino a 1,1 km, macchie sparse fuori dal bosco.
-    static void Alberi()
+    // Il bosco vicino (fino a boscoRaggio) e' istanziato da Understory.cs, con sottobosco e LOD; qui restano solo i coni lontani dei boschi OSM, fino a 1,1 km.
+    static void Alberi(Dictionary<string, object> osm)
     {
-        var passes = new[] { (7f, 0f, 350f, 0), (20f, 350f, 1100f, 1), (12f, 0f, 500f, 2) };
-        foreach (var (st, rmin, rmax, mode) in passes)
-            for (float dx = -rmax; dx <= rmax; dx += st)
-                for (float dz = -rmax; dz <= rmax; dz += st)
-                {
-                    float r2 = dx * dx + dz * dz;
-                    if (r2 < rmin * rmin || r2 > rmax * rmax) continue;
-                    float X = Center.x + dx + ((float)rnd.NextDouble() - .5f) * st * .9f, Z = Center.y + dz + ((float)rnd.NextDouble() - .5f) * st * .9f;
-                    bool bosco = InForest(X, Z);
-                    if (mode < 2 ? !bosco : bosco || Mathf.PerlinNoise(X * .02f + 7, Z * .02f) < .72f) continue; // sparsi: macchie dove il rumore è alto (nel satellite i prati sono campi e orti, non pois di alberi: R2 N7)
-                    if (Blocked(X, Z)) continue;
-                    float y = Ground(X, Z);
-                    if (Mathf.Abs(Ground(X + 3, Z) - y) > 2.4f || Mathf.Abs(Ground(X, Z + 3) - y) > 2.4f) continue; // troppo ripido
-                    nTrees++;
-                    float s = 1f + (float)rnd.NextDouble() * .7f;
-                    int v = rnd.Next(3);
-                    bool far = mode == 1 || r2 > 150f * 150f;   // oltre 150 m (e nel bosco lontano) il modello a basso LOD
-                    float u = (float)rnd.NextDouble();
-                    string name = mode == 2 ? (u < .25f ? "ulivo" : u < .6f ? "castagno" : "abete") : mode == 0 && u < .3f ? "castagno" : "abete";
-                    if (name == "abete" && r2 < 500f * 500f)   // R2 N5: vicino al paese non ci sono abeti rossi ma castagni e pini laricio (l'abete resta solo oltre 500 m)
-                        name = rnd.NextDouble() < .5 ? "castagno" : Dist(Play, X, Z) < 40f ? "nuova/pino_laricio_" + v : "nuova/pino_laricio_lod";
-                    if (name == "abete") name = far ? "abete_lod1" : (v == 0 ? "abete_b" : "abete_a");
-                    else if (name == "castagno" && far) name = "castagno_lod1";
-                    var rot = Quaternion.Euler(0, (float)rnd.NextDouble() * 360f, 0);
-                    if (!Put(name, new Vector3(X, y, Z), rot, Vector3.one * s))   // fallback: primitive
-                    {
-                        if (mode == 1) Cone(M(Pines[v], X, Z, false, false), X, y, Z, 1.8f * s, 6f * s, 5, false);
-                        else if (name.StartsWith("castagno") || name == "ulivo") Chestnut(X, y, Z, s, v);
-                        else Pine(X, y, Z, s, v);
-                    }
-                    // sottobosco vicino: cespugli e sassi (solo con i modelli)
-                    if (mode == 0 && !far && rnd.NextDouble() < .22)
-                    {
-                        float bx = X + ((float)rnd.NextDouble() - .5f) * 5f, bz = Z + ((float)rnd.NextDouble() - .5f) * 5f;
-                        string pn = rnd.NextDouble() < .6 ? "cespuglio" : (rnd.NextDouble() < .5 ? "sasso_a" : "sasso_b");
-                        if (!Blocked(bx, bz)) Put(pn, new Vector3(bx, Ground(bx, bz), bz), Quaternion.Euler(0, (float)rnd.NextDouble() * 360f, 0), Vector3.one * (.8f + (float)rnd.NextDouble() * .7f));
-                    }
-                }
+        const float st = 20f, rmax = 1100f;
+        float rmin = GlobalConfig.Instance.boscoRaggio;
+        for (float dx = -rmax; dx <= rmax; dx += st)
+            for (float dz = -rmax; dz <= rmax; dz += st)
+            {
+                float r2 = dx * dx + dz * dz;
+                if (r2 < rmin * rmin || r2 > rmax * rmax) continue;
+                float X = Center.x + dx + ((float)rnd.NextDouble() - .5f) * st * .9f, Z = Center.y + dz + ((float)rnd.NextDouble() - .5f) * st * .9f;
+                if (!InForest(X, Z) || Blocked(X, Z)) continue;
+                float y = Ground(X, Z);
+                if (Mathf.Abs(Ground(X + 3, Z) - y) > 2.4f || Mathf.Abs(Ground(X, Z + 3) - y) > 2.4f) continue; // troppo ripido
+                nTrees++;
+                float s = 1f + (float)rnd.NextDouble() * .7f;
+                var rot = Quaternion.Euler(0, (float)rnd.NextDouble() * 360f, 0);
+                if (!Put("abete_lod1", new Vector3(X, y, Z), rot, Vector3.one * s))
+                    Cone(M(Pines[rnd.Next(3)], X, Z, false, false), X, y, Z, 1.8f * s, 6f * s, 5, false);
+            }
+
+        // del grande "ingombro" a est della chiesa non si tiene conto (lascerebbe un vuoto spelato): i fabbricati veri hanno gia' il loro
+        var edifici = new List<Vector4>(boxes);
+        if (lay.TryGetValue("ingombri", out var ing))
+            foreach (var q in L(ing))
+            {
+                var a = L(q);
+                if ((F(a[2]) - F(a[0])) * (F(a[3]) - F(a[1])) > 3000) edifici.Remove(new Vector4(F(a[0]), F(a[1]), F(a[2]), F(a[3])));
+            }
+        List<Vector2[]> Poligoni(string key) => Polys(osm, key, true).ConvertAll(q => q.p);
+        var pineta = lay.TryGetValue("pineta", out var pin) ? L(pin).ConvertAll(q => { var a = L(q); return new Vector4(F(a[0]), F(a[1]), F(a[2]), F(a[3])); }) : new List<Vector4>();
+        Understory.Prepara(root, edifici, roadPts, Poligoni("boschi"), Poligoni("prati"), Poligoni("acque"), pineta.ToArray());
     }
 
     static void Prism(MB m, float x, float y, float z, float r, float h, int sides)
@@ -1444,22 +1435,6 @@ public static partial class Canolo
             m.Tri(b0, b1, apex, o * Mathf.Abs(h) + Vector3.up * r * sg);
             if (cap) m.Tri(b0, b1, new Vector3(x, y, z), Vector3.down * sg);
         }
-    }
-
-    static void Pine(float x, float y, float z, float s, int v)
-    {
-        Prism(M(VillageDressing.WoodD, x, z, false, false), x, y, z, .17f * s, 1.6f * s, 5);
-        var m = M(Pines[v], x, z, false, false);
-        for (int j = 0; j < 3; j++) Cone(m, x, y + (1.1f + j * 1.3f) * s, z, (1.7f - j * .45f) * s, 2.1f * s, 6, true);
-    }
-
-    // Castagno: tronco e chioma a doppio cono.
-    static void Chestnut(float x, float y, float z, float s, int v)
-    {
-        Prism(M(VillageDressing.WoodD, x, z, false, false), x, y, z, .25f * s, 2.4f * s, 5);
-        var m = M(Chests[v], x, z, false, false);
-        Cone(m, x, y + 2.8f * s, z, 2.3f * s, 2.2f * s, 7, false);
-        Cone(m, x, y + 2.8f * s, z, 2.3f * s, -1.6f * s, 7, false);
     }
 
     // ---------------- JSON MINIMO ----------------
