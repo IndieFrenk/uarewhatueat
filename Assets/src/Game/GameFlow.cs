@@ -75,7 +75,7 @@ public class GameFlow : MonoBehaviour
             if (TimeManager.Paused) return;
         }
         bool rest = IsRest(s.Phase) && !UIKit.MenuOpen && !FPSController.InputBlocked;
-        if (rest && Input.GetKeyDown(KeyCode.N)) Next();
+        if (rest && !Regia.InScena && Input.GetKeyDown(KeyCode.N)) Next();
         float hour = cfg.currentHour + cfg.currentMinute / 60f;
         if (s.Phase == GamePhase.ShopMorning && hour >= cfg.lunchCloseTime) Next();
         else if (s.Phase == GamePhase.ShopAfternoon && hour >= Quarantena.ChiusuraNegozio(s.Day, cfg.eveningCloseTime)) Next();
@@ -105,7 +105,10 @@ public class GameFlow : MonoBehaviour
     {
         switch (s.Phase)
         {
-            case GamePhase.Morning: Enter(GamePhase.ShopMorning); break;
+            case GamePhase.Morning:
+                if (s.Day >= Natale.UltimoGiorno) PranzoScena.Avvia(Restart); // a Natale non si apre
+                else Enter(GamePhase.ShopMorning);
+                break;
             case GamePhase.ShopMorning: Enter(GamePhase.Lunch); break;
             case GamePhase.Lunch: Enter(GamePhase.ShopAfternoon); break;
             case GamePhase.ShopAfternoon: Enter(GamePhase.Evening); break;
@@ -196,19 +199,8 @@ public class GameFlow : MonoBehaviour
             },UIKit.Page.Dialogue);
     }
 
-    void AfterDinner()
-    {
-        UIKit.Choices("La serata", "Fuori è buio e il bar è aperto.\nSe esci, lei resta in casa da sola.",
-            new[] { "Vai al bar", "Resti a casa con lei" }, i =>
-            {
-                if (i == 0)
-                {
-                    s.NightsDaughterAlone++;
-                    Enter(GamePhase.Bar); // bere è una scelta nel menu del bar
-                }
-                else Enter(GamePhase.Night);
-            },UIKit.Page.Dialogue);
-    }
+    void AfterDinner() => SeraScena.Scegli(() => Enter(GamePhase.Night),
+        () => { s.NightsDaughterAlone++; Enter(GamePhase.Bar); }); // bere è una scelta nel menu del bar
 
     // --- notte ---
 
@@ -244,12 +236,7 @@ public class GameFlow : MonoBehaviour
 
     // --- finale ---
 
-    void ShowEnding()
-    {
-        var e = Endings.Evaluate(s);
-        Blackout();
-        UIKit.Choices(Endings.Title(e), Endings.Body(e, s) + "\n\n" + Canolo.Credit, new[] { "Ricomincia" }, _ => Restart());
-    }
+    void ShowEnding() => FinaleScena.Avvia(Restart);
 
     // Sfondo nero a schermo intero sotto il menu (va creato prima di UIKit.Choices).
     void Blackout()

@@ -114,9 +114,9 @@ public sealed class VillageFigure : MonoBehaviour
     {
         young=child;
         bool grey=id=="vecchia"||id=="parroco"||id=="salvatore";
-        bool longHair=child||id=="fioraia"||id=="lucia"||id=="rosa"||id=="concetta"||id=="vecchia";
+        bool longHair=child||id=="anna"||id=="fioraia"||id=="lucia"||id=="rosa"||id=="concetta"||id=="vecchia";
         int coat=id switch {
-            "figlia"=>0x8c3741,"parroco"=>0x24242b,"macellaio"=>0x795141,"fioraia"=>0x725072,
+            "figlia"=>0x8c3741,"anna"=>0x9a5a4a,"parroco"=>0x24242b,"macellaio"=>0x795141,"fioraia"=>0x725072,
             "vittorio"=>0x535b39,"vecchia"=>0x3e373c,"lucia"=>0x446577,"mimmo"=>0x385169,
             "rosa"=>0x854a36,"concetta"=>0x4c5b52,"oste"=>0x6a453f,_=>0x484441 };
         int hair=grey?0x8a8275:id=="rosa"||child?0x48271d:0x2a211e;
