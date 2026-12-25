@@ -6,8 +6,9 @@ using UnityEngine;
 public sealed class FineSettimana : MonoBehaviour
 {
     // nel bosco a nord del paese, oltre le ultime case e dentro il confine
-    public static readonly Vector2 Funghi = new Vector2(-10, 88), Radura = new Vector2(-30, 106), Rifugio = new Vector2(-52, 108);
-    const float Yaw = 95; // la porta del casotto guarda la radura
+    public static readonly Vector2 Funghi = new Vector2(73, 92), Radura = new Vector2(107, 106), Rifugio = new Vector2(119, 124);
+    const float Yaw = 214; // la porta del casotto guarda la radura
+    const float Fermi = Yaw - 78; // di profilo, tutti allo stesso modo: dallo spiraglio si vede il sorriso, non lo sguardo
     const string Frase = "Buongiorno. Come sta la bambina?";
 
     Transform gita, casotto, cestino, lasciato;
@@ -29,7 +30,8 @@ public sealed class FineSettimana : MonoBehaviour
     {
         var t = Terrain.activeTerrain;
         float y = t ? t.SampleHeight(new Vector3(p.x, 0, p.y)) + t.transform.position.y : 0;
-        if (Physics.Raycast(new Vector3(p.x, y + 40, p.y), Vector3.down, out var h, 80, ~0, QueryTriggerInteraction.Ignore)) y = h.point.y;
+        if (Physics.Raycast(new Vector3(p.x, y + 1.5f, p.y), Vector3.down, out var h, 4, ~0, // da poco sopra il suolo: dall'alto prende le chiome
+            QueryTriggerInteraction.Ignore)) y = h.point.y;
         return new Vector3(p.x, y, p.y);
     }
 
@@ -110,7 +112,7 @@ public sealed class FineSettimana : MonoBehaviour
         for (int i = 0; i < 3; i++)
         {
             var v = new Villager { Id = "fronte_" + i, Name = "" };
-            fronti.Add(Regia.Figura(muri, v, muri.TransformPoint(new Vector3(-.3f + i * .75f, 0, -.5f - .2f * (i % 2))), Yaw + 180));
+            fronti.Add(Regia.Figura(muri, v, muri.TransformPoint(new Vector3(.98f + i * .37f, .02f, -.92f - .2f * (i % 2))), Fermi, false, Gesture.Fissa));
         }
 
         CounterSpot.Add(muri, new Vector3(1.35f, 1.2f, 1.62f), new Vector3(.4f, 1f, .15f),
@@ -130,7 +132,12 @@ public sealed class FineSettimana : MonoBehaviour
         if (!Gita.VediRifugio(S)) yield break;
         UIKit.Toast("Tre persone in piedi. La testa piegata allo stesso modo. Provano a sorridere, una alla volta.", 6f);
         yield return new WaitForSeconds(3);
-        foreach (var f in fronti) yield return ScenaViva.Di(f, "", Frase, 3);
+        foreach (var f in fronti) // la voce viene da dentro: la nuvoletta resterebbe sotto il tetto
+        {
+            Fumetto.Versi(f, "«" + Frase + "»", false);
+            yield return ScenaViva.Di(null, "", "«" + Frase + "»", 3);
+        }
+        yield return new WaitForSeconds(1.2f); // un silenzio di troppo
         foreach (var f in fronti) f.transform.rotation = Quaternion.Euler(0, Yaw, 0); // tutti insieme
         var dove = (Vector3?)casotto.position;
         Suono.Fai("eventi/preso_ronzio", dove);
@@ -146,7 +153,7 @@ public sealed class FineSettimana : MonoBehaviour
     {
         Gita.Accetta(S);
         Braccia.Fai(Gesto.Tocca);
-        UIKit.Toast("Il bosco è a nord, oltre le ultime case. A piedi o coi mezzi. Dalle la mano.", 7f);
+        UIKit.Toast("Il bosco è a nord-est, oltre le case. A piedi o coi mezzi. Dalle la mano.", 7f);
     }
 
     bool Vicina(float m) => figlia && (figlia.transform.position - WorldAnchors.Player.position).sqrMagnitude < m * m;
@@ -244,7 +251,7 @@ public sealed class FineSettimana : MonoBehaviour
         io.buoni = 0;
         io.staPerSparire = false;
         foreach (var f in io.presi) f.SetActive(true);
-        foreach (var f in io.fronti) f.transform.rotation = Quaternion.Euler(0, Yaw + 180, 0);
+        foreach (var f in io.fronti) f.transform.rotation = Quaternion.Euler(0, Fermi, 0);
         S.Day = Giornata.Sabato;
         S.SetPhase(GamePhase.Lunch);
         GlobalConfig.Instance.isShopOpen = false;

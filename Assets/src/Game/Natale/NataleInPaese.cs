@@ -125,7 +125,7 @@ public sealed class NataleInPaese : MonoBehaviour
             if (z.name == "Zolla") z.enabled = quanta < .5f;
         yield return Telo(quanta, .5f, Mathf.Min(centro.x - 35, -62), Mathf.Max(centro.x + 35, 60), Mathf.Min(centro.z - 35, -80), Mathf.Max(centro.z + 35, 30));
         // il resto del giocabile a maglia larga; i teli si sovrappongono di una decina di metri, dove sfumano
-        yield return Telo(quanta, 1, -110, 60, 20, 145);    // il bosco a nord
+        yield return Telo(quanta, 1, -110, 145, 20, 145);   // i prati a nord e il bosco dei pini
         yield return Telo(quanta, 1, 50, 145, -90, 32);     // chiesa, panificio
         yield return Telo(quanta, 1, -70, 145, -200, -70);  // scuola, Via Manzoni
     }
