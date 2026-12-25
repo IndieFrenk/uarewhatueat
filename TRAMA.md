@@ -47,8 +47,20 @@ Un bottegaio vedovo, in un paesino di montagna dimenticato dal mondo, deve capir
 - **La chiesa di Don Mario:** resta fedele a Gesù e vede nella chiamata un male. Durante il mese, ogni domenica è più vuota, perché la nuova chiesa le porta via i fedeli.
 - **Il cospirazionista (Vittorio):** va contro la spinta ad «andare in cielo». È ateo, ma indirettamente sta dalla parte del parroco, e i due possono collaborare.
 - **Cosa vuole la setta:** fronti pulite. Predica che il marchio è una condanna e offre rinfreschi di dolci confezionati e vino per «purificarsi». Così rende la gente commestibile.
+- **Come convince:** spinge sulla lussuria e sui piaceri del mondo: goderseli tutti, senza colpa, è la strada per la «purificazione». Tra adulti, sempre allusa e mai mostrata; Giulia ne resta fuori.
 - **Discorsi, fede e abitudini:** ogni paesano ha una fiducia verso il protagonista e una tendenza tra chiesa e setta. I discorsi le spostano; cambiano dove va la domenica, cosa compra e quindi il rischio, mai con certezza.
 - **Il protagonista:** nei giorni parla con tutti, setta e chiesa comprese, e **con i discorsi può spingere i paesani da un lato o dall'altro**.
+
+## Il paese isolato (deciso il 25/12/2026)
+
+- Una situazione come quella del covid, trasportata negli anni 90: emergenza, regole che cambiano e **aggiornamenti continui** alla TV, alla radio, con manifesti e altoparlanti.
+- **Polizia ai confini del paese con posti di blocco:** non si esce.
+- **[proposta]** Le autorità parlano di «malattia» e non nominano le sparizioni. Dal posto di blocco passa solo il camion dei confezionati: il paese dipende sempre più dal cibo industriale.
+
+## I mezzi del protagonista (deciso il 25/12/2026)
+
+- Possiede una **vespina** e un **apecar 50**, e li guida per il paese.
+- **[proposta]** L'apecar serve per consegne e merce, la vespina per spostarsi in fretta.
 
 ## La presa: casuale e graduale
 
