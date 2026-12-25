@@ -19,6 +19,10 @@ foreach (var id in Aspetto.Tutti)
     foreach (var p in pezzi.Where(p => p.Giunto == "testa"
         && p.Z + p.D / 2 > .1215f && Math.Abs(p.X) - p.W / 2 < .056f && p.Y + p.H / 2 > .171f && p.Y - p.H / 2 < .213f))
     { Console.WriteLine($"  COPRE il segno: {p.Nome}"); errori++; }
+    // altezza disegnata, cappelli e capelli compresi: al massimo 1,82
+    float cima = pezzi.Where(p => p.Giunto == "testa").Max(p => p.Y + p.H / 2) * a.Lunga * (bambino ? 1.13f : 1);
+    float alto = a.Statura * (.89f + (.58f + a.Collo + cima) * MathF.Cos(a.Curva * MathF.PI / 180));
+    if (alto > 1.821f) { Console.WriteLine($"  TROPPO alto {alto:0.00}: statura massima {a.Statura * 1.82f / alto:0.000}"); errori++; }
     tutte.Add(new
     {
         id, bambino, a.Statura, a.Larga, a.Lunga, a.Collo, a.Avanti, a.Curva, a.Braccia, a.Apertura, a.ManiDietro, a.Occhi,
