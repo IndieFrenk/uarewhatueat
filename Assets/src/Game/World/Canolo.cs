@@ -900,13 +900,55 @@ public static partial class Canolo
                 rgt[k] = new Vector3(pr.x, Ground(pr.x, pr.y) + off, pr.y);
                 roadPts.Add(new Vector3(s[k].x, s[k].y, w / 2 + 2));
             }
+            var mat = hw == "track" || hw == "path" || hw == "footway" ? DirtMat() : Asphalt();
             for (int k = 0; k + 1 < s.Count; k++)
             {
-                M(hw == "track" || hw == "path" || hw == "footway" ? DirtMat() : Asphalt(), s[k].x, s[k].y, false).Quad(lft[k], rgt[k], rgt[k + 1], lft[k + 1], Vector3.up);
+                Nastro(M(mat, s[k].x, s[k].y, false), lft[k], rgt[k], rgt[k + 1], lft[k + 1], off);
                 if (Mathf.Abs(s[k].x) < 60 && Mathf.Abs(s[k].y + 6) < .1f && Mathf.Abs(w - 6.6f) < .01f)
                     BordoViale(lft[k], lft[k + 1], rgt[k], rgt[k + 1]);
             }
+            // Raccordi: disco agli estremi (incroci) e nelle curve secche, dove i due nastri lasciano un dente d'erba. Non nella zona di Viale Europa, che resta com'e'.
+            for (int k = 0; k < s.Count; k++)
+            {
+                bool estremo = k == 0 || k == s.Count - 1;
+                if (!estremo && Vector2.Angle(s[k] - s[k - 1], s[k + 1] - s[k]) < 25f) continue;
+                if (s[k].x > -62 && s[k].x < 58 && s[k].y > -100 && s[k].y < 14) continue;
+                Vector3 V(float r, float a) { float x = s[k].x + Mathf.Cos(a) * r, z = s[k].y + Mathf.Sin(a) * r; return new Vector3(x, Sopra(x, z) + off - .002f, z); }
+                var mb = M(mat, s[k].x, s[k].y, false);
+                for (int i = 0; i < 12; i++)
+                {
+                    float a = i * Mathf.PI / 6, b = a + Mathf.PI / 6;
+                    mb.Quad(V(0, a), V(w / 2, a), V(w / 2, b), V(0, b), Vector3.up);
+                }
+            }
         }
+    }
+
+    // Un tratto di nastro (sinistra a, destra b; poi destra c, sinistra d) diviso in riquadri di ~1,5 m, mai sotto il Terrain: con un solo quadrilatero di 4 m il terreno lo bucava.
+    // Sul piano di Viale Europa (terreno costante) il risultato e' identico a prima.
+    static void Nastro(MB m, Vector3 a, Vector3 b, Vector3 c, Vector3 d, float off)
+    {
+        int lungo = Mathf.Max(1, Mathf.CeilToInt(Vector3.Distance(a, d) / 1.5f)), largo = Mathf.Max(1, Mathf.CeilToInt(Vector3.Distance(a, b) / 1.5f));
+        Vector3 P(int i, int j)
+        {
+            var v = Vector3.Lerp(Vector3.Lerp(a, d, (float)i / lungo), Vector3.Lerp(b, c, (float)i / lungo), (float)j / largo);
+            v.y = Mathf.Max(v.y, Sopra(v.x, v.z) + off);
+            return v;
+        }
+        for (int i = 0; i < lungo; i++)
+            for (int j = 0; j < largo; j++)
+                m.Quad(P(i, j), P(i, j + 1), P(i + 1, j + 1), P(i + 1, j), Vector3.up);
+    }
+
+    // Come Ground, ma prende la piu' alta fra le due triangolazioni possibili della cella (quella del Terrain non e' bilineare).
+    static float Sopra(float X, float Z)
+    {
+        float fx = Mathf.Clamp((X - x0) / step, 0, N - 1.001f), fz = Mathf.Clamp((Z - z0) / step, 0, N - 1.001f);
+        int i = (int)fx, j = (int)fz;
+        float u = fx - i, v = fz - j, h00 = ht[j, i], h10 = ht[j, i + 1], h01 = ht[j + 1, i], h11 = ht[j + 1, i + 1];
+        float t1 = u > v ? h00 + (h10 - h00) * u + (h11 - h10) * v : h00 + (h11 - h01) * u + (h01 - h00) * v;
+        float t2 = u + v < 1 ? h00 + (h10 - h00) * u + (h01 - h00) * v : h11 + (h01 - h11) * (1 - u) + (h10 - h11) * (1 - v);
+        return Mathf.Max(t1, t2);
     }
 
     // Dettagli sul piano effettivo del nastro stradale, fusi per materiale. Nessun oggetto per foglia.
@@ -1221,7 +1263,7 @@ public static partial class Canolo
             if (it.ContainsKey("luce")) // lampione verde: il braccio corto va verso -z locale, lampada a (0; 7,2; -0,75)
             {
                 PlaceLamp(lamps, pos + rot * new Vector3(0, 7.2f, -0.75f), nLamps++ == 1);   // il secondo (x -26) sfarfalla
-                poles.Add(pos + rot * new Vector3(0, 6.6f, 0));
+                if (!it.ContainsKey("case")) poles.Add(pos + rot * new Vector3(0, 6.6f, 0));   // i cavi aerei restano solo quelli di Viale Europa
             }
         }
         Cavi(poles);
@@ -1363,6 +1405,40 @@ public static partial class Canolo
                     Ingresso(origin, normal, 1, false);
                 }
             replaced.Add(osm); done.Add(osm);
+            boxes.Add(new Vector4(lo.x - 3, lo.y - 3, hi.x + 3, hi.y + 3));
+            nNuovi++;
+        }
+        CaseNuove();
+    }
+
+    // Case che infittiscono il paese (chiave "case" di canolo_nuova.json, da case_nuove.py): {m modello in nuova/edifici, x, z, yaw, p 4 angoli dell'impronta, i porte, far}.
+    // Stessa quota di EdificiNuovi; "far" (lontane da Viale Europa) = LOD1 senza ombra e senza arredo d'ingresso.
+    static void CaseNuove()
+    {
+        if (!lay.TryGetValue("case", out var elenco)) return;
+        foreach (Dictionary<string, object> o in L(elenco))
+        {
+            float x = F(o["x"]), z = F(o["z"]);
+            float sum = Ground(x, z), min = sum;
+            var p = L(o["p"]);
+            Vector2 lo = new Vector2(x, z), hi = lo;
+            for (int i = 0; i + 1 < p.Count; i += 2)
+            {
+                var q = new Vector2(F(p[i]), F(p[i + 1]));
+                float g = Ground(q.x, q.y);
+                sum += g; min = Mathf.Min(min, g);
+                lo = Vector2.Min(lo, q); hi = Vector2.Max(hi, q);
+            }
+            bool far = o.ContainsKey("far");
+            var pos = new Vector3(x, Mathf.Min(sum / (p.Count / 2 + 1), min + .9f), z);
+            var rot = Quaternion.Euler(0, F(o["yaw"]), 0);
+            if (!Put("nuova/edifici/" + (string)o["m"] + (far ? "_l1" : ""), pos, rot, Vector3.one, !far)) continue;
+            if (o.TryGetValue("i", out var porte))
+                foreach (var porta in L(porte))
+                {
+                    var q = L(porta);
+                    Ingresso(pos + rot * new Vector3(F(q[0]), 0, F(q[1])), rot * new Vector3(F(q[2]), 0, F(q[3])), 1, false);
+                }
             boxes.Add(new Vector4(lo.x - 3, lo.y - 3, hi.x + 3, hi.y + 3));
             nNuovi++;
         }
