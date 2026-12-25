@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Porta le lettere nuove nei modelli gia' committati senza rigenerarli (i generatori da soli non ridanno gli stessi file).
+"""Porta lettere e usura nuove nei modelli gia' committati senza rigenerarli (i generatori da soli non ridanno gli stessi file).
 
-Uso: python rilettera.py <commit con le lettere a pixel>
+Uso: python rilettera.py <commit con gli strumenti di prima> [generatori...]
 Genera due volte (strumenti del commit / strumenti attuali) e applica agli .obj solo la differenza: le facce 'liscio'.
 """
 import collections
@@ -68,7 +68,8 @@ def blocchi_mtl(p):
     return {b.split('\n')[0].strip(): b.strip() for b in p.read_text().split('newmtl ')[1:]}
 
 
-def main(commit):
+def main(commit, *solo):
+    generatori = solo or GENERATORI
     with tempfile.TemporaryDirectory() as tmp:
         a, b = Path(tmp, 'a'), Path(tmp, 'b')
         for dove in (a, b):
@@ -77,7 +78,7 @@ def main(commit):
                            shell=True, check=True, cwd=RADICE)
         shutil.copytree(Path(__file__).parent, b / 'design/modelli-3d/strumenti', dirs_exist_ok=True)
         for dove in (a, b):
-            for g in GENERATORI:
+            for g in generatori:
                 r = subprocess.run([sys.executable, str(dove / 'design/modelli-3d/strumenti' / (g + '.py'))],
                                    capture_output=True, text=True, errors='replace', cwd=dove)
                 if r.returncode:
@@ -100,16 +101,16 @@ def main(commit):
                 attuali = facce(dest)
                 # se le lettere vecchie non ci sono (modello rifinito dopo) non si aggiunge niente, per non sovrapporle
                 trovate = sum(min(n, len(attuali.get(k, []))) for k, n in via.items())
-                if not via or trovate < 0.9 * sum(via.values()):
+                if via and trovate < 0.9 * sum(via.values()):
                     print('SALTATO', dest.relative_to(RADICE).as_posix(), trovate, '/', sum(via.values()))
                     continue
                 applica(dest, collections.Counter(via), nuove, mtl_b)
                 if dest.parts[-len(rel.parts) - 2] == 'obj_v5' or 'design' in dest.parts:
                     tot[rel.as_posix()] += sum(map(len, nuove.values())) - trovate
-        print(len(tot), 'modelli riletterati, triangoli', sum(tot.values()))
+        print(len(tot), 'modelli aggiornati, triangoli', sum(tot.values()))
         for n, d in sorted(tot.items(), key=lambda x: x[1])[:40]:
             print(n, d)
 
 
 if __name__ == '__main__':
-    main(sys.argv[1])
+    main(*sys.argv[1:])

@@ -25,3 +25,7 @@ map_Kd texture/legno_castagno.png
 newmtl pietra_conci_b8b2a0
 Kd 0.722 0.698 0.627
 map_Kd texture/pietra_conci.png
+newmtl liscio_6e5446
+Kd 0.431 0.329 0.275
+newmtl liscio_c4bda9
+Kd 0.769 0.741 0.663

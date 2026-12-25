@@ -46,3 +46,7 @@ map_Kd texture/tessuto.png
 newmtl legno_castagno_4a3326
 Kd 0.290 0.200 0.149
 map_Kd texture/legno_castagno.png
+newmtl liscio_6e5446
+Kd 0.431 0.329 0.275
+newmtl liscio_c4bda9
+Kd 0.769 0.741 0.663

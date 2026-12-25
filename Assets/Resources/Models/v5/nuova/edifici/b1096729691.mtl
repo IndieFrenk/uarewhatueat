@@ -68,3 +68,9 @@ map_Kd texture/metallo_grana.png
 newmtl metallo_grana_2d4a3a
 Kd 0.176 0.290 0.227
 map_Kd texture/metallo_grana.png
+newmtl liscio_6e5446
+Kd 0.431 0.329 0.275
+newmtl liscio_c4bda9
+Kd 0.769 0.741 0.663
+newmtl liscio_e6cc7a
+Kd 0.902 0.800 0.478

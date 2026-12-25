@@ -310,6 +310,18 @@ def venatura_dritta(p):
     return len(scambia)
 
 
+def senza_muffa(p):
+    """Toglie dagli edifici le toppe geometriche 'muffa': l'umidita' ora e' nella texture della calce."""
+    righe, mat, fuori = p.read_text().split('\n'), '', []
+    for r in righe:
+        if r.startswith('usemtl '):
+            mat = r[7:]
+        if not (r.startswith('f ') and mat.startswith('muffa_')):
+            fuori.append(r)
+    if len(fuori) != len(righe):
+        p.write_text('\n'.join(fuori), newline='\n')
+
+
 def fuori_centro():
     """Nomi dei modelli di v5 posati solo fuori dal centro."""
     ris = RADICE / 'Assets' / 'Resources'
@@ -343,6 +355,8 @@ def main(tutto=False, cartelle=CARTELLE):
             nomi = mtl(p, nuova)
             modello = p.with_suffix('.obj')
             obj(modello, nomi)
+            if edificio or rel == 'canolo':
+                senza_muffa(modello)
             if nuova:
                 venatura_dritta(modello)
         for t in sorted(cartella.rglob('texture')):
