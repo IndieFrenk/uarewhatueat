@@ -18,7 +18,7 @@ public sealed class Mezzo : Interactable
 
     public string Id { get; private set; }
     bool ape;
-    float yaw, pendenza, v, sterzoAngolo, giro, mezzaL, mezzaW, passo;
+    float yaw, pendenza, v, sterzoAngolo, manetta, giro, mezzaL, mezzaW, passo;
     Vector3 occhio;
     Transform carrozzeria, sterzo, lancetta;
     Vector3 asseSterzo;
@@ -187,7 +187,7 @@ public sealed class Mezzo : Interactable
 
     bool Mio(Collider c) => c.transform.IsChildOf(transform);
     static bool Persona(Collider c) => c is CharacterController || c.GetComponentInParent<VillageFigure>();
-    static bool Suolo(Collider c) => c is TerrainCollider || c.name.StartsWith("Suolo") || c.name.StartsWith("Platea");
+    static bool Suolo(Collider c) => c is TerrainCollider || c.name.StartsWith("Suolo") || c.name.StartsWith("Platea") || c.name == "Marciapiedi" || c.GetComponent<Sentiero>();
 
     // Il piano piu' alto sotto il punto, che non sia un gradino troppo alto.
     bool Terra(Vector3 p, float da, out float y)
@@ -205,7 +205,7 @@ public sealed class Mezzo : Interactable
 
     bool Libero(Vector3 pos, Quaternion rot)
     {
-        int n = Physics.OverlapBoxNonAlloc(pos + rot * new Vector3(0, .95f, 0), new Vector3(mezzaW, .55f, mezzaL), urti, rot, ~0, QueryTriggerInteraction.Ignore);
+        int n = Physics.OverlapBoxNonAlloc(pos + rot * new Vector3(0, (Urto.Basso + Urto.Alto) / 2, 0), new Vector3(mezzaW, (Urto.Alto - Urto.Basso) / 2, mezzaL), urti, rot, ~0, QueryTriggerInteraction.Ignore);
         for (int i = 0; i < n; i++)
         {
             var c = urti[i];
@@ -227,6 +227,10 @@ public sealed class Mezzo : Interactable
         var avanti = Quaternion.Euler(0, verso, 0) * Vector3.forward * passo;
         float y = transform.position.y;
         if (!Terra(xz + avanti, y, out float ya) || !Terra(xz - avanti, y, out float yd)) return false;
+        // sotto le ruote non si sale piu' di un cordolo: ne' muretti bassi ne' bordi
+        var ora = Quaternion.Euler(0, yaw, 0) * Vector3.forward * passo;
+        var qui = transform.position;
+        if (Terra(qui + ora, y, out float pa) && Urto.Scalino(pa, ya) || Terra(qui - ora, y, out float pd) && Urto.Scalino(pd, yd)) return false;
         float salita = (ya - yd) / (2 * passo);
         if (Mathf.Abs(salita) > .7f) return false;
         var pos = new Vector3(xz.x, (ya + yd) / 2, xz.z);
@@ -242,6 +246,20 @@ public sealed class Mezzo : Interactable
     {
         var (pos, verso) = storia.Count > 0 ? storia[0] : (transform.position, yaw);
         Metti(pos, verso);
+    }
+
+    // se anche la posa di qualche secondo fa e' occupata, si cerca il primo posto libero li' attorno
+    void Disincastra()
+    {
+        if (Libero(transform.position, transform.rotation)) return;
+        for (float r = .25f; r <= 3; r += .25f)
+            for (int a = 0; a < 360; a += 45)
+            {
+                var p = transform.position + Quaternion.Euler(0, a, 0) * Vector3.forward * r;
+                if (!Terra(p, transform.position.y, out float y)) continue;
+                p.y = y;
+                if (Libero(p, Quaternion.Euler(0, yaw, 0))) { Metti(p, yaw); return; }
+            }
     }
 
     /// <summary>Fermato e rimandato indietro (posti di blocco).</summary>
@@ -304,7 +322,8 @@ public sealed class Mezzo : Interactable
             }
 
         sterzoAngolo = Mathf.MoveTowards(sterzoAngolo, giraInput * 28, 110 * dt);
-        if (!Libero(transform.position, transform.rotation)) { Recupera(); return; }
+        manetta = Mathf.MoveTowards(manetta, gas ? 1 : 0, 4 * dt);
+        if (!Libero(transform.position, transform.rotation)) { Recupera(); Disincastra(); return; }
 
         float imbardata = sterzoAngolo / 28 * (ape ? 65 : 90) * Mathf.Clamp(v / 2.5f, -1, 1);
         int passi = Mathf.Max(1, Mathf.CeilToInt(Mathf.Abs(v) * dt / .2f));
@@ -312,7 +331,11 @@ public sealed class Mezzo : Interactable
         {
             float nuovo = yaw + imbardata * dt / passi;
             var p = transform.position + Quaternion.Euler(0, nuovo, 0) * Vector3.forward * (v * dt / passi);
-            if (Prova(p, nuovo) || Prova(transform.position + transform.forward * (v * dt / passi), yaw) || Mathf.Abs(v) < 1.5f && Prova(transform.position, nuovo)) continue;
+            if (Prova(p, nuovo) || Prova(transform.position + Quaternion.Euler(0, yaw, 0) * Vector3.forward * (v * dt / passi), yaw) || Mathf.Abs(v) < 1.5f && Prova(transform.position, nuovo)) continue;
+            // di sbieco contro un muro si scivola lungo il muro, perdendo un po' di velocita'
+            var qui = transform.position;
+            float striscio = Urto.Scivola(qui.x, qui.z, yaw, v * dt / passi, (x, z, verso) => Prova(new Vector3(x, qui.y, z), verso));
+            if (striscio > 0) { v *= 1 - (1 - striscio) * dt / passi * 3; continue; }
             if (Mathf.Abs(v) > 1) botto.Play();
             v = -v * .25f;   // piccolo rimbalzo
             break;
@@ -343,8 +366,21 @@ public sealed class Mezzo : Interactable
     public override bool CanInteract => Guida == null;
     public override void Interact() => Sali();
 
-    /// <summary>Dove stringe la mano (-1 sinistra, 1 destra) sul manubrio.</summary>
-    internal Vector3 Impugnatura(int s) => transform.TransformPoint(ape ? new Vector3(.17f*s,1f,1.03f) : new Vector3(.33f*s,1.08f,.38f));
+    // le manopole nel riferimento del mezzo a sterzo dritto (vedi mezzi_nuova.py)
+    Vector3 Manopola(int s) => ape ? new Vector3(.29f * s, .945f, .825f) : new Vector3(.33f * s, .995f, .365f);
+
+    /// <summary>Dove stringe la mano (-1 sinistra, 1 destra): la manopola, che gira col manubrio.</summary>
+    internal Vector3 Impugnatura(int s) => sterzo.TransformPoint(Manopola(s) - sterzo.localPosition);
+
+    /// <summary>La spalla del guidatore: sul busto, che accompagna la manopola quando si sterza.</summary>
+    internal Vector3 Spalla(int s)
+    {
+        float avanti = carrozzeria.InverseTransformPoint(Impugnatura(s)).z - Manopola(s).z;
+        return carrozzeria.TransformPoint(occhio + new Vector3(.22f * s, -.32f, .14f + avanti * .6f));
+    }
+
+    /// <summary>Rotazione del polso destro col gas.</summary>
+    internal Quaternion Gas => Quaternion.AngleAxis(-28 * manetta, sterzo.right);
 
     public void Sali()
     {
@@ -405,7 +441,8 @@ public sealed class Mezzo : Interactable
     {
         if (Guida != this) return;
         Suono.Fai("mezzi/sali_scendi", transform.position, 1, 8);
-        Guida = null; rotta = null; v = 0; sterzoAngolo = 0;
+        Guida = null; rotta = null; v = 0; sterzoAngolo = 0; manetta = 0;
+        sterzo.localRotation = Quaternion.identity;
         carrozzeria.localRotation = Quaternion.identity;
         motore.Stop(); faro.enabled = false;
         var cc = player.GetComponent<CharacterController>();
