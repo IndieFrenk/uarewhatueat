@@ -212,33 +212,54 @@ public static class WorldBuilder
         Room(p, 100, 0, 107, 5, 2.6f, 103.5f, new Color(.8f, .75f, .6f), new Color(.45f, .35f, .25f));
         MakeDoor(new Vector3(103.5f, 1.1f, -.05f), new Vector3(1, 2.2f, .1f), "Esci di casa", casaExit, Wood, p);
         Box("CucinaPiano", p, new Vector3(102, .45f, 4.65f), new Vector3(3, .9f, .6f), new Color(.8f, .8f, .75f));
-        Box("Frigo", p, new Vector3(100.6f, .9f, 4.6f), new Vector3(.8f, 1.8f, .7f), new Color(.9f, .9f, .9f));
+        Box("Frigo", p, new Vector3(100.57f, .9f, 4.6f), new Vector3(.8f, 1.8f, .7f), new Color(.9f, .9f, .9f));
         Box("Tavolo", p, new Vector3(104.5f, .4f, 3.2f), new Vector3(1.6f, .8f, 1), Wood);
-        foreach (var c in new[] { new Vector2(103.4f, 3.2f), new Vector2(105.6f, 3.2f), new Vector2(104.5f, 2.4f), new Vector2(104.5f, 4f) })
-            Box("Sedia", p, new Vector3(c.x, .25f, c.y), new Vector3(.4f, .5f, .4f), Wood);
-        // specchio (quad con cornice) sulla parete nord: qui il giocatore vede la propria fronte
-        Box("CorniceSpecchio", p, new Vector3(105.8f, 1.5f, 4.97f), new Vector3(.95f, 1.35f, .04f), Wood);
+        // oltre il muro est: camera da letto (x 107,2..111,4, z 0..3,1) e bagno (x 107,2..110, z 3,3..5); stesse misure in interni_v5.py
+        Object.DestroyImmediate(p.Find("MuroE").gameObject);
+        void Muro(float x0, float z0, float x1, float z1, float y0 = 0, float y1 = 2.6f) =>
+            Box("Muro", p, new Vector3((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), new Vector3(x1 - x0, y1 - y0, z1 - z0), new Color(.8f, .75f, .6f));
+        Muro(107, -.2f, 107.2f, 1.5f); Muro(107, 2.55f, 107.2f, 3.55f); Muro(107, 4.55f, 107.2f, 5.2f);
+        Muro(107, 1.5f, 107.2f, 2.55f, 2.15f); Muro(107, 3.55f, 107.2f, 4.55f, 2.15f); // architravi dei due varchi
+        Muro(107.2f, -.2f, 111.6f, 0); Muro(107.2f, 3.1f, 111.6f, 3.3f); Muro(111.4f, 0, 111.6f, 3.1f);
+        Muro(110, 3.3f, 110.2f, 5.2f); Muro(107.2f, 5, 110.2f, 5.2f);
+        Muro(107.2f, -.2f, 111.6f, 5.2f, -1.5f, 0); Muro(107.2f, -.2f, 111.6f, 5.2f, 2.6f, 2.8f); // pavimento e soffitto
+        // specchio (quad con cornice) sopra il lavandino del bagno: qui il giocatore vede la propria fronte
+        Box("CorniceSpecchio", p, new Vector3(108.2f, 1.6f, 4.97f), new Vector3(.95f, 1.15f, .04f), Wood);
         var m = GameObject.CreatePrimitive(PrimitiveType.Quad);
         m.name = "Specchio";
         m.transform.SetParent(p);
-        m.transform.position = new Vector3(105.8f, 1.5f, 4.94f);
-        m.transform.localScale = new Vector3(.8f, 1.2f, 1);
+        m.transform.position = new Vector3(108.2f, 1.6f, 4.94f);
+        m.transform.localScale = new Vector3(.8f, 1, 1);
         m.GetComponent<Renderer>().sharedMaterial = Mat(new Color(.75f, .82f, .85f));
         Box("MobileTV", p, new Vector3(100.35f, .25f, 2f), new Vector3(.5f, .5f, 1.4f), Wood);
         Box("TV", p, new Vector3(100.3f, .85f, 2f), new Vector3(.15f, .6f, 1f), new Color(.3f, .4f, .5f), true);
-        Box("Letto", p, new Vector3(106.1f, .25f, 1.2f), new Vector3(1.4f, .5f, 2f), new Color(.5f, .3f, .3f));
-        Box("Cuscino", p, new Vector3(106.1f, .57f, .4f), new Vector3(.9f, .15f, .4f), Color.white);
+        Box("Letto", p, new Vector3(109.3f, .25f, 1.1f), new Vector3(1.45f, .5f, 2.1f), new Color(.5f, .3f, .3f));
         Lamp(p, new Vector3(103.5f, 2.3f, 2.5f), Warm);
-        // modello v5 (guscio con finestre e porta, arredi, cornice, lampadario): nel file sta in coordinate della stanza, quindi a (100, 0, 0) senza rotazione.
+        Lamp(p, new Vector3(109.3f, 2.3f, 1.6f), Warm);
+        Lamp(p, new Vector3(108.5f, 2.3f, 4.15f), Warm);
+        // modello v5 (guscio con finestre e porte, arredi delle tre stanze): nel file sta in coordinate della stanza, quindi a (100, 0, 0) senza rotazione.
         // Le primitive restano come collider e oggetti di gioco ("Specchio" e "TV" li cercano per nome) ma non si vedono; il quad dello specchio resta visibile.
         var model = Model("casa_interno", p, new Vector3(100, 0, 0));
         if (model == null) return;
-        Block("Credenza", p, new Vector3(101.1f, .5f, .225f), new Vector3(1.6f, 1f, .45f));
-        Block("Comodino", p, new Vector3(105.1f, .3f, .4f), new Vector3(.4f, .6f, .4f));
-        Block("Lettino", p, new Vector3(101.3f, .25f, 3f), new Vector3(.8f, .5f, 1.6f)); // dove sta Giulia (HomeSpawn + (-1,5; 0; 1,8))
+        Block("Credenza", p, new Vector3(101.4f, .5f, .25f), new Vector3(2.2f, 1f, .48f));
+        Block("Comodino", p, new Vector3(108.25f, .3f, .25f), new Vector3(.45f, .6f, .45f));
+        Block("Lettino", p, new Vector3(110.7f, .25f, .88f), new Vector3(.85f, .5f, 1.7f));
+        Block("Armadio", p, new Vector3(107.5f, 1f, .7f), new Vector3(.57f, 2f, 1.34f));
+        Block("Lavandino", p, new Vector3(108.2f, .45f, 4.79f), new Vector3(.6f, .9f, .42f));
+        Block("Water", p, new Vector3(108.6f, .45f, 3.62f), new Vector3(.46f, .9f, .62f));
+        Block("Vasca", p, new Vector3(109.65f, .3f, 4.15f), new Vector3(.7f, .6f, 1.7f));
         var tv = p.Find("TV");
         if (tv != null) { tv.position = new Vector3(100.35f, .82f, 2f); tv.localScale = new Vector3(.4f, .56f, .9f); } // stessa sagoma del televisore a tubo del modello
         HideBut(p, model.transform, "Specchio");
+        // le sedie stanno a parte dal modello: si scostano dal tavolo (Sedia.cs)
+        foreach (var c in new[] { new Vector3(103.4f, 3.2f, 90), new Vector3(105.6f, 3.2f, 270), new Vector3(104.5f, 2.4f, 0), new Vector3(104.5f, 4f, 180) })
+        {
+            var sedia = Group(Sedia.Nome, p);
+            sedia.SetPositionAndRotation(new Vector3(c.x, 0, c.y), Quaternion.Euler(0, c.z, 0));
+            var bc = sedia.gameObject.AddComponent<BoxCollider>();
+            bc.center = new Vector3(0, .25f, 0); bc.size = new Vector3(.4f, .5f, .4f);
+            Model("casa_sedia", sedia, Vector3.zero);
+        }
     }
 
     // ---------------- BAR ----------------

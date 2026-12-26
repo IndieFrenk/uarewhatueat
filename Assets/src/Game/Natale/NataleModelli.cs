@@ -7,7 +7,7 @@ using UnityEngine;
 public static class NataleModelli
 {
     const string Cartella = "Models/v5/natale/";
-    public const string FotoGiulia = "foto_giulia", FotoAnna = "tavola/foto_anna", Quaderno = "tavola/quaderno_chiuso", SediaScialle = "tavola/sedia_scialle",
+    public const string FotoAnna = "tavola/foto_anna", Quaderno = "tavola/quaderno_chiuso", SediaScialle = "tavola/sedia_scialle",
         Sedia = "tavola/sedia_spaiata_", Asse = "tavola/asse_lunga", Albero = "albero", Presepe = "presepe_casa", PresepeChiesa = "presepe_chiesa", Luminaria = "luminaria_10",
         Manifesto = "manifesto_novena", Panettone = "tavola/panettone_scatola", PiattoVuoto = "tavola/piatto_vuoto";
     public const string Macello = "macello";

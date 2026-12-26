@@ -31,7 +31,7 @@ public static class FinaleScena
             var root = new GameObject("Il giorno dopo").transform;
             Tavola.Apparecchia(root);
             NataleModelli.Metti(NataleModelli.Panettone, root, Tavola.Centro + Vector3.up * Tavola.Piano, new Vector3(.18f, .16f, .18f), new Color(.75f, .5f, .2f));
-            var foto = (NataleInPaese.FotoGiulia + NataleInPaese.FotoAnna) / 2 + Vector3.up * .12f;
+            var foto = (NataleInPaese.FotoGiulia + NataleInPaese.FotoAnna) / 2;
             AudioListener.volume = 0;
             Regia.Occhi(Tavola.Padre + Vector3.up * 1.35f, Tavola.Centro + Vector3.up * Tavola.Piano);
             yield return Regia.Sfuma(Color.clear, 2f);

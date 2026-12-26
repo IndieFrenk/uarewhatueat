@@ -167,7 +167,7 @@ public static class VillageRoutine
         Node("s_-2.9", -2.9f, -9.1f); Link("n_-2.9", "s_-2.9");
         Add("panchina_ovest", "s_-2.9", -2.9f, -9.85f, 0, Gesture.Siede);
         Node("s_1", 1f, -9.2f); Link("n_1", "s_1");
-        Add("orto", "s_1", 1.6f, -22f, 90, Gesture.Lavora);
+        Add("orto", "s_1", 1.6f, -22f, 90, Gesture.Spazza); // è bordo strada: si spala la neve
 
         // piazzale: attraversamenti a 17 e 46, chiosco, panchina, legnaia e margine del bosco
         Node("p_17", 17f, Piazza); Link("n_17", "p_17");

@@ -138,13 +138,14 @@ def tagli(a0, a1, vuoti, marg=0.0):
     return pezzi
 
 
-def zoccolo(m, t, W, D, vani_s=()):
-    """Battiscopa lungo il perimetro (salta i vani dati lungo il muro sud come (a0, a1))."""
+def zoccolo(m, t, W, D, vani_s=(), vani_e=()):
+    """Battiscopa lungo il perimetro (salta i vani dati lungo i muri sud ed est come (a0, a1))."""
     for a0, a1 in tagli(0, W, vani_s, .1):
         B(m, 'legno', t, a0, 0, 0, a1, .1, .02)
     B(m, 'legno', t, 0, 0, D - .02, W, .1, D)
     B(m, 'legno', t, 0, 0, 0, .02, .1, D)
-    B(m, 'legno', t, W - .02, 0, 0, W, .1, D)
+    for a0, a1 in tagli(0, D, vani_e, .09):
+        B(m, 'legno', t, W - .02, 0, a0, W, .1, a1)
 
 
 def lettera(m, ch, x, y, h, w, t, zc, tint, e=3):
@@ -254,7 +255,13 @@ def tavolino_bar(nome='bar_tavolino'):
 
 
 # ================================================================= CASA
-CW, CD, CH = 7.0, 5.0, 2.6
+CW, CD, CH = 7.0, 5.0, 2.6     # cucina-soggiorno
+# oltre il muro est (20 cm): camera da letto e bagno. Stesse misure in WorldBuilder.BuildHome.
+XO = 7.2                        # filo interno ovest delle stanze nuove
+CAMERA = (XO, 0.0, 11.4, 3.1)   # x0, z0, x1, z1
+BAGNO = (XO, 3.3, 10.0, 5.0)
+VARCO_CAMERA, VARCO_BAGNO, H_VARCO = (1.5, 2.55), (3.55, 4.55), 2.15
+FOTO_X, FOTO_Y = (.62, .98, 1.34), 1.55     # centro delle tre cornici sul muro sud (NataleInPaese.FotoGiulia / FotoAnna / FotoPadre)
 
 
 def cucina():
@@ -352,37 +359,20 @@ def tavolo_casa():
 
 
 def credenza():
-    """Credenza con vetrina a reticolo e piatti. Fronte +z, retro a z=-0.225."""
+    """Credenza bassa a tre sportelli, 2,2 x 0,45 m: il piano (y 0,94) regge il presepe. Fronte +z, retro a z=-0.225."""
     m = Mod('casa_credenza')
     leg, legc, ton = '#7a5230', '#8a6038', '#6b4426'
-    B(m, 'legno', ton, -.8, 0, -.2, .8, .08, .2)
-    B(m, 'legno', leg, -.8, .08, -.225, .8, .9, .225)
-    for (x0, x1) in ((-.8, 0), (0, .8)):
+    B(m, 'legno', ton, -1.08, 0, -.2, 1.08, .08, .2)
+    B(m, 'legno', leg, -1.08, .08, -.225, 1.08, .9, .225)
+    for i in range(3):
+        x0, x1 = -1.08 + i * .72, -1.08 + (i + 1) * .72
         B(m, 'legno', legc, x0 + .02, .1, .225, x1 - .02, .88, .24)
-        B(m, 'legno', ton, x0 + .08, .17, .24, x1 - .08, .81, .247)
-        Sf(m, 'metallo', '#b08d3c', (x0 + x1) / 2 + (.08 if x0 < 0 else -.08), .5, .26, .02, .02, .015, 6, 3)
-    B(m, 'legno', leg, -.82, .9, -.225, .82, .94, .26)
-    B(m, 'legno', leg, -.78, .94, -.225, .78, 1.9, -.19)                                # fondo vetrina
-    for sx in (-1, 1):
-        B(m, 'legno', leg, sx * .78, .94, -.225, sx * .75, 1.9, .06)
-    B(m, 'legno', leg, -.8, 1.9, -.225, .8, 1.95, .08)
-    B(m, 'legno', ton, -.84, 1.95, -.225, .84, 2.0, .1)
-    for y in (1.25, 1.56):
-        B(m, 'legno', legc, -.78, y, -.19, .78, y + .025, .04)
-    for (x0, x1) in ((-.78, 0), (0, .78)):                                               # telai dei vetri (senza vetro: si vede dentro)
-        for (a, b, c_, d) in ((x0, x0 + .035, .96, 1.88), (x1 - .035, x1, .96, 1.88), (x0, x1, 1.85, 1.88), (x0, x1, .96, .99)):
-            B(m, 'legno', legc, a, c_, .055, b, d, .075)
-        B(m, 'legno', legc, (x0 + x1) / 2 - .008, .99, .055, (x0 + x1) / 2 + .008, 1.85, .075)
-    for i, x in enumerate((-.6, -.3, 0.0, .3, .6)):                                      # piatti in piedi
-        c = ['#f1ecde', '#e8d6a0', '#6a8f8a'][i % 3]
-        B(m, 'liscio', c, x - .09, 1.58, -.17, x + .09, 1.80, -.15)
-        B(m, 'liscio', '#b3322a' if i % 2 else '#3f6fb5', x - .06, 1.63, -.15, x + .06, 1.75, -.145)
-    for i, x in enumerate((-.55, -.2, .15, .5)):
-        Cil(m, 'liscio', '#f1ecde', x, -.05, 1.275, 1.34, .035, 8)
-        Cil(m, 'liscio', '#d94a5a' if i % 2 else '#3f6fb5', x + .17, -.1, 1.275, 1.37, .03, 8)
-    Cil(m, 'liscio', '#c9a227', .55, -.1, 1.585, 1.69, .045, 8, r1=.025)                 # barattolo
-    Tu(m, 'metallo', '#b08d3c', (-.5, 1.585, -.1), (-.5, 1.71, -.1), .022, 6, r1=.03)
-    B(m, 'tessuto', '#e8e0cc', -.6, .94, -.1, .6, .945, .16)                             # centrino
+        B(m, 'legno', ton, x0 + .08, .17, .24, x1 - .08, .62, .247)
+        B(m, 'legno', ton, x0 + .08, .68, .24, x1 - .08, .82, .247)
+        Sf(m, 'metallo', '#b08d3c', (x0 + x1) / 2, .75, .26, .02, .02, .015, 6, 3)
+        Sf(m, 'metallo', '#b08d3c', x1 - .11 if i < 2 else x0 + .11, .45, .26, .02, .02, .015, 6, 3)
+    B(m, 'legno', leg, -1.1, .9, -.225, 1.1, .94, .26)
+    B(m, 'tessuto', '#e8e0cc', -1.02, .94, -.12, -.4, .943, .18)                        # centrino a sinistra: a destra va il presepe
     return m
 
 
@@ -406,24 +396,31 @@ def mobile_tv():
     return m
 
 
+def coperta(m, tinta, a, y, z0, z1, giu):
+    """Coperta sopra un materasso largo 2a (piano y): telo sopra e due falde che scendono di 'giu' ai lati, fuori dal materasso."""
+    B(m, 'tessuto', tinta, -a - .016, y + .002, z0, a + .016, y + .034, z1)
+    for sx in (-1, 1):
+        B(m, 'tessuto', tinta, sx * (a + .002), y - giu, z0, sx * (a + .016), y + .002, z1)
+
+
 def letto():
-    """Matrimoniale 1,4 x 2 m, testata a z=-1 (verso il muro sud). Fronte +z."""
+    """Matrimoniale 1,4 x 2 m, testata a z=-1 (verso il muro sud). Fronte +z. Materasso y 0,3..0,5 e z fino a 0,95: la pediera parte da 0,96."""
     m = Mod('casa_letto')
     leg, ton = '#6b4a2f', '#4a3320'
-    B(m, 'legno', leg, -.7, .12, -1.0, .7, .3, 1.0)
-    for (x, z) in ((-.66, -.96), (.66, -.96), (-.66, .96), (.66, .96)):
+    B(m, 'legno', leg, -.7, .12, -1.0, .7, .3, .96)
+    for (x, z) in ((-.66, -.96), (.66, -.96), (-.66, .92), (.66, .92)):
         B(m, 'legno', ton, x - .035, 0, z - .035, x + .035, .12, z + .035)
-    B(m, 'tessuto', '#e8e2d0', -.66, .3, -.97, .66, .5, .97)
-    B(m, 'tessuto', '#80504c', -.68, .5, -.32, .68, .545, .98)                           # coperta
+    B(m, 'tessuto', '#e8e2d0', -.66, .3, -.96, .66, .5, .95)
+    coperta(m, '#80504c', .66, .5, -.32, .955, .17)
     for i in range(3):
         for j in range(5):
             if (i + j) % 2 == 0:
-                B(m, 'tessuto', '#c9a07a', -.62 + i * .413, .545, -.26 + j * .24, -.62 + i * .413 + .39, .549, -.26 + j * .24 + .22)
-    B(m, 'tessuto', '#d8b9a0', -.68, .5, .94, .68, .545, .98)
+                B(m, 'tessuto', '#c9a07a', -.62 + i * .413, .534, -.26 + j * .23, -.62 + i * .413 + .39, .537, -.26 + j * .23 + .21)
+    B(m, 'tessuto', '#ece7da', -.678, .534, -.36, .678, .542, -.28)                      # risvolto del lenzuolo
     for sx in (-1, 1):
-        Sf(m, 'tessuto', '#ece7da', sx * .33, .58, -.68, .28, .085, .2, 8, 4)
+        Sf(m, 'tessuto', '#ece7da', sx * .33, .565, -.68, .28, .065, .2, 8, 4)
     B(m, 'legno', leg, -.72, .12, -1.06, .72, 1.1, -.96)                                 # testata
-    B(m, 'legno', ton, -.62, .45, -.96, .62, 1.0, -.93)
+    B(m, 'legno', ton, -.62, .45, -.96, .62, 1.0, -.955)
     B(m, 'legno', leg, -.74, 1.06, -1.07, .74, 1.12, -.95)
     for sx in (-1, 1):
         Sf(m, 'legno', ton, sx * .7, 1.14, -1.0, .045, .045, .045, 6, 4)
@@ -457,9 +454,9 @@ def lettino():
     for (x, z) in ((-.38, -.78), (.38, -.78), (-.38, .78), (.38, .78)):
         B(m, 'legno', ton, x - .03, 0, z - .03, x + .03, .1, z + .03)
     B(m, 'tessuto', '#efe9d8', -.37, .24, -.77, .37, .36, .77)
-    B(m, 'tessuto', '#d98ca8', -.38, .36, -.25, .38, .395, .78)
+    coperta(m, '#d98ca8', .37, .36, -.25, .755, .11)                                      # si ferma prima della pediera (z 0,76)
     for i in range(4):
-        B(m, 'tessuto', '#f0c9d6', -.34 + i * .18, .395, -.2 + (i % 2) * .3, -.22 + i * .18, .399, -.08 + (i % 2) * .3)
+        B(m, 'tessuto', '#f0c9d6', -.34 + i * .18, .394, -.2 + (i % 2) * .3, -.22 + i * .18, .398, -.08 + (i % 2) * .3)
     Sf(m, 'tessuto', '#ece7da', 0, .41, -.58, .2, .06, .14, 8, 4)
     B(m, 'legno', v, -.42, .1, -.86, .42, .78, -.76)                                      # testata con stella
     B(m, 'legno', '#f2d21b', -.06, .5, -.865, .06, .62, -.86)
@@ -480,11 +477,11 @@ def lettino():
 
 
 def cornice_specchio():
-    """Cornice dello specchio, centro (0,0), fronte +z: apertura 0,8 x 1,2. Fondo a z da -0.03 a 0.02; in casa e' ruotata di 180
+    """Cornice dello specchio, centro (0,0), fronte +z: apertura 0,8 x 1. Fondo a z da -0.03 a 0.02; in bagno e' ruotata di 180
     e posata con z locale 0 a z=4.97, cosi' il fondo sta contro il muro nord (5.0) e il quad di gioco (4.94) resta davanti al fondo, dentro la cornice."""
     m = Mod('casa_cornice')
     c, oro = '#4a2f1a', '#b08d3c'
-    ow, oh, iw, ih = .475, .675, .4, .6
+    ow, oh, iw, ih = .475, .575, .4, .5
     B(m, 'legno', '#2a1d12', -ow, -oh, -.03, ow, oh, .02)
     for (x0, y0, x1, y1) in ((-ow, -oh, -iw, oh), (iw, -oh, ow, oh), (-iw, ih, iw, oh), (-iw, -oh, iw, -ih)):
         B(m, 'legno', c, x0, y0, -.03, x1, y1, .06)
@@ -514,14 +511,180 @@ def lampadario():
     return m
 
 
+def armadio():
+    """Armadio a due ante 1,3 x 0,55 x 2 m con cappello. Fronte +z, retro a z=-0.275."""
+    m = Mod('casa_armadio')
+    leg, legc, ton = '#6b4a2f', '#7a5a38', '#4a3320'
+    B(m, 'legno', ton, -.63, 0, -.25, .63, .1, .25)
+    B(m, 'legno', leg, -.65, .1, -.275, .65, 1.95, .26)
+    B(m, 'legno', ton, -.67, 1.95, -.275, .67, 2.02, .28)
+    for sx in (-1, 1):
+        B(m, 'legno', legc, sx * .01, .14, .26, sx * .62, 1.9, .275)
+        B(m, 'legno', ton, sx * .08, .22, .275, sx * .55, .9, .282)
+        B(m, 'legno', ton, sx * .08, 1.0, .275, sx * .55, 1.82, .282)
+        B(m, 'metallo', '#b08d3c', sx * .035, .92, .282, sx * .055, 1.08, .3)
+    return m
+
+
+def plafoniera():
+    """Lampada a soffitto (stanze piccole): origine sul pavimento, attaccata a y=2,6."""
+    m = Mod('casa_plafoniera')
+    Cil(m, 'metallo', '#b08d3c', 0, 0, 2.56, 2.6, .14, 14)
+    Cil(m, 'liscio', '#fff1c8', 0, 0, 2.5, 2.56, .08, 14, r1=.12, e=2)
+    Sf(m, 'metallo', '#b08d3c', 0, 2.49, 0, .02, .02, .02, 6, 3)
+    return m
+
+
+def lavabo():
+    """Lavandino a colonna color avocado, 0,6 x 0,42, piano a 0,85, rubinetto fino a 0,97. Fronte +z, retro a z=-0.21."""
+    m = Mod('casa_lavabo')
+    c = '#a9b58a'
+    Cil(m, 'liscio', c, 0, -.06, 0, .68, .09, 10, r1=.07)
+    B(m, 'liscio', c, -.3, .68, -.21, .3, .81, .21)
+    for (x0, x1, z0, z1) in ((-.3, .3, -.21, -.09), (-.3, .3, .17, .21), (-.3, -.24, -.09, .17), (.24, .3, -.09, .17)):
+        B(m, 'liscio', c, x0, .81, z0, x1, .85, z1)
+    B(m, 'liscio', '#c9d2ae', -.24, .81, -.09, .24, .813, .17)
+    Tu(m, 'metallo', '#c8cdd0', (0, .85, -.16), (0, .96, -.16), .014, 8)
+    Tu(m, 'metallo', '#c8cdd0', (0, .96, -.16), (0, .94, -.04), .011, 8)
+    for sx in (-1, 1):
+        Cil(m, 'metallo', '#c8cdd0', sx * .12, -.16, .85, .89, .022, 8)
+    Sf(m, 'liscio', '#f1ecde', .2, .875, -.15, .035, .02, .025, 6, 3)                    # sapone
+    Cil(m, 'vetro', '#dce8ec', -.22, -.15, .85, .95, .03, 8)                             # bicchiere con spazzolini
+    Tu(m, 'liscio', '#d94a5a', (-.22, .86, -.15), (-.24, .99, -.15), .006, 4)
+    Tu(m, 'liscio', '#3aa0ff', (-.22, .86, -.15), (-.2, .99, -.15), .006, 4)
+    return m
+
+
+def wc():
+    """Water con cassetta, color avocado. Fronte +z, retro a z=-0.32."""
+    m = Mod('casa_wc')
+    c = '#a9b58a'
+    B(m, 'liscio', c, -.22, .42, -.32, .22, .84, -.14)
+    B(m, 'liscio', c, -.235, .84, -.325, .235, .875, -.13)
+    Cil(m, 'metallo', '#c8cdd0', 0, -.23, .875, .9, .03, 10)
+    B(m, 'liscio', c, -.11, 0, -.26, .11, .26, .08)
+    Cil(m, 'liscio', c, 0, .08, .0, .4, .13, 14, r1=.21)
+    B(m, 'liscio', c, -.15, .26, -.16, .15, .4, .02)
+    Cil(m, 'liscio', '#8d9a70', 0, .08, .4, .43, .21, 14)                                # tavoletta
+    Cil(m, 'liscio', c, 0, .08, .43, .445, .19, 14)
+    return m
+
+
+def vasca():
+    """Vasca da bagno 0,7 x 1,7 (lunga lungo z), bordo a 0,55, con tenda raccolta in fondo (-z). Centro in x=z=0."""
+    m = Mod('casa_vasca')
+    c = '#a9b58a'
+    B(m, 'liscio', c, -.34, 0, -.84, .34, .14, .84)
+    for (x0, x1, z0, z1) in ((-.35, -.27, -.85, .85), (.27, .35, -.85, .85), (-.27, .27, -.85, -.77), (-.27, .27, .77, .85)):
+        B(m, 'liscio', c, x0, .14, z0, x1, .53, z1)
+        B(m, 'liscio', '#c9d2ae', x0, .53, z0, x1, .555, z1)
+    B(m, 'liscio', '#c9d2ae', -.27, .14, -.77, .27, .145, .77)
+    Tu(m, 'metallo', '#c8cdd0', (0, .555, .81), (0, .7, .81), .016, 8)
+    Tu(m, 'metallo', '#c8cdd0', (0, .7, .81), (0, .68, .68), .013, 8)
+    Tu(m, 'metallo', '#c8cdd0', (.2, .7, .84), (.2, 1.85, .84), .008, 6)                 # doccino
+    Sf(m, 'metallo', '#c8cdd0', .2, 1.85, .8, .045, .03, .045, 8, 4)
+    Tu(m, 'metallo', '#c8cdd0', (-.32, 2.0, -.85), (-.32, 2.0, .85), .012, 6)            # asta della tenda
+    for i in range(8):
+        d = .012 if i % 2 else -.012
+        B(m, 'tessuto', '#d9a441' if i % 2 else '#c9702f', -.325 + d, .62, -.82 + i * .06, -.315 + d, 1.99, -.76 + i * .06)
+    return m
+
+
+def cornice_muro():
+    """Cornice da appendere per le foto di famiglia: apertura 0,2 x 0,267 (il quad lo mette il gioco a 2,2 cm dal muro), origine al centro, fronte +z."""
+    m = Mod('casa_cornice_muro')
+    ow, oh, iw, ih = .13, .165, .1, .134
+    for (x0, y0, x1, y1) in ((-ow, -oh, -iw, oh), (iw, -oh, ow, oh), (-iw, ih, iw, oh), (-iw, -oh, iw, -ih)):
+        B(m, 'legno', '#4a2f1a', x0, y0, 0, x1, y1, .028)
+    B(m, 'legno', '#2a1d12', -iw, -ih, 0, iw, ih, .012)
+    for (x0, y0, x1, y1) in ((-iw - .008, -ih - .008, -iw, ih + .008), (iw, -ih - .008, iw + .008, ih + .008), (-iw, ih, iw, ih + .008), (-iw, -ih - .008, iw, -ih)):
+        B(m, 'metallo', '#b08d3c', x0, y0, .028, x1, y1, .033)
+    return m
+
+
+def muri(m, x0, z0, x1, z1, H, buchi):
+    """Intonaco, battiscopa e soffitto di una stanza rettangolare; buchi = {'S'|'N'|'W'|'E': [(a0, a1, y0, y1)]}."""
+    for lato, asse, c, a0, a1, n in (('S', 'z', z0, x0, x1, 1), ('N', 'z', z1, x0, x1, -1), ('W', 'x', x0, z0, z1, 1), ('E', 'x', x1, z0, z1, -1)):
+        b = buchi.get(lato, [])
+        parete(m, 'intonaco', '#d9c9a3', asse, c, a0, a1, 0, H, b, P(asse, c, (a0 + a1) / 2, 1, n))
+        for p0, p1 in tagli(a0, a1, [h[:2] for h in b if h[2] == 0], .09):
+            bx(m, 'legno', '#3a2a1c', asse, c, p0, 0, 0, p1, .1, n * .02)
+    m.add('intonaco', '#e6dcc2', *lastra(x0, H, z0, x1, H, z1, ((x0 + x1) / 2, 1, (z0 + z1) / 2)))
+
+
+def varco(m, a0, a1):
+    """Porta senza anta nel muro fra soggiorno (x=CW) e stanze nuove (x=XO): spallette e mostre in legno sui due lati."""
+    vano(m, 'x', CW, 1, a0, a1, 0, H_VARCO, '#d9c9a3', XO - CW)
+    B(m, 'legno', '#5b3b22', CW, -.03, a0, XO, .002, a1)                                  # soglia
+    for c, s in ((CW, -1), (XO, 1)):
+        for (b0, b1, k0, k1) in ((a0 - .09, a0, 0, H_VARCO + .09), (a1, a1 + .09, 0, H_VARCO + .09), (a0, a1, H_VARCO, H_VARCO + .09)):
+            bx(m, 'legno', '#7a5a3f', 'x', c, b0, k0, 0, b1, k1, s * .025)
+
+
+def camera(m, H, lp):
+    x0, z0, x1, z1 = CAMERA
+    fin = (1.6, 2.6)
+    muri(m, x0, z0, x1, z1, H, {'W': [VARCO_CAMERA + (0, H_VARCO)], 'E': [fin + (1.0, 2.0)]})
+    B(m, 'legno', '#3a2a1c', x0, -.03, z0, x1, -.02, z1)
+    rng = random.Random(9)
+    for j in range(int(round((z1 - z0) / .1))):
+        xa = x0 - (j * .37 % .9)
+        while xa < x1:
+            a, b = max(xa, x0), min(xa + .9 - .004, x1)
+            if b > a + 1e-6:
+                m.add('legno', rng.choice(['#9a6a3a', '#a8763f', '#8d5f33', '#966637']), *lastra(a, 0, z0 + j * .1, b, 0, z0 + j * .1 + .096, ((a + b) / 2, 1, z0 + j * .1)))
+            xa += .9
+    finestra_int(m, 'x', x1, 1, fin[0], fin[1], 1.0, 2.0, '#efe6d0', '#b3472f')
+    for (k, t) in enumerate(('#c9a96a', '#7a2f2f')):                                      # scendiletto
+        B(m, 'tessuto', t, 7.85 + k * .06, .003 + k * .006, 1.3 + k * .06, 8.5 - k * .06, .01 + k * .006, 2.2 - k * .06)
+    for (x, y, t) in ((10.45, 1.35, '#3aa0ff'), (10.75, 1.5, '#f2c94c'), (11.05, 1.32, '#5a8a35')):   # i disegni di Giulia sopra il lettino
+        B(m, 'liscio', '#f4f1e6', x - .11, y, z0, x + .11, y + .17, z0 + .004)
+        B(m, 'stampa_b', t, x - .07, y + .03, z0 + .004, x + .07, y + .13, z0 + .006)
+    m.ins(letto(), 9.3, 0, 1.1)
+    m.ins(comodino(), 8.25, 0, .25)
+    m.ins(lettino(), 10.7, 0, .88)
+    m.ins(armadio(), x0 + .28, 0, .7, 90)
+    m.ins(lp, 9.3, 0, 1.6)
+
+
+def bagno(m, H, lp):
+    x0, z0, x1, z1 = BAGNO
+    fin = (8.95, 9.55)
+    buchi = {'W': [VARCO_BAGNO + (0, H_VARCO)], 'N': [fin + (1.6, 2.1)]}
+    muri(m, x0, z0, x1, z1, H, buchi)
+    B(m, 'piastrelle', '#d8d2bc', x0, -.03, z0, x1, -.002, z1)
+    for i in range(14):                                                                   # pavimento anni '70: quadrotte da 20
+        for j in range(9):
+            a, b = x0 + i * .2, z0 + j * .2
+            m.add('piastrelle', '#6b4426' if (i + j) % 2 else '#d9b877', *lastra(a + .004, 0, b + .004, min(a + .196, x1), 0, min(b + .196, z1), (a, 1, b)))
+    # rivestimento fino a 1,6: otto file da 20 cm, arancio e ocra con la greca marrone, fughe chiare
+    for lato, asse, c, a0, a1, n in (('S', 'z', z0, x0, x1, 1), ('N', 'z', z1, x0, x1, -1), ('W', 'x', x0, z0, z1, 1), ('E', 'x', x1, z0, z1, -1)):
+        vuoti = [h for h in buchi.get(lato, [])]
+        for j in range(8):
+            ya, yb = j * .2, j * .2 + .2
+            for i in range(int((a1 - a0) / .2 + .999)):
+                for p0, p1 in tagli(a0 + i * .2, min(a0 + i * .2 + .2, a1), [h[:2] for h in vuoti if h[2] < yb and h[3] > ya], .09):
+                    tinta = '#6b4426' if j == 6 else '#c9702f' if (i + j) % 2 else '#d9a441'
+                    bx(m, 'piastrelle_muro', tinta, asse, c, p0 + .004, ya + .004, 0, p1 - .004, yb - .004, n * .006)
+    finestra_int(m, 'z', z1, 1, fin[0], fin[1], 1.6, 2.1, '#efe6d0', None)
+    m.ins(lavabo(), 8.2, 0, z1 - .21, 180)
+    m.ins(cornice_specchio(), 8.2, 1.6, z1 - .03, 180)                                    # il quad 'Specchio' di gioco sta a z=4.94
+    m.ins(wc(), 8.6, 0, z0 + .33)
+    m.ins(vasca(), x1 - .355, 0, (z0 + z1) / 2)
+    B(m, 'metallo', '#c8cdd0', 7.45, 1.2, z1 - .06, 7.85, 1.22, z1 - .04)                 # asciugamano
+    B(m, 'tessuto', '#e8e0cc', 7.5, .75, z1 - .07, 7.8, 1.22, z1 - .03)
+    m.ins(lp, 8.5, 0, 4.15)
+
+
 def casa():
     m = Mod('casa_interno')
     W, D, H = CW, CD, CH
     C = (W / 2, 1.0, D / 2)
     rng = random.Random(7)
     ps = (3.0, 4.0)        # varco della porta (muro sud)
-    fin_n, fin_e = (3.9, 4.9), (3.05, 4.15)
-    bs = {'S': [(ps[0], ps[1], 0, 2.2)], 'N': [(fin_n[0], fin_n[1], 1.0, 2.0)], 'W': [], 'E': [(fin_e[0], fin_e[1], 1.0, 2.0)]}
+    fin_n = (3.9, 4.9)
+    porte = [VARCO_CAMERA, VARCO_BAGNO]
+    bs = {'S': [(ps[0], ps[1], 0, 2.2)], 'N': [(fin_n[0], fin_n[1], 1.0, 2.0)], 'W': [], 'E': [p + (0, H_VARCO) for p in porte]}
     # pavimento: parquet a listelli sfalsati, piastrelle (cotto e panna) nell'angolo cucina
     B(m, 'legno', '#3a2a1c', 0, -.03, 0, W, -.02, D)
     tinte = ['#9a6a3a', '#a8763f', '#8d5f33', '#b0803f', '#966637']
@@ -556,16 +719,16 @@ def casa():
     for k in range(1, int(D / .2)):
         z = k * .2
         B(m, 'legno', '#74502c', 0, .1, z - .004, .012, 1.0, z + .004)
-        if not (fin_e[0] - .1 < z < fin_e[1] + .1):
+        if not any(a - .1 < z < b + .1 for a, b in porte):
             B(m, 'legno', '#74502c', W - .012, .1, z - .004, W, 1.0, z + .004)
     for (x0, x1) in tagli(0, W, [ps], .1):
         B(m, 'legno', '#5b3b22', x0, 1.0, 0, x1, 1.04, .03)
     for (x0, x1) in tagli(0, W, [fin_n], .1):
         B(m, 'legno', '#5b3b22', x0, 1.0, D - .03, x1, 1.04, D)
     B(m, 'legno', '#5b3b22', 0, 1.0, 0, .03, 1.04, D)
-    for (z0, z1) in tagli(0, D, [fin_e], .1):
+    for (z0, z1) in tagli(0, D, porte, .09):
         B(m, 'legno', '#5b3b22', W - .03, 1.0, z0, W, 1.04, z1)
-    zoccolo(m, '#3a2a1c', W, D, [ps])
+    zoccolo(m, '#3a2a1c', W, D, [ps], porte)
     # soffitto con travi
     m.add('intonaco', '#e6dcc2', *lastra(0, H, 0, W, H, D, (W / 2, 1, D / 2)))
     for z in (.7, 1.9, 3.1, 4.3):
@@ -574,7 +737,8 @@ def casa():
     B(m, 'legno', '#5b3b22', 0, H - .06, D - .05, W, H, D)
     # finestre, porta
     finestra_int(m, 'z', D, 1, fin_n[0], fin_n[1], 1.0, 2.0, '#efe6d0', '#b3472f')
-    finestra_int(m, 'x', W, 1, fin_e[0], fin_e[1], 1.0, 2.0, '#efe6d0', '#b3472f')
+    for a0, a1 in porte:
+        varco(m, a0, a1)
     porta_int(m, 'z', 0, -1, ps[0], ps[1], 2.2, '#6b4a2f', '#7a5a3f')
     # decorazioni a parete
     B(m, 'legno', '#4a2f1a', 6.1, 1.45, .0, 6.13, 1.95, .02)                                # crocifisso sopra la testata
@@ -582,11 +746,8 @@ def casa():
     B(m, 'metallo', '#c9a227', 6.1, 1.72, .02, 6.13, 1.78, .03)
     B(m, 'legno', '#4a2f1a', 4.3, 1.5, .0, 5.1, 2.0, .03)                                   # quadro di montagna
     B(m, 'stampa_b', '#5a8ab0', 4.34, 1.54, .03, 5.06, 1.96, .035)
-    for (z, y, w_, h_, t) in ((1.0, 1.55, .3, .22, '#d94a5a'), (1.45, 1.6, .2, .28, '#3aa0ff'), (1.85, 1.5, .26, .2, '#f2c94c'), (2.2, 1.62, .18, .24, '#5a8a35')):   # foto e disegni sopra la TV
-        B(m, 'legno', '#4a2f1a', .0, y, z - w_ / 2 - .02, .025, y + h_ + .04, z + w_ / 2 + .02)
-        B(m, 'stampa_b', t, .025, y + .02, z - w_ / 2, .03, y + h_ + .02, z + w_ / 2)
-    # orologio a muro sopra il letto (muro est)
-    for (cy, cz) in ((2.05, 1.2),):
+    # orologio a muro (muro est)
+    for (cy, cz) in ((2.05, .8),):
         B(m, 'legno', '#4a2f1a', W - .04, cy - .17, cz - .17, W, cy + .17, cz + .17)
         B(m, 'liscio', '#efe6d0', W - .045, cy - .14, cz - .14, W - .04, cy + .14, cz + .14)
         B(m, 'metallo', '#1b1b1b', W - .05, cy - .005, cz - .005, W - .045, cy + .1, cz + .005)
@@ -594,18 +755,17 @@ def casa():
     # arredi
     ins = lambda p, x, z, rot=0, y=0, s=1: m.ins(p, x, y, z, rot, s)
     ins(cucina(), 2.25, 4.65, 180)
-    ins(frigo(), .6, 4.6, 180)
+    ins(frigo(), .57, 4.6, 180)
     ins(tavolo_casa(), 4.5, 3.2)
-    seg = sedia('casa_sedia', '#7a5230', '#c9a45a')
-    for (x, z, r) in ((3.4, 3.2, 90), (5.6, 3.2, 270), (4.5, 2.4, 0), (4.5, 4.0, 180)):
-        ins(seg, x, z, r)
-    ins(credenza(), 1.1, .225)
+    ins(credenza(), 1.4, .225)
     ins(mobile_tv(), .35, 2.0, 90)
-    ins(letto(), 6.1, 1.2)
-    ins(comodino(), 5.1, .4)
-    ins(lettino(), 1.3, 3.0)
-    m.ins(cornice_specchio(), 5.8, 1.5, 4.97, 180, 1)         # il quad 'Specchio' di gioco sta a z=4.94, la cornice lo incornicia
+    cm = cornice_muro()
+    for x in FOTO_X:                                                  # le foto di famiglia, insieme sopra la credenza
+        m.ins(cm, x, FOTO_Y, 0)
     ins(lampadario(), 3.5, 2.5)
+    lp = plafoniera()
+    camera(m, H, lp)
+    bagno(m, H, lp)
     return m
 
 
@@ -944,12 +1104,13 @@ def scrivi(nome, cartella):
 
 def main():
     casa(), bar()
+    sedia('casa_sedia', '#7a5230', '#c9a45a')
     USCITA.mkdir(parents=True, exist_ok=True)
     UNITY.mkdir(parents=True, exist_ok=True)
     for d in (USCITA, UNITY):                                                   # solo i propri: gli altri interni li scrive interni_paese.py
-        for f in ('casa_interno.obj', 'casa_interno.mtl', 'bar_interno.obj', 'bar_interno.mtl'):
+        for f in ('casa_interno.obj', 'casa_interno.mtl', 'casa_sedia.obj', 'casa_sedia.mtl', 'bar_interno.obj', 'bar_interno.mtl'):
             (d / f).unlink(missing_ok=True)
-    for nome, (W, D, H) in (('casa_interno', (CW, CD, CH)), ('bar_interno', (BW, BD, BH))):
+    for nome, (W, D, H) in (('casa_interno', (CAMERA[2], CD, CH)), ('casa_sedia', (.4, .4, .92)), ('bar_interno', (BW, BD, BH))):
         xs, ys, zs = zip(*(p for _, v, _ in tutte_le_parti(nome) for p in v))
         # controllo: tutto dentro la stanza (+ spessore dei vani 0,2 m e antenna/cornici); un pezzo fuori posto fa fallire il generatore
         assert -.3 <= min(xs) and max(xs) <= W + .3 and -.3 <= min(zs) and max(zs) <= D + .3 and -.1 <= min(ys) and max(ys) <= H + .1, (nome, min(xs), max(xs), min(zs), max(zs), min(ys), max(ys))
@@ -959,12 +1120,13 @@ def main():
     tex.mkdir(exist_ok=True)
     ttex.mkdir(exist_ok=True)
     usate = set()
-    for f in USCITA.glob('*.mtl'):
+    for f in (USCITA / (n + '.mtl') for n in ('casa_interno', 'casa_sedia', 'bar_interno')):
         usate |= {r.split('/')[-1] for r in f.read_text().split() if r.startswith('texture/')}
     for t in usate:
         for dst in (tex, ttex):
-            shutil.copy(RADICE / 'obj_v3' / 'texture' / t, dst / t)
-    for f in list(USCITA.glob('*.obj')) + list(USCITA.glob('*.mtl')):
+            if not (dst / t).exists():                                          # le altre le ha gia' scritte interni_paese.py
+                shutil.copy(RADICE / 'obj_v3' / 'texture' / t, dst / t)
+    for f in (USCITA / (n + e) for n in ('casa_interno', 'casa_sedia', 'bar_interno') for e in ('.obj', '.mtl')):
         shutil.copy(f, UNITY / f.name)
     print('scritto in', USCITA, 'e', UNITY)
 

@@ -52,7 +52,7 @@ public sealed partial class Prologo : MonoBehaviour
     Transform player;
     Camera cam;
     bool pronto, libero, regia; // libero = cammina il giocatore; regia = la camera la muove il codice
-    float yaw, pitch, baseYaw, basePitch, occhi, ora, saltare;
+    float yaw, pitch, baseYaw, basePitch, occhi, ora, oraScena, saltare;
     Vector3 posa0, camPosa0;
     Quaternion giro0;
     bool pausa0;
@@ -146,6 +146,7 @@ public sealed partial class Prologo : MonoBehaviour
         Suggerimento.Nascondi();
         ManiGiu();
         NataleInPaese.Coperta = null;
+        Addobbi(true);
         if (scena) Destroy(scena.gameObject);
         Braccia.Nascoste = false;
         Braccia.Reggi(0, null, default); Braccia.Reggi(1, null, default);
@@ -178,7 +179,7 @@ public sealed partial class Prologo : MonoBehaviour
     {
         if (!pronto) return;
         TimeManager.Paused = true;
-        TimeManager.SetClock(ora); // a negozio aperto GameFlow riaccende l'orologio: qui resta fermo
+        TimeManager.SetClock(oraScena); // ogni quadro ha la sua luce
         if (libero || regia || UIKit.MenuOpen) return;
         // seduti ci si guarda intorno
         yaw = Mathf.Clamp(yaw + Input.GetAxis("Mouse X") * 1.6f * Opzioni.Sensibilita, -75, 75);
@@ -304,7 +305,12 @@ public sealed partial class Prologo : MonoBehaviour
     {
         chi.Parla(testo, 14);
         float max = 2.2f + testo.Length * .07f;
-        for (float t = 0; t < max && (t < 1.2f || Fumetto.Sta(chi)); t += Time.deltaTime) yield return null;
+        for (float t = 0; t < max && (t < 1.2f || Fumetto.Sta(chi)); t += Time.deltaTime)
+        {
+            Regia.Didascalia(Regia.Sotto(chi, chi.Persona.Name, testo, Fumetto.Sta(chi))); // se le dai le spalle si legge in basso
+            yield return null;
+        }
+        Regia.Didascalia("");
     }
 
     // ---- il quaderno: Anna scrive, e si legge quello che scrive ----
@@ -331,6 +337,8 @@ public sealed partial class Prologo : MonoBehaviour
         yield return Attendi(resta);
         ViaPagina();
     }
+
+    static void Addobbi(bool ci) { if (NataleInPaese.Addobbi) NataleInPaese.Addobbi.gameObject.SetActive(ci); }
 
     void ViaPagina() { if (pagina) Destroy(pagina.gameObject); pagina = null; }
 
@@ -441,6 +449,8 @@ public sealed partial class Prologo : MonoBehaviour
             scena.SetParent(transform, false);
             ViaPagina();
             NataleInPaese.Coperta = null;
+            oraScena = i == 0 ? 10 : i == 1 || i == 2 || i > 6 ? 19 : 11;
+            Addobbi(i == 5);
             Braccia.Nascoste = false;
             Braccia.Reggi(1, null, default);
             yield return quadri[i]();
@@ -591,8 +601,7 @@ public sealed partial class Prologo : MonoBehaviour
         Luce(0xffc890, 1.8f, 0xffd9a0, 1.4f, 15);
         Arredo(4);
         var culla = Oggetto("Models/v5/prologo/culla", InCasa(3.25f, 2.0f) + Vector3.down * (InCasa(0, 0).y - Regia.Casa.y), t => Pezzo(t, 0x8d5f33, 0, .4f, 0, .5f, .3f, .8f));
-        Pezzo(culla, 0xf2e6d8, 0, .5f, -.06f, .26f, .14f, .44f, PrimitiveType.Sphere); // il fagotto
-        Pezzo(culla, 0xe5ac85, 0, .55f, .19f, .13f, .12f, .13f, PrimitiveType.Sphere);
+        Neonata(culla);
         Inquadra(Casa(3.25f, 0, 1.1f), 1.3f, culla.position + Vector3.up * .5f);
         var anna = Anna(Casa(2.55f, 0, 2.3f), 110);
         anna.Sguardo = culla; anna.Umore = Umore.Stanco;
@@ -714,6 +723,7 @@ public sealed partial class Prologo : MonoBehaviour
         cielo.SetParent(scena, false);
         Particelle(cielo, new Color(1, 1, 1, .9f), .045f, 500, 7, -.9f, 14);
         NataleInPaese.Coperta = .85f; // la stessa neve a terra del paese
+        oraScena = 14.5f;
         Vector3 Terra(Vector3 q) { q.y = VillageDay.Ground(q.x, q.z, Canolo.GroundAt(q.x, q.z)); return q; }
         Vector3 Avanti(float m) => Vector3.ProjectOnPlane(Lungo(p, m + 1) - Lungo(p, m), Vector3.up).normalized;
         Vector3 Accanto(float m, float lato) => Terra(Lungo(p, m) + Vector3.Cross(Vector3.up, Avanti(m)) * lato);

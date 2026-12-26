@@ -92,15 +92,9 @@ public sealed class VillageScenery : MonoBehaviour
         Vacant("rosa",null,new Vector3(107.3f,seat,-29.2f));
         Vacant("vecchia",null,new Vector3(-2.9f,Canolo.GroundAt(-2.9f,-9.9f)+.52f,-9.9f));
 
-        // legnaia e orto
+        // legnaia
         var logs=Root("Legnaia",45.5f,-15.85f);
         for(int i=0;i<12;i++) Block(logs,"Ceppo",-.6f+.24f*(i%6)+.12f*(i/6),.1f+.19f*(i/6),0,.2f,.18f,.55f,i%3==0?cloth:wood);
-        var garden=Root("Orto",2.75f,-22);
-        for(int i=0;i<12;i++)
-        {
-            Block(garden,"Zolla",.45f*(i/4),.03f,-.75f+.5f*(i%4),.34f,.06f,.44f,wood);
-            Block(garden,"Cavolo",.45f*(i/4),.13f,-.75f+.5f*(i%4),.18f,.16f,.18f,green);
-        }
 
         foreach(var home in VillageRoutine.Homes)
         {

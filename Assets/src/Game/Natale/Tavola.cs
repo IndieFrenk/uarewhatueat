@@ -15,8 +15,10 @@ public static class Tavola
     {
         NataleModelli.Cosa(root, Centro + Vector3.up * .81f, new Vector3(1.8f, .04f, 1.05f), new Color(.93f, .9f, .85f));
         foreach (var posto in new[] { Padre, Giulia, Anna }) Coperto(root, Davanti(posto));
-        NataleModelli.Metti(NataleModelli.SediaScialle, root, Anna, new Vector3(.42f, .95f, .06f), new Color(.5f, .25f, .3f));
-        Foto.Cornice(root, NataleModelli.FotoAnna, Foto.Anna, NataleModelli.Posto("foto_anna", new Vector3(4.8f, Piano, 2.8f)), 110); // girata verso di te
+        var scialle = NataleModelli.Metti(NataleModelli.SediaScialle, root, Anna, new Vector3(.42f, .95f, .06f), new Color(.5f, .25f, .3f));
+        var vuota = Sedia.Vicina(Anna);
+        if (vuota) vuota.Sostituta = scialle; // al posto di Anna c'è la sua, non due sedie una nell'altra
+        Foto.Cornice(root, NataleModelli.FotoAnna, Foto.Anna, NataleModelli.Posto("foto_anna", new Vector3(4.74f, Piano, 2.76f)), 110); // girata verso di te
     }
 
     public static void Coperto(Transform root, Vector3 dove)
@@ -25,10 +27,11 @@ public static class Tavola
             NataleModelli.Cosa(root, dove + Vector3.up * .008f, new Vector3(.24f, .008f, .24f), Color.white, false, PrimitiveType.Cylinder);
     }
 
-    /// <summary>La ricetta numero i (0..4) al centro della tavola, ai lati del vaso di fiori (x 4,5).</summary>
+    static readonly Vector2[] piatti = { new Vector2(4.17f, 3.47f), new Vector2(4.17f, 2.93f), new Vector2(4.86f, 3.47f), new Vector2(4.9f, 3.03f), new Vector2(5.15f, 3.27f) };
+    /// <summary>La ricetta numero i (0..4) al centro della tavola, ai lati del vaso di fiori (4,5; 3,2) e tra un coperto e l'altro.</summary>
     public static Vector3 Ricetta(Transform root, int i, PiattoTavola p, Portata tipo)
     {
-        var dove = NataleModelli.Posto("piatto_" + (i + 1), new Vector3(3.75f + .26f * i + (i > 2 ? .2f : 0), Piano, 3.2f));
+        var dove = NataleModelli.Posto("piatto_" + (i + 1), new Vector3(piatti[i % 5].x, Piano, piatti[i % 5].y));
         if (!p.Presente) return dove;
         string modello = NataleModelli.Piatto(p.Nome, i);
         // il pranzo comprato: vaschette, buste e scatole al posto dei piatti di Anna

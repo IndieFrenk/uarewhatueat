@@ -38,13 +38,17 @@ public static class Foto
         RenderTexture.active = prima;
         RenderTexture.ReleaseTemporary(rt);
         var px = foto.GetPixels32();
+        var fondo = px[243 * 192 + 12];                  // l'angolo in alto: solo sfondo
+        var muro = new Color32(0xd9, 0xc9, 0xa3, 255);   // l'intonaco di casa (interni_v5.py)
         for (int i = 0; i < px.Length; i++)
         {
             int x = i % 192, y = i / 192;
+            bool dietro = Mathf.Abs(px[i].r - fondo.r) + Mathf.Abs(px[i].g - fondo.g) + Mathf.Abs(px[i].b - fondo.b) < 12;
             float g = (px[i].r * .3f + px[i].g * .59f + px[i].b * .11f) / 255f;
             var c = Color.Lerp(px[i], new Color(g * 1.08f, g * .98f, g * .82f), .45f);
             c = Color.Lerp(c, new Color(.82f, .76f, .64f), .18f); // sbiadita
             if (x < 10 || x > 181 || y < 30 || y > 245) c = new Color(.93f, .9f, .82f); // bordo bianco
+            else if (dietro) c = muro;
             c.a = 1; px[i] = c;
         }
         foto.SetPixels32(px); foto.Apply();

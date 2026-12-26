@@ -76,6 +76,26 @@ public sealed partial class Prologo
         return f;
     }
 
+    /// <summary>Giulia appena nata: dorme su un fianco, cuffietta e copertina rimboccata.</summary>
+    static void Neonata(Transform culla)
+    {
+        const int pelle = 0xe5ac85, lana = 0xf4ead8, rosa = 0xd98a8f;
+        var testa = Pezzo(culla, pelle, 0, .5f, .2f, .12f, .115f, .125f, PrimitiveType.Sphere);
+        testa.localRotation = Quaternion.Euler(0, 20, 0);
+        Pezzo(culla, lana, 0, .505f, .222f, .132f, .118f, .115f, PrimitiveType.Sphere); // cuffietta
+        for (int i = -1; i <= 1; i += 2)
+        {
+            Pezzo(culla, 0x6b4030, .024f * i, .554f, .168f, .024f, .004f, .005f); // occhi chiusi
+            Pezzo(culla, 0xe39a86, .038f * i, .546f, .152f, .026f, .012f, .022f, PrimitiveType.Sphere);
+            Pezzo(culla, pelle, .06f * i, .52f, .085f, .036f, .034f, .04f, PrimitiveType.Sphere); // pugnetti
+        }
+        Pezzo(culla, 0xd99a78, 0, .56f, .152f, .014f, .012f, .016f, PrimitiveType.Sphere);
+        Pezzo(culla, 0xb8604f, 0, .551f, .134f, .02f, .005f, .006f);
+        Pezzo(culla, rosa, 0, .46f, -.09f, .25f, .13f, .4f, PrimitiveType.Capsule).localScale = new Vector3(.25f, .07f, .4f);
+        Pezzo(culla, rosa, 0, .485f, -.1f, .3f, .05f, .34f); // copertina
+        Pezzo(culla, lana, 0, .492f, .055f, .305f, .055f, .05f); // risvolto
+    }
+
     // ---------------- tavola ----------------
 
     /// <summary>Il coperto della tavola di Natale, con quello che c'è dentro; cibo 0 = vuoto.</summary>
@@ -112,9 +132,8 @@ public sealed partial class Prologo
     /// <summary>Gli oggetti che il tempo lascia in cucina: foto, disegni, segni dell'altezza sullo stipite.</summary>
     void Arredo(int quadro)
     {
-        if (quadro >= 3) Ritratto(Foto.Anna, Casa(.75f, 1.0f, .25f));
-        if (quadro >= 5) { Ritratto(GameState.Current.Daughter, Casa(1.05f, 1.0f, .25f)); Disegno(Casa(4.3f, 1.55f, 4.95f), 0); }
-        if (quadro >= 6) { Disegno(Casa(4.65f, 1.42f, 4.95f), 1); Ritratto(GameState.Current.Protagonist, Casa(1.35f, 1.0f, .25f)); }
+        if (quadro >= 5) { Disegno(Casa(4.3f, 1.55f, 4.95f), 0); }
+        if (quadro >= 6) { Disegno(Casa(4.65f, 1.42f, 4.95f), 1); }
         if (quadro >= 7) { Disegno(Casa(4.98f, 1.66f, 4.95f), 2); Disegno(Casa(3.95f, 1.35f, 4.95f), 3); }
         int segni = quadro >= 9 ? 4 : quadro >= 7 ? 3 : quadro >= 5 ? 1 : 0;
         for (int i = 0; i < segni; i++)
