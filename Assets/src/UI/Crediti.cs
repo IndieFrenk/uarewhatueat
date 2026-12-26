@@ -28,7 +28,7 @@ public class Crediti : MonoBehaviour
         testo.lineSpacing = 1.15f;
         var r = testo.rectTransform;
         r.anchorMin = new Vector2(0, 1); r.anchorMax = Vector2.one; r.pivot = new Vector2(.5f, 1);
-        r.sizeDelta = new Vector2(0, testo.preferredHeight);
+        r.sizeDelta = new Vector2(0, testo.preferredHeight + 90); // aria in fondo: l'ultima riga non finisce sotto il bordo
         radice.gameObject.AddComponent<Crediti>().Prepara(r, finestra);
 
         var sotto = Rect(radice, "Piede", 0, 0, 260, 54, new Vector2(.5f, 0));

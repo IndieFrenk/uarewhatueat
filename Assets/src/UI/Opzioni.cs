@@ -171,10 +171,10 @@ public static class Opzioni
         {
             Cursore("Sensibilità del mouse", () => Sensibilita, v => PlayerPrefs.SetFloat("sensibilita", v), .2f, 2.5f, .1f);
             Scelta("Inverti l'asse Y", "invertiY", 0, siNo);
-            Print(foglio, "A piedi\nWASD    Cammina          Maiusc   Corri\nSpazio  Salta            C/Ctrl   Accovacciati\nE       Interagisci      J        Quaderno\nT       Da seduti, fa passare il tempo\nEsc     Pausa\n\n"
-                + "Con un prodotto in mano\nSX      Posa             DX       Lancia\nR       Ruota            P        Prezzatrice\nX       Butta (se scaduto)\n\n"
-                + "Sui mezzi\nW S     Gas e freno      A D      Sterzo\nSpazio  Freno a mano     H        Clacson\nR       Rimetti in strada         E  Scendi",
-                19, Ink, 60, y + 4, 880, 660 - y, TextAnchor.UpperLeft, BottegaUI.Type, true);
+            Print(foglio, "Nei menu: frecce e Invio, oppure i numeri. Esc apre la pausa e torna indietro.\nIn cassa: Cancella rimette giù l'ultimo pezzo di resto.\nSul listino: Maiusc cambia il prezzo di 50 lire, o toglie dall'ordine; Ctrl ordina un pezzo solo.",
+                21, Ink, 60, y + 12, 880, 150, TextAnchor.UpperLeft, Serif);
+            nomeAzione = "Cambia i tasti";
+            azione = () => Tasti.Apri(() => Scheda(2));
         }
         else
         {

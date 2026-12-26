@@ -157,14 +157,14 @@ public class Mirror : Interactable
             (m >= 0.7f ? "Sulla fronte un segno scuro, netto." :
              m >= 0.5f ? "Il segno c'è. Più chiaro di prima." :
              m >= MarkRules.VisibleThreshold ? "Un'ombra sulla fronte. Forse è un segno." :
-             "La fronte è pulita.") + "\n[E] per tornare", 4f);
+             "La fronte è pulita.") + $"\n[{Tasti.Nome(Azione.Usa)}] per tornare", 4f);
     }
 
     void Update()
     {
         if (!dentro) return;
         if (UIKit.MenuOpen || Time.frameCount != frame &&
-            (Input.GetKeyDown(KeyCode.E) || Mathf.Abs(Input.GetAxisRaw("Horizontal")) + Mathf.Abs(Input.GetAxisRaw("Vertical")) > .1f))
+            (Tasti.Giu(Azione.Usa) || Tasti.SiMuove))
         {
             Esci();
             return;

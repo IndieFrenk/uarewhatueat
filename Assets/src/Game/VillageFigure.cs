@@ -1,6 +1,8 @@
 using UnityEngine;
 using System.Collections.Generic;
 
+public enum Umore { Neutro, Sorride, Ride, Triste, Preoccupato, Stanco }
+
 // Sagome a sezioni ellittiche. I giunti sono locali e non spostano il collider di interazione.
 public sealed class VillageFigure : MonoBehaviour
 {
@@ -111,6 +113,10 @@ public sealed class VillageFigure : MonoBehaviour
 
     // Cosa fa da fermo (la borsa si porta anche camminando); chi lo muove li imposta, il modello resta indipendente.
     public Gesture Gesto { get; set; }
+    /// <summary>L'espressione del viso (bocca, sopracciglia, palpebre).</summary>
+    public Umore Umore { get; set; }
+    /// <summary>Dove guarda, se chi dirige la scena lo decide; altrimenti sceglie da sé, e non fissa il giocatore.</summary>
+    public Transform Sguardo { get; set; }
     public bool Seated { get; set; }
     public Transform Partner { get; set; }
 

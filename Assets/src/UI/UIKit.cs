@@ -45,6 +45,7 @@ public class UIKit : MonoBehaviour
 
     void Update()
     {
+        if(Tasti.InAscolto) return; // si sta scegliendo un tasto nuovo
         if(Input.GetKeyDown(KeyCode.Escape))
         {
             if(!menu && !FPSController.InputBlocked && GameState.Current!=null) Pause();
@@ -82,7 +83,7 @@ public class UIKit : MonoBehaviour
         At(ui.toast.rectTransform,28,18,width-56,400);
         // sei righe da 26: le voci in fondo restano nel quaderno
         for(int n=voci?.Length??0; n>2 && ui.toast.preferredHeight>6*27; )
-            ui.toast.text=Livelli(voci,--n)+"\n<size=18>Il resto è nel quaderno [J].</size>";
+            ui.toast.text=Livelli(voci,--n)+"\n<size=18>Il resto è nel quaderno ["+Tasti.Nome(Azione.Quaderno)+"].</size>";
         float h=Mathf.Min(ui.toast.preferredHeight+4,400);
         At(ui.toast.rectTransform,28,18,width-56,h);
         ui.message.sizeDelta=new Vector2(width,h+36);
@@ -139,6 +140,7 @@ public class UIKit : MonoBehaviour
     internal static void Stile(Selectable s,Graphic fondo,Color normale,Color acceso)
     {
         s.targetGraphic=fondo;
+        fondo.canvasRenderer.SetColor(normale); // le righe nascono bianche: senza questo, a ogni clic lampeggia tutto il foglio
         var colors=s.colors;
         colors.normalColor=normale;
         colors.highlightedColor=normale;

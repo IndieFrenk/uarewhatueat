@@ -8,7 +8,7 @@ public sealed class Cose : MonoBehaviour
 {
     const float PortaX = WorldBuilder.DoorX;
     public static bool Seduto { get; private set; }
-    public static bool PassaIlTempo => Seduto && Input.GetKey(KeyCode.T);
+    public static bool PassaIlTempo => Seduto && Tasti.Tenuto(Azione.Tempo);
 
     static readonly Color Carta = new Color(.93f, .89f, .78f);
     readonly TextMesh[] scritte = new TextMesh[2];
@@ -90,7 +90,7 @@ public sealed class Cose : MonoBehaviour
         {
             Seduto = true; sedutoAl = Time.frameCount;
             Fps(true);
-            UIKit.Toast("Seduto. Tieni premuto T per far passare il tempo; muoviti per alzarti.", 5f);
+            UIKit.Toast($"Seduto. Tieni premuto {Tasti.Nome(Azione.Tempo)} per far passare il tempo; muoviti per alzarti.", 5f);
         });
 
     static Vector3 inPiedi; // da dove ci si è seduti: ci si rialza lì
@@ -163,7 +163,7 @@ public sealed class Cose : MonoBehaviour
                 t.color = aperto ? new Color(.1f, .35f, .15f) : new Color(.55f, .1f, .08f);
             }
         if (Seduto && Time.frameCount > sedutoAl
-            && (Regia.InScena || Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.D)))
+            && (Regia.InScena || Tasti.SiMuove))
             Alzati();
     }
 }

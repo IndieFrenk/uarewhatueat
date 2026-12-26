@@ -12,11 +12,6 @@ public class PlayerInteraction : MonoBehaviour
     [Header("Interaction Settings")]
     public float grabDistance = 3f;
     public float placeDistance = 3f;
-    public KeyCode grabKey = KeyCode.E;
-    public KeyCode placeKey = KeyCode.Mouse0;
-    public KeyCode throwKey = KeyCode.Mouse1;
-    public KeyCode rotateKey = KeyCode.R;
-    public KeyCode setPriceKey = KeyCode.P;
 
     [Header("Physics")]
     public float throwForce = 10f;
@@ -170,7 +165,7 @@ public class PlayerInteraction : MonoBehaviour
     void HandleInput()
     {
         // Grab
-        if (Input.GetKeyDown(grabKey))
+        if (Tasti.Giu(Azione.Usa))
         {
             if ((heldItem != null || !TryGrabItem()) && Looking != null && Looking.CanInteract)
             {
@@ -180,33 +175,33 @@ public class PlayerInteraction : MonoBehaviour
         }
 
         // Place
-        if (Input.GetKeyDown(placeKey) && heldItem != null)
+        if (Tasti.Giu(Azione.Posa) && heldItem != null)
         {
             if (canPlace)
                 PlaceItem();
         }
 
         // Throw
-        if (Input.GetKeyDown(throwKey) && heldItem != null)
+        if (Tasti.Giu(Azione.Lancia) && heldItem != null)
         {
             ThrowItem();
         }
 
         // Rotate
-        if (Input.GetKey(rotateKey) && heldItem != null)
+        if (Tasti.Tenuto(Azione.Ruota) && heldItem != null)
         {
             currentRotation += rotationSpeed * Time.deltaTime;
         }
 
         // Set price
-        if (Input.GetKeyDown(setPriceKey))
+        if (Tasti.Giu(Azione.Prezzo))
         {
             var item = heldItem ? heldItem : FindGrabbable(playerCamera, grabDistance);
             if (item) PriceUI.ShowPriceMenu?.Invoke(item, item.GetSuggestedPrice());
         }
 
         // Scarto del fresco andato
-        if (Input.GetKeyDown(KeyCode.X) && heldItem != null && heldItem.Freschezza != Freschezza.Buono)
+        if (Tasti.Giu(Azione.Butta) && heldItem != null && heldItem.Freschezza != Freschezza.Buono)
         {
             GameState.Current.Cassa.Scarti += TruckOrders.UnitCost(heldItem.Product);
             UIKit.Toast($"{heldItem.itemName} buttato.", 2f);

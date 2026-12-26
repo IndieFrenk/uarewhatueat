@@ -265,17 +265,17 @@ public sealed class Mezzo : Interactable
         faro.enabled = ora >= 18 || ora < 7;
         if (FPSController.InputBlocked || Time.timeScale == 0) { motore.volume = 0; return; }
 
-        if (Time.frameCount > salitoAl && Input.GetKeyDown(KeyCode.E))
+        if (Time.frameCount > salitoAl && Tasti.Giu(Azione.Usa))
         {
             if (Mathf.Abs(v) < 2) { Scendi(true); return; }
             UIKit.Toast("Rallenta per scendere.", 2);
         }
-        if (Input.GetKeyDown(KeyCode.R)) { Recupera(); UIKit.Toast("Rimesso in strada.", 2); }
-        if (Input.GetKeyDown(KeyCode.H) || Input.GetKeyDown(KeyCode.Space) && Mathf.Abs(v) < 1) tromba.Play();
+        if (Tasti.Giu(Azione.Ruota)) { Recupera(); UIKit.Toast("Rimesso in strada.", 2); }
+        if (Tasti.Giu(Azione.Clacson) || Tasti.Giu(Azione.Salta) && Mathf.Abs(v) < 1) tromba.Play();
         if (Input.GetMouseButtonDown(0) && Cursor.lockState == CursorLockMode.None) { Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; }
 
-        bool gas = Input.GetKey(KeyCode.W), freno = Input.GetKey(KeyCode.S), mano = Input.GetKey(KeyCode.Space);
-        float giraInput = (Input.GetKey(KeyCode.D) ? 1 : 0) - (Input.GetKey(KeyCode.A) ? 1 : 0);
+        bool gas = Tasti.Tenuto(Azione.Avanti), freno = Tasti.Tenuto(Azione.Indietro), mano = Tasti.Tenuto(Azione.Salta);
+        float giraInput = (Tasti.Tenuto(Azione.Destra) ? 1 : 0) - (Tasti.Tenuto(Azione.Sinistra) ? 1 : 0);
         if (rotta != null) Autopilota(ref gas, ref freno, ref giraInput);
         Muovi(gas, freno, mano, giraInput, Mathf.Min(Time.deltaTime, .05f));
     }

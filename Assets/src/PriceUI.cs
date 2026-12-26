@@ -61,7 +61,7 @@ public class PriceUI : MonoBehaviour
         if(fired>=0){Fly();return;}
         if(!gun || !gun.gameObject.activeSelf || Time.frameCount==frame)return;
         bool cancel=!target || !target.isActiveAndEnabled || held && !target.isBeingHeld || UIKit.MenuOpen || Input.GetKeyDown(KeyCode.Escape);
-        if(cancel || Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter) || Input.GetKeyDown(KeyCode.P))
+        if(cancel || Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter) || Tasti.Giu(Azione.Prezzo))
         {
             if(cancel) gun.gameObject.SetActive(false);
             else Confirm();

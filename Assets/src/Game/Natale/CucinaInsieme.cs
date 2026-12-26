@@ -109,12 +109,12 @@ public class CucinaInsieme : MonoBehaviour
         if (UIKit.MenuOpen) return;
         if (finito >= 0) { if ((finito -= Time.deltaTime) < 0) Esci(); return; }
         if (banco) FPSController.InputBlocked = true;
-        spazio = Input.GetKey(KeyCode.Space) ? spazio + Time.deltaTime : 0;
+        spazio = Tasti.Tenuto(Azione.Salta) ? spazio + Time.deltaTime : 0;
         if (spazio >= TienSpazio) { Chiudi(true); return; }
 
         var p = Passo;
         t += Time.deltaTime;
-        bool giu = Input.GetKeyDown(KeyCode.E);
+        bool giu = Tasti.Giu(Azione.Usa);
         if (p.Tipo == Giulia.Tipo.Ritmo && giu)
         {
             float scarto = Mathf.Abs(t / Battito - Mathf.Round(t / Battito));
@@ -122,7 +122,7 @@ public class CucinaInsieme : MonoBehaviour
             if (scarto < Finestra) daTenere++;
             Gesto_(Gesto.Posa);
         }
-        if (p.Tipo == Giulia.Tipo.Tieni && Input.GetKey(KeyCode.E))
+        if (p.Tipo == Giulia.Tipo.Tieni && Tasti.Tenuto(Azione.Usa))
         {
             daTenere += Time.deltaTime;
             if (attivita.Cucina && Time.time - ultimoGesto > .9f) Suono.Fai(p.Cosa.Contains("coltello") ? "cucina/coltello" : "cucina/acqua", banco ? banco.position : (Vector3?)null, 1, 3);
@@ -197,8 +197,8 @@ public class CucinaInsieme : MonoBehaviour
         GUI.matrix = Matrix4x4.Scale(new Vector3(scala, scala, 1));
         GUI.skin.label.fontSize = GUI.skin.box.fontSize = 15;
         float w = 460, x = (Screen.width / scala - w) / 2, y = 800 - 140;
-        string tasto = p.Tipo == Giulia.Tipo.Ritmo ? "Premi E a tempo" : p.Tipo == Giulia.Tipo.Tieni ? "Tieni premuto E"
-            : p.Tipo == Giulia.Tipo.Momento ? "Premi E al segno" : "";
+        string tasto = p.Tipo == Giulia.Tipo.Ritmo ? $"Premi {Tasti.Nome(Azione.Usa)} a tempo" : p.Tipo == Giulia.Tipo.Tieni ? $"Tieni premuto {Tasti.Nome(Azione.Usa)}"
+            : p.Tipo == Giulia.Tipo.Momento ? $"Premi {Tasti.Nome(Azione.Usa)} al segno" : "";
         GUI.Box(new Rect(x, y, w, 96), attivita.Nome);
         GUI.Label(new Rect(x + 16, y + 24, w - 32, 22), p.Cosa);
         GUI.Label(new Rect(x + 16, y + 44, w - 32, 22), tasto);

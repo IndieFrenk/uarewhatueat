@@ -28,7 +28,7 @@ public static class Regia
         var d = Object.FindAnyObjectByType<Daughter>();
         if (d) { giuliaDiCasa = d.gameObject; giuliaDiCasa.SetActive(false); }
         Schermo();
-        if (saltabile) UIKit.Toast("Tieni premuto Spazio per saltare.", 3f);
+        if (saltabile) UIKit.Toast($"Tieni premuto {Tasti.Nome(Azione.Salta)} per saltare.", 3f);
     }
 
     public static void Fine()
@@ -90,7 +90,7 @@ public static class Regia
             if (UIKit.MenuOpen) continue;
             t += Time.deltaTime;
             FPSController.InputBlocked = true; // i menu lo riaprono chiudendosi
-            premuto = Input.GetKey(KeyCode.Space) ? premuto + Time.deltaTime : 0;
+            premuto = Tasti.Tenuto(Azione.Salta) ? premuto + Time.deltaTime : 0;
             if (saltabile && premuto > 1f) salta = true;
         } while (t < secondi && !salta);
     }
@@ -144,9 +144,9 @@ public static class Regia
     /// <summary>Aspetta un tasto (E o clic).</summary>
     public static IEnumerator Premi(string testo)
     {
-        Didascalia(testo + "  [E]");
+        Didascalia(testo + $"  [{Tasti.Nome(Azione.Usa)}]");
         yield return null;
-        while (!salta && !Prologo.Auto && !Input.GetKeyDown(KeyCode.E) && !Input.GetMouseButtonDown(0)) yield return Aspetta(0);
+        while (!salta && !Prologo.Auto && !Tasti.Giu(Azione.Usa) && !Input.GetMouseButtonDown(0)) yield return Aspetta(0);
         Didascalia("");
     }
 

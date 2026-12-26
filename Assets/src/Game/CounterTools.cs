@@ -195,7 +195,7 @@ public sealed class TillDrawer : MonoBehaviour
 
         if(sale!=null && !FPSController.InputBlocked && !UIKit.MenuOpen && Near)
         {
-            if(open && Input.GetKeyDown(KeyCode.R))
+            if(open && Tasti.Giu(Azione.Ruota))
             {
                 if(!sale.RestoGiusto()) UIKit.Toast("Non ci sono i tagli per il resto giusto.",2.5f);
                 dirty=true;
@@ -270,7 +270,7 @@ public sealed class TillDrawer : MonoBehaviour
         }
         readout.text=sale==null ? "INCASSO\nL. "+HUD.Lire(GameState.Current.Money.EarnedToday)
             : "DA PAGARE "+HUD.Lire(sale.Dovuto)+"\nDATI "+HUD.Lire(sale.Pagato)+"\nRESTO "+HUD.Lire(sale.DaRendere)
-              +(sale.RestoDato ? "  DATO" : "\nIN MANO "+HUD.Lire(Cassa.Valore(sale.Resto))+(open?"\n[R] giusto"+(Cassa.Valore(sale.Resto)>0?"  [←] rimetti":""):""));
+              +(sale.RestoDato ? "  DATO" : "\nIN MANO "+HUD.Lire(Cassa.Valore(sale.Resto))+(open?"\n["+Tasti.Nome(Azione.Ruota)+"] giusto"+(Cassa.Valore(sale.Resto)>0?"  [←] rimetti":""):""));
     }
 
     string BinLabel(int cut)

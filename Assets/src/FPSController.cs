@@ -181,15 +181,15 @@ public class FPSController : MonoBehaviour
     private void HandleMovement()
     {
         // Input movimento
-        float horizontal = Input.GetAxis("Horizontal");
-        float vertical = Input.GetAxis("Vertical");
+        float horizontal = Tasti.Asse(Azione.Sinistra, Azione.Destra);
+        float vertical = Tasti.Asse(Azione.Indietro, Azione.Avanti);
         
         Vector3 move = transform.right * horizontal + transform.forward * vertical;
         move.Normalize();
 
         // Determina velocità target
         float targetSpeed = walkSpeed;
-        if (Input.GetKey(KeyCode.LeftShift) && !isCrouching)
+        if (Tasti.Tenuto(Azione.Corri) && !isCrouching)
             targetSpeed = runSpeed;
         if (Time.time < Paura && !isCrouching) targetSpeed = runSpeed * 1.8f;
         else if (isCrouching)
@@ -218,7 +218,7 @@ public class FPSController : MonoBehaviour
 
     private void HandleJump()
     {
-        if (Input.GetButtonDown("Jump") && (isGrounded || currentJumps < maxJumps))
+        if (Tasti.Giu(Azione.Salta) && (isGrounded || currentJumps < maxJumps))
         {
             velocity.y = Mathf.Sqrt(jumpHeight * -2f * gravity);
             currentJumps++;
@@ -229,7 +229,7 @@ public class FPSController : MonoBehaviour
     {
         if (!enableCrouch) return;
 
-        if (Seduto || Input.GetKey(KeyCode.C) || Input.GetKey(KeyCode.LeftControl))
+        if (Seduto || Tasti.Tenuto(Azione.Abbassati))
         {
             isCrouching = true;
         }

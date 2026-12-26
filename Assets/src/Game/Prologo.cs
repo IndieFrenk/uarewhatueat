@@ -162,8 +162,8 @@ public sealed partial class Prologo : MonoBehaviour
     void Update()
     {
         if (!pronto) return;
-        saltare = Input.GetKey(KeyCode.Space) ? saltare + Time.unscaledDeltaTime : 0;
-        salta.text = saltare > 0 ? "salto" + new string('.', 1 + (int)(saltare * 3)) : "tieni premuto Spazio per saltare";
+        saltare = Tasti.Tenuto(Azione.Salta) ? saltare + Time.unscaledDeltaTime : 0;
+        salta.text = saltare > 0 ? "salto" + new string('.', 1 + (int)(saltare * 3)) : $"tieni premuto {Tasti.Nome(Azione.Salta)} per saltare";
         salta.color = new Color(1, 1, 1, saltare > 0 ? .8f : .28f);
         if (saltare >= 1.5f) Chiudi();
     }
@@ -223,9 +223,9 @@ public sealed partial class Prologo : MonoBehaviour
     {
         float inizio = Time.time;
         yield return null;
-        while (!(Auto && Time.time - inizio > 3 || Input.GetKeyDown(KeyCode.E) && (mirato == null || mirato() || Time.time - inizio > 20)))
+        while (!(Auto && Time.time - inizio > 3 || Tasti.Giu(Azione.Usa) && (mirato == null || mirato() || Time.time - inizio > 20)))
         {
-            if (!suggerito && Time.time - inizio > 1.5f) tasto.text = "[E]";
+            if (!suggerito && Time.time - inizio > 1.5f) tasto.text = $"[{Tasti.Nome(Azione.Usa)}]";
             yield return null;
         }
         if (tasto.text.Length > 0) { suggerito = true; tasto.text = ""; }
@@ -238,9 +238,9 @@ public sealed partial class Prologo : MonoBehaviour
         while (k < 1)
         {
             float mosso = Mathf.Abs(Input.GetAxis("Mouse X")) + Mathf.Abs(Input.GetAxis("Mouse Y"));
-            float spinta = Auto || Input.GetKey(KeyCode.E) ? 1 : Mathf.Clamp01(mosso * 2);
+            float spinta = Auto || Tasti.Tenuto(Azione.Usa) ? 1 : Mathf.Clamp01(mosso * 2);
             fermo = spinta > 0 ? 0 : fermo + Time.deltaTime;
-            if (!suggerito && fermo > 2) tasto.text = "[E]";
+            if (!suggerito && fermo > 2) tasto.text = $"[{Tasti.Nome(Azione.Usa)}]";
             else if (spinta > 0) tasto.text = "";
             k = Mathf.Min(1, k + spinta * Time.deltaTime / secondi);
             passo(k);
@@ -626,10 +626,10 @@ public sealed partial class Prologo : MonoBehaviour
         bool acceso = false;
         while (s < fine)
         {
-            bool va = Auto || Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow) || Input.GetKey(KeyCode.E);
+            bool va = Auto || Tasti.Tenuto(Azione.Avanti) || Tasti.Tenuto(Azione.Usa);
             if (va) s += 1.5f * Time.deltaTime;
             tempo += Time.deltaTime;
-            tasto.text = !va && s < 3 && tempo > 3 ? "[W]" : "";
+            tasto.text = !va && s < 3 && tempo > 3 ? $"[{Tasti.Nome(Azione.Avanti)}]" : "";
             var q = Lungo(p, s);
             var avanti = Vector3.ProjectOnPlane(Lungo(p, s + 2) - q, Vector3.up).normalized;
             var lato = Vector3.Cross(Vector3.up, avanti);

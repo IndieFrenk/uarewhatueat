@@ -40,4 +40,4 @@ Python
 Blender
 Claude (Anthropic), assistente alla programmazione
 
-# Grazie per aver fatto la spesa
+# Grazie per aver fatto la spesa da noi

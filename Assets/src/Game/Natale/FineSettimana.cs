@@ -188,7 +188,7 @@ public sealed class FineSettimana : MonoBehaviour
                 Gita.Perdi(S);
                 PerMano.Lascia();
                 figlia.transform.position = Suolo(Radura);
-                UIKit.Toast("«Giulia?» Non risponde. Ci sono le sue impronte.  [E] chiamala", 7f);
+                UIKit.Toast($"«Giulia?» Non risponde. Ci sono le sue impronte.  [{Tasti.Nome(Azione.Usa)}] chiamala", 7f);
             }
         }
 
@@ -213,7 +213,7 @@ public sealed class FineSettimana : MonoBehaviour
             else
             {
                 figlia.transform.position = lei;
-                if (Input.GetKeyDown(KeyCode.E) && Time.time >= prossimo && !UIKit.MenuOpen)
+                if (Tasti.Giu(Azione.Usa) && Time.time >= prossimo && !UIKit.MenuOpen)
                 {
                     prossimo = Time.time + 4;
                     Lei.Parla("Sono qui!", 90);

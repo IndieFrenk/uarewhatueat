@@ -15,7 +15,7 @@ public class HUD : MonoBehaviour
 
     RectTransform root, action, held;
     Orologio clock;
-    Text date, prompt, controls, till;
+    Text date, prompt, controls, till, tastoUsa, tastoQuaderno;
     Image dot;
     PlayerInteraction player;
     NPCManager customers;
@@ -46,7 +46,7 @@ public class HUD : MonoBehaviour
         till=Shadowed(Print(queue,"",24,Milk,0,0,420,42,TextAnchor.MiddleRight,Serif,true));
 
         var journal=Rect(root,"Quaderno",43,-33,225,44,BL);
-        Key(journal,"J",0,5);
+        tastoQuaderno=Key(journal,"",0,5);
         Shadowed(Print(journal,"Quaderno",25,Milk,48,0,173,44,TextAnchor.MiddleLeft,Serif));
 
         var aim=Rect(root,"Mirino",0,0,10,10,Center);
@@ -55,7 +55,7 @@ public class HUD : MonoBehaviour
 
         var bottom=new Vector2(.5f,0);
         action=Rect(root,"Azione",0,-32,300,46,bottom);
-        Key(action,"E",0,6);
+        tastoUsa=Key(action,"",0,6);
         prompt=Shadowed(Print(action,"",26,Milk,49,0,520,46,TextAnchor.MiddleLeft,Serif,true));
         held=Rect(root,"Comandi prodotto",0,-32,770,42,bottom);
         controls=Shadowed(Print(held,"",22,Milk,0,0,770,42,TextAnchor.MiddleCenter,Serif,true));
@@ -76,6 +76,7 @@ public class HUD : MonoBehaviour
         Show(root,visible);
         if (!visible) return;
         var cfg=GlobalConfig.Instance;
+        tastoUsa.text=Tasti.Nome(Azione.Usa); tastoQuaderno.text=Tasti.Nome(Azione.Quaderno);
         clock.SetTime((int)cfg.currentHour,(int)cfg.currentMinute);
         if (lastDay!=state.Day)
         {
@@ -107,8 +108,8 @@ public class HUD : MonoBehaviour
             }
         }
         if(!inHand) return;
-        controls.text=(player.CanPlace() ? "[SX] Posa   " : "")+"[P] Prezzo"
-            +(inHand.Freschezza!=Freschezza.Buono ? "   [X] Butta" : "")+Expiry(inHand);
+        controls.text=(player.CanPlace() ? $"[{Tasti.Nome(Azione.Posa)}] Posa   " : "")+$"[{Tasti.Nome(Azione.Prezzo)}] Prezzo"
+            +(inHand.Freschezza!=Freschezza.Buono ? $"   [{Tasti.Nome(Azione.Butta)}] Butta" : "")+Expiry(inHand);
     }
 
     static string Expiry(ShopItem item)

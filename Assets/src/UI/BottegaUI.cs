@@ -108,12 +108,14 @@ internal static class BottegaUI
         return graphic;
     }
 
-    internal static void Key(Transform p,string key,float x,float y)
+    internal static Text Key(Transform p,string key,float x,float y)
     {
         var border=C(0xe4d7b8,.79f);
         Box(p,C(0x161310,.7f),x,y,34,34);
         Box(p,border,x,y,34,2); Box(p,border,x,y+32,34,2);
         Box(p,border,x,y,2,34); Box(p,border,x+32,y,2,34);
-        Print(p,key,23,Milk,x,y,34,34,TextAnchor.MiddleCenter,Type,true);
+        var t=Print(p,key,23,Milk,x+2,y,30,34,TextAnchor.MiddleCenter,Type,true);
+        t.resizeTextForBestFit=true; t.resizeTextMinSize=8; t.resizeTextMaxSize=23; // «Spazio», «Maiusc»
+        return t;
     }
 }

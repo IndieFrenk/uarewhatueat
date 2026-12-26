@@ -72,10 +72,10 @@ public static partial class PasseggiataScena
         Passo();
         Regia.Mano(giulia);
         yield return Regia.Sfuma(Color.clear, 2f);
-        Regia.Didascalia("Neve. Nessuno in giro.  [W] cammina");
+        Regia.Didascalia($"Neve. Nessuno in giro.  [{Tasti.Nome(Azione.Avanti)}] cammina");
         while (metri < 30 && !Regia.Salta)
         {
-            if (Prologo.Auto || Input.GetKey(KeyCode.W)) { metri += Time.deltaTime * 1.1f; Passo(); Regia.Didascalia(""); }
+            if (Prologo.Auto || Tasti.Tenuto(Azione.Avanti)) { metri += Time.deltaTime * 1.1f; Passo(); Regia.Didascalia(""); }
             yield return Regia.Aspetta(0);
         }
         metri = 30; Passo();

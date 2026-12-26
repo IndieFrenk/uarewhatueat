@@ -20,6 +20,8 @@ Da guardare: foto di Anna a tavola (sembra un uomo calvo, con una candela davant
 
 ## Prossimi passi
 
+**Prima di tutto: `NOTE_PROVA_1.md`, le correzioni della prima prova di Francesco.**
+
 I rami del Natale, dei personaggi, degli spostamenti e del fine settimana sono tutti in `master`.
 
 1. Francesco prova la partita a mano, con mouse e tastiera, e segnala i problemi.
