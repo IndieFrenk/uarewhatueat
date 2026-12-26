@@ -4,7 +4,7 @@ using UnityEngine;
 /// <summary>
 /// Aspetto dei prodotti: tabella id -> (forma, dimensioni, colori) e costruzione con sole primitive.
 /// Industriale = colori sgargianti + etichetta col nome; naturale = colori terrosi, niente etichetta.
-/// Se esiste Resources/Models/v5/prodotti/<id> (obj generati da prodotti_v5.py) si usa quello, altrimenti le primitive qui sotto.
+/// Se esiste Resources/Models/v5/cibo/<id> (cibo_kenney.py) o v5/prodotti/<id> (prodotti_v5.py) si usa quello, altrimenti le primitive qui sotto.
 /// Il root ha solo il BoxCollider (misure reali del prodotto, pivot al centro); i pezzi sono figli senza collider.
 /// </summary>
 public static class ProductLook
@@ -71,7 +71,8 @@ public static class ProductLook
     /// <summary>Crea il prodotto: root con BoxCollider + pezzi visivi. pos = punto d'appoggio (base del prodotto).</summary>
     public static GameObject Build(Product p, Vector3 pos)
     {
-        var prefab = Resources.Load<GameObject>("Models/v5/prodotti/" + p.Id)
+        var prefab = Resources.Load<GameObject>("Models/v5/cibo/" + p.Id) // dal Food Kit (cibo_kenney.py), dove c'e'
+            ?? Resources.Load<GameObject>("Models/v5/prodotti/" + (p.Id == "bibite" ? "bibita" : p.Id))
             ?? (p.Id == "lasagne" ? Resources.Load<GameObject>("Models/v5/natale/tavola/lasagne_surgelate") : p.Id == "tortellini" ? Resources.Load<GameObject>("Models/v5/natale/tavola/tortellini_busta") : null); // modello v5 (prodotti_v5.py), se c'e'
         if (prefab != null) return BuildModel(p, prefab, pos);
         if (!Table.TryGetValue(p.Id, out var l)) l = Fallback;

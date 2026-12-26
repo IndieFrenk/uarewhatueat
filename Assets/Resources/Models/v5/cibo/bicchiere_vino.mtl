@@ -1,0 +1,5 @@
+newmtl vetro_cfe0e4
+Kd 0.812 0.878 0.894
+map_Kd texture/vetro.png
+newmtl liscio_6a1420
+Kd 0.416 0.078 0.125

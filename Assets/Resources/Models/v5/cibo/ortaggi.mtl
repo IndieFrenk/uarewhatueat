@@ -1,0 +1,58 @@
+newmtl legno_8a6436
+Kd 0.541 0.392 0.212
+map_Kd texture/legno.png
+newmtl legno_9a7444
+Kd 0.604 0.455 0.267
+map_Kd texture/legno.png
+newmtl liscio_409070
+Kd 0.251 0.565 0.439
+newmtl liscio_489070
+Kd 0.282 0.565 0.439
+newmtl liscio_509878
+Kd 0.314 0.596 0.471
+newmtl liscio_489870
+Kd 0.282 0.596 0.439
+newmtl liscio_408868
+Kd 0.251 0.533 0.408
+newmtl liscio_58a078
+Kd 0.345 0.627 0.471
+newmtl liscio_308068
+Kd 0.188 0.502 0.408
+newmtl liscio_388068
+Kd 0.220 0.502 0.408
+newmtl liscio_307860
+Kd 0.188 0.471 0.376
+newmtl liscio_d88858
+Kd 0.847 0.533 0.345
+newmtl liscio_d87858
+Kd 0.847 0.471 0.345
+newmtl liscio_d88058
+Kd 0.847 0.502 0.345
+newmtl liscio_60a880
+Kd 0.376 0.659 0.502
+newmtl liscio_b86058
+Kd 0.722 0.376 0.345
+newmtl liscio_c06858
+Kd 0.753 0.408 0.345
+newmtl liscio_c86858
+Kd 0.784 0.408 0.345
+newmtl liscio_d07058
+Kd 0.816 0.439 0.345
+newmtl liscio_b88848
+Kd 0.722 0.533 0.282
+newmtl liscio_a07040
+Kd 0.627 0.439 0.251
+newmtl liscio_987040
+Kd 0.596 0.439 0.251
+newmtl liscio_c08850
+Kd 0.753 0.533 0.314
+newmtl liscio_c09050
+Kd 0.753 0.565 0.314
+newmtl liscio_c89050
+Kd 0.784 0.565 0.314
+newmtl liscio_b08048
+Kd 0.690 0.502 0.282
+newmtl liscio_a87848
+Kd 0.659 0.471 0.282
+newmtl liscio_a07840
+Kd 0.627 0.471 0.251

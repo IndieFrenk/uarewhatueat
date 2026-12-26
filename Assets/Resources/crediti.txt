@@ -16,7 +16,7 @@ Quote del terreno scaricate tramite opentopodata.org
 Kit di Kenney (www.kenney.nl), licenza CC0:
 Nature, Fantasy Town, Survival, City Kit Suburban,
 Modular Buildings, Building, Prototype, Furniture,
-Mini Market, Blocky Characters
+Mini Market, Blocky Characters, Food Kit
 Modelli del paese e della bottega generati per il gioco con script Python
 
 # Cieli

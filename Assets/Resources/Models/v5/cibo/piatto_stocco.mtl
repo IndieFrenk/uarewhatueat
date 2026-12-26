@@ -1,0 +1,63 @@
+newmtl liscio_d8c8b0
+Kd 0.847 0.784 0.690
+newmtl liscio_e0d0b8
+Kd 0.878 0.816 0.722
+newmtl liscio_f0e8c8
+Kd 0.941 0.910 0.784
+newmtl liscio_f0e0c8
+Kd 0.941 0.878 0.784
+newmtl liscio_e8d8c0
+Kd 0.910 0.847 0.753
+newmtl liscio_d8d0b8
+Kd 0.847 0.816 0.722
+newmtl liscio_35567a
+Kd 0.208 0.337 0.478
+newmtl liscio_b4602a
+Kd 0.706 0.376 0.165
+newmtl liscio_b0a898
+Kd 0.690 0.659 0.596
+newmtl liscio_b8b098
+Kd 0.722 0.690 0.596
+newmtl liscio_b8b8a0
+Kd 0.722 0.722 0.627
+newmtl liscio_c0b8a0
+Kd 0.753 0.722 0.627
+newmtl liscio_e0d8c0
+Kd 0.878 0.847 0.753
+newmtl liscio_d0c8b0
+Kd 0.816 0.784 0.690
+newmtl liscio_c8c8b0
+Kd 0.784 0.784 0.690
+newmtl liscio_e8e0c8
+Kd 0.910 0.878 0.784
+newmtl liscio_f0e8d0
+Kd 0.941 0.910 0.816
+newmtl liscio_ffffe0
+Kd 1.000 1.000 0.878
+newmtl crosta_dcb04c
+Kd 0.863 0.690 0.298
+map_Kd texture/crosta.png
+newmtl liscio_4a5a1a
+Kd 0.290 0.353 0.102
+newmtl liscio_241a14
+Kd 0.141 0.102 0.078
+newmtl liscio_981810
+Kd 0.596 0.094 0.063
+newmtl liscio_881810
+Kd 0.533 0.094 0.063
+newmtl liscio_982010
+Kd 0.596 0.125 0.063
+newmtl liscio_901810
+Kd 0.565 0.094 0.063
+newmtl liscio_b02810
+Kd 0.690 0.157 0.063
+newmtl liscio_489870
+Kd 0.282 0.596 0.439
+newmtl liscio_509878
+Kd 0.314 0.596 0.471
+newmtl liscio_409070
+Kd 0.251 0.565 0.439
+newmtl liscio_489070
+Kd 0.282 0.565 0.439
+newmtl liscio_408868
+Kd 0.251 0.533 0.408

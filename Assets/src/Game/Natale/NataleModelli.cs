@@ -28,7 +28,8 @@ public static class NataleModelli
     /// <summary>Il modello, se c'è (con origine alla base).</summary>
     public static GameObject Prova(string nome, Transform padre, Vector3 pos, float yaw = 0)
     {
-        var prefab = Resources.Load<GameObject>(Cartella + nome);
+        var prefab = (nome.StartsWith("tavola/piatto_") ? Resources.Load<GameObject>("Models/v5/cibo/" + nome.Substring(7)) : null)
+            ?? Resources.Load<GameObject>(Cartella + nome);
         if (!prefab) return null;
         var go = Object.Instantiate(prefab, pos, Quaternion.Euler(0, yaw, 0), padre);
         foreach (var c in go.GetComponentsInChildren<Collider>()) Object.Destroy(c);

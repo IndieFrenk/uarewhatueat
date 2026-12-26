@@ -395,7 +395,8 @@ public sealed partial class BottegheScena : MonoBehaviour
         CounterTools.Part(t, "Gamba", new Vector3(0, .36f, 0), new Vector3(.07f, .7f, .07f), Legno);
         CounterTools.Part(t, "Seduta", new Vector3(-.6f, .43f, 0), new Vector3(.42f, .05f, .42f), Legno);
         CounterTools.Part(t, "Schienale", new Vector3(-.8f, .72f, 0), new Vector3(.045f, .55f, .42f), Legno);
-        CounterTools.Part(t, "Piatto", new Vector3(0, .752f, 0), new Vector3(.24f, .02f, .24f), BottegaUI.Paper);
+        Cibo.Metti("piatto_sugo", t, t.TransformPoint(new Vector3(0, .743f, 0)));
+        Cibo.Metti("bicchiere_vino", t, t.TransformPoint(new Vector3(.22f, .743f, .18f)));
         var oste = S.Find("oste");
         CounterSpot.Add(t, new Vector3(0, .6f, 0), new Vector3(.75f, .5f, .65f),
             () => !oste.Taken && VillageRoutine.TrattoriaOpen(Ora) ? "Siediti e ordina" : null, Ordina);
