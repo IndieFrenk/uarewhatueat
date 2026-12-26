@@ -2,7 +2,7 @@
 
 Prossimo ciclo di sviluppo [Paese e bottega](PAESE_E_BOTTEGA.md).
 
-Stato al 24/12/2026. Legenda: [x] fatto, [~] fatto in parte, [ ] da fare.
+Stato al 26/12/2026. Le voci sotto sono in parte storiche: per i lavori in corso vale `STATO.md`. Legenda: [x] fatto, [~] fatto in parte, [ ] da fare.
 
 ## Motore
 
@@ -129,6 +129,10 @@ Comandi in gioco: WASD e mouse, E usa e prende, clic sinistro posa, clic destro 
 - [x] Routine dei paesani, chiosco, trattoria, chiesa: viste in Play. Restano messa della domenica, finestre notturne e mattina dopo una presa.
 - [ ] Bilanciamento: scadenze e domanda sensibile al prezzo non sono simulate da WeekTests.
 - [ ] Prestazioni in build: sul viale, di notte, 14 ms per fotogramma a 1080p nell'editor e circa 5.900 chiamate di disegno.
+
+## Dal GDD di luglio (26/12/2026)
+- [x] Quaderno degli acquisti, libretto dei crediti, banco del taglio, consigli al cliente, vetrina, colazione, conta di Caterina, libro dei morti.
+- [ ] Provarli con mouse e tastiera e ritarare: `clientiAlTaglio`, `attesaAlTaglio`, `clientiACredito` in `GlobalConfig`.
 
 ## Da fare ancora
 - [ ] Ripetere la settimana in tempo reale con mouse e tastiera e verificare in gioco gli altri percorsi narrativi.

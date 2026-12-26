@@ -127,6 +127,7 @@ public static class Natale
     {
         if (s.Daughter.Taken || !s.Stock.Any(k => k.Value > 0 && Catalog.Get(k.Key)?.Sweet == true)) return 0;
         if (Indisposta(s)) probabilita += .3;
+        probabilita *= Servizio.VogliaDiDolci(s);
         if (s.Rng.NextDouble() >= probabilita) return 0;
         s.Daughter.EatenToday.Add(FoodKind.Industrial);
         return 1;

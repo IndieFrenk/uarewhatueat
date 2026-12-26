@@ -279,6 +279,16 @@ public class GameFlow : MonoBehaviour
         GiornataGiulia.Scegli(inizia: () => { if (s.Phase == GamePhase.Evening) Natale.ScegliSera(s, Sera.Giulia); });
     }
 
+    public void Colazione()
+    {
+        UIKit.Choices("La colazione", "Giulia ha già il cucchiaio in mano.", new[] { "Pane e latte caldo", "Una merendina e una bibita", "Non ancora" }, i =>
+        {
+            if (i == 2 || !Servizio.Colazione(s, i == 0)) return;
+            Suono.Fai("casa/cena_piatti");
+            UIKit.Toast(i == 0 ? "Inzuppa il pane e conta le bolle nel latte. «Come faceva mamma.»" : "«Davvero? La merendina?» La finisce prima che tu ti giri.", 6f);
+        }, UIKit.Page.Dialogue, UIKit.CloseMenu);
+    }
+
     public void Cena()
     {
         var frase = Natale.SeraDi(s, s.Day) is Sera sera && sera != Sera.Giulia ? Indizi.Serata(s, sera) : null;

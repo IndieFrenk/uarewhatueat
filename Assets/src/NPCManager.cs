@@ -114,10 +114,16 @@ public class Customer : Interactable
     public bool Paid;
     public int Due
     {
-        get { int sum=0; foreach(var item in basket) sum+=item.assignedPrice; return sum; }
+        get { int sum=0; foreach(var item in basket) sum+=item.assignedPrice; foreach(var i in Incartati) sum+=i.lire; return sum; }
     }
     NPCManager mgr;
     readonly List<ShopItem> basket = new List<ShopItem>();
+    internal IReadOnlyList<ShopItem> Spesa => basket;
+    internal readonly List<(Product p, int lire)> Incartati = new List<(Product p, int lire)>(); // dal banco del taglio
+    readonly HashSet<ShopItem> consigliati = new HashSet<ShopItem>();
+    internal readonly HashSet<string> Dette = new HashSet<string>(); // ogni mossa una volta per visita
+    internal bool ChiedeCredito;
+    bool SpesaVuota => basket.Count == 0 && Incartati.Count == 0;
     bool leaving;
     bool refusedForPrice;
     readonly HashSet<string> refused = new HashSet<string>(); // ciò che ha trovato caro non lo riprova
@@ -127,7 +133,7 @@ public class Customer : Interactable
     Vector3? spot;      // punto davanti allo scaffale prenotato
     float waited, ghost;
 
-    public override string Prompt => TillDrawer.ChangeFor(this) ?? $"Saluta {V.Name}";
+    public override string Prompt => TillDrawer.ChangeFor(this) ?? (ChiedeCredito && AtFront ? $"{V.Name} chiede di segnare" : BancoTaglio.Aspetta(this) || AtFront && !Paid ? $"Parla con {V.Name}" : $"Saluta {V.Name}");
 
     VillageFigure figure;
     VillageFigure Figure => figure ? figure : figure = GetComponent<VillageFigure>();
@@ -137,6 +143,7 @@ public class Customer : Interactable
     public override void Interact()
     {
         if (TillDrawer.HandChange(this)) return;
+        if (!leaving && Consigli.Apri(this)) return;
         if (TillDrawer.ChangeFor(this) == null && Parlata.Apri(Figure)) return; // fuori dalla cassa si può discorrere
         string s = $"{V.Name}, {V.Role}.";
         if (V.HasVisibleMark) s += " Ha un segno sulla fronte.";
@@ -158,7 +165,7 @@ public class Customer : Interactable
         return c;
     }
 
-    void OnDestroy() { if (mgr != null) { mgr.Queue.Remove(this); mgr.Active.Remove(this); } }
+    void OnDestroy() { BancoTaglio.Lascia(this); if (mgr != null) { mgr.Queue.Remove(this); mgr.Active.Remove(this); } }
 
     void Update()
     {
@@ -262,23 +269,28 @@ public class Customer : Interactable
             }
         }
 
-        if (basket.Count == 0 && refusedForPrice)
+        if (NPCManager.R() < cfg.clientiAlTaglio) yield return AlTaglio(cfg);
+
+        if (SpesaVuota && refusedForPrice)
         {
             mgr.RegisterComplaint();
             Say(Contesto.Caro);
             yield return Leave();
             yield break;
         }
-        if (basket.Count == 0) { Say(Contesto.Vuoto); yield return Leave(); yield break; }
+        if (SpesaVuota) { Say(Contesto.Vuoto); yield return Leave(); yield break; }
         if (mgr.Queue.Count >= cfg.maxQueueSize) { Say(Contesto.Attesa); ReturnBasket(); yield return Leave(); yield break; }
 
         spot = null;
         mgr.Queue.Add(this);
+        ChiedeCredito = Servizio.ChiedeCredito(GameState.Current, V, Due, cfg.clientiACredito);
+        bool detto = !ChiedeCredito;
         float patience = cfg.maxWaitTimeInQueue * 60f / Mathf.Max(1f, cfg.timeScale); // minuti di gioco -> secondi reali
         float t0 = Time.time;
         while (!Paid)
         {
             Step(QueuePos(mgr.Queue.IndexOf(this)));
+            if (!detto && AtFront) { detto = true; Figure.Parla("Oggi non ce li ho. Me lo segni?"); }
             // chi è dietro aspetta finché alla cassa si conta; il primo ha il tempo di farsi servire
             if (TillDrawer.Busy && !AtFront) t0 += Time.deltaTime;
             if (Time.time - t0 > patience + (AtFront ? cfg.attesaAllaCassa : 0f))
@@ -293,9 +305,109 @@ public class Customer : Interactable
         yield return Leave();
     }
 
+    /// <summary>Si ferma al banco e chiede qualcosa da affettare; se nessuno lo serve, tira dritto.</summary>
+    IEnumerator AlTaglio(GlobalConfig cfg)
+    {
+        var p = BancoTaglio.Prenota(this);
+        if (p == null) yield break;
+        spot = BancoTaglio.Posto;
+        yield return Walk(BancoTaglio.Posto, 20f);
+        V.Habits.TryGetValue(p.Kind, out float abitudine);
+        float tutte = 0;
+        foreach (var h in V.Habits.Values) tutte += h;
+        if (!Near(BancoTaglio.Posto, .6f)) { BancoTaglio.Lascia(this); yield break; }
+        if (NPCManager.R() >= Scorte.Domanda(GameState.Current.PriceFor(p), p, Freschezza.Buono, tutte > 0 ? abitudine / tutte : 0, cfg.priceFreeMargin, cfg.priceZeroAt))
+        {
+            refusedForPrice = true;
+            BancoTaglio.Lascia(this);
+            yield break;
+        }
+        BancoTaglio.Chiede(this, p);
+        for (float attesa = cfg.attesaAlTaglio; BancoTaglio.Aspetta(this) && attesa > 0;)
+        {
+            if (!BancoTaglio.InCorso(this)) attesa -= Time.deltaTime;
+            transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.Euler(0, 270, 0), 8f * Time.deltaTime);
+            yield return null;
+        }
+        if (BancoTaglio.Aspetta(this)) Say(Contesto.Attesa);
+        BancoTaglio.Lascia(this);
+    }
+
+    internal void Incarta(Product p, int lire) => Incartati.Add((p, lire));
+    internal void Protesta() => mgr.RegisterComplaint();
+
+    /// <summary>Un pezzo torna sullo scaffale e un altro entra nella spesa (null: solo uno dei due). Il conto si rifà.</summary>
+    internal void Cambia(ShopItem via, ShopItem nuovo)
+    {
+        if (via != null && basket.Remove(via))
+        {
+            via.gameObject.SetActive(true);
+            if (via.Freschezza == Freschezza.Buono) via.SetPrice(GameState.Current.PriceFor(via.Product));
+        }
+        if (nuovo != null)
+        {
+            nuovo.gameObject.SetActive(false);
+            basket.Add(nuovo);
+            consigliati.Add(nuovo);
+        }
+        ShopStock.Refresh();
+        TillDrawer.Rifai(this);
+        if (SpesaVuota && mgr.Queue.Contains(this)) Rinuncia();
+    }
+
+    internal void Omaggio(ShopItem dono)
+    {
+        V.EatenToday.Add(dono.Product.Kind);
+        GameState.Current.Registro.Segna(GameState.Current.Day, V, dono.Product, Mossa.Offerto);
+        dono.gameObject.SetActive(false);
+        Destroy(dono.gameObject);
+        ShopStock.Refresh();
+    }
+
+    /// <summary>Lascia tutto ed esce.</summary>
+    internal void Rinuncia()
+    {
+        if (leaving) return;
+        StopAllCoroutines();
+        TillDrawer.Rifai(this);
+        ReturnBasket();
+        StartCoroutine(Leave());
+    }
+
+    internal void PagaACredito(int lire)
+    {
+        if (Paid) return;
+        TillDrawer.Rifai(this);
+        Servizio.Credito(GameState.Current, V, lire);
+        Suono.Fai("cassa/registro", transform.position + Vector3.up, 1, 8);
+        Mangia();
+        Paid = true;
+        UIKit.Toast($"Sul libretto: {V.Name}, L. {HUD.Lire(lire)}.", 4f);
+        Figure.Parla("Dio te ne renda merito. Passo a pagare.");
+    }
+
+    // la spesa finisce nella dieta e nel quaderno
+    void Mangia()
+    {
+        var s = GameState.Current;
+        void Uno(Product p, Mossa m)
+        {
+            V.EatenToday.Add(p.Kind);
+            s.Registro.Segna(s.Day, V, p, m);
+            if (p.Kind == FoodKind.Natural) s.NaturalSoldTotal++; else s.IndustrialSoldTotal++; // alcol e fumo = industriale
+        }
+        foreach (var i in basket) { Uno(i.Product, consigliati.Contains(i) ? Mossa.Consigliato : Mossa.Suo); Destroy(i.gameObject); }
+        foreach (var i in Incartati) Uno(i.p, Mossa.Banco);
+        basket.Clear();
+        Incartati.Clear();
+        ShopStock.Refresh();
+    }
+
     IEnumerator Leave()
     {
         leaving = true;
+        ChiedeCredito = false;
+        BancoTaglio.Lascia(this);
         spot = null;
         mgr.Queue.Remove(this);
         if (WorldAnchors.ShopSpawn != null) yield return Walk(WorldAnchors.ShopSpawn.position);
@@ -344,7 +456,8 @@ public class Customer : Interactable
 
     float Weight(ShopItem i, GlobalConfig cfg) =>
         Fede.Peso(V, i.Product.Kind)
-        * PriceRules.DiscountWeight(i.assignedPrice, i.Product.BasePrice, cfg.discountWeightBonus);
+        * PriceRules.DiscountWeight(i.assignedPrice, i.Product.BasePrice, cfg.discountWeightBonus)
+        * Servizio.PesoVetrina(GameState.Current, i.Product);
 
     void ReturnBasket()
     {
@@ -356,6 +469,7 @@ public class Customer : Interactable
                 if (i.Freschezza == Freschezza.Buono) i.SetPrice(GameState.Current.PriceFor(i.Product));
             }
         basket.Clear();
+        Incartati.Clear();
         ShopStock.Refresh();
     }
 
@@ -365,21 +479,12 @@ public class Customer : Interactable
         var s = GameState.Current;
         if(Paid) return;
         Suono.Fai("cassa/incasso", transform.position + Vector3.up, 1, 8);
-        int tot = 0;
-        foreach (var i in basket)
-        {
-            tot += i.assignedPrice;
-            var kind = i.Product.Kind;
-            V.EatenToday.Add(kind);
-            if (kind == FoodKind.Natural) s.NaturalSoldTotal++; else s.IndustrialSoldTotal++; // alcol e fumo = industriale
-            Destroy(i.gameObject);
-        }
-        basket.Clear();
-        tot = Cassa.Arrotonda(tot);
+        int tot = Cassa.Arrotonda(Due);
+        Mangia();
         s.Money.Earn(tot);
         Paid = true;
-        ShopStock.Refresh();
-        UIKit.Toast($"{V.Name} paga {HUD.Lire(tot)} lire.", 4f);
+        int saldo = Servizio.Salda(s, V);
+        UIKit.Toast($"{V.Name} paga {HUD.Lire(tot)} lire." + (saldo > 0 ? $"\nE salda il libretto: L. {HUD.Lire(saldo)}." : ""), 4f);
         if (!Fumetto.Sta(Figure)) Say(Contesto.Giusto); // non copre il commento sul resto
     }
 }

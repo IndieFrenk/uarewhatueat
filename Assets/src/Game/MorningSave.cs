@@ -45,6 +45,14 @@ internal sealed class MorningSave
     [SerializeField] Order[] presi; // pezzi comprati al banco nel giorno giornoBotteghe
     [SerializeField] string[] fatti;
     public int giornoBotteghe;
+    // quaderno degli acquisti, crediti, banco del taglio e vetrina; assenti nei salvataggi vecchi
+    [Serializable] class Riga { public int giorno, mossa; public string chi, cosa; public float segno; }
+    [Serializable] class Aperto { public string id; public int grammi, arrivo; }
+    [SerializeField] Riga[] acquisti;
+    [SerializeField] Order[] debiti;
+    [SerializeField] Aperto[] aperti;
+    public string vetrina;
+    public int vetrinaArrivo, vetrinaPrezzo;
     public Mezzo.Salvato[] mezzi;    // dove sono i mezzi (il carico e' tra gli items); assente nei salvataggi vecchi
 
     internal static MorningSave Loaded { get; private set; }
@@ -95,7 +103,11 @@ internal sealed class MorningSave
                 offerteSetta=s.Botteghe.OfferteSetta,
                 giornoBotteghe=s.Botteghe.Giorno,
                 presi=s.Botteghe.Presi.Select(o=>new Order { id=o.Key,count=o.Value }).ToArray(),
-                fatti=s.Botteghe.Fatti.ToArray()
+                fatti=s.Botteghe.Fatti.ToArray(),
+                acquisti=s.Registro.Righe.Select(r=>new Riga { giorno=r.Giorno,mossa=(int)r.Mossa,chi=r.Chi,cosa=r.Cosa,segno=r.Segno }).ToArray(),
+                debiti=s.Registro.Debiti.Select(o=>new Order { id=o.Key,count=o.Value }).ToArray(),
+                aperti=s.Registro.Aperti.Select(o=>new Aperto { id=o.Key,grammi=o.Value.grammi,arrivo=o.Value.arrivo }).ToArray(),
+                vetrina=s.Registro.Vetrina, vetrinaArrivo=s.Registro.VetrinaArrivo, vetrinaPrezzo=s.Registro.VetrinaPrezzo
             };
             s.Rng = new System.Random(save.seed);
             s.Seed = save.seed;
@@ -143,6 +155,11 @@ internal sealed class MorningSave
             b.OfferteSetta=a.offerteSetta;
             if(a.presi!=null) foreach(var o in a.presi) b.Presi[o.id]=o.count;
             if(a.fatti!=null) b.Fatti.UnionWith(a.fatti);
+            var reg=s.Registro;
+            if(a.acquisti!=null) foreach(var r in a.acquisti) reg.Righe.Add(new Acquisto { Giorno=r.giorno,Mossa=(Mossa)r.mossa,Chi=r.chi,Cosa=r.cosa,Segno=r.segno });
+            if(a.debiti!=null) foreach(var o in a.debiti) reg.Debiti[o.id]=o.count;
+            if(a.aperti!=null) foreach(var o in a.aperti) reg.Aperti[o.id]=(o.grammi,o.arrivo);
+            if(!string.IsNullOrEmpty(a.vetrina) && Catalog.Get(a.vetrina)!=null) { reg.Vetrina=a.vetrina; reg.VetrinaArrivo=a.vetrinaArrivo; reg.VetrinaPrezzo=a.vetrinaPrezzo; }
             foreach(var v in s.Everyone())
             {
                 var p=a.people.Single(x=>x.id==v.Id);

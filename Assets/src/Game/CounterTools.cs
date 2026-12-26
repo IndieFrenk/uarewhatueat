@@ -100,7 +100,7 @@ public sealed class TillDrawer : MonoBehaviour
     BoxCollider front;
 
     static Cassa Box => GameState.Current.Cassa;
-    Customer First => manager && manager.Queue.Count>0 && manager.Queue[0] && manager.Queue[0].AtFront && !manager.Queue[0].Paid ? manager.Queue[0] : null;
+    Customer First => manager && manager.Queue.Count>0 && manager.Queue[0] && manager.Queue[0].AtFront && !manager.Queue[0].Paid && !manager.Queue[0].ChiedeCredito ? manager.Queue[0] : null;
 
     public string Prompt => !First ? "Registro di cassa" : open ? "Chiudi il cassetto" : "Apri il cassetto";
 
@@ -163,6 +163,12 @@ public sealed class TillDrawer : MonoBehaviour
     {
         if(difference>0) GameState.Current.Money.Earn(difference);
         else GameState.Current.Money.Spend(-difference);
+    }
+
+    /// <summary>La spesa è cambiata: soldi restituiti e conto da rifare.</summary>
+    internal static void Rifai(Customer c)
+    {
+        if(instance && instance.sale!=null && instance.buyer==c) instance.Cancel();
     }
 
     void Cancel()

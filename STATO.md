@@ -18,27 +18,13 @@ Non provato: bar, ex cinema con e senza Giulia, mezzi e sedute, personaggi da vi
 
 Da guardare: foto di Anna a tavola (sembra un uomo calvo, con una candela davanti al viso); intestazione dei conti «ALIMENTARI STILO» (l'insegna decisa è «DA ANNA»); vaso sul marciapiede fra casa e bottega a x 6; manca `Models/v5/prologo/serranda`. Prestazioni in editor, giorno 10 davanti a casa, 1920x1080: 24 ms a fotogramma, 8,3 ms di render, 4573 batch.
 
-## Rami
-
-Già in `integrazione`: logica e scene del Natale, prologo, tempo con Giulia, modelli di Natale, testi rivisti, interfaccia nuova. Partita giocata in Unity senza errori fino a tre finali su quattro (manca «La tavola lunga»).
-
-Da unire quando consegnano:
-
-| Ramo | Contenuto |
-|---|---|
-| `worktree-agent-afa2832bb07d5b86c` | Texture, insegne, usura. Guardare i muri esterni prima di accettarli |
-| `worktree-agent-ad5d389b663d3e1ac` | Personaggi differenziati (`Aspetto.cs`) |
-| agente «Spostamenti fisici» | Fasi senza tasto N né teletrasporti, Giulia per mano |
-
-L'agente «Rifinitura scene di Natale» usa Unity e committa direttamente su `master` locale, poi riallinea `integrazione`.
-
 ## Prossimi passi
 
-1. Unire spostamenti, personaggi e modelli in `integrazione`, poi in `master`.
-2. «Cuoci il mondo nella scena», committare i `.meta` nuovi.
-3. Prova completa: dieci giorni a piedi e coi mezzi, quattro finali, salvataggi a metà e vecchi.
-4. Guardare in Unity: prologo, Novena, pranzo, passeggiata, macello, finali, cartellini a 1 m, scontrino del mattino, personaggi nelle sedute.
-5. Pubblicare su `master`.
+I rami del Natale, dei personaggi, degli spostamenti e del fine settimana sono tutti in `master`.
+
+1. Francesco prova la partita a mano, con mouse e tastiera, e segnala i problemi.
+2. Francesco ascolta i suoni vecchi e decide se togliere `Assets/Resources/CanoloAudio`.
+3. Misurare le prestazioni nella build e controllare le licenze di `suburban` e `ResortTown`.
 
 ## Decisioni di Francesco
 
@@ -103,3 +89,18 @@ Corretti: scalinata accanto al bar (ora porta a un sentiero e all'area pic-nic n
 - Provato in Unity (azioni da codice): arrivo nel bosco, scena dello spiraglio, Giulia nella radura, organo della domenica, Adeste a mezzanotte. **Non provato:** la gita dall'inizio alla fine a mano (proposta a pranzo, raccolta, allontanamento, abbraccio, pasta coi funghi), battute di Vittorio e Don Mario dopo il rifugio.
 - Rampa del bar: ora porta a un sentiero e a un'area pic-nic. Foto in `design/confronti/mappa` e `design/confronti/bosco`.
 - Deciso da Francesco: Via Volta aperta sul viale (due varchi in `canolo_nuova.json`), varco del parco e sentiero del pic-nic approvati. Vecchi suoni `CanoloAudio`: li deve ancora ascoltare.
+
+## La bottega come arma (26/12/2026)
+
+Cinque idee riprese dal GDD di luglio («We are what we eat» sul Desktop), adattate alla regola di oggi: si salva chi mangia sano.
+Regole in `Core/Registro.cs` (test `Registro`), scena in `Game/BancoTaglio.cs` e `Game/Vetrina.cs`.
+
+- **Quaderno [J] > «Chi compra cosa»:** per ogni paesano gli ultimi giorni di spesa e com'era la fronte. In fondo il libretto dei crediti. Riporta i fatti, non li spiega.
+- **Banco del taglio:** il cliente chiede da uno a tre etti; si tiene premuto E sull'affettatrice, si legge il peso, si incarta. Il listino è al chilo, un pezzo intero vale 1 kg.
+- **Parole al cliente** (E su di lui al banco o alla cassa): «Prenda questo, invece», «È finito» / «Questo non te lo posso dare», «Offre la casa». Una volta per visita ciascuna. Conta la fiducia; le bugie ripetute si scoprono.
+- **È già successo:** la conta di Nonna Caterina (dal giorno 4) e il libro dei morti in chiesa (1656, 1817, 1996), dal giorno 4 e se Don Mario si fida.
+- **Altro:** credito sul libretto, vetrina che attira, colazione di Giulia.
+
+Provato in Unity con azioni chiamate da codice, **non con mouse e tastiera**: in particolare tenere premuto E per affettare. Il bilanciamento non è stato rifatto giocando.
+Limite noto: dalla strada il vetro è opaco e il prodotto in vetrina non si vede.
+Non ripresi: 40 giorni, ricercatore, dottoressa, mensa.

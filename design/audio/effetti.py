@@ -206,6 +206,13 @@ def _(c): return somma((stoffa(c, .18), 0, .4), (corpo(c, .25, c.var(200, .08), 
 def _(c): return somma((scatto(c, 2400, .03, 'plastica'), 0, .8), (corpo(c, .04, c.var(1300, .04), 'barra', 'plastica', .4), 0, 1))
 @suono('bottega/prezzatrice_stampa', 4, -25, bassi=150)
 def _(c): return somma((corpo(c, .08, c.var(620, .05), 'scatola', 'plastica', .7), 0, .9), (scatto(c, 2100, .04), .012, .7), (grani(c, .07, 18, 2200, 8000), .08, .5), (corpo(c, .07, 780, 'scatola', 'plastica', .8), .15, .6))
+@suono('bottega/affetta', 5, -29, bassi=90)
+def _(c):  # la lama gira, il carrello scorre, la fetta cade
+    s = .34; giro = banda(c.bianco(s), 1800, 5200) * linea(s, [(0, .1), (.09, 1), (.2, .7), (s, 0)])
+    lama = sum(np.sin(2 * np.pi * f * tempo(s)) * a for f, a in ((c.var(1240, .02), .5), (c.var(2930, .02), .3))) * linea(s, [(0, 0), (.1, 1), (.24, .4), (s, 0)])
+    return somma((giro, 0, .5), (lama, 0, .14), (corpo(c, .08, c.var(260, .06), 'scatola', 'metallo', 2), 0, .3), (tonfo(c, .09, c.var(190, .08), .7, .03), .22, .35))
+@suono('bottega/incarta', 3, -27, bassi=150)
+def _(c): return somma((soffio(c, .5, 1500, 8000, [(0, 0), (.08, 1), (.2, .3), (.33, .9), (.5, 0)]), 0, .7), (grani(c, .45, 40, 2000, 9000), .03, .7), (tonfo(c, .1, 170, .7, .03), .5, .5))
 @suono('bottega/camion_consegna', 2, -27, bassi=35)
 def _(c):
     s = 3.2; g = linea(s, [(0, 0), (.6, 1), (2.0, .8), (2.7, .25), (s, 0)])

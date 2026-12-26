@@ -356,6 +356,12 @@ public int ingredienteNatale = 15000;
 
     [Tooltip("Resto mancante (lire) che il cliente non nota: resta in cassetto come eccedenza")]
     public int tolleranzaResto = 100;
+    [Range(0f, 1f), Tooltip("Quanti clienti si fermano al banco del taglio, se c'è qualcosa da affettare")]
+    public float clientiAlTaglio = .45f;
+    [Tooltip("Secondi che un cliente aspetta davanti al banco del taglio")]
+    public float attesaAlTaglio = 60f;
+    [Range(0f, 1f), Tooltip("Quanti chiedono di segnare la spesa sul libretto")]
+    public float clientiACredito = .12f;
     [Header("=== VITA DI PAESE ===")]
     [Tooltip("Stesso seme = stesse abitudini")]
     public int villageSeed = 1994;

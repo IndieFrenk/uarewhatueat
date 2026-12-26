@@ -33,11 +33,12 @@ public sealed class Cose : MonoBehaviour
 
         Vector3 casa = Regia.Casa;
         cucina = CounterSpot.Add(Punto("Cucina", casa + new Vector3(2, 1.05f, 4.3f)), Vector3.zero, new Vector3(1.6f, .4f, .5f),
-            () => !Giornata.Serale(S.Phase) || Giornata.Cenato(S) || S.Day >= GameState.LastDay ? null
+            () => Colazione ? "Prepara la colazione a Giulia" : !Giornata.Serale(S.Phase) || Giornata.Cenato(S) || S.Day >= GameState.LastDay ? null
                 : Giornata.GiuliaDorme(Ora, GameFlow.Campana, PerMano.Tenuta) ? "Giulia dorme già" : "Prepara la cena",
             () =>
             {
-                if (Giornata.GiuliaDorme(Ora, GameFlow.Campana, PerMano.Tenuta)) UIKit.Toast("Dorme con la coperta fino al naso. La cena è rimasta da fare.");
+                if (Colazione) GameFlow.Io.Colazione();
+                else if (Giornata.GiuliaDorme(Ora, GameFlow.Campana, PerMano.Tenuta)) UIKit.Toast("Dorme con la coperta fino al naso. La cena è rimasta da fare.");
                 else GameFlow.Io.Cena();
             }).GetComponent<Collider>();
         tavola = CounterSpot.Add(Punto("Tavola", casa + new Vector3(4.5f, .95f, 3.2f)), Vector3.zero, new Vector3(1.5f, .25f, .95f),
@@ -52,6 +53,10 @@ public sealed class Cose : MonoBehaviour
             if (posto.Id.StartsWith("panchina") || posto.Id.StartsWith("sagrato_panca"))
                 Sedile("Panchina " + posto.Id, new Vector3(posto.X, VillageDay.Ground(posto.X, posto.Z, Canolo.GroundAt(posto.X, posto.Z)) + .5f, posto.Z));
     }
+
+    // la mattina, finché Giulia è in casa
+    static bool Colazione => S.Phase == GamePhase.Morning && S.Day < GameState.LastDay && !Servizio.ColazioneFatta(S)
+        && Giornata.DoveGiulia(S) == Giulia.Posto.Casa && !PerMano.Tenuta;
 
     Transform Punto(string nome, Vector3 pos)
     {

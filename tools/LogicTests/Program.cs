@@ -15,6 +15,7 @@ static class Program
                 ("Data", DataTests.Run),
                 ("Endings", EndingsTests.Run),
                 ("Price", PriceTests.Run),
+                ("Registro", RegistroTests.Run),
                 ("Cassa", CassaTests.Run),
                 ("Village", VillageTests.Run),
                 ("Botteghe", BottegheTests.Run),

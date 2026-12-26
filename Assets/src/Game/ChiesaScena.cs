@@ -57,9 +57,16 @@ public sealed partial class BottegheScena
         var cassetta = Cassetta(p, s, "Cassetta delle offerte", nuda, lire => S.Botteghe.Offri(S, lire));
 
         var leggio = WorldBuilder.Group("Registro delle offerte", p);
-        leggio.position = nuda ? cassetta + Vector3.back * .55f : s.Qui("registro");
+        leggio.position = nuda ? cassetta + Vector3.back * .55f : s.Qui("registro") + new Vector3(0, 1.12f, -.62f); // il punto è a terra, dove si sta in piedi: il libro è sul leggio
         if (nuda) CounterTools.Part(leggio, "Libro", Vector3.zero, new Vector3(.32f, .05f, .42f), new Color(.75f, .7f, .55f));
-        CounterSpot.Add(leggio, Vector3.zero, new Vector3(.36f, .16f, .46f), () => "Leggi il registro delle offerte", Registro);
+        CounterSpot.Add(leggio, Vector3.zero, new Vector3(.5f, .4f, .5f), () => "Leggi il registro delle offerte", Registro);
+
+        var morti = WorldBuilder.Group("Libro dei morti", p);
+        morti.position = nuda ? cassetta + Vector3.back * 1.1f : s.Qui("registro") + new Vector3(-1f, .98f, -.64f);
+        CounterTools.Part(morti, "Copertina", Vector3.zero, new Vector3(.34f, .07f, .46f), new Color(.2f, .12f, .08f));
+        CounterTools.Part(morti, "Pagine", new Vector3(.006f, .004f, 0), new Vector3(.335f, .05f, .44f), new Color(.78f, .71f, .55f));
+        CounterTools.Part(morti, "Piede", new Vector3(0, -.035f - (morti.position.y - s.origine.y - .035f) / 2, 0), new Vector3(.3f, morti.position.y - s.origine.y - .035f, .38f), Legno);
+        CounterSpot.Add(morti, Vector3.zero, new Vector3(.44f, .3f, .54f), () => "Apri il libro dei morti", () => LibroDeiMorti(0));
 
         // candele
         for (int i = 0; i < Candele; i++)
@@ -379,6 +386,18 @@ public sealed partial class BottegheScena
         Posa();
         Suono.Fai("chiesa/offerta", WorldAnchors.Player.position + WorldAnchors.Player.forward, 1, 6);
         UIKit.Toast("Cade sul fondo della cassetta.");
+    }
+
+    void LibroDeiMorti(int pagina)
+    {
+        int quante = Parrocchia.Leggibili(S);
+        if (quante == 0) { UIKit.Toast("È chiuso col fermaglio. Don Mario: «Quello è dei morti, figliolo. Un'altra volta.»", 6f); return; }
+        Suono.Ui("quaderno");
+        var (anno, testo, _) = Parrocchia.Pagine[pagina];
+        S.Clues.Add("parrocchia:" + pagina);
+        bool altra = pagina + 1 < quante, negata = pagina + 1 == quante && quante == 1;
+        UIKit.Choices("Libro dei morti, " + anno, testo + (negata ? "\n\nDon Mario posa la mano sulla pagina dopo. «Basta così, per oggi.»" : ""),
+            altra ? new[] { "Volta le pagine", "Chiudi" } : new[] { "Chiudi" }, i => { if (altra && i == 0) LibroDeiMorti(pagina + 1); }, UIKit.Page.Book, UIKit.CloseMenu);
     }
 
     void Registro()

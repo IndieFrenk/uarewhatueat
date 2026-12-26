@@ -50,6 +50,9 @@ public static class Story
             var p = id.Split('_'); // bar, paesano, a1
             return p.Length == 3 && int.TryParse(p[2].Substring(1), out int a) ? StoryTexts.ChatNote(p[1], a) : null;
         }
+        if (id == "disc:vecchia_conta") return "La conta di Nonna Caterina: «Pane e cicoria, la luce va via. Zucchero e vino, la luce è vicino.»";
+        if (id == "disc:vecchia_conta2") return "Come finisce la conta: «Conta le teste, conta il cuscino: chi era il più dolce non c'è, stamattina.»";
+        if (id.StartsWith("parrocchia:")) return Parrocchia.Nota(id);
         if (id.StartsWith("consp_")) return StoryTexts.ConspNote(id);
         return id.Contains(" ") ? id : null; // gli altri sistemi possono aggiungere indizi già in frase
     }
@@ -78,6 +81,32 @@ public static class Story
         if (!UIKit.MenuOpen) { Braccia.Fai(Gesto.Scrivi); Suono.Ui("quaderno"); OpenNotebook(0); }
     }
 
+    const int Schede = 3;
+
+    /// <summary>Chi compra cosa, tre paesani a pagina, e in fondo il libretto dei crediti.</summary>
+    static void Acquisti(int pagina)
+    {
+        var s = GameState.Current;
+        var clienti = s.Registro.Clienti();
+        int pagine = Mathf.Max(1, (clienti.Count + Schede - 1) / Schede) + 1;
+        pagina = Mathf.Clamp(pagina, 0, pagine - 1);
+        bool libretto = pagina == pagine - 1;
+        string corpo = libretto ? s.Registro.Libretto(s)
+            : clienti.Count == 0 ? "Ancora nessuno ha comprato niente."
+            : string.Join("\n\n", clienti.Skip(pagina * Schede).Take(Schede).Select(c => s.Registro.Scheda(s, c)));
+        var voci = new List<(string nome, System.Action fa)>();
+        if (pagina < pagine - 1) voci.Add((pagina == pagine - 2 ? "Il libretto dei crediti" : "Pagina successiva", () => Acquisti(pagina + 1)));
+        if (pagina > 0) voci.Add(("Pagina precedente", () => Acquisti(pagina - 1)));
+        voci.Add(("Torna agli appunti", () => OpenNotebook(0)));
+        voci.Add(("Chiudi il quaderno", () => { }));
+        notebookOpen = true;
+        UIKit.Choices(libretto ? "Il libretto" : $"Chi compra cosa   ·   {pagina + 1}", corpo, voci.Select(v => v.nome).ToArray(), i =>
+        {
+            notebookOpen = false;
+            voci[i].fa();
+        }, UIKit.Page.Book, ToggleNotebook);
+    }
+
     public static void OpenNotebook(int page)
     {
         var s = GameState.Current;
@@ -95,6 +124,7 @@ public static class Story
         var targets = new List<int>();
         if (page < pages - 1) { labels.Add(page == 0 ? "Sfoglia gli appunti" : "Pagina successiva"); targets.Add(page + 1); }
         if (page > 0) { labels.Add("Pagina precedente"); targets.Add(page - 1); }
+        if (page == 0) { labels.Add("Chi compra cosa"); targets.Add(-2); }
         labels.Add("Chiudi il quaderno"); targets.Add(-1);
 
         notebookOpen = true;
@@ -102,6 +132,7 @@ public static class Story
         {
             notebookOpen = false;
             if (targets[i] >= 0) OpenNotebook(targets[i]);
+            else if (targets[i] == -2) Acquisti(0);
         },UIKit.Page.Book,ToggleNotebook);
     }
 }

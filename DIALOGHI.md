@@ -472,6 +472,18 @@ Da `Assets/src/Core/DiscorsiDati.cs`. Tono: R rassicura, D dubbio, C chiesa, S s
 - [T] (Guardi anche tu verso la valle.) → Non guardare troppo. Tanto lo vedi: chiusi come le galline.
 - [V] Intanto l'orto non si chiude. → Bravo. Finché c'è terra si mangia da cristiani.
 
+**vecchia_conta** — Da piccole saltavamo la corda con una conta. «Pane e cicoria, la luce va via. Zucchero e vino, la luce è vicino.»
+
+- [T] (Te la fai ripetere piano.) → La canto e basta. Era una conta, che doveva dire?
+- [D] E come finiva? → Finiva che una usciva. Aspetta...
+- [C] L'avete detta a Don Mario? → Dice che è superstizione. Poi l'ho visto cercare nel libro dei morti.
+
+**vecchia_conta2** — «Conta le teste, conta il cuscino: chi era il più dolce non c'è, stamattina.» E noi ridevamo.
+
+- [T] (Non ridi.) → Nemmeno mia madre rideva. Ci chiamava dentro.
+- [D] Chi ve l'ha insegnata? → Mia nonna. E a lei la sua. È più vecchia della chiesa.
+- [R] È solo una conta. → Certo. E la corda era solo una corda.
+
 **vecchia_nonna** — Te la dico, la cosa di mia nonna. Quando lei era piccola passò la luce. Restarono quelli che avevano avuto fame, e mangiavano erbe.
 
 - [T] (Ti segni ogni parola.) → Scrivi, scrivi. Che quando muoio non la sa più nessuno.

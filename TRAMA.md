@@ -177,6 +177,12 @@ Il gestionale del supermercato **è** la trama: quello che il giocatore ordina, 
 - Si rigioca per vedere gli altri finali.
 - **L'orologio di gioco si ferma** nei momenti di respiro: prima di aprire il negozio, al bar, mentre si esplora il paese. Il tempo corre solo mentre si lavora, si bada alla figlia o si cerca di sopravvivere alla giornata.
 
+## È già successo (26/12/2026, dal GDD di luglio; testi [proposta])
+
+- **La conta di Nonna Caterina**, che si cantava saltando la corda: «Pane e cicoria, la luce va via. Zucchero e vino, la luce è vicino. Conta le teste, conta il cuscino: chi era il più dolce non c'è, stamattina.»
+- **Il libro dei morti**, in chiesa: nel 1656 spariscono in trentuno e restano i poveri «che campavano d'erbe»; nel 1817 spariscono i convitati del barone, dopo una festa di zucchero e vino. Il parroco scrisse: «Il Signore ha vendemmiato». Nel 1996 Don Mario lascia in bianco la causa.
+- Nessuno spiega il legame.
+
 ## Decifrare la scritta
 
 Sulla fronte di ogni persona compaiono pezzi diversi dello stesso testo. Il giocatore ne raccoglie le copie (disegni, foto della bambina, un ritaglio del cospirazionista) e le mette insieme. Prima intuisce solo «non…», poi la parola intera.

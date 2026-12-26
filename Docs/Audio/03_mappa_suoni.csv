@@ -48,6 +48,8 @@ mani/impatto;Prodotto che cade;misto;piccolo;urto dopo il lancio (serve OnCollis
 mani/butta;Merce scaduta;sacco;piccolo;X butta il prodotto;PlayerInteraction.cs:213;spreco;3;0;3;no;Effetti;0.4;tonfo in sacco di plastica
 bottega/prezzatrice_scatto;Prezzatrice;plastica e molla;piccolo;cambia il prezzo di 50 o 100;PriceUI.cs:76;precisione;1;0;4;no;Effetti;0.05;rotella a scatti, intonazione su o giu col segno
 bottega/prezzatrice_stampa;Prezzatrice;plastica e carta;piccolo;conferma il prezzo;PriceUI.cs:99;soddisfazione;1;5;4;no;Effetti;0.25;grilletto, molla, etichetta che si incolla
+bottega/affetta;Affettatrice;metallo;medio;una fetta al banco del taglio;BancoTaglio.cs;ritmo, mestiere;1;7;5;no;Effetti;0.34;lama che gira, carrello, fetta che cade
+bottega/incarta;Carta oleata;carta;piccolo;si incarta e si porge;BancoTaglio.cs;gesto finito;1;6;3;no;Effetti;0.6;due strappi di carta e un tonfo morbido
 bottega/camion_consegna;Camion del fornitore;motore e cartoni;grande;consegna in magazzino;Game/TruckOrders.cs:159;attesa;2;25;2;no;Effetti;3;motore al minimo, sponda, cartoni posati
 cassa/cassetto_apri;Cassetto della cassa;metallo e legno;medio;si apre il cassetto;Game/CounterTools.cs:283;lavoro;1;6;4;no;Effetti;0.5;molla, campanello singolo e fine corsa
 cassa/cassetto_chiudi;Cassetto della cassa;metallo e legno;medio;CloseDrawer;Game/CounterTools.cs:289;chiusura;1;6;4;no;Effetti;0.4;scorrimento e colpo con monete che si assestano

@@ -34,6 +34,7 @@ public class GameState
     public Dictionary<string, int> Prices = new Dictionary<string, int>();
     public Cassa Cassa = new Cassa();
     public Botteghe Botteghe = new Botteghe();
+    public Registro Registro = new Registro();
     public int PriceFor(Product p) => Prices.TryGetValue(p.Id, out int lire) ? lire : p.BasePrice;
 
     public HashSet<string> Clues = new HashSet<string>();   // indizi raccolti ("tv_day2", "consp_truck", ...)
