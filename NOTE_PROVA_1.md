@@ -37,7 +37,7 @@ Le sue note, divise in lavori. `[ ]` da fare, `[x]` fatto nel codice, `[v]` anch
 - [ ] TV: si accende e le scritte sono sullo schermo; un tasto per leggere in chiaro. Canale 1: conduttore che parla in tempo reale. Canale 2: televideo.
 
 ## Bottega e primo giorno
-- [ ] Il cibo non ha forma: usare il kit di cibo che c'è già (Kenney), adattato.
+- [x] Il cibo non ha forma: usare il kit di cibo che c'è già (Kenney), adattato.
 - [ ] Appena iniziato erano già le 15: il giorno dura troppo poco, forse va raddoppiato.
 - [ ] Non si capisce come funziona il negozio: il primo giorno guidano i pensieri del protagonista.
 - [ ] Clienti pochi all'inizio, poi in aumento.
@@ -49,9 +49,9 @@ Le sue note, divise in lavori. `[ ]` da fare, `[x]` fatto nel codice, `[v]` anch
 ## Paese
 - [ ] Mezzi: le braccia non seguono il manubrio della vespa.
 - [ ] I mezzi non devono attraversare i muretti.
-- [ ] Chiesa: le facce non ci sono, quindi via anche i foglietti.
-- [ ] Chiesa: gli archi devono avere i mattoni, non solo le pietre.
-- [ ] Passi: suono diverso secondo il terreno.
+- [x] Chiesa: le facce non ci sono, quindi via anche i foglietti.
+- [x] Chiesa: gli archi devono avere i mattoni, non solo le pietre.
+- [x] Passi: suono diverso secondo il terreno.
 
 ## Testi
 - [ ] Tutti i testi in un unico documento che Francesco corregge.

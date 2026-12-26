@@ -91,34 +91,41 @@ def _(c): return somma((corda(c, 1.2, 146.83, .9975, .35), 0, 1), (corda(c, 1.2,
 
 
 # ------------------------------------------------ passi: tallone e punta, due tempi
+# Ogni terreno ha un registro, una durata e una coda sua: si devono riconoscere a occhi chiusi.
 def passo(c, tacco, punta, dt=.085): return somma((tacco, 0, 1), (punta, c.var(dt, .15), c.u(.55, .8)))
-@suono('passi/neve', 6, -29, bassi=90)
-def _(c):
-    def affondo(q, s): return somma((grani(c, s, q, 500, 5200, (1, 6), lambda k: k.u(0, 1) ** 1.5), 0, 1), (tonfo(c, .09, c.var(105, .1), .7, .03), 0, .35), (soffio(c, s, 250, 1700, [(0, 0), (.02, 1), (s, 0)]), 0, .3))
-    return passo(c, affondo(95, .13), affondo(70, .12), .1)
-@suono('passi/selciato', 6, -29)
-def _(c):
-    k = lambda f: somma((corpo(c, .09, c.var(f, .1), 'scatola', 'pietra', .9, .06), 0, 1), (tonfo(c, .08, c.var(120, .1), .7, .02), 0, .6), (grani(c, .06, 22, 1800, 7000), 0, .75))
-    return passo(c, k(620), k(820))
+@suono('passi/neve', 6, -27, bassi=90)
+def _(c):  # lunga e friabile: cristalli che cedono a strappi, poi lo scricchiolio
+    def affondo(q, s): return somma((grani(c, s, q, 1400, 7500, (.8, 4), lambda k: k.u(0, 1) ** 1.3), 0, 1), (tonfo(c, .09, c.var(90, .1), .7, .03), 0, .25), (cigolio(c, s * .8, 900, 1300, 70), .02, .18))
+    return passo(c, affondo(170, .2), affondo(130, .18), .15)
+@suono('passi/selciato', 6, -28, bassi=120)
+def _(c):  # secco e duro: la suola che picchia sul cubetto, senza coda
+    k = lambda f: somma((corpo(c, .05, c.var(f, .1), 'scatola', 'pietra', .35, .06), 0, 1), (scatto(c, c.var(3200, .1), .018, 'pietra'), 0, .6), (tonfo(c, .05, c.var(150, .1), .7, .012), 0, .35))
+    return passo(c, k(1100), k(1450), .065)
+@suono('passi/asfalto', 6, -31, bassi=60)
+def _(c):  # sordo e piatto, con un filo di sabbia che striscia
+    k = lambda: somma((tonfo(c, .08, c.var(240, .1), .7, .018), 0, 1), (soffio(c, .08, 800, 3000, [(0, 0), (.01, 1), (.08, 0)]), 0, .6), (grani(c, .05, 14, 2500, 7000, (.5, 2)), .005, .5))
+    return passo(c, k(), k(), .1)
+@suono('passi/ghiaia', 6, -26, bassi=120)
+def _(c):  # sassolini che rotolano: tanti colpi staccati, a lungo
+    k = lambda s: somma((grani(c, s, 48, 900, 5500, (2, 9)), 0, 1), (grani(c, s, 9, 500, 1600, (6, 14)), 0, .8), (tonfo(c, .07, c.var(100, .1), .7, .02), 0, .4))
+    return passo(c, k(.2), k(.17), .14)
 @suono('passi/terra', 5, -31)
-def _(c):
-    k = lambda: somma((tonfo(c, .1, c.var(88, .1), .7, .028), 0, 1), (grani(c, .09, 36, 300, 2600, (1, 6)), 0, .9))
-    return passo(c, k(), k())
-@suono('passi/piastrelle', 6, -29)
-def _(c):
-    k = lambda f: somma((corpo(c, .08, c.var(f, .08), 'piastra', 'pietra', .5, .05), 0, 1), (tonfo(c, .07, c.var(135, .08), .75, .018), 0, .5), (scatto(c, 2500, .02, 'pietra'), 0, .25))
-    return passo(c, k(900), k(1150), .08)
-@suono('passi/legno', 6, -28)
-def _(c):
-    k = lambda f: somma((corpo(c, .2, c.var(f, .1), 'scatola', 'legno_cavo', 2.2, .05), 0, 1), (tonfo(c, .13, c.var(95, .08), .8, .035), 0, .8))
-    y = passo(c, k(165), k(210), .09)
-    return somma((y, 0, 1), (cigolio(c, .16, 420, 520, 45), .06, .12 * (c.u(0, 1) > .6)))
-@suono('passi/pietra', 5, -29)
-def _(c):
-    k = lambda f: somma((corpo(c, .1, c.var(f, .08), 'scatola', 'pietra', .7, .05), 0, 1), (tonfo(c, .1, 100, .75, .025), 0, .7))
-    return passo(c, k(480), k(640), .095)
-@suono('passi/altri', 6, -33)
-def _(c): return basso(SUONI['passi/selciato'][0](c), 1800)
+def _(c):  # sorda: un tonfo basso e qualche foglia
+    k = lambda: somma((tonfo(c, .13, c.var(70, .1), .65, .04), 0, 1), (basso(grani(c, .08, 24, 150, 700, (2, 8)), 900), 0, .6))
+    return passo(c, k(), k(), .11)
+@suono('passi/piastrelle', 6, -28)
+def _(c):  # tacco netto e chiaro, con la nota della piastrella
+    k = lambda f: somma((corpo(c, .09, c.var(f, .05), 'piastra', 'ceramica', .25, .02), 0, 1), (scatto(c, c.var(4200, .08), .012, 'pietra'), 0, .4), (tonfo(c, .05, c.var(160, .08), .75, .012), 0, .3))
+    return stanza(passo(c, k(1900), k(2350), .075), .25, c, .15, .006, 7000)
+@suono('passi/legno', 6, -27)
+def _(c):  # cavo: la tavola risuona sotto il piede
+    k = lambda f: somma((corpo(c, .3, c.var(f, .08), 'scatola', 'legno_cavo', 3, .04), 0, 1), (tonfo(c, .18, c.var(80, .08), .85, .06), 0, .9))
+    y = passo(c, k(130), k(175), .1)
+    return somma((y, 0, 1), (cigolio(c, .18, 380, 500, 40), .08, .2 * (c.u(0, 1) > .5)))
+@suono('passi/pietra', 5, -27)
+def _(c):  # la chiesa: colpo sul marmo e coda lunga sotto la volta
+    k = lambda f: somma((corpo(c, .12, c.var(f, .06), 'scatola', 'pietra', .6, .04), 0, 1), (tonfo(c, .1, 110, .75, .025), 0, .5))
+    return stanza(passo(c, k(520), k(700), .11), 1.0, c, .45, .03, 4000, 2.5)
 
 
 # ------------------------------------------------ persone

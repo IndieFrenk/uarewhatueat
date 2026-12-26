@@ -12,9 +12,9 @@ public sealed class Understory : MonoBehaviour
     [SerializeField] Vector3[] vie;
 
     /// <summary>Si cammina sulla strada o sul marciapiede (x, z, raggio salvati nella scena).</summary>
-    internal bool SuVia(float x, float z)
+    internal bool SuVia(float x, float z, float dentro = 0)
     {
-        foreach (var r in vie) { float dx = r.x - x, dz = r.y - z; if (dx * dx + dz * dz < r.z * r.z) return true; }
+        foreach (var r in vie) { float dx = r.x - x, dz = r.y - z, raggio = r.z - dentro; if (dx * dx + dz * dz < raggio * raggio) return true; }
         return false;
     }
     [SerializeField] Vector2[] punti;       // vertici di tutti i poligoni

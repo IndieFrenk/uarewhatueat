@@ -130,11 +130,18 @@ public sealed class NataleInPaese : MonoBehaviour
         yield return Telo(quanta, 1, -70, 145, -200, -70);  // scuola, Via Manzoni
     }
 
+    static float Soglia(float quanta) => Mathf.Lerp(.74f, .24f, quanta); // il 16 poche chiazze, il 25 quasi tutto bianco
+    static float Chiazza(float x, float z) => .65f * Mathf.PerlinNoise(x * .33f + 11, z * .33f + 7) + .35f * Mathf.PerlinNoise(x * 1.25f, z * 1.25f);
+
+    /// <summary>In quel punto, all'aperto, si vede la neve posata (stesso conto del telo).</summary>
+    public static bool SullaNeve(float x, float z) =>
+        Chiazza(x, z) > Soglia(Coperta ?? Mathf.Clamp01((GameState.Current?.Day ?? 1) / (float)Natale.UltimoGiorno));
+
     IEnumerator Telo(float quanta, float passo, float x0, float x1, float z0, float z1)
     {
         int nx = (int)((x1 - x0) / passo) + 1, nz = (int)((z1 - z0) / passo) + 1;
         var vert = new Vector3[nx * nz]; var uv = new Vector2[nx * nz]; var buono = new bool[nx * nz];
-        float soglia = Mathf.Lerp(.74f, .24f, quanta); // il 16 poche chiazze, il 25 quasi tutto bianco
+        float soglia = Soglia(quanta);
         for (int i = 0; i < nx; i++)
         {
             if (i % 8 == 7) yield return null;
@@ -144,7 +151,7 @@ public sealed class NataleInPaese : MonoBehaviour
                 float x = x0 + i * passo, z = z0 + j * passo;
                 if (x > -.2f && x < WorldBuilder.ShopW + .2f && z > -.1f && z < WorldBuilder.ShopD + .2f) continue; // la bottega è nel paese: dentro non nevica
                 // chiazze larghe più un bordo frastagliato
-                float n = .65f * Mathf.PerlinNoise(x * .33f + 11, z * .33f + 7) + .35f * Mathf.PerlinNoise(x * 1.25f, z * 1.25f);
+                float n = Chiazza(x, z);
                 float orlo = Mathf.Min(Mathf.Min(x - x0, x1 - x), Mathf.Min(z - z0, z1 - z)) / 8; // il manto sfuma ai margini, non finisce di netto
                 uv[k] = new Vector2(Mathf.Min(.5f + (n - soglia) * 3.5f, orlo), Mathf.PerlinNoise(x * .9f + 40, z * .9f)); // u copertura, v ombre leggere
                 float terra = Canolo.GroundAt(x, z); // solo a terra: tetti e soffitti hanno collisori che non coincidono col disegno
