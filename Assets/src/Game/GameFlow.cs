@@ -264,7 +264,7 @@ public class GameFlow : MonoBehaviour
     {
         if (!WorldAnchors.Player) return;
         var letto = new GameObject("Risveglio").transform;
-        letto.SetPositionAndRotation(Regia.Casa + new Vector3(5f, WorldAnchors.HomeSpawn.position.y, 1.2f), Quaternion.Euler(0, 270, 0));
+        letto.SetPositionAndRotation(Regia.Casa + new Vector3(8.05f, WorldAnchors.HomeSpawn.position.y, 1.85f), Quaternion.Euler(0, 90, 0)); // in camera, accanto al letto
         Door.Place(letto);
         Destroy(letto.gameObject);
     }

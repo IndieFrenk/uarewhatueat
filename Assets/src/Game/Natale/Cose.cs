@@ -13,7 +13,8 @@ public sealed class Cose : MonoBehaviour
     static readonly Color Carta = new Color(.93f, .89f, .78f);
     readonly TextMesh[] scritte = new TextMesh[2];
     static int sedutoAl;
-    Collider cucina, tavola;
+    Collider cucina, tavola, mia;
+    static Sedia sedia; // quella scostata per sedersi
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void Hook() => GameBootstrap.Ready += () => { Seduto = alPosto = false; new GameObject(nameof(Cose)).AddComponent<Cose>(); };
@@ -44,11 +45,12 @@ public sealed class Cose : MonoBehaviour
         tavola = CounterSpot.Add(Punto("Tavola", casa + new Vector3(4.5f, .95f, 3.2f)), Vector3.zero, new Vector3(1.5f, .25f, .95f),
             () => S.Day >= GameState.LastDay && S.Phase == GamePhase.Morning ? "Siediti a tavola" : null,
             () => GameFlow.Io.ATavola()).GetComponent<Collider>();
-        CounterSpot.Add(Punto("Letto", casa + new Vector3(6.1f, .65f, 1.2f)), Vector3.zero, new Vector3(1.4f, .45f, 2f),
+        CounterSpot.Add(Punto("Letto", casa + new Vector3(9.3f, .65f, 1.1f)), Vector3.zero, new Vector3(1.45f, .45f, 2.1f),
             () => Giornata.Serale(S.Phase) && S.Day < GameState.LastDay ? "Vai a letto" : null,
             () => GameFlow.Io.Letto());
 
-        Sedile("Sedia di casa", casa + new Vector3(5.6f, .6f, 3.2f));
+        // il capotavola a est è il tuo; a ovest ci si siede a pranzo (PranzoScena)
+        mia = Panca(Punto("Sedia di casa", casa + new Vector3(5.6f, .6f, 3.2f)), Vector3.zero, new Vector3(.5f, .7f, .5f), casa + new Vector3(5.6f, .55f, 3.2f), 270).GetComponent<Collider>();
         foreach (var posto in VillageRoutine.Spots.Values)
             if (posto.Id.StartsWith("panchina") || posto.Id.StartsWith("sagrato_panca"))
                 Sedile("Panchina " + posto.Id, new Vector3(posto.X, VillageDay.Ground(posto.X, posto.Z, Canolo.GroundAt(posto.X, posto.Z)) + .5f, posto.Z));
@@ -119,6 +121,8 @@ public sealed class Cose : MonoBehaviour
         var p = WorldAnchors.Player; var cam = Camera.main;
         if (Seduto || !p || !cam) return;
         Suono.Fai("persone/siediti");
+        sedia = Sedia.Vicina(mio);
+        if (sedia) { sedia.Scosta(); mio = new Vector3(sedia.Scostata.x, mio.y, sedia.Scostata.z); }
         inPiedi = p.position;
         alPosto = Seduto = true;
         sedutoAl = Time.frameCount;
@@ -128,7 +132,7 @@ public sealed class Cose : MonoBehaviour
         p.rotation = Quaternion.Euler(0, yaw, 0);
         p.GetComponent<FPSController>().ResetView();
         if (suo is Vector3 lei && PerMano.Tenuta) PerMano.Siede(lei, yaw);
-        UIKit.Toast("Muoviti per alzarti. Tenendo T il tempo passa.", 4f);
+        UIKit.Toast($"Muoviti per alzarti. Tenendo {Tasti.Nome(Azione.Tempo)} il tempo passa.", 4f);
     }
 
     static void Alzati()
@@ -136,6 +140,7 @@ public sealed class Cose : MonoBehaviour
         Suono.Fai("persone/alzati");
         Seduto = false;
         Fps(false);
+        if (sedia) sedia.Rimetti();
         if (!alPosto) return;
         alPosto = false;
         var p = WorldAnchors.Player;
@@ -154,7 +159,7 @@ public sealed class Cose : MonoBehaviour
 
     void Update()
     {
-        cucina.enabled = tavola.enabled = !PranzoScena.InCorso && !PranzoScena.Mangiato; // a pranzo si toccano i piatti
+        cucina.enabled = tavola.enabled = mia.enabled = !PranzoScena.InCorso && !PranzoScena.Mangiato; // a pranzo si toccano i piatti
         foreach (var t in scritte)
             if (t)
             {

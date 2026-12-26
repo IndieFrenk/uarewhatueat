@@ -15,7 +15,9 @@ public static class Tavola
     {
         NataleModelli.Cosa(root, Centro + Vector3.up * .81f, new Vector3(1.8f, .04f, 1.05f), new Color(.93f, .9f, .85f));
         foreach (var posto in new[] { Padre, Giulia, Anna }) Coperto(root, Davanti(posto));
-        NataleModelli.Metti(NataleModelli.SediaScialle, root, Anna, new Vector3(.42f, .95f, .06f), new Color(.5f, .25f, .3f));
+        var scialle = NataleModelli.Metti(NataleModelli.SediaScialle, root, Anna, new Vector3(.42f, .95f, .06f), new Color(.5f, .25f, .3f));
+        var vuota = Sedia.Vicina(Anna);
+        if (vuota) vuota.Sostituta = scialle; // al posto di Anna c'è la sua, non due sedie una nell'altra
         Foto.Cornice(root, NataleModelli.FotoAnna, Foto.Anna, NataleModelli.Posto("foto_anna", new Vector3(4.8f, Piano, 2.8f)), 110); // girata verso di te
     }
 

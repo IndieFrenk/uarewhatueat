@@ -90,7 +90,7 @@ public class GiornataGiulia : MonoBehaviour
         var casa = WorldAnchors.HomeSpawn;
         figlia.transform.position = posto == Giulia.Posto.Bottega ? WorldAnchors.ShopSpawn.position + new Vector3(-1f, 0, .5f)
             : posto == Giulia.Posto.Strada ? WorldAnchors.ShopEntrance.position + new Vector3(1.4f, 0, -2.4f)
-            : casa.position + new Vector3(-1.5f, 0, 1.8f);
+            : casa.position + (s.Phase == GamePhase.Night ? new Vector3(7.2f, 0, 1.05f) : new Vector3(-1.5f, 0, 1.8f)); // di notte ai piedi del lettino, in camera
         if (posto == Giulia.Posto.Strada && Giulia.Traccia(s.Day) is string traccia) UIKit.Toast(traccia, 6f, true);
     }
 }

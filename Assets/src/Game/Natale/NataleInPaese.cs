@@ -20,9 +20,9 @@ public sealed class NataleInPaese : MonoBehaviour
     int giorno = -1;
     Transform manto;
 
-    /// <summary>Le foto sul mobile (credenza di casa).</summary>
-    public static Vector3 FotoGiulia => Regia.Casa + new Vector3(.62f, 1f, .25f);
-    public static Vector3 FotoAnna => Regia.Casa + new Vector3(.9f, 1f, .25f);
+    /// <summary>Le foto di famiglia, appese insieme sopra la credenza (centro del quadro; le cornici sono nel modello di casa).</summary>
+    public static Vector3 FotoGiulia => Regia.Casa + new Vector3(.62f, 1.55f, .022f);
+    public static Vector3 FotoAnna => Regia.Casa + new Vector3(.98f, 1.55f, .022f);
 
     void Start()
     {
@@ -37,10 +37,11 @@ public sealed class NataleInPaese : MonoBehaviour
         if (!WorldAnchors.HomeSpawn) return;
         Vector3 o = Regia.Casa;
         var p = WorldBuilder.Group("Natale in casa", transform);
-        NataleModelli.Metti(NataleModelli.Albero, p, o + new Vector3(6.55f, 0, 2.75f), new Vector3(.45f, 1.5f, .45f), new Color(.1f, .35f, .18f));
-        NataleModelli.Metti(NataleModelli.Presepe, p, o + new Vector3(1.55f, 1f, .2f), new Vector3(.45f, .18f, .25f), new Color(.5f, .35f, .2f));
-        Foto.Cornice(p, NataleModelli.FotoGiulia, GameState.Current.Daughter, FotoGiulia);
-        Foto.Cornice(p, NataleModelli.FotoAnna, Foto.Anna, FotoAnna);
+        NataleModelli.Metti(NataleModelli.Albero, p, o + new Vector3(6.35f, 0, .62f), new Vector3(.45f, 1.5f, .45f), new Color(.1f, .35f, .18f));
+        NataleModelli.Metti(NataleModelli.Presepe, p, o + new Vector3(1.98f, .94f, .25f), new Vector3(.45f, .18f, .25f), new Color(.5f, .35f, .2f));
+        Foto.Quadro(p, GameState.Current.Daughter, FotoGiulia, 180, .2f);
+        Foto.Quadro(p, Foto.Anna, FotoAnna, 180, .2f);
+        Foto.Quadro(p, GameState.Current.Protagonist, o + new Vector3(1.34f, 1.55f, .022f), 180, .2f);
         QuadernoCucina.Metti(p, o + new Vector3(2.6f, .9f, 4.55f));
     }
 

@@ -222,7 +222,9 @@ public static partial class PasseggiataScena
         yield return Regia.Dici(giulia, "Giulia", "Papà, bussano.");
         yield return Regia.Guarda(porta, 1f);
         VillageSound.ChurchBell(porta + Vector3.forward * 30);
-        NataleModelli.Metti(NataleModelli.Asse, root, Tavola.Centro + new Vector3(1.55f, 0, 0), new Vector3(1.3f, .05f, .9f), new Color(.85f, .8f, .72f));
+        var asse = NataleModelli.Metti(NataleModelli.Asse, root, Tavola.Centro + new Vector3(1.55f, 0, 0), new Vector3(1.3f, .05f, .9f), new Color(.85f, .8f, .72f));
+        var capotavola = Sedia.Vicina(Tavola.Centro + new Vector3(1.1f, 0, 0));
+        if (capotavola) capotavola.Sostituta = asse; // l'asse allunga il tavolo da quella parte
         int n = 0;
         foreach (var v in s.Villagers)
         {
