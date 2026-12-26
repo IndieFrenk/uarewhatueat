@@ -124,7 +124,7 @@ public sealed partial class Prologo : MonoBehaviour
         BottegaUI.Shadowed(t);
         t.fontSize = corpo; t.alignment = allinea; t.color = new Color(.95f, .9f, .8f, .9f);
         t.rectTransform.anchorMin = t.rectTransform.anchorMax = ancora;
-        t.rectTransform.sizeDelta = new Vector2(520, 90);
+        t.rectTransform.sizeDelta = new Vector2(allinea == TextAnchor.MiddleCenter ? 1300 : 520, 90);
         t.raycastTarget = false;
         return t;
     }
@@ -319,7 +319,8 @@ public sealed partial class Prologo : MonoBehaviour
     {
         anna.Gesto = Gesture.Scrive;
         var tela = nero.transform.parent;
-        pagina = BottegaUI.Rect(tela, "Pagina del quaderno", -70, 0, 450, 540, new Vector2(1, .5f));
+        bool aDestra = cam.WorldToViewportPoint(anna.Testa.position) is var v && !(v.z > 0 && v.x > .5f && v.x < 1.1f); // mai davanti a lei
+        pagina = BottegaUI.Rect(tela, "Pagina del quaderno", aDestra ? -70 : 70, 0, 450, 540, new Vector2(aDestra ? 1 : 0, .5f));
         BottegaUI.Sheet(pagina, BottegaUI.Paper, false);
         BottegaUI.Box(pagina, BottegaUI.C(0xc8561c), 0, 0, 12, 540); // il dorso arancione, come il quaderno sul tavolo
         for (int i = 0; i < 11; i++) BottegaUI.Box(pagina, BottegaUI.C(0x6f8fae, .3f), 34, 104 + i * 38, 384, 1);
@@ -451,6 +452,7 @@ public sealed partial class Prologo : MonoBehaviour
             NataleInPaese.Coperta = null;
             oraScena = i == 0 ? 10 : i == 1 || i == 2 || i > 6 ? 19 : 11;
             Addobbi(i == 5);
+            colori.postExposure.Override(0);
             Braccia.Nascoste = false;
             Braccia.Reggi(1, null, default);
             yield return quadri[i]();
@@ -463,8 +465,10 @@ public sealed partial class Prologo : MonoBehaviour
     IEnumerator Serranda()
     {
         colori.saturation.Override(18);
+        colori.postExposure.Override(.9f);
         float x = WorldBuilder.DoorX, suolo = Canolo.GroundAt(x, -1.2f) + .15f;
         NataleInPaese.Coperta = 0; // è primavera
+        WorldBuilder.Lamp(scena, new Vector3(x - 1.2f, suolo + 3, -4.2f), new Color(1, .9f, .72f), 3, 9); // il sole di mattina arriva sotto il portico
         var stecche = new Transform[15];
         for (int i = 0; i < stecche.Length; i++)
             stecche[i] = Pezzo(scena, i % 2 == 0 ? 0x5f7d6a : 0x56715f, x, suolo + .08f + .158f * i, -.34f, 1.3f, .15f, .035f);
@@ -630,7 +634,7 @@ public sealed partial class Prologo : MonoBehaviour
         Luce(0xffc27a, 2.3f, 0xfff0c0, 1.9f, 22);
         Arredo(5);
         var anna = Anna(Tavola.Anna + Vector3.back * .1f, 0, 1);
-        var giulia = Giulia(Tavola.Giulia + Vector3.forward * .1f, 180, 4);
+        var giulia = Giulia(Tavola.Giulia + new Vector3(0, .42f, .05f), 180, 4);
         Tavolata();
         var asse = Oggetto("Models/v5/prologo/spianatoia", Casa(4.25f, Piano, 3.2f), t => Pezzo(t, 0xc9a06a, 0, .012f, 0, .7f, .024f, .5f), 90);
         var pasta = Pezzo(scena, 0xe9d29a, 0, 0, 0, .24f, .12f, .24f, PrimitiveType.Sphere);
@@ -667,7 +671,7 @@ public sealed partial class Prologo : MonoBehaviour
         Luce(0xffb660, 2.6f, 0xcfe0ff, 1.2f, 30);
         Arredo(6);
         var anna = Anna(Tavola.Anna, 0, 1);
-        var giulia = Giulia(Tavola.Giulia + Vector3.up * .05f, 180, 6);
+        var giulia = Giulia(Tavola.Giulia + Vector3.up * .13f, 180, 6);
         anna.Seated = giulia.Seated = true;
         anna.Sguardo = giulia.Testa; giulia.Sguardo = anna.Testa;
         anna.Umore = giulia.Umore = Umore.Sorride;
@@ -717,6 +721,7 @@ public sealed partial class Prologo : MonoBehaviour
         var p = PasseggiataScena.Percorso;
         const float fine = 34;
         colori.saturation.Override(10);
+        colori.postExposure.Override(.7f);
         lampada.enabled = finestra.enabled = false;
         anna.Seated = giulia.Seated = false;
         var cielo = new GameObject("Neve").transform;
@@ -792,7 +797,7 @@ public sealed partial class Prologo : MonoBehaviour
     // 7. La malattia: lei siede e detta, tu cucini. Poi ti dà il quaderno.
     IEnumerator Malattia()
     {
-        Luce(0xc9b8a4, 1.3f, 0x9aaabf, 1.1f, -28);
+        Luce(0xc9b8a4, 2.1f, 0x9aaabf, 1.4f, -28);
         Arredo(7);
         var fuoco = Casa(2.1f, .92f, 4.55f);
         var pentola = new GameObject("Pentola").transform;
@@ -804,7 +809,7 @@ public sealed partial class Prologo : MonoBehaviour
         var quaderno = Quaderno(Casa(4.4f, Piano, 2.85f));
         var anna = Anna(Tavola.Anna, 0, 2);
         anna.Seated = true; anna.Umore = Umore.Stanco; anna.Sguardo = quaderno;
-        var giulia = Giulia(Tavola.Giulia + Vector3.up * .05f, 180, 7);
+        var giulia = Giulia(Tavola.Giulia + Vector3.up * .13f, 180, 7);
         giulia.Seated = true; giulia.Umore = Umore.Preoccupato; giulia.Sguardo = anna.Testa;
         Suona(Var.Rallentata, .45f);
         Libero(InCasa(2.7f, 3.0f), fuoco);
@@ -843,7 +848,7 @@ public sealed partial class Prologo : MonoBehaviour
         musica.Stop();
         Luce(0xc4c0bc, 1.1f, 0x8c99ad, 1f, -40);
         Arredo(7);
-        var giulia = Giulia(Tavola.Giulia + Vector3.up * .05f, 180, 8);
+        var giulia = Giulia(Tavola.Giulia + Vector3.up * .13f, 180, 8);
         giulia.Seated = true; giulia.Umore = Umore.Triste;
         Tavolata();
         yield return Anno("Un anno dopo");
@@ -877,7 +882,7 @@ public sealed partial class Prologo : MonoBehaviour
     {
         Luce(0xb8bcc4, 1f, 0x7f8ea8, .9f, -50);
         Arredo(9);
-        var giulia = Giulia(Tavola.Giulia + Vector3.up * .05f, 180, 8);
+        var giulia = Giulia(Tavola.Giulia + Vector3.up * .13f, 180, 8);
         giulia.Seated = true; giulia.Umore = Umore.Stanco;
         Tavolata();
         Piatto(PostoGiulia);
