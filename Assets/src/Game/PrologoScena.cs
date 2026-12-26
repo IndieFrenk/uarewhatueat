@@ -5,6 +5,8 @@ using UnityEngine;
 public sealed partial class Prologo
 {
     static Vector3 Casa(float x, float y, float z) => Regia.Casa + new Vector3(x, y, z);
+    /// <summary>Un punto del pavimento di casa, per chi cammina.</summary>
+    static Vector3 InCasa(float x, float z) => new Vector3(Regia.Casa.x + x, WorldAnchors.HomeSpawn.position.y, Regia.Casa.z + z);
     const float Piano = Tavola.Piano;
     static Vector3 PostoIo => Tavola.Davanti(Tavola.Padre);
     static Vector3 PostoAnna => Tavola.Davanti(Tavola.Anna);
@@ -54,17 +56,6 @@ public sealed partial class Prologo
             if (System.Array.IndexOf(nomi, r.name) >= 0) r.sharedMaterial = m;
     }
 
-    static Transform Cerca(Transform t, string nome)
-    {
-        if (t.name == nome) return t;
-        foreach (Transform figlio in t)
-        {
-            var trovato = Cerca(figlio, nome);
-            if (trovato) return trovato;
-        }
-        return null;
-    }
-
     /// <summary>Anna (aspetto di VillageFigure). eta 0 giovane, 1 adulta, 2 stanca: colori spenti e scialle grande.</summary>
     VillageFigure Anna(Vector3 pos, float yaw, int eta = 0)
     {
@@ -73,15 +64,14 @@ public sealed partial class Prologo
         {
             Tinta(f.transform, 0x7d6660, "Cardigan", "Manica", "Avambraccio", "Gonna");
             Tinta(f.transform, 0x8b8478, "Scialle");
-            var s = Cerca(f.transform, "Scialle");
-            if (s) s.localScale = new Vector3(.56f, .27f, .34f);
         }
         return f;
     }
 
     VillageFigure Giulia(Vector3 pos, float yaw, int anni)
     {
-        var f = Regia.Figura(scena, GameState.Current.Daughter, pos, yaw);
+        // una persona a parte, senza segno: nei ricordi le fronti sono pulite
+        var f = Regia.Figura(scena, new Villager { Id = "figlia", Name = "Giulia" }, pos, yaw);
         f.transform.localScale = Vector3.one * (anni <= 4 ? .78f : anni <= 6 ? .9f : 1f);
         return f;
     }

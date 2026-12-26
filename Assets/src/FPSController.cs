@@ -195,6 +195,7 @@ public class FPSController : MonoBehaviour
         else if (isCrouching)
             targetSpeed = crouchSpeed;
 
+        if (Regia.InScena) targetSpeed = 1.3f; // nel prologo si passeggia
         if (Seduto) targetSpeed = 0;
 
         // Applica controllo aereo ridotto
@@ -218,7 +219,7 @@ public class FPSController : MonoBehaviour
 
     private void HandleJump()
     {
-        if (Tasti.Giu(Azione.Salta) && (isGrounded || currentJumps < maxJumps))
+        if (!Regia.InScena && Tasti.Giu(Azione.Salta) && (isGrounded || currentJumps < maxJumps))
         {
             velocity.y = Mathf.Sqrt(jumpHeight * -2f * gravity);
             currentJumps++;

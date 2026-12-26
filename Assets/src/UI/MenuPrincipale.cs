@@ -80,7 +80,7 @@ public class MenuPrincipale : MonoBehaviour
         var radice = UIKit.Apri(C(0x0b0908, .97f), Avanti);
         var f = Rect(radice, "Avviso contenuti", 0, 0, 760, 420, Center);
         Print(f, "Prima di entrare", 40, Gold, 0, 0, 760, 60, TextAnchor.MiddleCenter, Serif, true);
-        Print(f, "In questa storia una donna è morta da poco, suo marito ogni tanto beve e in paese c'è gente che una mattina non si trova più.\n\nSangue non se ne vede. Se non è serata, la bottega apre anche domani.",
+        Print(f, "In questa storia una donna è morta, suo marito ogni tanto beve e in paese c'è gente che una mattina non si trova più.\n\nSangue non se ne vede. Se non è serata, la bottega apre anche domani.",
             26, Milk, 40, 90, 680, 210, TextAnchor.MiddleCenter, Serif);
         UIKit.Fuoco(UIKit.Tasto(f, "Avanti", 250, 330, 260, 56, Avanti, TextAnchor.MiddleCenter, 28, Milk));
     }

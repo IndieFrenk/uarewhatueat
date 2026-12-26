@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -8,8 +8,9 @@ using UnityEngine.UI;
 using Var = PrologoMusica.Variazione;
 
 /// <summary>
-/// Il prologo «Anna»: nove quadri muti, quasi tutti nella cucina di casa, con il gesto ricorrente di apparecchiare.
-/// Non tocca lo stato della partita; alla fine rimette tutto com'era. Si salta tenendo premuto Spazio.
+/// Il prologo «Anna»: nove quadri. Dove si sta in piedi si cammina liberi, piano; dove si è seduti ci si guarda intorno.
+/// Quello che Anna impara lo scrive nel suo quaderno, e la pagina si legge mentre la scrive. Il bacio lo dà il giocatore.
+/// Non tocca lo stato della partita; alla fine rimette tutto com'era. Si salta tenendo premuto il tasto del salto.
 /// Prova: menu "Prologo/Quadro N" (solo editor) o Prologo.Vai(n) in Play.
 /// </summary>
 public sealed partial class Prologo : MonoBehaviour
@@ -50,13 +51,14 @@ public sealed partial class Prologo : MonoBehaviour
     Action allaFine;
     Transform player;
     Camera cam;
-    bool pronto, suggerito;
+    bool pronto, libero, regia; // libero = cammina il giocatore; regia = la camera la muove il codice
     float yaw, pitch, baseYaw, basePitch, occhi, ora, saltare;
     Vector3 posa0, camPosa0;
     Quaternion giro0;
     bool pausa0;
     Image nero;
-    Text data, tasto, salta;
+    Text data, salta;
+    RectTransform pagina;
     AudioSource musica, effetti;
     Material caldo;
     Light lampada, finestra;
@@ -76,10 +78,11 @@ public sealed partial class Prologo : MonoBehaviour
         ora = GlobalConfig.Instance.currentHour + GlobalConfig.Instance.currentMinute / 60f;
         pausa0 = TimeManager.Paused;
         foreach (var c in FindObjectsByType<Canvas>(FindObjectsSortMode.None))
-            if (c.enabled) { c.enabled = false; spenti.Add(c); }
+            if (c.enabled && c != UIKit.Ensure().Canvas) { c.enabled = false; spenti.Add(c); }
         foreach (var l in FindObjectsByType<Light>(FindObjectsSortMode.None)) // la lampada di casa: la luce la decide il quadro
             if (l.enabled && (l.transform.position - Casa(3.5f, 2.3f, 2.5f)).sqrMagnitude < 25) { l.enabled = false; spenti.Add(l); }
         PlayerInteraction.Looking = null;
+        UIKit.Toast("", 0);
         Regia.Inizia("prologo"); // comandi fermi, stato "in scena", la Giulia di casa sparisce
         foreach (var f in FindObjectsByType<VillageFigure>(FindObjectsSortMode.None)) // i paesani
             foreach (var r in f.GetComponentsInChildren<Renderer>())
@@ -87,7 +90,7 @@ public sealed partial class Prologo : MonoBehaviour
 
         var tela = new GameObject("Tela del prologo").AddComponent<Canvas>();
         tela.transform.SetParent(transform, false);
-        tela.renderMode = RenderMode.ScreenSpaceOverlay; tela.sortingOrder = 200;
+        tela.renderMode = RenderMode.ScreenSpaceOverlay; tela.sortingOrder = 90; // sotto ai menu: la pausa si deve vedere
         var scala = tela.gameObject.AddComponent<CanvasScaler>();
         scala.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; scala.referenceResolution = new Vector2(1600, 900);
         nero = new GameObject("Nero").AddComponent<Image>();
@@ -96,7 +99,6 @@ public sealed partial class Prologo : MonoBehaviour
         nero.rectTransform.offsetMin = nero.rectTransform.offsetMax = Vector2.zero;
         nero.color = Color.black;
         data = Scritta(tela.transform, 54, new Vector2(.5f, .5f), TextAnchor.MiddleCenter);
-        tasto = Scritta(tela.transform, 30, new Vector2(.5f, .24f), TextAnchor.MiddleCenter);
         salta = Scritta(tela.transform, 18, new Vector2(.8f, .05f), TextAnchor.MiddleRight);
 
         musica = gameObject.AddComponent<AudioSource>(); musica.volume = .5f; Suono.Instrada(musica, Canale.Musica).ignoreListenerPause = true;
@@ -118,7 +120,8 @@ public sealed partial class Prologo : MonoBehaviour
     {
         var t = new GameObject("Testo").AddComponent<Text>();
         t.transform.SetParent(p, false);
-        t.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        t.font = BottegaUI.Serif;
+        BottegaUI.Shadowed(t);
         t.fontSize = corpo; t.alignment = allinea; t.color = new Color(.95f, .9f, .8f, .9f);
         t.rectTransform.anchorMin = t.rectTransform.anchorMax = ancora;
         t.rectTransform.sizeDelta = new Vector2(520, 90);
@@ -140,6 +143,9 @@ public sealed partial class Prologo : MonoBehaviour
     {
         if (!pronto) return;
         pronto = false;
+        Suggerimento.Nascondi();
+        ManiGiu();
+        NataleInPaese.Coperta = null;
         if (scena) Destroy(scena.gameObject);
         Braccia.Nascoste = false;
         Braccia.Reggi(0, null, default); Braccia.Reggi(1, null, default);
@@ -173,16 +179,19 @@ public sealed partial class Prologo : MonoBehaviour
         if (!pronto) return;
         TimeManager.Paused = true;
         TimeManager.SetClock(ora); // a negozio aperto GameFlow riaccende l'orologio: qui resta fermo
-        // si può guardare un po' intorno; nessuna oscillazione
-        yaw = Mathf.Clamp(yaw + Input.GetAxis("Mouse X") * 1.6f * Opzioni.Sensibilita, -35, 35);
-        pitch = Mathf.Clamp(pitch - Input.GetAxis("Mouse Y") * 1.6f * Opzioni.Sensibilita * Opzioni.VersoY, -22, 22);
+        if (libero || regia || UIKit.MenuOpen) return;
+        // seduti ci si guarda intorno
+        yaw = Mathf.Clamp(yaw + Input.GetAxis("Mouse X") * 1.6f * Opzioni.Sensibilita, -75, 75);
+        pitch = Mathf.Clamp(pitch - Input.GetAxis("Mouse Y") * 1.6f * Opzioni.Sensibilita * Opzioni.VersoY, -40, 40);
         player.rotation = Quaternion.Euler(0, baseYaw + yaw, 0);
-        cam.transform.localRotation = Quaternion.Euler(basePitch + pitch, 0, 0);
+        cam.transform.localRotation = Quaternion.Euler(Mathf.Clamp(basePitch + pitch, -70, 70), 0, 0);
     }
 
-    /// <summary>Mette il giocatore a (x, z) con gli occhi all'altezza data, rivolto verso il punto.</summary>
+    /// <summary>Fermo a (x, z) con gli occhi all'altezza data, rivolto verso il punto.</summary>
     void Inquadra(Vector3 piedi, float altezza, Vector3 verso)
     {
+        Comandi(false);
+        cam.transform.localPosition = camPosa0;
         player.position = new Vector3(piedi.x, piedi.y + altezza - occhi, piedi.z);
         var d = verso - new Vector3(piedi.x, piedi.y + altezza, piedi.z);
         baseYaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;
@@ -190,16 +199,40 @@ public sealed partial class Prologo : MonoBehaviour
         yaw = pitch = 0;
     }
 
-    // la stessa inquadratura ogni volta che si apparecchia: dal posto del padre, con la tovaglia del pranzo di Natale
+    /// <summary>In piedi, e si va dove si vuole (piano: FPSController rallenta in scena).</summary>
+    void Libero(Vector3 piedi, Vector3 verso)
+    {
+        Comandi(false);
+        cam.transform.localPosition = camPosa0;
+        player.SetPositionAndRotation(piedi, Quaternion.LookRotation(Vector3.ProjectOnPlane(verso - piedi, Vector3.up)));
+        Physics.SyncTransforms();
+        Comandi(true);
+        player.GetComponent<FPSController>().ResetView();
+    }
+
+    void Comandi(bool cammina)
+    {
+        libero = cammina;
+        FPSController.InputBlocked = !cammina;
+        player.GetComponent<FPSController>().enabled = cammina;
+        player.GetComponent<CharacterController>().enabled = cammina;
+    }
+
     void Tavolata()
     {
         NataleModelli.Cosa(scena, Tavola.Centro + Vector3.up * .81f, new Vector3(1.8f, .04f, 1.05f), new Color(.93f, .9f, .85f));
-        Inquadra(Tavola.Padre + Vector3.left * .05f, 1.52f, Casa(4.25f, Piano, 3.2f));
+        Inquadra(Tavola.Padre + Vector3.left * .05f, 1.25f, Casa(4.4f, 1.05f, 3.2f));
     }
 
     // ---------------- mattoni del racconto ----------------
 
-    static IEnumerator Attendi(float s) { yield return new WaitForSeconds(s * .62f); } // sotto i 5 minuti
+#if UNITY_EDITOR
+    public static bool Auto; // prove: i gesti si fanno da soli
+#else
+    public static bool Auto => false;
+#endif
+
+    static IEnumerator Attendi(float s) { yield return new WaitForSeconds(s); }
 
     IEnumerator Sfuma(float a, float durata)
     {
@@ -212,52 +245,96 @@ public sealed partial class Prologo : MonoBehaviour
         nero.color = new Color(0, 0, 0, a);
     }
 
-    /// <summary>Aspetta E. Il suggerimento compare solo la prima volta.</summary>
-    #if UNITY_EDITOR
-    public static bool Auto; // prove: i gesti si fanno da soli
-#else
-    public static bool Auto => false;
-#endif
-
-    IEnumerator Premi(Func<bool> mirato = null)
+    /// <summary>Sul nero, quando siamo; poi si apre.</summary>
+    IEnumerator Anno(string quando)
     {
-        float inizio = Time.time;
-        yield return null;
-        while (!(Auto && Time.time - inizio > 3 || Tasti.Giu(Azione.Usa) && (mirato == null || mirato() || Time.time - inizio > 20)))
-        {
-            if (!suggerito && Time.time - inizio > 1.5f) tasto.text = $"[{Tasti.Nome(Azione.Usa)}]";
-            yield return null;
-        }
-        if (tasto.text.Length > 0) { suggerito = true; tasto.text = ""; }
+        data.text = quando;
+        yield return Attendi(1.8f);
+        data.text = "";
+        yield return Sfuma(0, 1.4f);
     }
 
-    /// <summary>Un gesto continuo: E tenuto premuto, o il mouse trascinato. Ogni passo riceve l'avanzamento 0-1.</summary>
-    IEnumerator Trascina(float secondi, Action<float> passo)
+    /// <summary>Aspetta il tasto. Il suggerimento compare solo se guardi la cosa giusta, e abbastanza da vicino (vicino = 0: da dove sei).</summary>
+    IEnumerator Premi(string verbo, Func<Vector3> dove = null, float vicino = 0)
     {
-        float k = 0, fermo = 0;
-        while (k < 1)
+        float t = 0;
+        while (true)
         {
-            float mosso = Mathf.Abs(Input.GetAxis("Mouse X")) + Mathf.Abs(Input.GetAxis("Mouse Y"));
-            float spinta = Auto || Tasti.Tenuto(Azione.Usa) ? 1 : Mathf.Clamp01(mosso * 2);
-            fermo = spinta > 0 ? 0 : fermo + Time.deltaTime;
-            if (!suggerito && fermo > 2) tasto.text = $"[{Tasti.Nome(Azione.Usa)}]";
-            else if (spinta > 0) tasto.text = "";
-            k = Mathf.Min(1, k + spinta * Time.deltaTime / secondi);
+            yield return null;
+            if (UIKit.MenuOpen) { Suggerimento.Nascondi(); continue; }
+            t += Time.deltaTime;
+            if (Auto && t > 1.5f) break;
+            if (!Mira(dove, vicino)) { Suggerimento.Nascondi(); continue; }
+            Suggerimento.Mostra(verbo, Azione.Usa, false, 0);
+            if (Tasti.Giu(Azione.Usa)) break;
+        }
+        Suggerimento.Nascondi();
+    }
+
+    bool Mira(Func<Vector3> dove, float vicino)
+    {
+        if (dove == null) return true;
+        var d = dove() - cam.transform.position;
+        return Vector3.Angle(cam.transform.forward, d) < 30 && (vicino <= 0 || new Vector2(d.x, d.z).magnitude < vicino);
+    }
+
+    /// <summary>Un gesto che dura: va avanti finché il tasto è tenuto, si ferma se lo lasci. Ogni passo riceve l'avanzamento 0-1.</summary>
+    IEnumerator Tieni(string verbo, float secondi, Gesto gesto, Func<Vector3> dove, Action<float> passo, float vicino = 0)
+    {
+        for (float k = 0; k < 1;)
+        {
+            yield return null;
+            bool puo = !UIKit.MenuOpen && (Auto || Mira(dove, vicino));
+            if (puo) Suggerimento.Mostra(verbo, Azione.Usa, true, k); else Suggerimento.Nascondi();
+            if (!puo || !Auto && !Tasti.Tenuto(Azione.Usa)) { ManiGiu(); continue; }
+            Mani(gesto, dove);
+            k = Mathf.Min(1, k + Time.deltaTime / secondi);
             passo(k);
-            yield return null;
         }
+        ManiGiu();
+        Suggerimento.Nascondi();
     }
 
+    static void Mani(Gesto g, Func<Vector3> dove) => Braccia.Tieni(g, dove);
+    static void ManiGiu() => Braccia.Lascia();
     void Mano(Gesto g, Vector3 dove) => Braccia.Fai(g, dove);
 
-    IEnumerator Posa(Vector3 dove, Action cosa)
+    /// <summary>Una frase nella nuvoletta, e il tempo di leggerla.</summary>
+    static IEnumerator Dice(VillageFigure chi, string testo)
     {
-        yield return Premi();
-        Mano(Gesto.Posa, dove);
-        yield return Attendi(.25f);
-        cosa();
-        effetti.PlayOneShot(tin);
+        chi.Parla(testo, 14);
+        float max = 2.2f + testo.Length * .07f;
+        for (float t = 0; t < max && (t < 1.2f || Fumetto.Sta(chi)); t += Time.deltaTime) yield return null;
     }
+
+    // ---- il quaderno: Anna scrive, e si legge quello che scrive ----
+
+    IEnumerator Scrive(VillageFigure anna, string testo, float resta = 3.5f)
+    {
+        anna.Gesto = Gesture.Scrive;
+        var tela = nero.transform.parent;
+        pagina = BottegaUI.Rect(tela, "Pagina del quaderno", -70, 0, 450, 540, new Vector2(1, .5f));
+        BottegaUI.Sheet(pagina, BottegaUI.Paper, false);
+        BottegaUI.Box(pagina, BottegaUI.C(0xc8561c), 0, 0, 12, 540); // il dorso arancione, come il quaderno sul tavolo
+        for (int i = 0; i < 11; i++) BottegaUI.Box(pagina, BottegaUI.C(0x6f8fae, .3f), 34, 104 + i * 38, 384, 1);
+        BottegaUI.Print(pagina, "Quaderno di Anna", 21, BottegaUI.Red, 36, 26, 380, 34, TextAnchor.MiddleLeft, BottegaUI.Type, true);
+        var t = BottegaUI.Print(pagina, "", 25, BottegaUI.C(0x27324a), 38, 74, 380, 440, TextAnchor.UpperLeft, BottegaUI.Serif);
+        t.fontStyle = FontStyle.Italic; t.lineSpacing = 1.3f;
+        Suono.Ui("quaderno");
+        for (float n = 0; n < testo.Length; n += Time.deltaTime * 26 * Mathf.Max(.7f, Opzioni.VelocitaTesto))
+        {
+            t.text = testo.Substring(0, (int)n) + "<color=#00000000>" + testo.Substring((int)n) + "</color>";
+            yield return null;
+        }
+        t.text = testo;
+        anna.Gesto = Gesture.Nessuno;
+        yield return Attendi(resta);
+        ViaPagina();
+    }
+
+    void ViaPagina() { if (pagina) Destroy(pagina.gameObject); pagina = null; }
+
+    // ---- musica ----
 
     void Suona(Var v, float volume = .5f)
     {
@@ -275,68 +352,66 @@ public sealed partial class Prologo : MonoBehaviour
         musica.Stop();
     }
 
-    /// <summary>Anna si avvicina e bacia in fronte: la camera si abbassa appena, buio dolce di mezzo secondo.</summary>
-    IEnumerator Bacio(VillageFigure anna, Transform chi = null)
+    // ---- il bacio: lo dai tu, e ti chini tu ----
+
+    IEnumerator Bacia(VillageFigure chi, string verbo, float vicino = 1.9f)
     {
-        var t = anna.transform;
-        var da = t.position; var giro = t.rotation;
-        bool sedeva = anna.Seated;
-        anna.Seated = false;
-        var meta = chi ? chi.position : new Vector3(player.position.x, da.y, player.position.z);
-        meta.y = da.y;
-        // il giro intorno al tavolo: mai attraverso
-        var via = new List<Vector3> { da };
-        bool aTavola = (da - Tavola.Centro).sqrMagnitude < 4;
-        if (aTavola && !chi) // da te arriva di fianco, dalla testa del tavolo
+        chi.Sguardo = cam.transform;
+        yield return Premi(verbo, () => chi.Testa.position + Vector3.up * .12f, libero ? vicino : 0);
+        bool camminava = libero;
+        Comandi(false);
+        regia = true;
+        var t = cam.transform;
+        Vector3 da = t.position; Quaternion giro = t.rotation;
+        // si gira verso di te, se è in piedi
+        if (!chi.Seated)
         {
-            via.Add(new Vector3(meta.x, da.y, da.z));
-            via.Add(meta + Vector3.forward * (da.z < meta.z ? -.45f : .45f));
+            var verso = Vector3.ProjectOnPlane(da - chi.transform.position, Vector3.up);
+            var a = Quaternion.LookRotation(verso);
+            for (float k = 0; k < 1; k += Time.deltaTime / .6f) { chi.transform.rotation = Quaternion.Slerp(chi.transform.rotation, a, k * .3f); yield return null; }
         }
-        else if (aTavola && (da.z - Tavola.Centro.z) * (meta.z - Tavola.Centro.z) < 0) // dall'altra parte: dal fondo
+        chi.Umore = Umore.Sorride;
+        Vector3 Fronte() => chi.Testa.TransformPoint(0, .2f, .12f);
+        var fuori = Vector3.ProjectOnPlane(da - Fronte(), Vector3.up).normalized; // da che parte arrivi: mai attraverso la testa
+        float distanza = Mathf.Max(.2f, cam.nearClipPlane + .1f);
+        for (float k = 0; k < 1; k += Time.deltaTime / 2.6f)
         {
-            float fondo = Tavola.Centro.x + 1.3f;
-            via.Add(new Vector3(fondo, da.y, da.z));
-            via.Add(new Vector3(fondo, da.y, meta.z));
-            via.Add(meta + Vector3.right * .45f);
-        }
-        else via.Add(meta - (meta - da).normalized * .42f);
-        var avanti = Vector3.ProjectOnPlane(meta - via[via.Count - 1], Vector3.up).normalized;
-        var verso = Quaternion.LookRotation(avanti);
-        yield return Giro(t, via, 1.6f);
-        t.rotation = verso;
-        var camY = cam.transform.localPosition;
-        for (float k = 0; k < 1; k += Time.deltaTime / 1.4f)
-        {
-            float u = Mathf.Sin(k * Mathf.PI);
-            t.rotation = verso * Quaternion.Euler((chi ? 26 : 12) * u, 0, 0);
-            if (!chi)
-            {
-                cam.transform.localPosition = camY + Vector3.down * (.07f * u);
-                nero.color = new Color(.05f, .02f, 0, Mathf.Clamp01(u * 1.8f - .8f));
-            }
+            float u = Mathf.SmoothStep(0, 1, Mathf.Clamp01(k < .5f ? k / .38f : (1 - k) / .38f));
+            var f = Fronte();
+            t.position = Vector3.Lerp(da, f + fuori * distanza + Vector3.up * .02f, u);
+            t.rotation = Quaternion.Slerp(giro, Quaternion.LookRotation(f - t.position + Vector3.down * .02f), u);
+            nero.color = new Color(.05f, .02f, 0, Mathf.Clamp01(u * 5 - 4) * .85f); // chiudi gli occhi
             yield return null;
         }
-        if (!chi) { cam.transform.localPosition = camY; nero.color = Color.clear; }
-        via.Reverse();
-        yield return Giro(t, via, 1.6f);
+        nero.color = Color.clear;
         t.SetPositionAndRotation(da, giro);
-        anna.Seated = sedeva;
+        regia = false;
+        if (camminava) Comandi(true);
     }
-    static IEnumerator Giro(Transform t, List<Vector3> via, float secondi)
+
+    // ---- chi si muove ----
+
+    /// <summary>Va a piedi per quei punti, a passo d'uomo, girandosi piano.</summary>
+    static IEnumerator Vai(VillageFigure f, float passo, params Vector3[] via)
     {
-        var punti = via.ToArray();
-        float lungo = 0;
-        for (int i = 1; i < punti.Length; i++) lungo += Vector3.Distance(punti[i - 1], punti[i]);
-        for (float k = 0; k < 1; k += Time.deltaTime / secondi)
-        {
-            float m = lungo * Mathf.SmoothStep(0, 1, k);
-            var p = Lungo(punti, m);
-            var d = Lungo(punti, m + .05f) - p; d.y = 0;
-            t.SetPositionAndRotation(p, d.sqrMagnitude > 0 ? Quaternion.LookRotation(d) : t.rotation);
-            yield return null;
-        }
-        t.position = punti[punti.Length - 1];
+        f.Seated = false;
+        var t = f.transform;
+        foreach (var a in via)
+            while ((a - t.position).sqrMagnitude > .0004f)
+            {
+                var d = a - t.position; d.y = 0;
+                if (d.sqrMagnitude > .0001f) t.rotation = Quaternion.RotateTowards(t.rotation, Quaternion.LookRotation(d), 300 * Time.deltaTime);
+                t.position = Vector3.MoveTowards(t.position, a, passo * Time.deltaTime);
+                yield return null;
+            }
     }
+
+    static IEnumerator Volta(Transform t, Vector3 verso)
+    {
+        var a = Quaternion.LookRotation(Vector3.ProjectOnPlane(verso - t.position, Vector3.up));
+        while (Quaternion.Angle(t.rotation, a) > 1) { t.rotation = Quaternion.RotateTowards(t.rotation, a, 200 * Time.deltaTime); yield return null; }
+    }
+
     static IEnumerator Muovi(Transform t, Vector3 a, float durata)
     {
         var da = t.position;
@@ -364,6 +439,8 @@ public sealed partial class Prologo : MonoBehaviour
             if (scena) Destroy(scena.gameObject);
             scena = new GameObject("Quadro " + (i + 1)).transform;
             scena.SetParent(transform, false);
+            ViaPagina();
+            NataleInPaese.Coperta = null;
             Braccia.Nascoste = false;
             Braccia.Reggi(1, null, default);
             yield return quadri[i]();
@@ -372,202 +449,210 @@ public sealed partial class Prologo : MonoBehaviour
         Chiudi();
     }
 
-    // 1. La bottega vuota: si alza la serranda insieme.
+    // 1. L'apertura. La serranda la alza Anna, il cartello lo gira lei.
     IEnumerator Serranda()
     {
-        colori.saturation.Override(22);
-        float x = WorldAnchors.ShopEntrance.position.x;
-        float suolo = Canolo.GroundAt(x, -1.2f) + .15f;
-        var serranda = Oggetto("Models/v5/prologo/serranda", new Vector3(x, suolo, -.2f), t =>
-        {
-            for (int i = 0; i < 15; i++) Pezzo(t, i % 2 == 0 ? 0x5f7d6a : 0x56715f, 0, .08f + .16f * i, 0, 1.5f, .155f, .05f);
-        });
-        Inquadra(new Vector3(x - .3f, suolo, -1.15f), 1.65f, new Vector3(x, suolo + 1.25f, -.2f));
-        var anna = Anna(new Vector3(x + .42f, suolo, -.7f), -10);
+        colori.saturation.Override(18);
+        float x = WorldBuilder.DoorX, suolo = Canolo.GroundAt(x, -1.2f) + .15f;
+        NataleInPaese.Coperta = 0; // è primavera
+        var stecche = new Transform[15];
+        for (int i = 0; i < stecche.Length; i++)
+            stecche[i] = Pezzo(scena, i % 2 == 0 ? 0x5f7d6a : 0x56715f, x, suolo + .08f + .158f * i, -.34f, 1.3f, .15f, .035f);
+        var cartello = new GameObject("Cartello").transform;
+        cartello.SetParent(scena, false);
+        cartello.position = new Vector3(x + .22f, 1.5f, -.27f); // davanti a quello vero
+        Pezzo(cartello, 0xede3c7, 0, 0, 0, .36f, .2f, .012f);
+        var scritta = CounterTools.Display(cartello, new Vector3(0, 0, -.012f), .0075f);
+        scritta.text = "CHIUSO"; scritta.color = new Color(.55f, .1f, .08f);
+
+        var anna = Anna(new Vector3(x + .1f, suolo, -.95f), 180);
+        Libero(new Vector3(x - .9f, suolo + .05f, -3.1f), new Vector3(x, suolo, -.3f));
         Suona(Var.Vivace);
-        yield return Sfuma(0, 2);
-        yield return Attendi(2);
+        anna.Sguardo = cam.transform; anna.Umore = Umore.Sorride;
+        yield return Anno("Serranivera, 1984");
+        yield return Attendi(1);
+        yield return Dice(anna, "Sei pronto? Tiro su.");
+        anna.Sguardo = stecche[0];
+        yield return Volta(anna.transform, new Vector3(x, suolo, 0));
         anna.Gesto = Gesture.Lavora;
-        var giu = serranda.position;
-        float ultimo = 0;
-        yield return Trascina(4, k =>
+        Suono.Fai("porte/serranda", stecche[4].position, 1, 15);
+        for (float k = 0, sentito = 0; k < 1; k += Time.deltaTime / 3.2f)
         {
-            serranda.position = giu + Vector3.up * (2.1f * k);
-            if (Time.time - ultimo > .5f) { ultimo = Time.time; Suono.Fai("porte/serranda", serranda.position, 1, 15); Mano(Gesto.Porta, serranda.position + new Vector3(-.3f, .1f, 0)); }
-        });
+            for (int i = 0; i < stecche.Length; i++) // si arrotola: quello che supera l'architrave sparisce nel cassone
+            {
+                float y = .08f + .158f * i + 2.3f * Mathf.SmoothStep(0, 1, k);
+                stecche[i].position = new Vector3(x, suolo + y, -.34f);
+                stecche[i].gameObject.SetActive(y < 2.36f);
+            }
+            if (k - sentito > .33f) { sentito = k; Suono.Fai("porte/serranda", stecche[4].position, .8f, 15); }
+            yield return null;
+        }
+        foreach (var s in stecche) s.gameObject.SetActive(false);
         anna.Gesto = Gesture.Nessuno;
-        yield return Attendi(2);
-        yield return Bacio(anna);
-        yield return Attendi(2);
-        yield return Muovi(serranda, giu, 1.4f); // cala la serranda, e siamo in cucina
+        yield return Attendi(.5f);
+        anna.Sguardo = cartello;
+        anna.Gesto = Gesture.Serve;
+        yield return Attendi(.6f);
+        Suono.Fai("porte/cartello_giro", cartello.position, 1, 6);
+        for (float a = 0; a < 180; a += Time.deltaTime * 420)
+        {
+            if (a > 90 && scritta.text != "APERTO") { scritta.text = "APERTO"; scritta.color = new Color(.1f, .35f, .15f); }
+            cartello.rotation = Quaternion.Euler(0, a > 90 ? a - 180 : a, 0);
+            yield return null;
+        }
+        cartello.rotation = Quaternion.identity;
+        anna.Gesto = Gesture.Nessuno;
+        anna.Sguardo = cam.transform;
+        yield return Volta(anna.transform, player.position);
+        yield return Dice(anna, "Aperto. Adesso qualcuno deve entrare.");
+        yield return Bacia(anna, "Dalle un bacio");
+        yield return Attendi(1);
     }
 
-    // 2. La prima cena, bruciata. Due piatti, la prima pagina del quaderno.
+    // 2. La prima cena, bruciata. Nasce il quaderno.
     IEnumerator PrimaCena()
     {
         Luce(0xffc27a, 2.4f, 0xffa860, 1.6f, 22);
-        Tavolata();
-        var anna = Anna(Casa(5.2f, 0, 2.2f), 300);
+        var fuoco = Casa(2.1f, .92f, 4.55f);
+        var pentola = Oggetto("Models/v5/prologo/pentola_bruciata", fuoco, t => Pezzo(t, 0x22201e, 0, .06f, 0, .3f, .12f, .3f, PrimitiveType.Cylinder));
+        var fumo = Particelle(pentola, new Color(.2f, .2f, .2f, .45f), .09f, 16, 2, .3f);
+        var anna = Anna(Casa(2.1f, 0, 3.95f), 0);
+        anna.Gesto = Gesture.Cucina;
+        anna.Sguardo = pentola;
         Suona(Var.Vivace, .35f);
-        yield return Sfuma(0, 1.5f);
-        yield return Posa(PostoIo, () => Piatto(PostoIo));
-        yield return Posa(PostoAnna, () => Piatto(PostoAnna));
-        var pentola = new GameObject("Padella").transform;
-        pentola.SetParent(scena, false);
-        pentola.position = Casa(4.9f, 1.05f, 2.55f);
-        Pezzo(pentola, 0x22201e, 0, 0, 0, .32f, .09f, .32f, PrimitiveType.Cylinder);
-        Pezzo(pentola, 0x0d0a08, 0, .05f, 0, .24f, .05f, .24f, PrimitiveType.Sphere);
-        var fumo = Particelle(pentola, new Color(.2f, .2f, .2f, .45f), .09f, 14, 2, .28f);
-        anna.Gesto = Gesture.Serve;
-        yield return Muovi(pentola, Casa(4.55f, Piano + .05f, 3.2f), 2.5f);
-        yield return Attendi(2);
-        for (float t = 0; t < 2.4f; t += Time.deltaTime) // ride: le spalle le tremano
-        {
-            anna.transform.rotation = Quaternion.Euler(3 + 3 * Mathf.Sin(t * 17), 300, 0);
-            yield return null;
-        }
-        anna.transform.rotation = Quaternion.Euler(0, 300, 0);
-        fumo.Stop();
-        var quaderno = Quaderno(Casa(4.95f, Piano, 2.85f));
-        anna.Gesto = Gesture.Lavora; // scrive la prima pagina
-        yield return Attendi(3.5f);
+        Libero(InCasa(3.4f, 1.1f), fuoco);
+        yield return Anno("La sera stessa");
+        yield return Attendi(1.5f);
+        yield return Dice(anna, "Vieni a vedere. Anzi no, non venire.");
+        yield return Premi("Guarda nella pentola", () => fuoco, 2);
+        Mano(Gesto.Tocca, fuoco + Vector3.up * .15f);
         anna.Gesto = Gesture.Nessuno;
-        yield return Muovi(quaderno, Casa(4.3f, Piano, 3.0f), 1.5f);
-        yield return Attendi(2.5f);
-        yield return Bacio(anna);
+        anna.Umore = Umore.Ride;
+        anna.Sguardo = cam.transform;
+        yield return Volta(anna.transform, player.position);
+        yield return Dice(anna, "Era sugo. Ti giuro che era sugo.");
+        fumo.Stop();
+        // va a tavola, prende il quaderno nuovo e se lo segna
+        var quaderno = Quaderno(Casa(4.35f, Piano, 2.85f));
+        anna.Sguardo = quaderno;
+        yield return Vai(anna, 1.2f, Casa(3.05f, 0, 3.6f), Casa(3.05f, 0, 2.1f), Casa(4.35f, 0, 2.1f));
+        yield return Volta(anna.transform, Casa(4.35f, 0, 3.2f));
+        yield return Dice(anna, "Me lo scrivo, sennò domani lo rifaccio uguale.");
+        yield return Scrive(anna, "SUGO DI POMODORO\n\nFuoco basso.\nBASSO.\n\n(la prima volta l'ho bruciato,\nlui l'ha mangiato lo stesso)");
+        anna.Umore = Umore.Sorride;
+        yield return Bacia(anna, "Dalle un bacio");
+        yield return Attendi(1);
     }
 
     // 3. Il ballo tra gli scaffali.
     IEnumerator Ballo()
     {
         colori.saturation.Override(28);
-        float x = WorldAnchors.ShopEntrance.position.x;
-        var centro = new Vector3(x, 0, 2.3f);
+        var centro = new Vector3(WorldBuilder.DoorX, 0, 2.3f);
         WorldBuilder.Lamp(scena, centro + Vector3.up * 2.4f, new Color(1, .68f, .35f), 2.2f, 7);
-        Inquadra(centro + Vector3.back * .42f, 1.62f, centro + new Vector3(0, 1.48f, .42f));
-        var anna = Anna(centro + Vector3.forward * .42f, 180);
+        Inquadra(centro + Vector3.back * .48f, 1.62f, centro + new Vector3(0, 1.45f, .48f));
+        var anna = Anna(centro + Vector3.forward * .48f, 180);
+        anna.Sguardo = cam.transform; anna.Umore = Umore.Sorride;
         Suona(Var.Ballabile);
-        yield return Sfuma(0, 2);
-        yield return Attendi(2);
-        yield return Premi(); // la mano
-        var mano = Cerca(anna.transform, "Mano");
-        Mano(Gesto.Prendi, mano ? mano.position : anna.transform.position + Vector3.up);
-        if (mano) Braccia.Reggi(1, mano, new Vector3(0, -.02f, -.03f));
+        yield return Anno("Il primo mese in attivo");
+        yield return Attendi(.8f);
+        yield return Dice(anna, "Abbiamo finito il pane alle undici. Alle undici!");
+        yield return Premi("Prendile la mano", () => anna.Testa.position);
+        var mano = anna.ManoDestra;
+        Mano(Gesto.Prendi, mano.position);
+        yield return Attendi(.3f);
+        Braccia.Reggi(1, mano, new Vector3(0, -.02f, -.03f));
         anna.Gesto = Gesture.Serve;
-        yield return Trascina(14, k =>
+        for (float k = 0; k < 1;)
         {
-            float angolo = 540 * Mathf.SmoothStep(0, 1, k); // un giro e mezzo, piano
-            var d = Quaternion.Euler(0, angolo, 0) * Vector3.forward * .42f;
-            anna.transform.SetPositionAndRotation(centro + d, Quaternion.Euler(0, angolo + 180, 0));
+            yield return null;
+            if (UIKit.MenuOpen) continue;
+            Suggerimento.Mostra("Balla", Azione.Usa, true, k);
+            if (!Auto && !Tasti.Tenuto(Azione.Usa)) continue;
+            k += Time.deltaTime / 9;
+            float angolo = 360 * Mathf.SmoothStep(0, 1, k), dondolo = .05f * Mathf.Sin(k * 40);
+            var giro = Quaternion.Euler(0, angolo, 0);
+            var d = giro * new Vector3(dondolo, 0, .48f);
+            anna.transform.SetPositionAndRotation(centro + d, Quaternion.Euler(0, angolo + 180, 4 * Mathf.Sin(k * 40)));
             player.position = new Vector3(centro.x - d.x, player.position.y, centro.z - d.z);
             baseYaw = angolo;
-        });
+        }
+        Suggerimento.Nascondi();
         Braccia.Reggi(1, null, default);
         anna.Gesto = Gesture.Nessuno;
-        yield return Attendi(2);
-        yield return Bacio(anna);
-        yield return Attendi(1);
+        anna.Umore = Umore.Ride;
+        yield return Bacia(anna, "Dalle un bacio");
+        yield return Attendi(.8f);
     }
 
-    // 4. Nasce Giulia: la culla accanto al tavolo.
+    // 4. Nasce Giulia.
     IEnumerator Culla()
     {
         Luce(0xffc890, 1.8f, 0xffd9a0, 1.4f, 15);
         Arredo(4);
-        var culla = Oggetto("Models/v5/prologo/culla", Casa(3.25f, 0, 2.55f), t =>
-        {
-            Pezzo(t, 0x8d5f33, 0, .42f, 0, .46f, .08f, .8f);
-            for (int i = -1; i <= 1; i += 2)
-            {
-                Pezzo(t, 0x8d5f33, .23f * i, .55f, 0, .03f, .24f, .8f);
-                Pezzo(t, 0x8d5f33, 0, .55f, .4f * i, .46f, .24f, .03f);
-                Pezzo(t, 0x6b4526, 0, .2f, .3f * i, .5f, .06f, .06f);
-                Pezzo(t, 0x6b4526, .15f * i, .3f, 0, .05f, .2f, .05f);
-            }
-            Pezzo(t, 0xf2e6d8, 0, .52f, -.05f, .28f, .16f, .48f, PrimitiveType.Sphere); // il fagotto
-            Pezzo(t, 0xe5ac85, 0, .56f, .2f, .14f, .13f, .14f, PrimitiveType.Sphere);
-        });
-        Inquadra(Casa(3.25f, 0, 1.6f), 1.45f, Casa(3.25f, .55f, 2.55f));
-        var anna = Anna(Casa(2.55f, 0, 2.6f), 90);
+        var culla = Oggetto("Models/v5/prologo/culla", InCasa(3.25f, 2.0f) + Vector3.down * (InCasa(0, 0).y - Regia.Casa.y), t => Pezzo(t, 0x8d5f33, 0, .4f, 0, .5f, .3f, .8f));
+        Pezzo(culla, 0xf2e6d8, 0, .5f, -.06f, .26f, .14f, .44f, PrimitiveType.Sphere); // il fagotto
+        Pezzo(culla, 0xe5ac85, 0, .55f, .19f, .13f, .12f, .13f, PrimitiveType.Sphere);
+        Inquadra(Casa(3.25f, 0, 1.1f), 1.3f, culla.position + Vector3.up * .5f);
+        var anna = Anna(Casa(2.55f, 0, 2.3f), 110);
+        anna.Sguardo = culla; anna.Umore = Umore.Stanco;
         Suona(Var.NinnaNanna);
-        yield return Sfuma(0, 2);
-        yield return Attendi(3);
+        yield return Anno("1988");
+        yield return Attendi(1);
+        yield return Dice(anna, "Piano. Se smetti se ne accorge.");
         float ultimo = 0;
-        yield return Trascina(10, k =>
+        Vector3 Sponda() => culla.TransformPoint(.2f, .62f, -.33f);
+        yield return Tieni("Culla Giulia", 6, Gesto.Tocca, Sponda, k =>
         {
-            culla.rotation = Quaternion.Euler(0, 0, 7 * Mathf.Sin(k * Mathf.PI * 10));
-            if (Time.time - ultimo > 1.4f) { ultimo = Time.time; Suono.Fai("prologo/culla", culla.position, 1, 4); Mano(Gesto.Tocca, culla.position + new Vector3(.2f, .65f, -.2f)); }
+            culla.rotation = Quaternion.Euler(0, 0, 6 * Mathf.Sin(k * Mathf.PI * 8));
+            if (Time.time - ultimo > 1.4f) { ultimo = Time.time; Suono.Fai("prologo/culla", culla.position, 1, 4); }
         });
         culla.rotation = Quaternion.identity;
-        yield return Attendi(1.5f);
-        yield return Bacio(anna, culla);
-        yield return Bacio(anna);
-        yield return Anta(); // chiudi l'anta, e passano gli anni
+        anna.Umore = Umore.Sorride;
+        yield return Dice(anna, "Dorme.");
+        yield return Scrive(anna, "GIULIA\n\nTre chili e due.\n\nSe piange: cullare, cantare.\nSe piange ancora: portarla\nin cucina quando faccio il pane.\nL'odore la calma.");
+        yield return Bacia(anna, "Dalle un bacio");
+        yield return Attendi(.8f);
     }
 
-    // l'anta della credenza copre la vista
-    IEnumerator Anta()
-    {
-        var perno = new GameObject("Anta").transform;
-        perno.SetParent(scena, false);
-        perno.SetPositionAndRotation(cam.transform.TransformPoint(.6f, 0, .45f), cam.transform.rotation);
-        Pezzo(perno, 0x6b4526, -.6f, 0, 0, 1.25f, .9f, .025f);
-        Pezzo(perno, 0xb08d3c, -1.08f, 0, -.03f, .03f, .09f, .03f);
-        var chiusa = perno.rotation;
-        var aperta = chiusa * Quaternion.Euler(0, -105, 0);
-        perno.rotation = aperta;
-        yield return Premi();
-        Mano(Gesto.Porta, cam.transform.TransformPoint(.25f, -.15f, .45f));
-        for (float k = 0; k < 1; k += Time.deltaTime / 1.1f) { perno.rotation = Quaternion.Slerp(aperta, chiusa, k * k); yield return null; }
-        perno.rotation = chiusa;
-    }
-
-    // 5. Tre paia di mani nella farina. Tre piatti.
+    // 5. Il pane, in tre.
     IEnumerator Farina()
     {
         Luce(0xffc27a, 2.3f, 0xfff0c0, 1.9f, 22);
         Arredo(5);
-        var anna = Anna(Tavola.Anna + Vector3.forward * .05f, 0, 1);
-        var giulia = Giulia(Tavola.Giulia, 180, 4);
-        Suona(Var.NinnaNanna, .4f);
-        // prima lo stipite, col primo segno dell'altezza
-        Inquadra(Casa(2.6f, 0, 1.3f), 1.3f, Casa(2.99f, .85f, .05f));
-        yield return Sfuma(0, 1.5f);
-        yield return Attendi(2.5f);
-        yield return Sfuma(1, .6f);
+        var anna = Anna(Tavola.Anna + Vector3.back * .1f, 0, 1);
+        var giulia = Giulia(Tavola.Giulia + Vector3.forward * .1f, 180, 4);
         Tavolata();
-        yield return Sfuma(0, .8f);
-        var farina = Pezzo(scena, 0xf4f0e6, 0, 0, 0, .7f, .006f, .45f, PrimitiveType.Cylinder);
-        farina.position = Casa(4.45f, Piano + .003f, 3.2f);
+        var asse = Oggetto("Models/v5/prologo/spianatoia", Casa(4.25f, Piano, 3.2f), t => Pezzo(t, 0xc9a06a, 0, .012f, 0, .7f, .024f, .5f), 90);
         var pasta = Pezzo(scena, 0xe9d29a, 0, 0, 0, .24f, .12f, .24f, PrimitiveType.Sphere);
-        pasta.position = Casa(4.45f, Piano + .05f, 3.2f);
-        anna.Gesto = giulia.Gesto = Gesture.Lavora;
+        var sopra = Casa(4.05f, Piano + .09f, 3.2f);
+        pasta.position = sopra;
         var sbuffo = Particelle(pasta, new Color(1, .98f, .94f, .5f), .03f, 0, .8f, .25f);
-        for (int i = 0; i < 6; i++)
-        {
-            yield return Premi();
-            Mano(Gesto.Tocca, pasta.position);
-            yield return Attendi(.2f);
-            pasta.localScale = new Vector3(.24f + .025f * i, .12f - .011f * i, .24f + (i % 2) * .05f);
-            sbuffo.Emit(12);
-        }
-        anna.Gesto = giulia.Gesto = Gesture.Nessuno;
+        anna.Sguardo = giulia.Testa; giulia.Sguardo = pasta;
+        giulia.Gesto = Gesture.Lavora;
+        giulia.Umore = anna.Umore = Umore.Sorride;
+        Suona(Var.NinnaNanna, .4f);
+        yield return Anno("1992");
         yield return Attendi(1);
-        yield return Sfuma(1, .6f);
-        pasta.gameObject.SetActive(false);
-        farina.gameObject.SetActive(false);
-        anna.Seated = giulia.Seated = true;
-        giulia.transform.position = Tavola.Giulia + Vector3.up * .1f;
-        yield return Sfuma(0, .8f);
-        yield return Posa(PostoIo, () => Piatto(PostoIo, 0xd9a441));
-        yield return Posa(PostoAnna, () => Piatto(PostoAnna, 0xd9a441));
-        yield return Posa(PostoGiulia, () => Piatto(PostoGiulia, 0xd9a441));
-        yield return Attendi(2.5f);
-        yield return Bacio(anna, giulia.transform);
-        yield return Bacio(anna);
+        yield return Dice(giulia, "Mamma, è cruda? Posso?");
+        yield return Dice(anna, "Un pezzetto. E tu impasta, che si asciuga.");
+        anna.Sguardo = pasta;
+        float ultimo = 0;
+        yield return Tieni("Impasta", 6, Gesto.Impasta, () => sopra + Vector3.up * .06f, k =>
+        {
+            float a = k * Mathf.PI * 9;
+            pasta.localScale = new Vector3(.24f + .05f * Mathf.Sin(a), .12f - .03f * Mathf.Abs(Mathf.Sin(a)), .24f - .04f * Mathf.Sin(a));
+            if (Time.time - ultimo > .7f) { ultimo = Time.time; sbuffo.Emit(10); }
+        });
+        giulia.Gesto = Gesture.Nessuno;
+        giulia.Umore = Umore.Ride;
+        Quaderno(Casa(4.75f, Piano, 2.85f));
+        yield return Scrive(anna, "PANE\n\nLa farina di Rosa, il suo lievito,\nacqua, sale. Tempo: tanto.\n\nImpasta lui, che ha le mani grandi.\nMetà pasta la mangia Giulia.");
+        yield return Bacia(giulia, "Dai un bacio a Giulia");
+        yield return Attendi(.8f);
     }
 
-    // 6. Natale: le cinque ricette, poi la passeggiata nella neve.
+    // 6. Un Natale felice: a tavola, poi fuori nella neve.
     IEnumerator PranzoFelice()
     {
         Luce(0xffb660, 2.6f, 0xcfe0ff, 1.2f, 30);
@@ -575,27 +660,23 @@ public sealed partial class Prologo : MonoBehaviour
         var anna = Anna(Tavola.Anna, 0, 1);
         var giulia = Giulia(Tavola.Giulia + Vector3.up * .05f, 180, 6);
         anna.Seated = giulia.Seated = true;
+        anna.Sguardo = giulia.Testa; giulia.Sguardo = anna.Testa;
+        anna.Umore = giulia.Umore = Umore.Sorride;
         Tavolata();
-        Piatto(PostoIo); Piatto(PostoAnna); Piatto(PostoGiulia);
-        for (int i = -1; i <= 1; i += 2) // le candele
-        {
-            var c = Pezzo(scena, 0xf4ead0, 0, 0, 0, .025f, .16f, .025f, PrimitiveType.Cylinder);
-            c.position = Casa(5.05f, Piano + .08f, 3.2f + .25f * i);
-            var f = Pezzo(scena, 0xffa830, 0, 0, 0, .022f, .045f, .022f, PrimitiveType.Sphere, true);
-            f.position = c.position + Vector3.up * .11f;
-        }
-        Suona(Var.Festa);
-        yield return Sfuma(0, 1.5f);
         var ricette = Natale.Piatti(GameState.Current); // legge i nomi, non tocca lo stato
         for (int i = 0; i < ricette.Count; i++)
         {
             var piatto = ricette[i]; piatto.Presente = true;
-            var dove = NataleModelli.Posto("piatto_" + (i + 1), new Vector3(3.9f + .3f * i, Piano, 3.2f));
-            yield return Posa(dove, () => Tavola.Ricetta(scena, i, piatto, Portata.Vera));
+            Tavola.Ricetta(scena, i, piatto, Portata.Vera);
         }
-        yield return Attendi(3);
-        yield return Bacio(anna, giulia.transform);
-        yield return Sfuma(1, 1.2f);
+        Suona(Var.Festa);
+        yield return Anno("Natale 1994");
+        yield return Attendi(1.5f);
+        yield return Dice(giulia, "Li hai fatti tutti e cinque?");
+        yield return Dice(anna, "Tutti e cinque. E adesso li scrivo per bene.");
+        yield return Scrive(anna, "IL PRANZO DI NATALE\n\n1. Pane\n2. Maccheroni al ferretto\n3. Stocco alla mammolese\n4. Cicoria e fagioli\n5. Nacatole\n\nSempre questi, sempre tutti e tre.", 4.5f);
+        yield return Dice(giulia, "Fuori nevica! Usciamo?");
+        yield return Sfuma(1, 1);
         yield return Camminata(anna, giulia);
     }
 
@@ -607,13 +688,25 @@ public sealed partial class Prologo : MonoBehaviour
         return Vector3.LerpUnclamped(p[i], p[i + 1], m / Mathf.Max(l, .01f));
     }
 
-    // la stessa strada della passeggiata finale
+    /// <summary>A quanti metri del percorso sei, guardando il punto più vicino.</summary>
+    static float Metri(Vector3[] p, Vector3 qui)
+    {
+        float meglio = float.MaxValue, metri = 0, fatti = 0;
+        for (int i = 1; i < p.Length; i++)
+        {
+            Vector3 a = p[i - 1], d = p[i] - a; a.y = d.y = 0; var q = qui; q.y = 0;
+            float l = d.magnitude, k = Mathf.Clamp01(Vector3.Dot(q - a, d) / (l * l)), lontano = (a + d * k - q).sqrMagnitude;
+            if (lontano < meglio) { meglio = lontano; metri = fatti + k * l; }
+            fatti += l;
+        }
+        return metri;
+    }
+
+    // Cammini tu, dove vuoi. Anna tiene il tuo passo e si ferma se ti fermi; Giulia corre avanti, gioca, torna.
     IEnumerator Camminata(VillageFigure anna, VillageFigure giulia)
     {
         var p = PasseggiataScena.Percorso;
-        float fine = 0;
-        for (int i = 1; i < p.Length; i++) fine += Vector3.Distance(p[i - 1], p[i]);
-        fine = Mathf.Min(fine, 42); // meno di 30 secondi: il quadro non deve pesare
+        const float fine = 34;
         colori.saturation.Override(10);
         lampada.enabled = finestra.enabled = false;
         anna.Seated = giulia.Seated = false;
@@ -621,94 +714,117 @@ public sealed partial class Prologo : MonoBehaviour
         cielo.SetParent(scena, false);
         Particelle(cielo, new Color(1, 1, 1, .9f), .045f, 500, 7, -.9f, 14);
         NataleInPaese.Coperta = .85f; // la stessa neve a terra del paese
-        StartCoroutine(Sfuma(0, 2)); // il pranzo si è chiuso al nero
-        float s = 0, tempo = 0;
-        bool acceso = false;
-        while (s < fine)
+        Vector3 Terra(Vector3 q) { q.y = VillageDay.Ground(q.x, q.z, Canolo.GroundAt(q.x, q.z)); return q; }
+        Vector3 Avanti(float m) => Vector3.ProjectOnPlane(Lungo(p, m + 1) - Lungo(p, m), Vector3.up).normalized;
+        Vector3 Accanto(float m, float lato) => Terra(Lungo(p, m) + Vector3.Cross(Vector3.up, Avanti(m)) * lato);
+        // passo morbido verso una meta che si sposta
+        void Segui(VillageFigure f, Vector3 meta, float massimo)
         {
-            bool va = Auto || Tasti.Tenuto(Azione.Avanti) || Tasti.Tenuto(Azione.Usa);
-            if (va) s += 1.5f * Time.deltaTime;
-            tempo += Time.deltaTime;
-            tasto.text = !va && s < 3 && tempo > 3 ? $"[{Tasti.Nome(Azione.Avanti)}]" : "";
-            var q = Lungo(p, s);
-            var avanti = Vector3.ProjectOnPlane(Lungo(p, s + 2) - q, Vector3.up).normalized;
-            var lato = Vector3.Cross(Vector3.up, avanti);
-            player.position = new Vector3(q.x, q.y + 1.62f - occhi, q.z);
-            baseYaw = Mathf.MoveTowardsAngle(baseYaw, Mathf.Atan2(avanti.x, avanti.z) * Mathf.Rad2Deg, (acceso ? 40 : 999) * Time.deltaTime);
-            basePitch = 6;
-            acceso = true;
-            cielo.position = q + Vector3.up * 5 + avanti * 3;
-            anna.transform.SetPositionAndRotation(Lungo(p, s + 1.3f) + lato * .75f, Quaternion.LookRotation(avanti));
-            // Giulia corre avanti, sparisce un attimo nella neve, e torna ridendo
-            float k = s / fine;
-            float vantaggio = k < .35f ? 2.2f : k < .55f ? Mathf.Lerp(2.2f, 16, (k - .35f) / .2f)
-                : k < .65f ? 16 : k < .75f ? Mathf.Lerp(16, 1.8f, (k - .65f) / .1f) : 1.8f;
-            bool torna = k >= .65f && k < .75f;
-            giulia.transform.SetPositionAndRotation(Lungo(p, s + vantaggio) - lato * .4f, Quaternion.LookRotation(torna ? -avanti : avanti));
-            bool sparita = k > .5f && k < .65f;
-            foreach (var r in giulia.GetComponentsInChildren<Renderer>()) r.forceRenderingOff = sparita;
-            if (torna) giulia.transform.position += Vector3.up * (.06f * Mathf.Abs(Mathf.Sin(tempo * 9)));
-            yield return null;
+            var t = f.transform;
+            var d = Vector3.ProjectOnPlane(meta - t.position, Vector3.up);
+            float v = Mathf.Min(massimo, d.magnitude * 1.6f);
+            if (d.magnitude < .25f) return;
+            t.position = Terra(t.position + d.normalized * v * Time.deltaTime);
+            t.rotation = Quaternion.RotateTowards(t.rotation, Quaternion.LookRotation(d), 260 * Time.deltaTime);
         }
-        tasto.text = "";
-        yield return Attendi(1.5f);
-        yield return Bacio(anna);
-        NataleInPaese.Coperta = null;
+        anna.transform.position = Accanto(2.2f, .7f); anna.transform.rotation = Quaternion.LookRotation(Avanti(2.2f));
+        giulia.transform.position = Accanto(3.6f, -.5f); giulia.transform.rotation = Quaternion.LookRotation(Avanti(3.6f));
+        Libero(Terra(p[0]) + Vector3.up * .05f, Lungo(p, 3));
+        yield return Sfuma(0, 1.5f);
+
+        float corsa = 4, sosta = 0, chiamato = 0, tempo = 0;
+        bool visto = false, tornata = false, ricorda = false;
+        while (true)
+        {
+            yield return null;
+            if (UIKit.MenuOpen) continue;
+            tempo += Time.deltaTime;
+            float s = Metri(p, player.position);
+            if (Auto) player.position = Terra(Lungo(p, Mathf.Min(fine, s + 1.4f * Time.deltaTime + .02f))) + Vector3.up * .05f;
+            if (s >= fine - 1) break;
+            cielo.position = player.position + Vector3.up * 5 + player.forward * 3;
+            bool fuoriStrada = (Lungo(p, s) - player.position).sqrMagnitude > 36;
+
+            // Anna al fianco; guarda la strada, Giulia, ogni tanto te
+            Segui(anna, Accanto(s + .7f, .85f), 2);
+            float giro = tempo % 11;
+            anna.Sguardo = giro < 5 ? giulia.Testa : giro < 7 ? cam.transform : null;
+            if (fuoriStrada && tempo - chiamato > 12) { chiamato = tempo; anna.Parla("Di qua, per la discesa."); }
+
+            // Giulia: una corsa, una sosta a giocare con la neve, un'altra corsa
+            bool lontana = visto && !tornata; // corre via per davvero, poi torna
+            float meta = lontana ? s + 13 : s + corsa;
+            var dove = Accanto(meta, -.6f);
+            bool arrivata = (dove - giulia.transform.position).sqrMagnitude < .3f;
+            if (sosta > 0)
+            {
+                sosta -= Time.deltaTime;
+                giulia.Gesto = Gesture.Gioca;
+                if (sosta <= 0) { giulia.Gesto = Gesture.Nessuno; corsa = UnityEngine.Random.Range(2.5f, 5.5f); if (lontana) tornata = true; }
+            }
+            else if (arrivata) { sosta = lontana ? 2.5f : UnityEngine.Random.Range(1.5f, 3); giulia.Sguardo = null; }
+            else Segui(giulia, dove, lontana || tornata && s > fine * .6f ? 3.2f : 2.6f);
+
+            if (!ricorda && s > 7) { ricorda = true; anna.Parla("Mia madre qua mi portava con la slitta."); }
+            if (!visto && s > fine * .45f) { visto = true; giulia.Parla("Guardate fin dove arrivo!", 20); }
+            if (tornata && corsa > 0 && s > fine * .72f && giulia.Sguardo == null) { giulia.Sguardo = cam.transform; giulia.Parla("Non mi avete preso!"); }
+        }
+        giulia.Gesto = Gesture.Nessuno;
+        // Anna si ferma: il primo segno, e lo copre con un sorriso
+        anna.Umore = Umore.Stanco;
+        anna.Sguardo = giulia.Testa;
+        yield return Dice(anna, "Aspetta. Un attimo solo, mi è mancato il fiato.");
+        yield return Dice(anna, "Niente, è il freddo.");
+        yield return Bacia(anna, "Dalle un bacio", 3);
+        yield return Attendi(1);
     }
 
-    // 7. La malattia: Anna siede, si cucina seguendo il suo dito sul quaderno. Poi lo dà a te.
+    // 7. La malattia: lei siede e detta, tu cucini. Poi ti dà il quaderno.
     IEnumerator Malattia()
     {
         Luce(0xc9b8a4, 1.3f, 0x9aaabf, 1.1f, -28);
         Arredo(7);
-        var anna = Anna(Tavola.Anna + Vector3.down * .04f, 0, 2);
-        anna.Seated = true;
-        anna.transform.rotation = Quaternion.Euler(8, 0, 0);
-        var giulia = Giulia(Tavola.Giulia + Vector3.up * .1f, 180, 6);
-        giulia.Seated = true;
-        Tavolata();
-        var quaderno = Quaderno(Casa(4.6f, Piano, 2.85f));
-        var pentola = Pezzo(scena, 0x3a3734, 0, 0, 0, .3f, .16f, .3f, PrimitiveType.Cylinder);
-        pentola.position = Casa(4.35f, Piano + .08f, 3.25f);
-        var sugo = Pezzo(scena, 0x8e2c1c, 0, 0, 0, .26f, .01f, .26f, PrimitiveType.Cylinder);
-        sugo.position = pentola.position + Vector3.up * .085f;
-        var mestolo = Pezzo(scena, 0xb98a52, 0, 0, 0, .025f, .3f, .025f);
-        var dito = Pezzo(scena, 0xc38b65, 0, 0, 0, .022f, .022f, .09f);
-        dito.rotation = Quaternion.Euler(20, 0, 0);
-        Vector3 Cerchio(float a, Vector3 c, float r) => c + new Vector3(Mathf.Cos(a) * r, 0, Mathf.Sin(a) * r);
-        var sulFoglio = quaderno.position + Vector3.up * .05f;
-        var nellaPentola = sugo.position + Vector3.up * .1f;
-        mestolo.position = Cerchio(0, nellaPentola, .07f);
-        dito.position = sulFoglio;
+        var fuoco = Casa(2.1f, .92f, 4.55f);
+        var pentola = new GameObject("Pentola").transform;
+        pentola.SetParent(scena, false); pentola.position = fuoco;
+        Pezzo(pentola, 0x3a3734, 0, .08f, 0, .3f, .16f, .3f, PrimitiveType.Cylinder);
+        Pezzo(pentola, 0x8e2c1c, 0, .158f, 0, .27f, .01f, .27f, PrimitiveType.Cylinder);
+        var mestolo = Pezzo(pentola, 0xb98a52, .06f, .27f, 0, .025f, .3f, .025f);
+        Oggetto("Models/v5/prologo/flaconi_acqua", Casa(4.9f, Piano, 2.95f), t => Pezzo(t, 0xc86a3a, 0, .05f, 0, .05f, .1f, .05f, PrimitiveType.Cylinder));
+        var quaderno = Quaderno(Casa(4.4f, Piano, 2.85f));
+        var anna = Anna(Tavola.Anna, 0, 2);
+        anna.Seated = true; anna.Umore = Umore.Stanco; anna.Sguardo = quaderno;
+        var giulia = Giulia(Tavola.Giulia + Vector3.up * .05f, 180, 7);
+        giulia.Seated = true; giulia.Umore = Umore.Preoccupato; giulia.Sguardo = anna.Testa;
         Suona(Var.Rallentata, .45f);
-        yield return Sfuma(0, 2.5f);
-        yield return Attendi(3);
-        float ultimo = 0;
-        yield return Trascina(12, k =>
-        {
-            float a = k * Mathf.PI * 8;
-            dito.position = Cerchio(a + .6f, sulFoglio, .045f);
-            mestolo.SetPositionAndRotation(Cerchio(a, nellaPentola, .07f), Quaternion.Euler(0, 0, 14 * Mathf.Cos(a)));
-            if (Time.time - ultimo > 1.2f) { ultimo = Time.time; Mano(Gesto.Tocca, mestolo.position + Vector3.up * .1f); }
-        });
-        dito.gameObject.SetActive(false);
+        Libero(InCasa(2.7f, 3.0f), fuoco);
+        yield return Anno("Autunno 1995");
         yield return Attendi(1.5f);
-        yield return Sfuma(1, .8f);
-        pentola.gameObject.SetActive(false); sugo.gameObject.SetActive(false); mestolo.gameObject.SetActive(false);
-        quaderno.position = Casa(4.75f, Piano, 3.05f);
-        Piatto(PostoIo, 0xa8452c); Piatto(PostoGiulia, 0xa8452c);
-        Piatto(PostoAnna, 0xa8452c, .5f); // lasciato a metà
-        yield return Sfuma(0, 1);
-        yield return Attendi(5);
-        yield return Muovi(quaderno, Casa(3.95f, Piano + .02f, 2.95f), 3.5f); // ti dà il quaderno
-        yield return Premi();
+        yield return Dice(anna, "Leggo io, tu cucina. L'olio prima, poi l'aglio.");
+        yield return Tieni("Mescola", 4, Gesto.Mescola, () => fuoco + Vector3.up * .3f, k => Gira(mestolo, k), 2);
+        yield return Dice(anna, "Adesso il fuoco basso.");
+        yield return Dice(anna, "Basso, ho detto.");
+        yield return Tieni("Mescola", 5, Gesto.Mescola, () => fuoco + Vector3.up * .3f, k => Gira(mestolo, k), 2);
+        yield return Dice(giulia, "Ha lo stesso odore di quando lo fai tu.");
+        anna.Umore = Umore.Sorride;
+        anna.Sguardo = quaderno;
+        yield return Scrive(anna, "PER VOI DUE\n\nIl resto è nelle pagine prima.\n\nLa farina da Rosa, la carne da\nRocco, l'olio da Salvatore.\nCose di qua, cose vere.\n\nFuoco basso. E mangiate insieme.", 5);
+        anna.Sguardo = cam.transform;
+        yield return Dice(anna, "Vieni qua. Questo lo tieni tu.");
+        yield return Premi("Prendi il quaderno", () => quaderno.position, 2.2f);
         Mano(Gesto.Prendi, quaderno.position);
         yield return Attendi(.3f);
         quaderno.gameObject.SetActive(false);
-        yield return Bacio(anna, giulia.transform);
-        yield return Bacio(anna);
+        yield return Bacia(anna, "Dalle un bacio", 2.2f);
         StartCoroutine(Zittisci(3));
-        yield return Attendi(2);
+        yield return Attendi(1.5f);
+    }
+
+    static void Gira(Transform mestolo, float k)
+    {
+        float a = k * Mathf.PI * 7;
+        mestolo.localPosition = new Vector3(Mathf.Cos(a) * .07f, .27f, Mathf.Sin(a) * .07f);
+        mestolo.localRotation = Quaternion.Euler(12 * Mathf.Sin(a), 0, -12 * Mathf.Cos(a));
     }
 
     // 8. Il terzo piatto: lo apparecchia l'abitudine, lo togli tu. Silenzio.
@@ -717,78 +833,83 @@ public sealed partial class Prologo : MonoBehaviour
         musica.Stop();
         Luce(0xc4c0bc, 1.1f, 0x8c99ad, 1f, -40);
         Arredo(7);
-        Quaderno(Casa(4.95f, Piano, 3.55f));
-        var giulia = Giulia(Tavola.Giulia + Vector3.up * .1f, 180, 8);
-        giulia.Seated = true;
+        var giulia = Giulia(Tavola.Giulia + Vector3.up * .05f, 180, 8);
+        giulia.Seated = true; giulia.Umore = Umore.Triste;
         Tavolata();
-        yield return Sfuma(0, 3);
-        yield return Attendi(1.5f);
+        yield return Anno("Un anno dopo");
+        yield return Attendi(1);
         Transform terzo = null;
-        foreach (var posto in new[] { PostoIo, PostoGiulia, PostoAnna }) // le mani lo fanno da sole
+        foreach (var posto in new[] { PostoIo, PostoGiulia, PostoAnna })
         {
+            yield return Premi("Apparecchia");
             Mano(Gesto.Posa, posto);
             yield return Attendi(.3f);
             terzo = Piatto(posto);
+            giulia.Sguardo = terzo;
             effetti.PlayOneShot(tin);
-            yield return Attendi(1);
         }
+        yield return Attendi(2.5f);
+        giulia.Sguardo = cam.transform;
+        yield return Attendi(1.5f);
+        yield return Dice(giulia, "Papà. Siamo due.");
         var suo = PostoAnna;
-        yield return Premi(() => Vector3.Angle(cam.transform.forward, suo - cam.transform.position) < 12);
+        yield return Premi("Togli il piatto", () => suo);
         Mano(Gesto.Prendi, suo);
         yield return Attendi(.4f);
         effetti.PlayOneShot(tin, .5f);
         terzo.gameObject.SetActive(false);
-        yield return Attendi(9);
+        giulia.Sguardo = null;
+        yield return Attendi(4);
     }
 
-    // 9. Surgelati, il primo bicchiere, la merendina. Lo specchio. La data.
+    // 9. La cena di adesso. Il bacio in fronte passa a lei. La data.
     IEnumerator Surgelati()
     {
-        Suono.Fai("prologo/surgelati");
         Luce(0xb8bcc4, 1f, 0x7f8ea8, .9f, -50);
         Arredo(9);
-        Quaderno(Casa(4.95f, Piano, 3.55f));
-        var giulia = Giulia(Tavola.Giulia + Vector3.up * .1f, 180, 8);
-        giulia.Seated = true;
+        var giulia = Giulia(Tavola.Giulia + Vector3.up * .05f, 180, 8);
+        giulia.Seated = true; giulia.Umore = Umore.Stanco;
         Tavolata();
-        Piatto(PostoIo); Piatto(PostoGiulia);
+        Piatto(PostoGiulia);
         Ritratto(Foto.Anna, PostoAnna, 270); // il terzo posto
-        yield return Sfuma(0, 2);
-        yield return Posa(PostoIo, () => Oggetto("Models/v5/prologo/lasagne_surgelate", PostoIo + Vector3.up * .03f, t =>
+        var merendina = Oggetto("Models/v5/prologo/merendina", PostoGiulia + Vector3.up * .03f, t =>
+        {
+            Pezzo(t, 0xd8321f, 0, .02f, 0, .13f, .035f, .07f);
+            Pezzo(t, 0xf2d24a, 0, .039f, 0, .06f, .004f, .05f);
+        });
+        giulia.Sguardo = merendina;
+        yield return Anno("Dicembre 1996");
+        Suono.Fai("prologo/surgelati");
+        yield return Attendi(1);
+        yield return Premi("Metti in tavola la vaschetta");
+        Mano(Gesto.Posa, PostoIo);
+        yield return Attendi(.25f);
+        Oggetto("Models/v5/prologo/lasagne_surgelate", PostoIo + Vector3.up * .01f, t =>
         {
             Pezzo(t, 0x2f5f9e, 0, .03f, 0, .17f, .06f, .24f);
             Pezzo(t, 0xc86a3a, 0, .062f, 0, .11f, .004f, .17f);
-        }));
+        });
+        effetti.PlayOneShot(tin, .4f);
+        yield return Attendi(1);
+        yield return Premi("Versati da bere");
         var bicchiere = PostoIo + new Vector3(.02f, 0, -.24f);
-        yield return Posa(bicchiere, () => Oggetto("Models/v5/prologo/bottiglia", bicchiere, t =>
+        Mano(Gesto.Posa, bicchiere);
+        yield return Attendi(.25f);
+        Oggetto("Models/v5/prologo/bottiglia", bicchiere, t =>
         {
             Pezzo(t, 0x2c4a2a, 0, .13f, 0, .085f, .26f, .085f, PrimitiveType.Cylinder);
             Pezzo(t, 0x2c4a2a, 0, .31f, 0, .03f, .1f, .03f, PrimitiveType.Cylinder);
             Pezzo(t, 0xcfe0e4, .1f, .05f, 0, .06f, .1f, .06f, PrimitiveType.Cylinder);
             Pezzo(t, 0x6e1420, .1f, .04f, 0, .062f, .07f, .062f, PrimitiveType.Cylinder);
-        }));
-        yield return Posa(PostoGiulia, () => Oggetto("Models/v5/prologo/merendina", PostoGiulia + Vector3.up * .03f, t =>
-        {
-            Pezzo(t, 0xd8321f, 0, .02f, 0, .13f, .035f, .07f);
-            Pezzo(t, 0xf2d24a, 0, .039f, 0, .06f, .004f, .05f);
-        }));
-        yield return Attendi(5);
-        yield return Sfuma(1, 1.2f);
-
-        // allo specchio: il simbolo, su entrambi
-        var specchio = GameObject.Find("Specchio");
-        var s = specchio ? specchio.transform.position : Casa(5.8f, 1.5f, 4.94f);
-        Braccia.Nascoste = true;
-        Inquadra(new Vector3(s.x + .12f, 0, s.z - GlobalConfig.Instance.specchioPosa), 1.62f, new Vector3(s.x, 1.45f, s.z));
-        giulia.Seated = false;
-        giulia.transform.SetPositionAndRotation(new Vector3(s.x - .22f, 0, s.z - .6f), Quaternion.identity);
-        giulia.Gesto = Gesture.Fissa;
+        });
+        yield return Dice(giulia, "La mamma il quaderno l'ha lasciato a te. Lo apri mai?");
+        yield return Attendi(2);
         Suona(Var.DueNote);
-        yield return Sfuma(0, 1.5f);
-        yield return Attendi(7);
+        yield return Bacia(giulia, "Dai un bacio a Giulia");
+        yield return Attendi(1.5f);
         yield return Sfuma(1, 1.5f);
         data.text = "16 dicembre 1996";
-        yield return Attendi(4);
+        yield return Attendi(3);
         data.text = "";
     }
 

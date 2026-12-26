@@ -72,7 +72,7 @@ public class HUD : MonoBehaviour
 
     void LateUpdate()
     {
-        bool visible=!UIKit.MenuOpen && !FPSController.InputBlocked;
+        bool visible=!UIKit.MenuOpen && !FPSController.InputBlocked && !Regia.InScena;
         Show(root,visible);
         if (!visible) return;
         var cfg=GlobalConfig.Instance;
