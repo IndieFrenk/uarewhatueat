@@ -315,7 +315,7 @@ public sealed partial class BottegheScena
         {
             var v = chiamati[i];
             var t = WorldBuilder.Group("Lumino di " + v.Name, s.vivi);
-            t.position = Alto(s, "scomparsi") + Vector3.forward * .2f * (i % 7) + Vector3.up * .25f * (i / 7); // in file da sette
+            t.position = s.Qui("scomparsi") + new Vector3(.66f + .12f * (i / 7), .818f, -.42f + .14f * (i % 7)); // sul tavolo scuro, in file da sette
             CounterTools.Part(t, "Vetro", new Vector3(0, .045f, 0), new Vector3(.07f, .09f, .07f), new Color(.5f, .08f, .06f));
             var f = CounterTools.Part(t, "Fiamma", new Vector3(0, .11f, 0), new Vector3(.018f, .035f, .018f), Color.white);
             f.GetComponent<Renderer>().sharedMaterial = WorldBuilder.Mat(new Color(1f, .5f, .15f), true);
