@@ -24,8 +24,8 @@ internal sealed class Arto
             for(int g=0;g<Giri;g++)
             {
                 int p=a*Giri+g, q=a*Giri+(g+1)%Giri;
-                lati[k++]=p; lati[k++]=p+Giri; lati[k++]=q;
-                lati[k++]=q; lati[k++]=p+Giri; lati[k++]=q+Giri;
+                lati[k++]=p; lati[k++]=q; lati[k++]=p+Giri;
+                lati[k++]=q; lati[k++]=q+Giri; lati[k++]=p+Giri;
             }
         tubo.vertices=vertici; tubo.triangles=lati; tubo.MarkDynamic();
         manica.GetComponent<MeshFilter>().sharedMesh=tubo;
