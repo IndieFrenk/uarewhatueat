@@ -58,6 +58,10 @@ public static class Quarantena
     };
 
     public static string Comunicato(int giorno) => comunicati[Math.Max(1, Math.Min(giorno, comunicati.Length)) - 1];
+
+    /// <summary>Il comunicato del mattino: da una radio finché non montano gli altoparlanti.</summary>
+    public static string Annuncio(int giorno) =>
+        giorno <= 1 ? Comunicato(1) : !Attiva(giorno) ? $"Da una finestra, la radio: «{Comunicato(giorno)}»" : $"Altoparlante: «{Comunicato(giorno)}»";
 }
 
 /// <summary>Un fatto piccolo e diverso ogni giorno. Senza nomi: chiunque può essere già sparito.</summary>

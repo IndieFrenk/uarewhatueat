@@ -81,13 +81,18 @@ public class Daughter : Interactable
 
     string Forehead(float mark) =>
         mark >= 0.7f ? "Il segno è netto, scuro, come disegnato col pennino." :
-        mark >= 0.5f ? (s.Day >= 2 ? "Il segno c'è, ma è più chiaro di ieri." : "Il segno c'è, ma non è molto scuro.") :
+        mark >= 0.5f ? (Natale.SegnoCambiato(s) < 0 ? "Il segno c'è, ma è più chiaro di ieri." : Natale.SegnoCambiato(s) > 0 ? "Il segno c'è, un po' più scuro di ieri." : "Il segno c'è, ma non è molto scuro.") :
         mark >= MarkRules.VisibleThreshold ? "Il segno è quasi sparito. Devi avvicinarti per vederlo." :
         "Non c'è più. La fronte è liscia, pulita. Troppo pulita.";
 
     string WhatAte()
     {
-        if (sweetsLastNight == 0) return "«La pasta, papà. E basta.» Ti sembra vero.";
+        var pasto = Natale.UltimoPasto(s);
+        if (sweetsLastNight == 0 && pasto != Natale.Pasto.Rifiutata) // se ha rifiutato il piatto, qualcosa di nascosto l'ha mangiato
+            return pasto == Natale.Pasto.Vera ? "«La pasta, papà. E basta.» Ti sembra vero."
+                : pasto == Natale.Pasto.Confezionata ? "«Le merendine e il surgelato. Quello che mi hai dato tu.» Ti sembra vero."
+                : pasto == Natale.Pasto.Saltata ? "«Una merendina. Non c'era altro.» Lo dice senza guardarti."
+                : "«La vaschetta, papà. E basta.» Ti sembra vero."; // la sera del 15, nel prologo
         int nightsHome = s.Day - 1 - s.NightsDaughterAlone;
         bool sincere = s.Day >= s.Par.giornoSincera && nightsHome >= GlobalConfig.Instance.daughterNightsHome;
         return sincere

@@ -132,6 +132,6 @@ public sealed class Giro : MonoBehaviour
         s.Money.Spend(prezzo);
         foreach (var id in lista) ape.Aggiungi(Catalog.Get(id));
         ritirato = true;
-        UIKit.Toast($"{lista.Count} pezzi nel cassone.   − L. {HUD.Lire(prezzo)}");
+        UIKit.Toast($"{lista.Count} {(lista.Count == 1 ? "pezzo" : "pezzi")} nel cassone.   − L. {HUD.Lire(prezzo)}");
     }
 }

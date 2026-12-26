@@ -2437,7 +2437,7 @@
 "k": 0,
 "interp": false,
 "mostrato": "Prossima apertura. Musica.",
-"d": "Sotto «La sede della setta è chiuso», se quel giorno non ha orari di apertura."
+"d": "Sotto «La sede della setta è chiusa», se quel giorno non ha orari di apertura."
 },
 {
 "file": "Core/Botteghe.cs",
@@ -2445,7 +2445,7 @@
 "k": 0,
 "interp": false,
 "mostrato": "Chiuso per ordinanza.",
-"d": "Sotto «... è chiuso», al posto degli orari, se quel giorno il posto non apre."
+"d": "Sotto «... è chiusa», al posto degli orari, se quel giorno il posto non apre."
 },
 {
 "file": "Core/Cassa.cs",
@@ -7497,70 +7497,6 @@
 },
 {
 "file": "Core/Giulia.cs",
-"grezzo": "Dorme.",
-"k": 0,
-"interp": false,
-"mostrato": "Dorme.",
-"d": "Descrizione di cosa fa Giulia: preparata ma mai mostrata al giocatore."
-},
-{
-"file": "Core/Giulia.cs",
-"grezzo": "È a scuola.",
-"k": 0,
-"interp": false,
-"mostrato": "È a scuola.",
-"d": "Descrizione di cosa fa Giulia: preparata ma mai mostrata al giocatore."
-},
-{
-"file": "Core/Giulia.cs",
-"grezzo": "Fa i compiti al tavolo di cucina.",
-"k": 0,
-"interp": false,
-"mostrato": "Fa i compiti al tavolo di cucina.",
-"d": "Descrizione di cosa fa Giulia: preparata ma mai mostrata al giocatore."
-},
-{
-"file": "Core/Giulia.cs",
-"grezzo": "Disegna al tavolo di cucina.",
-"k": 0,
-"interp": false,
-"mostrato": "Disegna al tavolo di cucina.",
-"d": "Descrizione di cosa fa Giulia: preparata ma mai mostrata al giocatore."
-},
-{
-"file": "Core/Giulia.cs",
-"grezzo": "Disegna dietro il banco.",
-"k": 0,
-"interp": false,
-"mostrato": "Disegna dietro il banco.",
-"d": "Descrizione di cosa fa Giulia: preparata ma mai mostrata al giocatore."
-},
-{
-"file": "Core/Giulia.cs",
-"grezzo": "Gioca in strada con gli altri.",
-"k": 0,
-"interp": false,
-"mostrato": "Gioca in strada con gli altri.",
-"d": "Descrizione di cosa fa Giulia: preparata ma mai mostrata al giocatore."
-},
-{
-"file": "Core/Giulia.cs",
-"grezzo": "Salta la corda, quasi da sola.",
-"k": 0,
-"interp": false,
-"mostrato": "Salta la corda, quasi da sola.",
-"d": "Descrizione di cosa fa Giulia: preparata ma mai mostrata al giocatore."
-},
-{
-"file": "Core/Giulia.cs",
-"grezzo": "È a casa.",
-"k": 0,
-"interp": false,
-"mostrato": "È a casa.",
-"d": "Descrizione di cosa fa Giulia: preparata ma mai mostrata al giocatore."
-},
-{
-"file": "Core/Giulia.cs",
 "grezzo": "Totò",
 "k": 0,
 "interp": false,
@@ -8141,7 +8077,7 @@
 "k": 0,
 "interp": false,
 "mostrato": "Nessun comunicato. Il radiogiornale parla della tredicesima e del torrone.",
-"d": "Mai mostrato: i comunicati compaiono solo dal 19 dicembre, questo è del 16."
+"d": "Avviso del risveglio del 16 dicembre, dopo la data."
 },
 {
 "file": "Core/Mese.cs",
@@ -8149,7 +8085,7 @@
 "k": 0,
 "interp": false,
 "mostrato": "ASL: si raccomanda di consumare prodotti sigillati, di lotto certificato.",
-"d": "Mai mostrato: i comunicati compaiono solo dal 19 dicembre, questo è del 17."
+"d": "Comunicato alla radio, quando apri la bottega il 17 dicembre. Resta nel quaderno."
 },
 {
 "file": "Core/Mese.cs",
@@ -8157,7 +8093,7 @@
 "k": 0,
 "interp": false,
 "mostrato": "Prefettura: non esiste alcuna malattia. I residenti saranno comunque sottoposti a verifica di idoneità.",
-"d": "Mai mostrato: i comunicati compaiono solo dal 19 dicembre, questo è del 18."
+"d": "Comunicato alla radio, quando apri la bottega il 18 dicembre. Resta nel quaderno."
 },
 {
 "file": "Core/Mese.cs",
@@ -8165,7 +8101,7 @@
 "k": 0,
 "interp": false,
 "mostrato": "Primo avviso: la malattia si riconosce da macchie in fronte. Chi le ha è pregato di non preoccuparsi: è non conforme.",
-"d": "Comunicato dell'altoparlante del 19 dicembre, nell'avviso del risveglio."
+"d": "Comunicato alla radio, quando apri la bottega il 19 dicembre. Resta nel quaderno."
 },
 {
 "file": "Core/Mese.cs",
@@ -8214,6 +8150,22 @@
 "interp": false,
 "mostrato": "Buon Natale. La verifica di conformità si conclude oggi.",
 "d": "Comunicato del 25 dicembre: al risveglio, dagli altoparlanti in strada e sui manifesti."
+},
+{
+"file": "Core/Mese.cs",
+"grezzo": "Da una finestra, la radio: «{Comunicato(giorno)}»",
+"k": 0,
+"interp": true,
+"mostrato": "Da una finestra, la radio: «{1}»",
+"d": "Quando apri la bottega il 17, 18 e 19 dicembre, e nel quaderno; {1} = il comunicato del giorno."
+},
+{
+"file": "Core/Mese.cs",
+"grezzo": "Altoparlante: «{Comunicato(giorno)}»",
+"k": 0,
+"interp": true,
+"mostrato": "Altoparlante: «{1}»",
+"d": "Nell'avviso del risveglio e nel quaderno, dal 20 dicembre; {1} = il comunicato del giorno."
 },
 {
 "file": "Core/Mese.cs",
@@ -8381,7 +8333,7 @@
 "k": 0,
 "interp": false,
 "mostrato": "Farina, acqua tiepida, il lievito della volta prima. Si lascia crescere sotto la coperta, poi forno a legna, sportello chiuso.",
-"d": "Procedimento della ricetta: scritto nel programma ma mai mostrato al giocatore."
+"d": "Quaderno di Anna, pagina «Come si fanno»: come si fa il pane, sotto il nome del piatto."
 },
 {
 "file": "Core/Natale.cs",
@@ -8413,7 +8365,7 @@
 "k": 0,
 "interp": false,
 "mostrato": "Semola e acqua, ogni maccherone tirato sul ferretto. La capra nel sugo per tre ore, a fuoco basso.",
-"d": "Procedimento della ricetta: scritto nel programma ma mai mostrato al giocatore."
+"d": "Quaderno di Anna, pagina «Come si fanno»: come si fanno i maccheroni, sotto il nome del piatto."
 },
 {
 "file": "Core/Natale.cs",
@@ -8445,7 +8397,7 @@
 "k": 0,
 "interp": false,
 "mostrato": "Cipolla nell'olio, patate a tocchi, lo stocco sopra, olive e peperone secco. Non si gira: si scuote il tegame.",
-"d": "Procedimento della ricetta: scritto nel programma ma mai mostrato al giocatore."
+"d": "Quaderno di Anna, pagina «Come si fanno»: come si fa lo stocco, sotto il nome del piatto."
 },
 {
 "file": "Core/Natale.cs",
@@ -8477,7 +8429,7 @@
 "k": 0,
 "interp": false,
 "mostrato": "Cicoria lessata, fagioli cotti nella pignata, aglio e peperoncino nell'olio. Insieme, cinque minuti.",
-"d": "Procedimento della ricetta: scritto nel programma ma mai mostrato al giocatore."
+"d": "Quaderno di Anna, pagina «Come si fanno»: come si fa la cicoria coi fagioli, sotto il nome del piatto."
 },
 {
 "file": "Core/Natale.cs",
@@ -8509,7 +8461,7 @@
 "k": 0,
 "interp": false,
 "mostrato": "Farina, uova, zucchero, anice. Si arrotolano sulla canna, si friggono finché sono bionde.",
-"d": "Procedimento della ricetta: scritto nel programma ma mai mostrato al giocatore."
+"d": "Quaderno di Anna, pagina «Come si fanno»: come si fanno le nacatole, sotto il nome del piatto."
 },
 {
 "file": "Core/Natale.cs",
@@ -8805,7 +8757,7 @@
 "k": 0,
 "interp": false,
 "mostrato": "Elia si toglie il cappello. «È in paradiso, fratello. Dovresti essere contento.»",
-"d": "Parte di un racconto del finale che il gioco non mostra mai."
+"d": "Se Giulia viene portata via: prima scritta su schermo nero, prima del telegiornale."
 },
 {
 "file": "Core/Natale.cs",
@@ -9861,7 +9813,7 @@
 "k": 0,
 "interp": false,
 "mostrato": "Di qui non si passa. Ordini.",
-"d": "Frase mai detta: i posti di blocco compaiono solo quando gli agenti usano già le altre quattro."
+"d": "Un agente al posto di blocco, se gli parli il 20 o il 21 dicembre (a rotazione)."
 },
 {
 "file": "Game/Blocchi.cs",
@@ -9869,7 +9821,7 @@
 "k": 0,
 "interp": false,
 "mostrato": "Torni a casa, per favore.",
-"d": "Frase mai detta: i posti di blocco compaiono quando gli agenti usano già il secondo gruppo."
+"d": "Un agente al posto di blocco, se gli parli il 20 o il 21 dicembre (a rotazione)."
 },
 {
 "file": "Game/Blocchi.cs",
@@ -9877,7 +9829,7 @@
 "k": 0,
 "interp": false,
 "mostrato": "Domani? Domani non lo so.",
-"d": "Frase mai detta: i posti di blocco compaiono quando gli agenti usano già il secondo gruppo."
+"d": "Un agente al posto di blocco, se gli parli il 20 o il 21 dicembre (a rotazione)."
 },
 {
 "file": "Game/Blocchi.cs",
@@ -9885,7 +9837,7 @@
 "k": 0,
 "interp": false,
 "mostrato": "Solo il camion dei rifornimenti.",
-"d": "Frase mai detta: i posti di blocco compaiono quando gli agenti usano già il secondo gruppo."
+"d": "Un agente al posto di blocco, se gli parli il 20 o il 21 dicembre (a rotazione)."
 },
 {
 "file": "Game/Blocchi.cs",
@@ -9957,7 +9909,7 @@
 "k": 0,
 "interp": false,
 "mostrato": "La chiesa",
-"d": "Nome della chiesa: «Entra: la chiesa» o «La chiesa è chiuso»."
+"d": "Nome della chiesa: «Entra: la chiesa» o «La chiesa è chiusa»."
 },
 {
 "file": "Game/BottegheScena.cs",
@@ -9973,7 +9925,7 @@
 "k": 0,
 "interp": false,
 "mostrato": "La macelleria",
-"d": "Nome della macelleria: «Entra: la macelleria» o «La macelleria è chiuso»."
+"d": "Nome della macelleria: «Entra: la macelleria» o «La macelleria è chiusa»."
 },
 {
 "file": "Game/BottegheScena.cs",
@@ -9981,7 +9933,7 @@
 "k": 0,
 "interp": false,
 "mostrato": "La fioraia",
-"d": "Nome del negozio di fiori: «Entra: la fioraia» o «La fioraia è chiuso»."
+"d": "Nome del negozio di fiori: «Entra: la fioraia» o «La fioraia è chiusa»."
 },
 {
 "file": "Game/BottegheScena.cs",
@@ -9989,7 +9941,7 @@
 "k": 0,
 "interp": false,
 "mostrato": "La sede della setta",
-"d": "Nome della setta: «Entra: la sede della setta» o «... è chiuso»."
+"d": "Nome della setta: «Entra: la sede della setta» o «... è chiusa»."
 },
 {
 "file": "Game/BottegheScena.cs",
@@ -10297,11 +10249,11 @@
 },
 {
 "file": "Game/BottegheTesti.cs",
-"grezzo": "{nome} è chiuso.\\n{orari}",
+"grezzo": "{nome} è {stato}.\\n{orari}",
 "k": 0,
 "interp": true,
-"mostrato": "{nome} è chiuso. ↵ {orari}",
-"d": "Avviso alla porta chiusa; {nome} = il posto, {orari} = gli orari di apertura."
+"mostrato": "{nome} è {stato}. ↵ {orari}",
+"d": "Avviso alla porta chiusa; {nome} = il posto, {stato} = chiuso o chiusa, {orari} = gli orari di apertura."
 },
 {
 "file": "Game/BottegheTesti.cs",
@@ -11149,7 +11101,15 @@
 "k": 0,
 "interp": false,
 "mostrato": "Il segno c'è, ma è più chiaro di ieri.",
-"d": "Dopo «Guardale la fronte», dal secondo giorno, se il segno è medio."
+"d": "Dopo «Guardale la fronte», se il segno è medio e nella notte si è schiarito."
+},
+{
+"file": "Game/Daughter.cs",
+"grezzo": "Il segno c'è, un po' più scuro di ieri.",
+"k": 0,
+"interp": false,
+"mostrato": "Il segno c'è, un po' più scuro di ieri.",
+"d": "Dopo «Guardale la fronte», se il segno è medio e nella notte si è scurito."
 },
 {
 "file": "Game/Daughter.cs",
@@ -11157,7 +11117,7 @@
 "k": 0,
 "interp": false,
 "mostrato": "Il segno c'è, ma non è molto scuro.",
-"d": "Dopo «Guardale la fronte» il primo giorno, se il segno è medio."
+"d": "Dopo «Guardale la fronte», se il segno è medio e uguale a ieri, o il primo giorno."
 },
 {
 "file": "Game/Daughter.cs",
@@ -11181,7 +11141,31 @@
 "k": 0,
 "interp": false,
 "mostrato": "«La pasta, papà. E basta.» Ti sembra vero.",
-"d": "Risposta di Giulia se la scorsa notte non ha preso dolci di nascosto."
+"d": "Risposta di Giulia su cosa ha mangiato, se le hai cucinato la cena e l'ha mangiata, e niente dolci di nascosto."
+},
+{
+"file": "Game/Daughter.cs",
+"grezzo": "«Le merendine e il surgelato. Quello che mi hai dato tu.» Ti sembra vero.",
+"k": 0,
+"interp": false,
+"mostrato": "«Le merendine e il surgelato. Quello che mi hai dato tu.» Ti sembra vero.",
+"d": "Risposta di Giulia su cosa ha mangiato, se la cena era confezionata."
+},
+{
+"file": "Game/Daughter.cs",
+"grezzo": "«Una merendina. Non c'era altro.» Lo dice senza guardarti.",
+"k": 0,
+"interp": false,
+"mostrato": "«Una merendina. Non c'era altro.» Lo dice senza guardarti.",
+"d": "Risposta di Giulia su cosa ha mangiato, se hai saltato la cena."
+},
+{
+"file": "Game/Daughter.cs",
+"grezzo": "«La vaschetta, papà. E basta.» Ti sembra vero.",
+"k": 0,
+"interp": false,
+"mostrato": "«La vaschetta, papà. E basta.» Ti sembra vero.",
+"d": "Risposta di Giulia su cosa ha mangiato, il 16 dicembre: è la cena del prologo."
 },
 {
 "file": "Game/Daughter.cs",
@@ -11897,11 +11881,11 @@
 },
 {
 "file": "Game/Giro.cs",
-"grezzo": "{lista.Count} pezzi nel cassone.   − L. {HUD.Lire(prezzo)}",
+"grezzo": "{lista.Count} {(lista.Count == 1 ? \"pezzo\" : \"pezzi\")} nel cassone.   − L. {HUD.Lire(prezzo)}",
 "k": 0,
 "interp": true,
-"mostrato": "{1} pezzi nel cassone.   − L. {2}",
-"d": "Avviso dopo il carico: {1} = quanti pezzi, {2} = il costo."
+"mostrato": "{1} {2} nel cassone.   − L. {3}",
+"d": "Avviso dopo il carico: {1} = quanti, {2} = «pezzo» o «pezzi», {3} = il costo."
 },
 {
 "file": "Game/InscriptionGlyphs.cs",
@@ -13001,11 +12985,27 @@
 },
 {
 "file": "Game/Natale/QuadernoCucina.cs",
+"grezzo": "Come si fanno",
+"k": 0,
+"interp": false,
+"mostrato": "Come si fanno",
+"d": "Voce del quaderno di Anna, e titolo della pagina che apre: i procedimenti dei cinque piatti."
+},
+{
+"file": "Game/Natale/QuadernoCucina.cs",
 "grezzo": "Chiudi",
 "k": 0,
 "interp": false,
 "mostrato": "Chiudi",
 "d": "Ultimo pulsante del quaderno di Anna, per richiuderlo."
+},
+{
+"file": "Game/Natale/QuadernoCucina.cs",
+"grezzo": "Torna alle ricette",
+"k": 0,
+"interp": false,
+"mostrato": "Torna alle ricette",
+"d": "Tasto in fondo alla pagina «Come si fanno»."
 },
 {
 "file": "Game/Natale/QuadernoCucina.cs",
@@ -14417,43 +14417,107 @@
 },
 {
 "file": "Game/Story/StoryTexts.cs",
-"grezzo": "«{count} spariti, ormai. Chi la chiama vocazione mente. C'è un criterio, figliolo, ma non è del Signore.»",
+"grezzo": "Uno sparito",
 "k": 0,
-"interp": true,
-"mostrato": "«{count} spariti, ormai. Chi la chiama vocazione mente. C'è un criterio, figliolo, ma non è del Signore.»",
-"d": "Don Mario al bar sugli spariti (19-22 dicembre); {count} = quanti mancano."
+"interp": false,
+"mostrato": "Uno sparito",
+"d": "Inizio della frase di Don Mario qui sotto, se manca una persona sola."
 },
 {
 "file": "Game/Story/StoryTexts.cs",
-"grezzo": "«{count} sono andati. Non è Lui che li chiama. È il male, e si è messo il vestito bianco.»",
+"grezzo": " spariti",
 "k": 0,
-"interp": true,
-"mostrato": "«{count} sono andati. Non è Lui che li chiama. È il male, e si è messo il vestito bianco.»",
-"d": "Don Mario al bar sugli spariti (dal 23 dicembre); {count} = quanti mancano."
+"interp": false,
+"mostrato": " spariti",
+"d": "Lo stesso, se ne mancano di più, dopo il numero: «3 spariti»."
 },
 {
 "file": "Game/Story/StoryTexts.cs",
-"grezzo": "«Hai saputo di {who}? Sparito. Il letto rifatto, la tavola apparecchiata, e lui non c'era più.»",
+"grezzo": "«{quanti}, ormai. Chi la chiama vocazione mente. C'è un criterio, figliolo, ma non è del Signore.»",
 "k": 0,
 "interp": true,
-"mostrato": "«Hai saputo di {who}? Sparito. Il letto rifatto, la tavola apparecchiata, e lui non c'era più.»",
+"mostrato": "«{quanti}, ormai. Chi la chiama vocazione mente. C'è un criterio, figliolo, ma non è del Signore.»",
+"d": "Don Mario al bar sugli spariti (19-22 dicembre); {quanti} = «Uno sparito» o «3 spariti»."
+},
+{
+"file": "Game/Story/StoryTexts.cs",
+"grezzo": "Uno è andato",
+"k": 0,
+"interp": false,
+"mostrato": "Uno è andato",
+"d": "Inizio della frase di Don Mario qui sotto, se manca una persona sola."
+},
+{
+"file": "Game/Story/StoryTexts.cs",
+"grezzo": " sono andati",
+"k": 0,
+"interp": false,
+"mostrato": " sono andati",
+"d": "Lo stesso, se ne mancano di più, dopo il numero: «3 sono andati»."
+},
+{
+"file": "Game/Story/StoryTexts.cs",
+"grezzo": "«{quanti}. Non è Lui che chiama. È il male, e si è messo il vestito bianco.»",
+"k": 0,
+"interp": true,
+"mostrato": "«{quanti}. Non è Lui che chiama. È il male, e si è messo il vestito bianco.»",
+"d": "Don Mario al bar sugli spariti (dal 23 dicembre); {quanti} = «Uno è andato» o «3 sono andati»."
+},
+{
+"file": "Game/Story/StoryTexts.cs",
+"grezzo": "«Hai saputo di {who}? Il letto rifatto, la tavola apparecchiata, e in casa nessuno.»",
+"k": 0,
+"interp": true,
+"mostrato": "«Hai saputo di {who}? Il letto rifatto, la tavola apparecchiata, e in casa nessuno.»",
 "d": "Gli altri paesani al bar su chi è sparito (16-18 dicembre); {who} = nome."
 },
 {
 "file": "Game/Story/StoryTexts.cs",
-"grezzo": "«Dopo {who} siamo a {count} vuoti in paese. Dicono che sono andati in paradiso. Io dico che in paradiso non si va senza le scarpe.»",
+"grezzo": "un posto vuoto",
 "k": 0,
-"interp": true,
-"mostrato": "«Dopo {who} siamo a {count} vuoti in paese. Dicono che sono andati in paradiso. Io dico che in paradiso non si va senza le scarpe.»",
-"d": "Gli altri paesani al bar sugli spariti (19-22 dicembre); {who} = nome, {count} = quanti."
+"interp": false,
+"mostrato": "un posto vuoto",
+"d": "Pezzo della frase qui sotto, se manca una persona sola."
 },
 {
 "file": "Game/Story/StoryTexts.cs",
-"grezzo": "«{who}... {count} sedie vuote, ormai. Al mercato di giovedì eravamo in quattro.»",
+"grezzo": " posti vuoti",
+"k": 0,
+"interp": false,
+"mostrato": " posti vuoti",
+"d": "Lo stesso, se ne mancano di più, dopo il numero: «3 posti vuoti»."
+},
+{
+"file": "Game/Story/StoryTexts.cs",
+"grezzo": "«Dopo {who} siamo a {vuoti} in paese. Dicono che sono andati in paradiso. Io dico che in paradiso non si va senza le scarpe.»",
 "k": 0,
 "interp": true,
-"mostrato": "«{who}... {count} sedie vuote, ormai. Al mercato di giovedì eravamo in quattro.»",
-"d": "Gli altri paesani al bar sugli spariti (dal 23 dicembre); {who} = nome, {count} = quanti."
+"mostrato": "«Dopo {who} siamo a {vuoti} in paese. Dicono che sono andati in paradiso. Io dico che in paradiso non si va senza le scarpe.»",
+"d": "Gli altri paesani al bar sugli spariti (19-22 dicembre); {who} = nome, {vuoti} = «un posto vuoto» o «3 posti vuoti»."
+},
+{
+"file": "Game/Story/StoryTexts.cs",
+"grezzo": "Una sedia vuota",
+"k": 0,
+"interp": false,
+"mostrato": "Una sedia vuota",
+"d": "Pezzo della frase qui sotto, se manca una persona sola."
+},
+{
+"file": "Game/Story/StoryTexts.cs",
+"grezzo": " sedie vuote",
+"k": 0,
+"interp": false,
+"mostrato": " sedie vuote",
+"d": "Lo stesso, se ne mancano di più, dopo il numero: «3 sedie vuote»."
+},
+{
+"file": "Game/Story/StoryTexts.cs",
+"grezzo": "«{who}... {sedie}, ormai. Al mercato di giovedì eravamo in quattro.»",
+"k": 0,
+"interp": true,
+"mostrato": "«{who}... {sedie}, ormai. Al mercato di giovedì eravamo in quattro.»",
+"d": "Gli altri paesani al bar sugli spariti (dal 23 dicembre); {who} = nome, {sedie} = «Una sedia vuota» o «3 sedie vuote»."
 },
 {
 "file": "Game/Story/StoryTexts.cs",
@@ -14577,10 +14641,10 @@
 },
 {
 "file": "Game/Story/StoryTexts.cs",
-"grezzo": "Fai portare da bere a {name} e paghi tu. Lui alza il bicchiere verso di te. {mood}\\n\\nPer un attimo gli pare di stare meglio. Poi il vino finisce, e lui resta a guardare il fondo.",
+"grezzo": "Fai portare da bere per {name} e paghi tu. Il bicchiere si alza verso di te. {mood}\\n\\nPer un attimo vi pare di stare meglio. Poi il vino finisce, e resta il fondo da guardare.",
 "k": 0,
 "interp": true,
-"mostrato": "Fai portare da bere a {name} e paghi tu. Lui alza il bicchiere verso di te. {mood} ↵  ↵ Per un attimo gli pare di stare meglio. Poi il vino finisce, e lui resta a guardare il fondo.",
+"mostrato": "Fai portare da bere per {name} e paghi tu. Il bicchiere si alza verso di te. {mood} ↵  ↵ Per un attimo vi pare di stare meglio. Poi il vino finisce, e resta il fondo da guardare.",
 "d": "Quando offri da bere; {name} = nome, {mood} = una delle tre frasi seguenti secondo il giorno."
 },
 {
@@ -15801,10 +15865,26 @@
 },
 {
 "file": "Game/World/Trattoria.cs",
-"grezzo": " pezzi sullo scaffale. ",
+"grezzo": "Manca 1 pezzo",
 "k": 0,
 "interp": false,
-"mostrato": " pezzi sullo scaffale. ",
+"mostrato": "Manca 1 pezzo",
+"d": "Consegna alla trattoria, se ti manca un pezzo solo. Continua con «sullo scaffale»."
+},
+{
+"file": "Game/World/Trattoria.cs",
+"grezzo": " pezzi",
+"k": 0,
+"interp": false,
+"mostrato": " pezzi",
+"d": "Lo stesso con più pezzi: «Mancano 2 pezzi»."
+},
+{
+"file": "Game/World/Trattoria.cs",
+"grezzo": " sullo scaffale. ",
+"k": 0,
+"interp": false,
+"mostrato": " sullo scaffale. ",
 "d": "Pezzo di «Mancano 2 pezzi sullo scaffale. Pane»: merce insufficiente per la trattoria."
 },
 {

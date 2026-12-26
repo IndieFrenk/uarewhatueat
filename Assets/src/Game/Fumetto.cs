@@ -70,7 +70,7 @@ public sealed class Fumetto : MonoBehaviour
         go.layer = 5; // UI: gli specchi le escludono
         var canvas = go.AddComponent<Canvas>();
         canvas.renderMode = RenderMode.WorldSpace;
-        canvas.sortingOrder = i;
+        canvas.sortingOrder = 10 + i; // dopo la nebbia, che altrimenti sbiadisce il testo
         go.AddComponent<CanvasScaler>().dynamicPixelsPerUnit = 2;
         p.velo = go.AddComponent<CanvasGroup>();
         p.foglio = (RectTransform)go.transform;

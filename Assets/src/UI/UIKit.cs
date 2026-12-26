@@ -69,6 +69,9 @@ public class UIKit : MonoBehaviour
         }
     }
 
+    /// <summary>C'è un avviso sullo schermo.</summary>
+    public static bool Avviso => I && I.message.gameObject.activeSelf;
+
     public static void Toast(string msg,float seconds=4f,bool append=false)
     {
         if(append && Regia.InScena) return; // niente avvisi che si accumulano sopra le scene

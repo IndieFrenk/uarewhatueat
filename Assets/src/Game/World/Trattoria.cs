@@ -73,7 +73,7 @@ public sealed class Trattoria : Interactable
         var stock=new List<ShopItem>();
         foreach(var i in ShopItem.All)
             if(i && i.isPlaced && !i.isBeingHeld && i.Freschezza!=Freschezza.Scaduto && i.productId==food && stock.Count<count)stock.Add(i);
-        if(stock.Count<count){UIKit.Toast("Mancano "+(count-stock.Count)+" pezzi sullo scaffale. "+Catalog.Get(food).Name);return;}
+        if(stock.Count<count){UIKit.Toast((count-stock.Count==1?"Manca 1 pezzo":"Mancano "+(count-stock.Count)+" pezzi")+" sullo scaffale. "+Catalog.Get(food).Name);return;}
         UIKit.Choices("La Falce",$"Ritiriamo dalla bottega {count} × {Catalog.Get(food).Name}.\nTi lasciamo {HUD.Lire(offer)} lire.\n\nCosto di riordino   L. {HUD.Lire(count*TruckOrders.UnitCost(Catalog.Get(food)))}",
             new[]{"Prepara il ritiro","Lascia la comanda"},i=>{
                 if(i!=0 || delivered==lastDay || stock.Exists(x=>!x || !x.isActiveAndEnabled || !x.isPlaced))return;

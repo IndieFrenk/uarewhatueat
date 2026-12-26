@@ -18,10 +18,9 @@ public static class FinaleScena
         Regia.Inizia("epilogo");
         Regia.Velo(Color.black);
         AudioListener.volume = 1;
-        if (finale == Finale.Passeggiata) // quello che gli dicono, prima del telegiornale (la prima frase è nel testo finale)
+        if (finale == Finale.Passeggiata) // quello che gli dicono, prima del telegiornale
         {
-            yield return Regia.Dici(null, "", Natale.SettaDopo[1], 6);
-            yield return Regia.Dici(null, "", Natale.SettaDopo[2], 6);
+            foreach (var frase in Natale.SettaDopo) yield return Regia.Dici(null, "", frase, 6);
         }
         yield return Telegiornale(finale);
 

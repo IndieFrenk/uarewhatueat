@@ -37,19 +37,6 @@ public static class Giulia
         }
     }
 
-    public static string CosaFa(GameState s)
-    {
-        switch (Dove(s.Day, s.Phase))
-        {
-            case Posto.Letto: return "Dorme.";
-            case Posto.Scuola: return "È a scuola.";
-            case Posto.Compiti: return s.Day <= UltimoGiornoScuola ? "Fa i compiti al tavolo di cucina." : "Disegna al tavolo di cucina.";
-            case Posto.Bottega: return "Disegna dietro il banco.";
-            case Posto.Strada: return Rimasti(s.Day).Length > 1 ? "Gioca in strada con gli altri." : "Salta la corda, quasi da sola.";
-            default: return "È a casa.";
-        }
-    }
-
     // ---------- i bambini: si vede solo che mancano ----------
     public class Bambino
     {

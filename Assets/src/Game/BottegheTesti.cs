@@ -16,7 +16,11 @@ public static class BottegheTesti
         atto == 1 ? "«Due cose e scappo.»" : atto == 2 ? "«Faccio la spesa presto, prima che faccia buio.»" : "«Compro per uno. Ancora non mi abituo.»";
 
     public const string Assente = "Il banco è scoperto. Lasci le lire nella ciotola.";
-    public static string Chiuso(string nome, string orari) => $"{nome} è chiuso.\n{orari}";
+    public static string Chiuso(string nome, string orari)
+    {
+        string stato = nome.StartsWith("La ") ? "chiusa" : "chiuso";
+        return $"{nome} è {stato}.\n{orari}";
+    }
     public const string Buio = "Luci spente, serranda giù. Nessuno ha cambiato il cartello.";
 
     // ---------------------------------------------------------------- chiesa

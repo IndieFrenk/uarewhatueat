@@ -178,7 +178,7 @@ public sealed class Blocchi : MonoBehaviour
     internal void Parla(VillageFigure chi)
     {
         if (Parlata.Apri(chi)) return;
-        var lista = Battute[Mathf.Clamp(Quarantena.Livello(GameState.Current.Day) - 1, 0, Battute.Length - 1)];
+        var lista = Battute[Quarantena.Livello(GameState.Current.Day) >= 3 ? 1 : 0] /* dal coprifuoco sono più duri */;
         Fumetto.Di(chi, lista[battuta++ % lista.Length]);
     }
 

@@ -95,6 +95,27 @@ public static class Natale
 
     public static bool Indisposta(GameState s) => Umore(s) < 0 && !Giulia.FattoOggi(s); // un pomeriggio insieme le ridà appetito
 
+    /// <summary>Cosa ha mangiato Giulia all'ultima cena. Rifiutata: ha spinto via il piatto e si è arrangiata di nascosto.</summary>
+    public enum Pasto { Ignoto, Vera, Confezionata, Saltata, Rifiutata }
+    public static Pasto UltimoPasto(GameState s)
+    {
+        for (int g = s.Day; g >= s.Day - 1; g--)
+            for (var p = Pasto.Vera; p <= Pasto.Rifiutata; p++)
+                if (s.Clues.Contains($"pasto:{g}:{p}")) return p;
+        return Pasto.Ignoto;
+    }
+
+    /// <summary>Com'è cambiato il segno di Giulia nell'ultima notte: -1 più chiaro, 1 più scuro, 0 uguale o non si sa.</summary>
+    public static int SegnoCambiato(GameState s)
+    {
+        int? Segno(int g)
+        {
+            string p = $"giulia:{g}:", c = s.Clues.FirstOrDefault(x => x.StartsWith(p));
+            return c == null ? (int?)null : int.Parse(c.Substring(p.Length));
+        }
+        return Segno(s.Day - 1) is int oggi && Segno(s.Day - 2) is int ieri ? Math.Sign(oggi - ieri) : 0;
+    }
+
     /// <summary>La cena di stasera. Ritorna cosa succede a tavola.</summary>
     public static string Cenare(GameState s, Cena cena)
     {
@@ -102,10 +123,12 @@ public static class Natale
         // tornare alle confezioni dopo aver cominciato a cucinare pesa più che non aver mai cominciato
         if (cena == Cena.Vera) s.Clues.Add($"vera:{s.Day}");
         else if (s.Clues.Any(c => c.StartsWith("vera:"))) s.Clues.Add($"ricaduta:{s.Day}");
+        bool rifiuta = cena == Cena.Vera && Indisposta(s) && !s.Clues.Contains(Gita.Raccolto(s.Day)); // quello che ha trovato lei lo mangia
+        s.Clues.Add($"pasto:{s.Day}:{(rifiuta ? Pasto.Rifiutata : cena == Cena.Vera ? Pasto.Vera : cena == Cena.Confezionata ? Pasto.Confezionata : Pasto.Saltata)}");
         switch (cena)
         {
             case Cena.Vera:
-                if (!Indisposta(s) || s.Clues.Contains(Gita.Raccolto(s.Day))) // quello che ha trovato lei lo mangia
+                if (!rifiuta)
                 {
                     s.FamilyDinner(FoodKind.Natural);
                     return "Mangia tutto, e racconta. Si fa anche il bis.";

@@ -112,12 +112,16 @@ public static class StoryTexts
         if (id == "parroco")
         {
             if (act == 1) return $"«Dicono che {who} è in paradiso. Io prego che torni. E prego per noi, che restiamo.»";
-            if (act == 2) return $"«{count} spariti, ormai. Chi la chiama vocazione mente. C'è un criterio, figliolo, ma non è del Signore.»";
-            return $"«{count} sono andati. Non è Lui che li chiama. È il male, e si è messo il vestito bianco.»";
+            string quanti = count == 1 ? "Uno sparito" : count + " spariti";
+            if (act == 2) return $"«{quanti}, ormai. Chi la chiama vocazione mente. C'è un criterio, figliolo, ma non è del Signore.»";
+            quanti = count == 1 ? "Uno è andato" : count + " sono andati";
+            return $"«{quanti}. Non è Lui che chiama. È il male, e si è messo il vestito bianco.»";
         }
-        if (act == 1) return $"«Hai saputo di {who}? Sparito. Il letto rifatto, la tavola apparecchiata, e lui non c'era più.»";
-        if (act == 2) return $"«Dopo {who} siamo a {count} vuoti in paese. Dicono che sono andati in paradiso. Io dico che in paradiso non si va senza le scarpe.»";
-        return $"«{who}... {count} sedie vuote, ormai. Al mercato di giovedì eravamo in quattro.»";
+        if (act == 1) return $"«Hai saputo di {who}? Il letto rifatto, la tavola apparecchiata, e in casa nessuno.»";
+        string vuoti = count == 1 ? "un posto vuoto" : count + " posti vuoti";
+        if (act == 2) return $"«Dopo {who} siamo a {vuoti} in paese. Dicono che sono andati in paradiso. Io dico che in paradiso non si va senza le scarpe.»";
+        string sedie = count == 1 ? "Una sedia vuota" : count + " sedie vuote";
+        return $"«{who}... {sedie}, ormai. Al mercato di giovedì eravamo in quattro.»";
     }
 
     // ---------------------------------------------------------------- BAR: azioni
@@ -149,7 +153,7 @@ public static class StoryTexts
         string mood = act == 1 ? "Un bicchiere in due non fa male a nessuno."
                     : act == 2 ? "Il secondo bicchiere è sempre più facile del primo."
                     : "Bevete senza dirvi niente.";
-        return $"Fai portare da bere a {name} e paghi tu. Lui alza il bicchiere verso di te. {mood}\n\nPer un attimo gli pare di stare meglio. Poi il vino finisce, e lui resta a guardare il fondo.";
+        return $"Fai portare da bere per {name} e paghi tu. Il bicchiere si alza verso di te. {mood}\n\nPer un attimo vi pare di stare meglio. Poi il vino finisce, e resta il fondo da guardare.";
     }
 
     public const string NoMoney = "Frughi nelle tasche: non hai abbastanza lire per offrire un giro.";

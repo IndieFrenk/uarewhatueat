@@ -21,11 +21,17 @@ public static class QuadernoCucina
         string testo = string.Join("\n", Natale.Quaderno.Select(r =>
             (daFare.Contains(r) ? "• " : "✓ ") + r.Nome + (daFare.Contains(r) ? " — " + Stato(s, r) : "") + "\n<i>" + r.Nota + "</i>"));
         testo = Giulia.NotaFarina(s) + "\n" + testo;
-        UIKit.Choices("Il quaderno di Anna", testo, pronte.Select(r => "Cucina: " + r.Nome).Append("Chiudi").ToArray(), i =>
+        UIKit.Choices("Il quaderno di Anna", testo, pronte.Select(r => "Cucina: " + r.Nome).Append("Come si fanno").Append("Chiudi").ToArray(), i =>
         {
             if (i < pronte.Count) { UIKit.CloseMenu(); Cucina(pronte[i].Id, pos); }
+            else if (i == pronte.Count) ComeSiFanno(pos);
         }, UIKit.Page.Book, UIKit.CloseMenu);
     }
+
+    /// <summary>La pagina dei procedimenti: si leggono anche quelli dei piatti che non si possono più fare.</summary>
+    static void ComeSiFanno(Vector3 pos) =>
+        UIKit.Choices("Come si fanno", string.Join("\n", Natale.Quaderno.Select(r => "• " + r.Nome + "\n<i>" + r.Testo + "</i>")),
+            new[] { "Torna alle ricette" }, _ => Apri(pos), UIKit.Page.Book, UIKit.CloseMenu);
 
     /// <summary>Cosa manca e da chi si trova.</summary>
     static string Stato(GameState s, Ricetta r)

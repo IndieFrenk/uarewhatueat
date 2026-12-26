@@ -109,12 +109,35 @@ static class NataleTests
         return e;
     }
 
+    static void PastiESegno()
+    {
+        var s = Nuova(5);
+        s.Day = 1;
+        Check(Natale.UltimoPasto(s) == Natale.Pasto.Ignoto && Natale.SegnoCambiato(s) == 0, "primo giorno senza ieri");
+        Natale.Cenare(s, Cena.Confezionata);
+        s.Day = 2;
+        Check(Natale.UltimoPasto(s) == Natale.Pasto.Confezionata, "la cena di ieri");
+        Natale.ScegliSera(s, Sera.Bar); // lasciata sola: spinge via il piatto
+        Natale.Cenare(s, Cena.Vera);
+        Check(Natale.Indisposta(s) && Natale.UltimoPasto(s) == Natale.Pasto.Rifiutata, "piatto rifiutato");
+        s.Day = 4;
+        Check(Natale.UltimoPasto(s) == Natale.Pasto.Ignoto, "cena vecchia");
+        s.Clues.Add("giulia:2:70"); s.Clues.Add("giulia:3:60");
+        Check(Natale.SegnoCambiato(s) == -1, "segno più chiaro");
+        s.Day = 5; s.Clues.Add("giulia:4:66");
+        Check(Natale.SegnoCambiato(s) == 1, "segno più scuro");
+        s.Day = 6; s.Clues.Add("giulia:5:66");
+        Check(Natale.SegnoCambiato(s) == 0, "segno uguale");
+    }
+
     static void Contorno()
     {
         var giorni = Enumerable.Range(1, GameState.LastDay).ToList();
         Check(GameState.LastDay == 10 && Natale.Data(1) == 16 && Natale.Data(Natale.GiornoEpilogo) == 26, "date");
         Check(new DateTime(1996, 12, 16).DayOfWeek == DayOfWeek.Monday && Natale.DataScritta(7) == "domenica 22 dicembre 1996", "calendario 1996");
         Check(giorni.Select(Calendario.Fatto).Distinct().Count() == 10 && giorni.Select(Quarantena.Comunicato).Distinct().Count() == 10, "giorni ripetuti");
+        Check(giorni.All(g => Quarantena.Annuncio(g).Contains(Quarantena.Comunicato(g))) && Quarantena.Annuncio(4).StartsWith("Da una finestra") && Quarantena.Annuncio(5).StartsWith("Altoparlante"), "un comunicato ogni mattina");
+        PastiESegno();
         Check(Enumerable.Range(1, 9).Select(Natale.Predica).Distinct().Count() == 9, "prediche");
         Check(!Quarantena.Attiva(4) && Quarantena.Attiva(5) && Quarantena.Livello(1) == 0, "quarantena");
         foreach (Strada strada in Enum.GetValues(typeof(Strada)))

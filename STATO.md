@@ -97,8 +97,12 @@ Provato in Unity con azioni chiamate da codice, **non con mouse e tastiera**: in
 Limite noto: dalla strada il vetro è opaco e il prodotto in vetrina non si vede.
 Non ripresi: 40 giorni, ricercatore, dottoressa, mensa.
 
-## Trovato leggendo tutti i testi (26/12/2026, da correggere)
-- `Blocchi.cs`: le prime quattro battute degli agenti non escono mai, perché i posti di blocco arrivano quando il livello è già 2.
-- Comunicati del 16, 17 e 18 dicembre mai mostrati; `Endings.Body`, `Giulia.CosaFa` e i procedimenti delle cinque ricette non sono usati.
-- Accordi: «{nome} è chiuso» con chiesa, macelleria e fioraia; «lui» al bar anche per Assunta, Lucia e Caterina; «1 spariti», «Mancano 1 pezzi».
-- «La pasta, papà. E basta.» esce qualunque cena si scelga; «più chiaro di ieri» esce anche se il segno non è cambiato.
+## Errori trovati leggendo tutti i testi: corretti (26/12/2026)
+- Agenti ai posti di blocco: battute gentili il 20 e 21, dure dal 22 (`Blocchi.Parla`).
+- Comunicati: il 16 nell'avviso del risveglio; 17, 18 e 19 dalla radio di una finestra quando apre la bottega, dopo gli altri avvisi (`GameFlow.Radio`); dal 20 dall'altoparlante. Tutti restano nel quaderno.
+- Quaderno di Anna: pagina «Come si fanno» coi cinque procedimenti.
+- Giulia: risponde secondo la cena vera (`Natale.UltimoPasto`, traccia `pasto:giorno:tipo` in Clues); la fronte si confronta con la notte prima (`Natale.SegnoCambiato`).
+- Accordi: chiuso/chiusa, uno/più spariti, 1 pezzo, brindisi al bar senza «lui».
+- Finale della passeggiata: torna la prima frase di Elia. Nuvolette disegnate dopo la nebbia, che le sbiadiva.
+- Restano senza uso i racconti di `Endings.Body` (sostituiti dalle scene): non si mostrano di proposito.
+

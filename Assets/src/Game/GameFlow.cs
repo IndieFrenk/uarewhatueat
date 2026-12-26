@@ -199,6 +199,15 @@ public class GameFlow : MonoBehaviour
         Enter(fase);
     }
 
+    // prima degli altoparlanti: aspetta che gli altri avvisi del mattino siano spariti
+    System.Collections.IEnumerator Radio()
+    {
+        int giorno = s.Day;
+        yield return new WaitForSeconds(3);
+        while (UIKit.Avviso || UIKit.MenuOpen) yield return null;
+        if (s.Day == giorno && s.Phase == GamePhase.ShopMorning) UIKit.Toast(Quarantena.Annuncio(giorno), 10f);
+    }
+
     void Enter(GamePhase p)
     {
         var da = s.Phase;
@@ -215,7 +224,8 @@ public class GameFlow : MonoBehaviour
                 bool natale = s.Day >= GameState.LastDay; // la mattina si cucina ancora, poi a tavola
                 string avviso = Natale.Avvertimento(s);
                 UIKit.Toast((s.Day == 1 ? "Lunedì 16 dicembre. Giulia è in cucina con la cartella pronta.\nSe accendi la TV c'è il TG."
-                    : $"{rollCall}\n{Calendario.Fatto(s.Day)}" + (Quarantena.Livello(s.Day) > 0 ? $"\nAltoparlante: «{Quarantena.Comunicato(s.Day)}»" : ""))
+                    : $"{rollCall}\n{Calendario.Fatto(s.Day)}")
+                    + "\n" + Quarantena.Annuncio(s.Day)
                     + (avviso == null ? "" : "\n" + avviso) + (indizio == null ? "" : "\n" + indizio.Testo)
                     + (natale ? "\nÈ Natale: la bottega resta chiusa. La tavola è di là, quando sei pronto." : ""), 14f);
                 rollCall = "";
@@ -244,7 +254,10 @@ public class GameFlow : MonoBehaviour
 
         switch (p)
         {
-            case GamePhase.ShopMorning: UIKit.Toast("APERTO.", append: delivery); break;
+            case GamePhase.ShopMorning:
+                UIKit.Toast("APERTO.", append: delivery);
+                if (s.Day > 1 && !Quarantena.Attiva(s.Day)) StartCoroutine(Radio());
+                break;
             case GamePhase.ShopAfternoon: UIKit.Toast(da == GamePhase.Lunch ? "APERTO." : cfg.isShopOpen ? "Il pomeriggio comincia, e la bottega è ancora aperta." : "È pomeriggio."); break;
             case GamePhase.Lunch: UIKit.Toast(da == GamePhase.ShopMorning ? (s.Day == Giornata.Sabato ? "CHIUSO. È sabato: il pomeriggio è vostro." : "CHIUSO per pranzo. Sei libero.") : "La mattina è andata. La bottega è rimasta chiusa."); break;
             case GamePhase.Evening: Campane(); break;
