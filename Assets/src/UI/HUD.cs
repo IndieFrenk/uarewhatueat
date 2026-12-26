@@ -21,6 +21,7 @@ public class HUD : MonoBehaviour
     NPCManager customers;
     GameState state;
     int lastDay=-1;
+    bool suggerito; // il suggerimento a schermo è nostro (lo usano anche le scene)
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void Hook() => GameBootstrap.Ready += () => new GameObject(nameof(HUD)).AddComponent<HUD>();
@@ -74,7 +75,7 @@ public class HUD : MonoBehaviour
     {
         bool visible=!UIKit.MenuOpen && !FPSController.InputBlocked;
         Show(root,visible);
-        if (!visible) return;
+        if (!visible) { Suggerisci(null); return; }
         var cfg=GlobalConfig.Instance;
         tastoUsa.text=Tasti.Nome(Azione.Usa); tastoQuaderno.text=Tasti.Nome(Azione.Quaderno);
         clock.SetTime((int)cfg.currentHour,(int)cfg.currentMinute);
@@ -95,7 +96,9 @@ public class HUD : MonoBehaviour
         var target=PlayerInteraction.Looking;
         bool interact=item ? !inHand : target && target.CanInteract;
         interact&=!Mezzo.Guidato;
-        Show(action,interact);
+        var daTenere=interact && !item && target.Tenuto ? target : null;
+        Suggerisci(daTenere);
+        Show(action,interact && !daTenere);
         Show(held,inHand);
         dot.color=interact || item ? Gold : Milk;
         if(interact)
@@ -110,6 +113,13 @@ public class HUD : MonoBehaviour
         if(!inHand) return;
         controls.text=(player.CanPlace() ? $"[{Tasti.Nome(Azione.Posa)}] Posa   " : "")+$"[{Tasti.Nome(Azione.Prezzo)}] Prezzo"
             +(inHand.Freschezza!=Freschezza.Buono ? $"   [{Tasti.Nome(Azione.Butta)}] Butta" : "")+Expiry(inHand);
+    }
+
+    void Suggerisci(Interactable cosa)
+    {
+        if(cosa) Suggerimento.Mostra(cosa.Prompt,Azione.Usa,true,cosa.Avanzamento,32);
+        else if(suggerito) Suggerimento.Nascondi();
+        suggerito=cosa;
     }
 
     static string Expiry(ShopItem item)

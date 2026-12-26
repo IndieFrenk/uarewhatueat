@@ -66,6 +66,9 @@ public sealed class CounterSpot : Interactable
     public override string Prompt => Label();
     public override bool CanInteract => Label()!=null;
     public override void Interact() => Use();
+    internal System.Func<float> Tieni; // presente = va tenuto premuto
+    public override bool Tenuto => Tieni != null;
+    public override float Avanzamento => Tieni?.Invoke() ?? 0;
     internal Gesto mossa=global::Gesto.Tocca;
     public override Gesto Gesto => mossa;
 
