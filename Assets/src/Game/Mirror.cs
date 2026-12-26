@@ -181,7 +181,7 @@ public class Mirror : Interactable
         // prima ci si guarda, poi fronte, viso, grembiule
         Braccia.Fai((mossa++ % 3) switch { 0 => Gesto.Fronte, 1 => Gesto.Viso, _ => Gesto.Grembiule });
         Suono.Fai("casa/specchio_fronte");
-        prossimo = tempo + 2.8f;
+        prossimo = tempo + Random.Range(8f, 14f); // rari: nel mezzo si respira e si sbattono le ciglia
     }
 
     void Esci()
