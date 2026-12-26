@@ -6,7 +6,7 @@ Aggiornato il 26/12/2026. Serve a ripartire senza la conversazione. La storia st
 
 Tutto è in `master`. Le correzioni della prima prova di Francesco (`NOTE_PROVA_1.md`) sono fatte: tasti configurabili (`UI/Tasti.cs`), prologo riscritto in dieci quadri, persone con giunti morbidi e volti scolpiti (`Tessuto.cs`, `Viso.cs`), casa con bagno e camera, TV con due canali, primo giorno guidato dai pensieri (`Core/PrimoGiorno.cs`), giorno lungo il doppio, clienti in aumento, consegne chiare dal giorno 2, cibo dai kit (`Game/Cibo.cs`, `Docs/CIBO_ASSET.md`), archi di mattoni, passi secondo il terreno, urti dei mezzi.
 
-**Testi:** `TESTI.md` li ha tutti. Francesco corregge lì; poi `python tools/Testi/testi.py applica` li rimette nel codice, si compila e si rilancia `estrai`. Non rigenerarlo mentre lui lo sta correggendo: perderebbe le modifiche.
+**Testi:** `TESTI.docx` li ha tutti, con foto e contesto (contesti in `tools/Testi/contesti.json`, foto in `tools/Testi/foto`; serve python-docx; l'indice lo riempie `tools/Testi/indice.ps1`). Francesco corregge lì; poi `python tools/Testi/testi.py applica` li rimette nel codice, si compila e si rilancia `estrai`. Non rigenerarlo mentre lui lo sta correggendo: perderebbe le modifiche.
 
 **Provato in Unity** con azioni chiamate da codice: prologo intero, pausa e salto nel prologo, stanze di casa, TV, bottega, chiesa, primo cliente, vespa in curva e contro i muretti, menu. **Non provato:** mouse e tastiera veri, consegne fino alla porta, dieci giorni di fila coi tempi nuovi, ascolto dei passi.
 
@@ -14,7 +14,7 @@ Difetto minore noto: il giorno 2, se il prodotto chiesto per la consegna è fini
 
 ## Prossimi passi
 
-1. Francesco prova la build nuova e corregge `TESTI.md`.
+1. Francesco prova la build nuova e corregge `TESTI.docx`.
 2. Francesco ascolta i suoni vecchi e decide se togliere `Assets/Resources/CanoloAudio`.
 3. Misurare le prestazioni nella build. `ResortTown` non ha un file di licenza: verificare da dove viene o toglierlo.
 
@@ -96,3 +96,9 @@ Regole in `Core/Registro.cs` (test `Registro`), scena in `Game/BancoTaglio.cs` e
 Provato in Unity con azioni chiamate da codice, **non con mouse e tastiera**: in particolare tenere premuto E per affettare. Il bilanciamento non è stato rifatto giocando.
 Limite noto: dalla strada il vetro è opaco e il prodotto in vetrina non si vede.
 Non ripresi: 40 giorni, ricercatore, dottoressa, mensa.
+
+## Trovato leggendo tutti i testi (26/12/2026, da correggere)
+- `Blocchi.cs`: le prime quattro battute degli agenti non escono mai, perché i posti di blocco arrivano quando il livello è già 2.
+- Comunicati del 16, 17 e 18 dicembre mai mostrati; `Endings.Body`, `Giulia.CosaFa` e i procedimenti delle cinque ricette non sono usati.
+- Accordi: «{nome} è chiuso» con chiesa, macelleria e fioraia; «lui» al bar anche per Assunta, Lucia e Caterina; «1 spariti», «Mancano 1 pezzi».
+- «La pasta, papà. E basta.» esce qualunque cena si scelga; «più chiaro di ieri» esce anche se il segno non è cambiato.

@@ -54,4 +54,4 @@ Le sue note, divise in lavori. Tutto fatto nel codice e unito il 26/12/2026; pro
 - [x] Passi: suono diverso secondo il terreno.
 
 ## Testi
-- [x] Tutti i testi in un unico documento (`TESTI.md`; le correzioni rientrano con `python tools/Testi/testi.py applica`) che Francesco corregge.
+- [x] Tutti i testi in un unico documento (`TESTI.docx`, con foto e contesto; le correzioni rientrano con `python tools/Testi/testi.py applica`) che Francesco corregge.

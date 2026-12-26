@@ -1,0 +1,79 @@
+menu	menu_1.jpg	13	L'avviso che esce la prima volta che apri il gioco.
+menu	menu_2.jpg	13	Il menu principale.
+opzioni	opzioni_1.jpg	13	Opzioni, scheda Audio.
+tasti	tasti_1.jpg	13	La pagina dei tasti.
+schermo	schermo_1.jpg	13	In alto l'ora e la data, a destra un avviso, in basso il quaderno e i pensieri.
+prologo1	prologo1_1.jpg	13	Anna davanti alla bottega, col fumetto.
+prologo2	prologo2_1.jpg	13	Il sugo bruciato.
+prologo2	prologo2_2.jpg	13	La pagina del quaderno che Anna scrive.
+prologo3	prologo3_1.jpg	13	Il ballo in bottega.
+prologo4	prologo4_1.jpg	13	La culla e la pagina su Giulia.
+prologo5	prologo5_1.jpg	13	Giulia si accorge del segno.
+prologo5	prologo5_2.jpg	13	La pagina del pane.
+prologo6	prologo6_1.jpg	13	Il pranzo di Natale del 1994.
+prologo6	prologo6_2.jpg	13	La passeggiata nella neve.
+prologo7	prologo7_1.jpg	13	Il conto di chi non c'è più.
+prologo7	prologo7_2.jpg	13	Anna parla del segno.
+prologo8	prologo8_1.jpg	13	Cucini tu; Anna e Giulia parlano fuori campo, quindi in basso.
+prologo8	prologo8_2.jpg	13	L'ultima pagina del quaderno.
+prologo9	prologo9_1.jpg	13	Il terzo piatto.
+prologo10	prologo10_1.jpg	13	La cena di dicembre 1996.
+prologo10	prologo10_2.jpg	13	Allo specchio.
+primogiorno	primogiorno_1.jpg	13	Il risveglio: i pensieri del padre escono in basso.
+casa	casa_1.jpg	13	La casa.
+giulia	giulia_1.jpg	13	Quando parli con Giulia.
+giulia	giulia_2.jpg	13	La colazione.
+specchio	specchio_1.jpg	13	Allo specchio del bagno.
+tv	tv_1.jpg	13	Primo canale: il telegiornale.
+tv	tv_2.jpg	13	Secondo canale: il televideo.
+cucina	cucina_1.jpg	13	Il quaderno delle ricette.
+sere	sere_1.jpg	13	La scelta della cena.
+bottega	bottega_1.jpg	13	La cassa: il cliente ha pagato e devi dare il resto.
+banco	banco_1.jpg	13	La bottega vista dal fondo, col banco dei salumi a destra.
+scaffali	scaffali_1.jpg	13	La prezzatrice.
+scaffali	scaffali_2.jpg	13	Gli scaffali con i cartellini.
+registro	registro_1.jpg	13	Il giornale di cassa.
+registro	registro_2.jpg	13	L'ordine al camion.
+consegne	consegne_1.jpg	13	Le consegne si fanno a piedi, in vespa o con l'ape.
+quaderno	quaderno_1.jpg	13	La prima pagina del quaderno.
+giornata	giornata_1.jpg	13	La camera, dove ti svegli.
+storia	storia_1.jpg	13	Un foglio trovato in paese.
+paese	paese_1.jpg	13	La bottega vista dalla strada.
+paese	paese_2.jpg	13	La chiesa e la piazza.
+botteghe	botteghe_1.jpg	13	Il forno da Rosa.
+botteghe	botteghe_2.jpg	13	La macelleria di Rocco.
+botteghe	botteghe_3.jpg	13	La sede dei forestieri, nell'ex cinema.
+trattoria	trattoria_1.jpg	13	La lavagna della trattoria.
+trattoria	trattoria_2.jpg	13	Seduto a tavola da Peppe.
+bar	bar_1.jpg	13	Il bar di Tonino.
+bar	bar_2.jpg	13	Quando parli con qualcuno al bar.
+chiesa	chiesa_1.jpg	13	La chiesa.
+chiesa	chiesa_2.jpg	13	Il confessionale.
+voci	voci_1.jpg	13	Una battuta: esce nel fumetto sopra la testa.
+voci	voci_2.jpg	13	Un discorso: scegli tu la risposta.
+crediti	crediti_1.jpg	13	I titoli di coda.
+cucina	cucina_2.jpg	13	Cucinate insieme: Giulia legge, sotto c'è cosa fare.
+novena	novena_1.jpg	13	La Novena: letture e canti escono nei fumetti.
+finesettimana	finesettimana_1.jpg	13	Il bosco, sabato 21 dicembre.
+pranzo	pranzo_1.jpg	13	La tavola di Natale.
+passeggiata	passeggiata_1.jpg	13	La passeggiata, con la neve.
+finale	finale_1.jpg	13	Il telegiornale del 26 dicembre.
+finale	finale_2.jpg	13	Il finale peggiore, con le foto dei paesani.
+botteghe	botteghe_4.jpg	13	L'ex cinema di sera, durante la festa.
+p:figlia	persona_figlia.jpg	4.5	Giulia, otto anni, figlia del protagonista
+p:vecchia	persona_vecchia.jpg	4.5	Nonna Caterina
+p:parroco	persona_parroco.jpg	4.5	Don Mario, il parroco
+p:barista	persona_barista.jpg	4.5	Tonino, il barista
+p:macellaio	persona_macellaio.jpg	4.5	Rocco, il macellaio
+p:fioraia	persona_fioraia.jpg	4.5	Assunta, la fioraia
+p:oste	persona_oste.jpg	4.5	Peppe, l'oste
+p:rosa	persona_rosa.jpg	4.5	Rosa, tiene il forno
+p:concetta	persona_concetta.jpg	4.5	Concetta
+p:salvatore	persona_salvatore.jpg	4.5	Salvatore, contadino
+p:mimmo	persona_mimmo.jpg	4.5	Mimmo
+p:lucia	persona_lucia.jpg	4.5	Lucia, la maestra
+p:vittorio	persona_vittorio.jpg	4.5	Vittorio, quello dei complotti
+p:agente1	persona_agente1.jpg	4.5	Un agente al posto di blocco
+p:agente2	persona_agente2.jpg	4.5	Un altro agente
+p:profeta_elia	persona_profeta_elia.jpg	6	Elia, il predicatore
+p:profeta_nives	persona_profeta_nives.jpg	6	Nives, la predicatrice
