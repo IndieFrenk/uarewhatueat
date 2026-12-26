@@ -102,7 +102,8 @@ public static class Regia
         if (chi && !salta) chi.Parla(testo, Sala);
         bool nuvoletta = Fumetto.Sta(chi);
         secondi /= Mathf.Min(1, Opzioni.VelocitaTesto); // con il testo lento la battuta resta di più
-        for (float t = 0; t < secondi && !salta;)
+        // la battuta lunga finisce tutte le sue pagine prima di passare a quella dopo
+        for (float t = 0; (t < secondi || nuvoletta && t < secondi * 3 && Fumetto.Sta(chi)) && !salta;)
         {
             Didascalia(Sotto(chi, nome, testo, nuvoletta));
             yield return Aspetta(0);

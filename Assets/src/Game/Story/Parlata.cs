@@ -48,7 +48,7 @@ public static class Parlata
         var testi = new string[c.Scelte.Length];
         for (int i = 0; i < testi.Length; i++) testi[i] = c.Scelte[i].Testo;
         // si prova prima la nuvoletta; troppo lontano o senza figura, la battuta va nel riquadro
-        string corpo = Dice(figura, detto) ? "" : detto;
+        string corpo = Dice(figura, detto, true) ? "" : detto;
         // Esc = te ne vai senza rispondere: niente conseguenze
         UIKit.Choices(nome, corpo, testi, i =>
         {
@@ -59,10 +59,10 @@ public static class Parlata
         }, UIKit.Page.Dialogue, UIKit.CloseMenu);
     }
 
-    static bool Dice(VillageFigure figura, string testo)
+    static bool Dice(VillageFigure figura, string testo, bool domanda = false)
     {
         if (!figura) return false;
-        Fumetto.Di(figura, testo, 2);
+        Fumetto.Di(figura, testo, 2, 0, domanda);
         return Fumetto.Sta(figura);
     }
 }
