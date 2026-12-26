@@ -9,8 +9,9 @@ internal sealed class Corpo
 {
     internal const int Maglia=0x56615c, Pelle=0xbf8a68;
 
-    readonly Transform player, radice, figura, busto, testa, segno;
-    readonly Transform[] anche=new Transform[2], ginocchia=new Transform[2], occhi=new Transform[2];
+    readonly Transform player, radice, figura, bacino, busto, testa, segno;
+    readonly Transform[] anche=new Transform[2], ginocchia=new Transform[2], caviglie=new Transform[2], occhi=new Transform[2];
+    readonly VillageFigure.Vestito vestito;
     readonly Arto[] arti=new Arto[2];
     readonly Camera cam;
     readonly CharacterController cc;
@@ -33,19 +34,21 @@ internal sealed class Corpo
         figura=Joint(radice,"Figura",0,0,0);
         // gli occhi della figura stanno a 1,62: si scala su quelli della camera
         figura.localScale=Vector3.one*((cam.transform.position.y-player.position.y)/1.62f);
+        bacino=Joint(figura,"Bacino",0,.89f,0);
         busto=Joint(figura,"Busto",0,.89f,0);
         testa=Joint(busto,"Testa",0,.58f+a.Collo,.012f);
         testa.localScale=new Vector3(a.Larga,a.Lunga,1);
-        var giunti=new System.Collections.Generic.Dictionary<string,Transform> { ["busto"]=busto, ["testa"]=testa };
+        var giunti=new System.Collections.Generic.Dictionary<string,Transform> { ["figura"]=figura, ["bacino"]=bacino, ["busto"]=busto, ["testa"]=testa };
         for(int i=0;i<2;i++)
         {
             int side=i*2-1;
             occhi[i]=giunti["occhio"+i]=Joint(testa,"Occhio",side*a.Occhi,.14f,.116f);
-            anche[i]=giunti["anca"+i]=Joint(figura,"Anca",side*Sagoma.AncaX(a),.91f,0);
+            anche[i]=giunti["anca"+i]=Joint(bacino,"Anca",side*Sagoma.AncaX(a),.02f,0);
             ginocchia[i]=giunti["ginocchio"+i]=Joint(anche[i],"Ginocchio",0,-.415f,0);
+            caviglie[i]=giunti["caviglia"+i]=Joint(ginocchia[i],"Caviglia",0,-.4f,0);
             arti[i]=new Arto(busto,side,Maglia,Pelle);
         }
-        VillageFigure.Vesti(giunti,"protagonista",false); // stesse regole dei paesani
+        vestito=VillageFigure.Vesti(giunti,"protagonista",false); // stesse regole dei paesani
         segno=Joint(testa,"Marchio",0,.192f,.121f);
         InscriptionGlyphs.Forehead(segno);
         inchiostro=segno.GetComponentInChildren<MeshRenderer>().material; // copia: la trasparenza è solo del protagonista
@@ -91,7 +94,10 @@ internal sealed class Corpo
         giu=Mathf.MoveTowards(giu,cc && cc.height<1.5f?1:0,dt*5);
 
         figura.localPosition=Vector3.up*(-.36f*giu);
-        busto.localPosition=Vector3.up*(.89f+.004f*Mathf.Sin(t*1.8f)+.02f*ampiezza*Mathf.Abs(Mathf.Cos(passo)));
+        float molleggio=.018f*ampiezza*Mathf.Abs(Mathf.Cos(passo));
+        busto.localPosition=Vector3.up*(.89f+.004f*Mathf.Sin(t*1.8f)+molleggio);
+        bacino.localPosition=Vector3.up*(.89f+molleggio*.6f);
+        bacino.localRotation=Quaternion.Euler(0,7*ampiezza*Mathf.Sin(passo),0);
         busto.localRotation=Quaternion.Euler(2+14*giu,0,0); // spalle un po' curve
         float sguardo=Mathf.DeltaAngle(0,cam.transform.localEulerAngles.x);
         testa.localRotation=Quaternion.Euler(Mathf.Clamp(sguardo,-35,45)-14*giu,0,0);
@@ -102,6 +108,7 @@ internal sealed class Corpo
             float swing=side*ampiezza*Mathf.Sin(passo);
             anche[i].localRotation=Quaternion.Euler(24*swing-62*giu,0,0);
             ginocchia[i].localRotation=Quaternion.Euler(28*ampiezza*Mathf.Max(0,side*Mathf.Cos(passo))+108*giu,0,0);
+            caviglie[i].localRotation=Quaternion.Euler(Mathf.Clamp(-24*swing+62*giu-28*ampiezza*Mathf.Max(0,side*Mathf.Cos(passo))-108*giu,-40,40),0,0); // piede piatto
             occhi[i].localScale=new Vector3(1,batte<.14f?.1f:.75f,1); // palpebre pesanti
         }
 
@@ -112,5 +119,6 @@ internal sealed class Corpo
         var c=inchiostro.color;
         c.a=Mathf.Lerp(.35f,1,Mathf.InverseLerp(MarkRules.VisibleThreshold,.75f,m));
         inchiostro.color=c;
+        vestito.Aggiorna(true); // l'ombra usa le stesse maglie, anche senza specchi in vista
     }
 }

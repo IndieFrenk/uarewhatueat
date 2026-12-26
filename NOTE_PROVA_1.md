@@ -18,14 +18,14 @@ Le sue note, divise in lavori. `[ ]` da fare, `[x]` fatto nel codice, `[v]` anch
 - [ ] La scena al tavolo non ha senso; i fiori si sovrappongono.
 - [ ] La passeggiata fuori è forzata e non si capisce: si cammina liberi, piano, insieme agli altri.
 - [ ] Si deve capire che la moglie scrive le ricette sul suo diario.
-- [ ] Comportamenti naturali: non fissare sempre il protagonista.
+- [x] Comportamenti naturali: non fissare sempre il protagonista.
 
 ## Personaggi
-- [ ] Giunti flessibili per tutte le animazioni.
-- [ ] Dettagli del vestito della moglie sollevati dalla stoffa.
-- [ ] Volti ed espressioni migliori.
-- [ ] Il vestito della bambina attraversa le gambe.
-- [ ] Allo specchio, gesti meno frequenti.
+- [x] Giunti flessibili per tutte le animazioni.
+- [x] Dettagli del vestito della moglie sollevati dalla stoffa.
+- [x] Volti ed espressioni migliori.
+- [x] Il vestito della bambina attraversa le gambe.
+- [x] Allo specchio, gesti meno frequenti.
 - [ ] Fuori ci sono cinque bambini fermi che non fanno niente.
 
 ## Casa
