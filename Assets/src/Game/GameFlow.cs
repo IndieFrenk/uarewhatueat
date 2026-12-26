@@ -161,7 +161,7 @@ public class GameFlow : MonoBehaviour
     public void GiraCartello()
     {
         bool aperto = cfg.isShopOpen;
-        if (!(Giornata.Cartello(s.Phase, aperto, s.Day) is GamePhase fase))
+        if (!(Giornata.Cartello(s.Phase, aperto, s.Day, Ora, cfg.lunchCloseTime) is GamePhase fase))
         {
             if (!Giornata.BottegaAperta(s.Day, s.Phase))
                 UIKit.Toast(s.Day == Giornata.Domenica ? "La domenica non si apre." : "Sabato pomeriggio: per oggi basta così.", 4f);
@@ -169,6 +169,13 @@ public class GameFlow : MonoBehaviour
         }
         Suono.Fai("porte/cartello_giro", WorldAnchors.Player ? (Vector3?)(WorldAnchors.Player.position + WorldAnchors.Player.forward + Vector3.up) : null, 1, 5);
         Braccia.Fai(Gesto.Tocca);
+        if (fase == s.Phase && s.Phase == GamePhase.ShopMorning)
+        {
+            cfg.isShopOpen = !aperto;
+            if (cfg.isShopOpen) Cose.Luce(true);
+            UIKit.Toast(cfg.isShopOpen ? "APERTO." : "CHIUSO.");
+            return;
+        }
         if (fase == s.Phase && s.Phase == GamePhase.ShopAfternoon)
         {
             if (aperto)
@@ -207,7 +214,7 @@ public class GameFlow : MonoBehaviour
                 var indizio = s.Day > 1 ? Indizi.Mattina(s) : null;
                 bool natale = s.Day >= GameState.LastDay; // la mattina si cucina ancora, poi a tavola
                 string avviso = Natale.Avvertimento(s);
-                UIKit.Toast((s.Day == 1 ? "Lunedì 16 dicembre. Giulia è in cucina con il quaderno di Anna davanti e la cartella pronta.\nLa TV è accesa sul TG, se vuoi. La bottega si apre girando il cartello sulla porta."
+                UIKit.Toast((s.Day == 1 ? "Lunedì 16 dicembre. Giulia è in cucina con la cartella pronta.\nLa TV è accesa sul TG."
                     : $"{rollCall}\n{Calendario.Fatto(s.Day)}" + (Quarantena.Livello(s.Day) > 0 ? $"\nAltoparlante: «{Quarantena.Comunicato(s.Day)}»" : ""))
                     + (avviso == null ? "" : "\n" + avviso) + (indizio == null ? "" : "\n" + indizio.Testo)
                     + (natale ? "\nÈ Natale: la bottega resta chiusa. La tavola è di là, quando sei pronto." : ""), 14f);
@@ -238,7 +245,7 @@ public class GameFlow : MonoBehaviour
         switch (p)
         {
             case GamePhase.ShopMorning: UIKit.Toast("APERTO.", append: delivery); break;
-            case GamePhase.ShopAfternoon: UIKit.Toast(da == GamePhase.Lunch ? "APERTO." : "Il pomeriggio comincia, e la bottega è ancora aperta."); break;
+            case GamePhase.ShopAfternoon: UIKit.Toast(da == GamePhase.Lunch ? "APERTO." : cfg.isShopOpen ? "Il pomeriggio comincia, e la bottega è ancora aperta." : "È pomeriggio."); break;
             case GamePhase.Lunch: UIKit.Toast(da == GamePhase.ShopMorning ? (s.Day == Giornata.Sabato ? "CHIUSO. È sabato: il pomeriggio è vostro." : "CHIUSO per pranzo. Sei libero.") : "La mattina è andata. La bottega è rimasta chiusa."); break;
             case GamePhase.Evening: Campane(); break;
             case GamePhase.Bar: UIKit.Toast(PerMano.Tenuta ? "Il bar. Giulia si arrampica sullo sgabello accanto." : "Il bar. Tua figlia è a casa da sola."); break;

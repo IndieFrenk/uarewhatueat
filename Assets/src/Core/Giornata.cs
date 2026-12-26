@@ -8,8 +8,9 @@ public static class Giornata
 {
     // --- il fine settimana: sabato 21 mezza giornata, domenica 22 chiuso ---
     public const int Sabato = 6, Domenica = 7;
-    /// <summary>Affitto e bollette del giorno: metà il sabato, niente la domenica. Il riposo non deve punire chi gioca bene.</summary>
-    public static int CostiFissi(int giorno, int base_) => giorno == Sabato ? base_ / 2 : giorno == Domenica ? 0 : base_;
+    /// <summary>Affitto e bollette del giorno: metà il sabato, niente la domenica. Il riposo non deve punire chi gioca bene.
+    /// Niente nemmeno i primi tre giorni: i clienti sono pochi (Clientela) e il mese deve rendere come prima.</summary>
+    public static int CostiFissi(int giorno, int base_) => giorno <= 3 || giorno == Domenica ? 0 : giorno == Sabato ? base_ / 2 : base_;
 
     public static bool BottegaAperta(int giorno, GamePhase p) =>
         giorno != Domenica && !(giorno == Sabato && p != GamePhase.Morning && p != GamePhase.ShopMorning);
@@ -18,16 +19,20 @@ public static class Giornata
     public const float RitardoMessa = .75f;      // ore di gioco dopo la campana
     public const float RientroTardi = 2.5f;      // dopo, Giulia a casa dorme già
 
-    /// <summary>Velocità dell'orologio: 1 a bottega aperta, lenta nei momenti di respiro.</summary>
+    /// <summary>La giornata dura il doppio in tempo reale: l'orologio va a metà, e chi conta in secondi veri (i clienti) divide per questo.</summary>
+    public const float Passo = .5f;
+
+    /// <summary>Velocità dell'orologio: piena a bottega aperta, lenta nei momenti di respiro.</summary>
     public static float Ritmo(GamePhase p, int giorno, float ora, bool aperto)
     {
         if (ora >= FineOrologio || giorno >= GameState.LastDay) return 0;
+        if (giorno == 1 && p == GamePhase.Morning) return .1f * Passo; // la prima mattina si guarda in giro con calma
         switch (p)
         {
-            case GamePhase.ShopMorning: return 1;
-            case GamePhase.ShopAfternoon: return aperto ? 1 : .5f;
-            case GamePhase.Bar: return .5f;
-            default: return .2f;
+            case GamePhase.ShopMorning:
+            case GamePhase.ShopAfternoon: return (aperto ? 1 : .5f) * Passo;
+            case GamePhase.Bar: return .5f * Passo;
+            default: return .2f * Passo;
         }
     }
 
@@ -46,13 +51,14 @@ public static class Giornata
     }
 
     /// <summary>Si gira il cartello sulla porta: fase che ne segue. Null se a quest'ora non serve a niente.</summary>
-    public static GamePhase? Cartello(GamePhase p, bool aperto, int giorno)
+    /// <remarks>Chiudere di buon mattino non è il pranzo: si resta in mattina, altrimenti riaprendo l'orologio salta alle 15:30.</remarks>
+    public static GamePhase? Cartello(GamePhase p, bool aperto, int giorno, float ora = 24, float pranzo = 0)
     {
         if (giorno >= GameState.LastDay || !DiGiorno(p) || !BottegaAperta(giorno, p)) return null;
         switch (p)
         {
             case GamePhase.Morning: return GamePhase.ShopMorning;
-            case GamePhase.ShopMorning: return aperto ? GamePhase.Lunch : GamePhase.ShopMorning;
+            case GamePhase.ShopMorning: return aperto && ora >= pranzo - 1 ? GamePhase.Lunch : GamePhase.ShopMorning;
             default: return GamePhase.ShopAfternoon;
         }
     }
@@ -134,6 +140,7 @@ public static class Giornata
     public static string Appunto(GameState s, bool aperto)
     {
         if (s.Day >= GameState.LastDay) return "È Natale. Cucinare quello che si può, poi sedersi a tavola.";
+        if (PrimoGiorno.Riga(s) is string passo) return passo;
         if (AspettaScuola(s)) return "Portare Giulia a scuola, giù per Via Manzoni.";
         if (Serale(s.Phase))
             return Natale.SeraDi(s, s.Day) == null ? "È suonata la campana. La sera è dove vai; Giulia viene se le dai la mano."

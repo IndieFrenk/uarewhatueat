@@ -21,8 +21,8 @@ public static class Parlata
         var s = GameState.Current;
         int prezzo = GlobalConfig.Instance.ingredienteNatale;
         var r = System.Array.Find(Natale.Quaderno, x => x.Chi == chi);
-        if (r == null || s.Clues.Contains("dispensa:" + r.Id) || s.Clues.Contains("piatto:" + r.Id) || !Natale.SiPuoFare(s, r.Id)) return false;
-        UIKit.Choices(nome, "Per il quaderno di Anna: " + r.Ingrediente + ".",
+        if (r == null || s.Day < 2 || s.Clues.Contains("dispensa:" + r.Id) || s.Clues.Contains("piatto:" + r.Id) || !Natale.SiPuoFare(s, r.Id)) return false;
+        UIKit.Choices(nome, $"Anna le ricette le scriveva in un quaderno. Per Natale voglio rifare questa: {r.Nome}.\nMi manca: {r.Ingrediente}.",
             new[] { $"Compra · L. {HUD.Lire(prezzo)}", "Parla d'altro" }, i =>
         {
             if (i != 0) { altro(); return; }

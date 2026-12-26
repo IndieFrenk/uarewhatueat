@@ -22,6 +22,10 @@ public class ShopStock : MonoBehaviour
             {
                 if (slots[i] == null) continue;
                 var p = Catalog.All[i % n];
+                // partita nuova: un pezzo è ancora in magazzino, senza prezzo (il primo giorno si impara da lì)
+                int posto = 0;
+                if (i == 0 && GameState.Current.Day == 1 && WorldAnchors.StoreroomDrop && TruckOrders.FreeSlot(WorldAnchors.StoreroomDrop.position, ref posto, out var dietro))
+                { ShopItem.Spawn(p, dietro); continue; }
                 var it = ShopItem.Spawn(p, slots[i].position);
                 it.transform.rotation=slots[i].rotation;
                 it.SetPrice(p.BasePrice); // lo stock iniziale parte a listino
