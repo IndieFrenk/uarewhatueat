@@ -404,7 +404,7 @@ public sealed class Mezzo : Interactable
         ultimaPosa = player.position;
         motore.volume = 0; motore.Play();
         Posa();
-        UIKit.Toast("W gas · S freno e retro · A/D sterzo · Spazio freno a mano · H clacson · R rimetti in strada · E scendi" + (ape ? Giro.Promemoria() : ""), 7);
+        UIKit.Toast($"{Tasti.Nome(Azione.Avanti)} gas · {Tasti.Nome(Azione.Indietro)} freno e retro · {Tasti.Nome(Azione.Sinistra)}/{Tasti.Nome(Azione.Destra)} sterzo · {Tasti.Nome(Azione.Salta)} freno a mano · {Tasti.Nome(Azione.Clacson)} clacson · {Tasti.Nome(Azione.Ruota)} rimetti in strada · {Tasti.Nome(Azione.Usa)} scendi" + (ape ? Giro.Promemoria() : ""), 7);
     }
 
     void LateUpdate()

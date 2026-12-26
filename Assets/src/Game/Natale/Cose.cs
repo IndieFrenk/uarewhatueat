@@ -128,7 +128,7 @@ public sealed class Cose : MonoBehaviour
         p.rotation = Quaternion.Euler(0, yaw, 0);
         p.GetComponent<FPSController>().ResetView();
         if (suo is Vector3 lei && PerMano.Tenuta) PerMano.Siede(lei, yaw);
-        UIKit.Toast("Muoviti per alzarti. Tenendo T il tempo passa.", 4f);
+        UIKit.Toast($"Muoviti per alzarti. Tenendo {Tasti.Nome(Azione.Tempo)} il tempo passa.", 4f);
     }
 
     static void Alzati()

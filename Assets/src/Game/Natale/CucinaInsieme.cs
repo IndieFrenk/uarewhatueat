@@ -104,8 +104,6 @@ public class CucinaInsieme : MonoBehaviour
         else UIKit.Toast("Giulia: " + Passo.Lei, Passo.Secondi);
     }
 
-    void OnDestroy() => Suggerimento.Nascondi();
-
     void Update()
     {
         if (!UIKit.MenuOpen && finito < 0 && Passo.Tipo == Giulia.Tipo.Tieni)
@@ -179,7 +177,7 @@ public class CucinaInsieme : MonoBehaviour
         if (cam) Braccia.Fai(g, cam.transform.position + cam.transform.forward * .5f - cam.transform.up * .3f);
     }
 
-    void OnDestroy() => Braccia.Lascia();
+    void OnDestroy() { Braccia.Lascia(); Suggerimento.Nascondi(); if (foglio) Destroy(foglio.gameObject); }
 
     void Chiudi(bool saltata)
     {
@@ -210,23 +208,33 @@ public class CucinaInsieme : MonoBehaviour
         fine?.Invoke();
     }
 
-    void OnGUI()
+    // la ricetta: un foglietto in basso, con gli stessi caratteri del resto
+    RectTransform foglio, barra, segno;
+    UnityEngine.UI.Text cosa, tasto;
+    const float Largo = 560;
+
+    void LateUpdate()
     {
-        if (corrente != this || UIKit.MenuOpen || finito >= 0) return;
+        bool vedi = corrente == this && !UIKit.MenuOpen && finito < 0;
+        if (foglio) foglio.gameObject.SetActive(vedi);
+        if (!vedi) return;
+        if (!foglio)
+        {
+            foglio = BottegaUI.Rect(UIKit.Ensure().Canvas.transform, "Ricetta", 0, -40, Largo, 142, new Vector2(.5f, 0));
+            BottegaUI.Sheet(foglio, BottegaUI.Paper);
+            BottegaUI.Print(foglio, attivita.Nome, 19, BottegaUI.Red, 26, 14, Largo - 52, 26, TextAnchor.MiddleLeft, BottegaUI.Type, true);
+            cosa = BottegaUI.Print(foglio, "", 25, BottegaUI.Ink, 26, 40, Largo - 52, 34, TextAnchor.MiddleLeft, BottegaUI.Serif, true);
+            BottegaUI.Box(foglio, BottegaUI.C(0x736047, .35f), 26, 84, Largo - 52, 10);
+            barra = BottegaUI.Box(foglio, BottegaUI.Red, 26, 84, 0, 10).rectTransform;
+            segno = BottegaUI.Box(foglio, BottegaUI.Ink, 26 + (Largo - 52) * .66f, 79, 3, 20).rectTransform;
+            tasto = BottegaUI.Print(foglio, "", 18, BottegaUI.Ink, 26, 102, Largo - 52, 26, TextAnchor.MiddleLeft, BottegaUI.Type, true);
+        }
         var p = Passo;
-        float scala = Screen.height / 800f; // leggibile anche a 1080p
-        GUI.matrix = Matrix4x4.Scale(new Vector3(scala, scala, 1));
-        GUI.skin.label.fontSize = GUI.skin.box.fontSize = 15;
-        float w = 460, x = (Screen.width / scala - w) / 2, y = 800 - 140;
-        string tasto = p.Tipo == Giulia.Tipo.Ritmo ? $"Premi {Tasti.Nome(Azione.Usa)} a tempo" : p.Tipo == Giulia.Tipo.Tieni ? "" // lo dice il suggerimento, col cerchio
-            : p.Tipo == Giulia.Tipo.Momento ? $"Premi {Tasti.Nome(Azione.Usa)} al segno" : "";
-        GUI.Box(new Rect(x, y, w, 96), attivita.Nome);
-        GUI.Label(new Rect(x + 16, y + 24, w - 32, 22), p.Cosa);
-        GUI.Label(new Rect(x + 16, y + 44, w - 32, 22), tasto);
-        GUI.Box(new Rect(x + 16, y + 68, w - 32, 10), GUIContent.none);
+        cosa.text = p.Cosa;
+        string usa = Tasti.Nome(Azione.Usa), salta = Tasti.Nome(Azione.Salta) + " a lungo: salta";
+        tasto.text = p.Tipo == Giulia.Tipo.Ritmo ? $"[{usa}] a tempo   ·   {salta}" : p.Tipo == Giulia.Tipo.Momento ? $"[{usa}] sul segno   ·   {salta}" : salta;
         float riempi = p.Tipo == Giulia.Tipo.Ritmo ? 1 - Mathf.Repeat(t / Battito, 1) : t / p.Secondi;
-        GUI.DrawTexture(new Rect(x + 16, y + 68, (w - 32) * Mathf.Clamp01(riempi), 10), Texture2D.whiteTexture);
-        if (p.Tipo == Giulia.Tipo.Momento) GUI.DrawTexture(new Rect(x + 16 + (w - 32) * .66f, y + 64, 3, 18), Texture2D.whiteTexture);
-        GUI.Label(new Rect(x + 16, y + 98, w, 22), "Tieni Spazio per saltare");
+        barra.sizeDelta = new Vector2((Largo - 52) * Mathf.Clamp01(riempi), 10);
+        segno.gameObject.SetActive(p.Tipo == Giulia.Tipo.Momento);
     }
 }
