@@ -4,7 +4,7 @@ using UnityEngine.UI;
 using static BottegaUI;
 
 /// <summary>Le azioni che il giocatore può mettere su un altro tasto. Nessuno legge Input.GetKey direttamente per queste.</summary>
-public enum Azione { Avanti, Indietro, Sinistra, Destra, Corri, Salta, Abbassati, Usa, Posa, Lancia, Ruota, Prezzo, Butta, Quaderno, Tempo, Clacson }
+public enum Azione { Avanti, Indietro, Sinistra, Destra, Corri, Salta, Abbassati, Usa, Posa, Lancia, Ruota, Prezzo, Butta, Quaderno, Tempo, Clacson, Leggi }
 
 public static class Tasti
 {
@@ -14,6 +14,7 @@ public static class Tasti
         ("Corri", KeyCode.LeftShift), ("Salta / freno a mano", KeyCode.Space), ("Accovacciati", KeyCode.C), ("Usa / scendi", KeyCode.E),
         ("Posa il prodotto", KeyCode.Mouse0), ("Lancia il prodotto", KeyCode.Mouse1), ("Ruota / rimetti in strada", KeyCode.R), ("Prezzatrice", KeyCode.P),
         ("Butta lo scaduto", KeyCode.X), ("Quaderno", KeyCode.J), ("Fai passare il tempo", KeyCode.T), ("Clacson", KeyCode.H),
+        ("Leggi (TV)", KeyCode.F),
     };
     static KeyCode[] scelti;
 
@@ -98,15 +99,15 @@ public static class Tasti
         for (int i = 0; i < base_.Length; i++)
         {
             int k = i;
-            float x = 60 + i / 8 * 450, y = 156 + i % 8 * 62;
-            var b = UIKit.Tasto(foglio, "", x, y, 430, 54, () =>
+            float x = 60 + i / 9 * 450, y = 156 + i % 9 * 56;
+            var b = UIKit.Tasto(foglio, "", x, y, 430, 50, () =>
             {
                 if (InAscolto) return;
                 inAscolto = (Azione)k; finito = Time.frameCount;
                 valori[k].text = "premi…";
             });
-            Print(b.transform, base_[i].nome, 22, Ink, 14, 0, 252, 54, TextAnchor.MiddleLeft, Serif, true);
-            valori[i] = Print(b.transform, "", 21, Red, 262, 0, 156, 54, TextAnchor.MiddleRight, BottegaUI.Type, true);
+            Print(b.transform, base_[i].nome, 22, Ink, 14, 0, 252, 50, TextAnchor.MiddleLeft, Serif, true);
+            valori[i] = Print(b.transform, "", 21, Red, 262, 0, 156, 50, TextAnchor.MiddleRight, BottegaUI.Type, true);
             if (!primo) primo = b;
         }
         void Scrivi() { for (int i = 0; i < valori.Length; i++) valori[i].text = Nome((Azione)i); }
