@@ -1,0 +1,7 @@
+newmtl liscio_8c2a20
+Kd 0.549 0.165 0.125
+newmtl vetro_244a2c
+Kd 0.141 0.290 0.173
+map_Kd texture/vetro.png
+newmtl liscio_c8a830
+Kd 0.784 0.659 0.188

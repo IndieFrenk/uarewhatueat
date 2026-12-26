@@ -26,20 +26,23 @@ TAU = math.tau
 
 
 # ----------------------------------------------------------------- il kit
-def colormap():
+MERCATO = '../../../kenney_mini-market/Models/OBJ format/'    # i mobili da bottega (CC0 anche loro)
+_letti, _mappe = {}, {}
+
+
+def colormap(cartella):
     from PIL import Image
-    im = Image.open(KIT / 'Textures' / 'colormap.png').convert('RGB')
-    return im.load(), im.size
-
-
-PIX, (TW, TH) = colormap()
-_letti = {}
+    if cartella not in _mappe:
+        im = Image.open(cartella / 'Textures' / 'colormap.png').convert('RGB')
+        _mappe[cartella] = (im.load(), im.size)
+    return _mappe[cartella]
 
 
 def leggi(nome):
     """(vertici, [(indici del triangolo, rgb 0..1 preso dalla colormap)])."""
     if nome not in _letti:
         v, vt, t = [], [], []
+        pix, (tw, th) = colormap((KIT / nome).parent)
         for riga in (KIT / (nome + '.obj')).read_text().splitlines():
             p = riga.split()
             if not p:
@@ -54,10 +57,14 @@ def leggi(nome):
                     tri = (ids[0], ids[i], ids[i + 1])
                     u = sum(vt[a[1]][0] for a in tri) / 3
                     w = sum(vt[a[1]][1] for a in tri) / 3
-                    rgb = PIX[min(TW - 1, int(u % 1 * TW)), min(TH - 1, int((1 - w % 1) * TH))]
+                    rgb = pix[min(tw - 1, int(u % 1 * tw)), min(th - 1, int((1 - w % 1) * th))]
                     t.append((tuple(a[0] for a in tri), tuple(c / 255 for c in rgb)))
         _letti[nome] = (v, t)
     return _letti[nome]
+
+
+def s_(rgb):
+    return colorsys.rgb_to_hsv(*rgb)[1]
 
 
 def classe(rgb):
@@ -92,6 +99,7 @@ def tono(rgb, tinte):
 def K(m, nome, pos=(0, 0, 0), lung=None, alto=None, scala=None, rx=0, ry=0, rz=0, tinte={}, mat='liscio', schiaccia=(1, 1, 1)):
     """Aggiunge il pezzo del kit, ruotato (x, z, poi y), scalato (lung = lato maggiore in pianta, o alto), base in pos."""
     v, tris = leggi(nome)
+    grezzi = v
     for ang, a, b in ((rx, 1, 2), (rz, 0, 1), (ry, 2, 0)):
         if ang:
             c, s = math.cos(math.radians(ang)), math.sin(math.radians(ang))
@@ -108,7 +116,11 @@ def K(m, nome, pos=(0, 0, 0), lung=None, alto=None, scala=None, rx=0, ry=0, rz=0
     w = [(pos[0] + (p[0] - cx) * k * schiaccia[0], pos[1] + (p[1] - lo[1]) * k * schiaccia[1], pos[2] + (p[2] - cz) * k * schiaccia[2]) for p in v]
     gruppi = {}
     for idx, rgb in tris:
-        gruppi.setdefault(tono(rgb, tinte)[0], []).append(idx)
+        if callable(tinte):                        # quando la classe di colore non basta a distinguere le parti: (rgb, centro)
+            tinta = tinte(rgb, [sum(grezzi[i][a] for i in idx) / 3 for a in range(3)])
+        else:
+            tinta = tono(rgb, tinte)[0]
+        gruppi.setdefault(tinta, []).append(idx)
     for tinta, fs in gruppi.items():
         usati = sorted({i for f in fs for i in f})
         dove = {i: n for n, i in enumerate(usati)}
@@ -499,11 +511,168 @@ def arancia(m):
     K(m, 'orange', alto=.08)
 
 
+# ----------------------------------------------------------------- surgelati
+def lasagne(m):
+    scatola(m, .2, .26, .06, '#a8301c', 'LASAGNE', inchiostro='#8a1c10')
+    for verso in (1, -1):                              # la fetta a strati, davanti e dietro
+        z = verso * .031
+        for k, t in enumerate(('#e8c050', '#8e2c14', '#f0dc98', '#8e2c14', '#e8c050', '#f4ead0')):
+            B(m, 'liscio', t, -.08 + .003 * (k % 2), .025 + .02 * k, min(z, z + verso * .004), .08 - .004 * (k % 2), .045 + .02 * k, max(z, z + verso * .004))
+        B(m, 'liscio', '#c8782a', -.065, .145, min(z, z + verso * .006), .06, .156, max(z, z + verso * .006))
+
+
+def tortellino(m, x, y, z, r):
+    for k in range(7):
+        a, b = k * TAU / 8, (k + 1) * TAU / 8
+        Tu(m, 'crosta', '#e4b848', (x + r * math.cos(a), y + r * math.sin(a), z), (x + r * math.cos(b), y + r * math.sin(b), z), r * .46, 6)
+
+
+def tortellini(m):
+    B(m, 'liscio', '#2f6a44', -.085, 0, -.035, .085, .22, .035)
+    B(m, 'liscio', '#24543a', -.092, .22, -.012, .092, .25, .012)          # la saldatura della busta
+    B(m, 'liscio', '#efe6cc', -.087, .14, -.037, .087, .2, .037)
+    scritta2(m, 'TORTELLINI', .156, .037, .028, '#8a1c10', .16)
+    for x, y in ((-.045, .045), (.015, .038), (.052, .085), (-.02, .095), (-.055, .11)):
+        for verso in (1, -1):
+            tortellino(m, x * verso, y, .043 * verso, .019)
+
+
+# ----------------------------------------------------------------- il sabato a funghi
+def ciuffo(m, cappello, gambo):
+    rng = random.Random(3)
+    def tinta(rgb, p):
+        v = max(rgb)
+        c, base = (gambo, .87) if v > .77 else (cappello, .63)
+        return hexa(*(int(c[i:i + 2], 16) / 255 * v / base for i in (1, 3, 5)))
+    for x, z, alto in ((0, 0, .125), (-.055, .02, .09), (.05, .03, .1), (.02, -.055, .075), (-.035, -.045, .065)):
+        K(m, 'mushroom', (x, 0, z), alto=alto, ry=rng.uniform(0, 360), rz=-x * 140, rx=z * 140, schiaccia=(.85, 1, .85), tinte=tinta)
+
+
+def fungo_buono(m):
+    ciuffo(m, '#d07c18', '#5a3418')                     # arancio, gambo di velluto scuro
+
+
+def fungo_cattivo(m):
+    ciuffo(m, '#e0c828', '#98a838')                     # zolfo sopra, verde sotto
+
+
+def cestino_funghi(m):
+    Cil(m, 'legno', '#6a4420', 0, 0, 0, .018, .125, 16)
+    for k in range(7):                                   # il giro di vimini, aperto sopra
+        y, r = .025 + .024 * k, .132 + .006 * k
+        for i in range(16):
+            a, b = i * TAU / 16, (i + 1) * TAU / 16
+            Tu(m, 'legno', ('#a8762e', '#8a5c24')[(i + k) % 2], (r * math.cos(a), y, r * math.sin(a)), (r * math.cos(b), y, r * math.sin(b)), .013 if k < 6 else .017, 6)
+    for i in range(12):
+        a, b = i * math.pi / 12, (i + 1) * math.pi / 12
+        Tu(m, 'legno', '#6a4420', (-.172 * math.cos(a), .17 + .15 * math.sin(a), 0), (-.172 * math.cos(b), .17 + .15 * math.sin(b), 0), .012, 6)
+
+
+# ----------------------------------------------------------------- cassette, cartoni e mobili della bottega
+def cassetta(m, w=.5, d=.36, h=.2, legno='#a8814c'):
+    """Cassetta di legno a doghe, aperta."""
+    B(m, 'legno', legno, -w / 2, 0, -d / 2, w / 2, .018, d / 2)
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            B(m, 'legno', '#70522a', sx * (w / 2 - .035), .018, sz * (d / 2 - .035), sx * w / 2, h, sz * d / 2)
+    for y in (.028, h - .065):
+        for s_ in (-1, 1):
+            B(m, 'legno', legno, -w / 2 + .03, y, s_ * (d / 2 - .014), w / 2 - .03, y + .055, s_ * (d / 2 - .001))
+            B(m, 'legno', legno, s_ * (w / 2 - .014), y, -d / 2 + .03, s_ * (w / 2 - .001), y + .055, d / 2 - .03)
+
+
+def mucchio(m, pezzo, alto, nx, nz, y, tinte, w=.46, d=.32, seme=1, **kw):
+    rng = random.Random(seme)
+    for i in range(nx):
+        for j in range(nz):
+            K(m, pezzo, (-w / 2 + (i + .5) * w / nx, y + rng.uniform(0, .015), -d / 2 + (j + .5) * d / nz),
+              alto=alto, ry=rng.uniform(0, 360), tinte=tinte, **kw)
+
+
+def cassetta_arance(m):
+    cassetta(m)
+    mucchio(m, 'orange', .095, 5, 3, .05, {'arancio': '#d8741a', 'giallo': '#d8741a'})
+    mucchio(m, 'orange', .095, 3, 2, .12, {'arancio': '#d8741a', 'giallo': '#d8741a'}, w=.3, d=.2, seme=2)
+
+
+def cassetta_cavoli(m):
+    cassetta(m)
+    mucchio(m, 'cabbage', .14, 3, 2, .07, {'verde': '#6a8a44'}, seme=4)
+
+
+def cassetta_carote(m):
+    cassetta(m, h=.16)
+    rng = random.Random(5)
+    for k in range(14):
+        K(m, 'carrot', (rng.uniform(-.09, .09), .025 + .011 * (k % 6), rng.uniform(-.1, .1)), lung=.24, rz=90,
+          ry=90 + rng.uniform(-20, 20), tinte={'arancio': '#c86418', 'rosso': '#b0520e', 'verde': '#4a6a2a'})
+
+
+def cassa_bottiglie(m):
+    R = '#8c2a20'
+    B(m, 'liscio', R, -.22, 0, -.16, .22, .03, .16)
+    for y in (.03, .15):
+        for z in (-1, 1):
+            B(m, 'liscio', R, -.22, y, z * .145, .22, y + .045, z * .16)
+            B(m, 'liscio', R, z * .205, y, -.145, z * .22, y + .045, .145)
+    for x in (-.22, -.077, .062, .205):
+        for z in (-.16, .145):
+            B(m, 'liscio', R, x, .075, z, x + .015, .15, z + .015)
+    for i in range(4):
+        for j in range(3):
+            x, z = -.15 + .1 * i, -.095 + .095 * j
+            Cil(m, 'vetro', '#244a2c', x, z, .03, .2, .036, 10)
+            Cil(m, 'vetro', '#244a2c', x, z, .2, .235, .036, 10, r1=.014)
+            Cil(m, 'vetro', '#244a2c', x, z, .235, .285, .013, 8)
+            Cil(m, 'liscio', '#c8a830', x, z, .285, .296, .016, 8)
+
+
+def cartone_chiuso(m):
+    B(m, 'cartone', '#b08a5a', -.27, 0, -.2, .27, .34, .2)
+    B(m, 'liscio', '#d0b078', -.035, .3398, -.202, .035, .342, .202)       # nastro da pacchi
+    for z in (-1, 1):
+        B(m, 'liscio', '#d0b078', -.035, .26, z * .2, .035, .34, z * .2015)
+    B(m, 'liscio', '#7a5a34', -.27, .34, -.002, -.036, .3405, .002)        # le due falde
+    B(m, 'liscio', '#7a5a34', .036, .34, -.002, .27, .3405, .002)
+    scritta2(m, 'PASTA SOLE', .13, .2, .05, '#6a2418', .42)
+
+
+def espositore_frutta(m):
+    K(m, MERCATO + 'display-fruit', lung=.75, tinte={'rosso': '#a02c1c', 'arancio': '#8a6036', 'verde': '#4a6a2a'})
+
+
+def espositore_pane(m):
+    def tinta(rgb, p):
+        if max(rgb) > .82 and s_(rgb) > .28 and p[1] > .24 and -.11 < p[2] < .16:
+            return '#c08438'                           # le pagnotte
+        if s_(rgb) > .28 and classe(rgb) in ('arancio', 'rosso'):
+            return '#8a6036' if max(rgb) > .8 else '#70481e'
+        return '#4a3420' if classe(rgb) != 'chiaro' or max(rgb) < .98 else '#e4dcc4'
+    K(m, MERCATO + 'display-bread', lung=.8, tinte=tinta)
+
+
+def frigo_bibite(m):
+    def tinta(rgb, p):
+        v = max(rgb)
+        if v > .84 and s_(rgb) < .11:
+            return '#48606a' if p[2] > -.11 else '#d8d0b8'       # i vetri delle due ante
+        if p[2] > -.11 and v > .58:
+            return '#b8b4a8'                           # i telai
+        return '#e4dcc4' if v > .55 else '#4a4640' if v < .3 else '#c8c0a8'
+    K(m, MERCATO + 'freezers-standing', lung=.95, schiaccia=(1, 1.9, 1.15), tinte=tinta)
+    B(m, 'liscio', '#8a2418', -.4, 1.49, .268, .4, 1.6, .28)
+    nt.scritta(m, 'BIBITE', 0, 1.515, .2815, .065, '#f0e8d0', .006)
+
+
 NOMI = ['pane_forno', 'uova_paese', 'mortadella', 'prosciutto', 'formaggio_malga', 'castagne', 'farina', 'latte', 'patatine', 'brodo_dadi',
         'cracker', 'zucchero', 'lievito', 'merendine', 'biscotti', 'cacao', 'sigarette', 'sigari', 'carne_paese', 'ortaggi', 'erbe',
         'piatto_vuoto', 'piatto_pane', 'piatto_maccheroni', 'piatto_stocco', 'piatto_cicoria', 'piatto_nacatole', 'piatto_zeppole', 'piatto_sugo',
         'pentola_sugo', 'pagnotta', 'fetta_pane', 'fetta_prosciutto', 'fetta_mortadella', 'fetta_formaggio', 'salame', 'formaggio',
-        'tazza_latte', 'bicchiere_vino', 'bottiglia_vino', 'frutta', 'arancia']
+        'tazza_latte', 'bicchiere_vino', 'bottiglia_vino', 'frutta', 'arancia',
+        'lasagne', 'tortellini', 'fungo_buono', 'fungo_cattivo', 'cestino_funghi', 'cassetta_arance', 'cassetta_cavoli', 'cassetta_carote',
+        'cassa_bottiglie', 'cartone_chiuso', 'espositore_frutta', 'espositore_pane', 'frigo_bibite']
+MOBILI = {'cassetta_arance', 'cassetta_cavoli', 'cassetta_carote', 'cassa_bottiglie', 'cartone_chiuso', 'espositore_frutta', 'espositore_pane',
+          'frigo_bibite', 'cestino_funghi'}
 
 
 # ----------------------------------------------------------------- scrittura
@@ -541,7 +710,7 @@ def main():
         righe[0] = '# {} - dal Food Kit di Kenney (CC0), 1 unita = 1 metro, base a y=0'.format(nome)
         (USCITA / (nome + '.obj')).write_text('\n'.join(righe) + '\n', newline='\n')
         d = [hi[i] - lo[i] for i in range(3)]
-        assert d[0] <= .36 and d[1] <= .32 and d[2] <= .3, (nome, d)     # sta sui ripiani e sulla tavola
+        assert nome in MOBILI or d[0] <= .36 and d[1] <= .32 and d[2] <= .3, (nome, d)     # sta sui ripiani e sulla tavola
         meta(USCITA / (nome + '.obj'), vicini / 'pane_forno.obj.meta')
         meta(USCITA / (nome + '.mtl'), vicini / 'pane_forno.mtl.meta')
         usate |= {r.split('/')[-1] for r in (USCITA / (nome + '.mtl')).read_text().split() if r.startswith('texture/')}
