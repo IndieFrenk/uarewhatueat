@@ -12,7 +12,7 @@ public static class Tasti
     {
         ("Avanti / gas", KeyCode.W), ("Indietro / freno", KeyCode.S), ("Sinistra", KeyCode.A), ("Destra", KeyCode.D),
         ("Corri", KeyCode.LeftShift), ("Salta / freno a mano", KeyCode.Space), ("Accovacciati", KeyCode.C), ("Usa / scendi", KeyCode.E),
-        ("Posa il prodotto", KeyCode.Mouse0), ("Lancia il prodotto", KeyCode.Mouse1), ("Ruota / rimetti in strada", KeyCode.R), ("Prezzatrice", KeyCode.P),
+        ("Posa il prodotto", KeyCode.Mouse0), ("Lancia il prodotto", KeyCode.Mouse1), ("Ruota / raddrizza", KeyCode.R), ("Prezzatrice", KeyCode.P),
         ("Butta lo scaduto", KeyCode.X), ("Quaderno", KeyCode.J), ("Fai passare il tempo", KeyCode.T), ("Clacson", KeyCode.H),
         ("Leggi (TV)", KeyCode.F),
     };
@@ -59,8 +59,8 @@ public static class Tasti
             case KeyCode.DownArrow: return "Freccia giù";
             case KeyCode.LeftArrow: return "Freccia sinistra";
             case KeyCode.RightArrow: return "Freccia destra";
-            case KeyCode.Mouse0: return "Clic sinistro";
-            case KeyCode.Mouse1: return "Clic destro";
+            case KeyCode.Mouse0: return "Clic sin.";
+            case KeyCode.Mouse1: return "Clic des.";
             case KeyCode.Mouse2: return "Rotella";
         }
         string n = k.ToString();
