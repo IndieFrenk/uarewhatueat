@@ -480,6 +480,35 @@ public static class Battute
 
     // ---------------------------------------------------------------- nuvolette
 
+    /// <summary>Secondi per leggere una pagina già scritta tutta. velocita: quella scelta nelle Opzioni.</summary>
+    public static float Lettura(string pagina, float velocita = 1) => (1.3f + .035f * pagina.Length) / velocita;
+
+    /// <summary>Un testo in frasi, per chi le dice una alla volta. muto = tra parentesi: succede, non lo dice nessuno.</summary>
+    public static List<(string testo, bool muto)> Frasi(string testo)
+    {
+        var frasi = new List<(string, bool)>();
+        var frase = new System.Text.StringBuilder();
+        bool muto = false;
+        void Chiudi()
+        {
+            var f = frase.ToString().Trim();
+            if (f.Length > 0) frasi.Add((f, muto));
+            frase.Length = 0;
+        }
+        for (int i = 0; i < testo.Length; i++)
+        {
+            char c = testo[i];
+            if (!muto && c == '(' && frase.ToString().Trim().Length == 0) { Chiudi(); muto = true; continue; }
+            if (muto && c == ')') { Chiudi(); muto = false; continue; }
+            if (c == '\n') { Chiudi(); continue; }
+            frase.Append(c);
+            bool fine = ".!?".IndexOf(c) >= 0 || c == '»' && i > 0 && ".!?".IndexOf(testo[i - 1]) >= 0;
+            if (fine && (i + 1 >= testo.Length || testo[i + 1] == ' ' || testo[i + 1] == '\n')) Chiudi();
+        }
+        Chiudi();
+        return frasi;
+    }
+
     /// <summary>A capo sulle parole; ogni elemento è una nuvoletta di massimo righe righe.</summary>
     public static List<string> Spezza(string testo, int colonne = 28, int righePer = 3)
     {

@@ -108,6 +108,27 @@ internal static class BottegaUI
         return graphic;
     }
 
+    static Sprite disco, anello;
+    /// <summary>Un cerchio pieno (teste, occhi) o il solo bordo (il tasto da tenere).</summary>
+    internal static Sprite Tondo(bool bordo=false)
+    {
+        var gia=bordo?anello:disco;
+        if(gia) return gia;
+        const int n=128;
+        var tex=new Texture2D(n,n,TextureFormat.RGBA32,false) { wrapMode=TextureWrapMode.Clamp };
+        for(int j=0;j<n;j++) for(int i=0;i<n;i++)
+        {
+            float d=Vector2.Distance(new Vector2(i+.5f,j+.5f),new Vector2(n/2f,n/2f));
+            float a=Mathf.Clamp01(n/2f-d);
+            if(bordo) a*=Mathf.Clamp01(d-n*.39f);
+            tex.SetPixel(i,j,new Color(1,1,1,a));
+        }
+        tex.Apply(false,true);
+        var s=Sprite.Create(tex,new Rect(0,0,n,n),Center);
+        if(bordo) anello=s; else disco=s;
+        return s;
+    }
+
     internal static Text Key(Transform p,string key,float x,float y)
     {
         var border=C(0xe4d7b8,.79f);

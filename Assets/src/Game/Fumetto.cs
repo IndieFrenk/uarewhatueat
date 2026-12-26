@@ -22,11 +22,11 @@ public sealed class Fumetto : MonoBehaviour
         public Voce.Timbro timbro;
         public AudioClip[] versi;
         public readonly List<string> pagine = new List<string>();
-        public int pagina, lettere, importanza;
+        public int pagina, lettere, importanza, nata; // nata = fotogramma, il tasto che l'ha aperta non la scorre
         public float[] quando = new float[96];
         public bool[] sillaba = new bool[96];
         public float t, durata, inizioVerso, portata; // portata = fin dove si legge
-        public bool muto, dialogo; // muto = senza nuvoletta; dialogo = parla a gioco fermo
+        public bool muto, dialogo, domanda; // muto = senza nuvoletta; dialogo = parla a gioco fermo; domanda = aspetta una risposta
     }
 
     const int Nuvolette = 3;
@@ -106,8 +106,8 @@ public sealed class Fumetto : MonoBehaviour
 
     // ---------------------------------------------------------------- chi parla
 
-    /// <summary>Nuvoletta, bocca e versetti. importanza: 0 spontanea, 1 rivolta al giocatore, 2 discorso a scelte (parla anche a gioco fermo e resta finché non rispondi).</summary>
-    public static void Di(VillageFigure chi, string testo, int importanza = 1, float portata = 0)
+    /// <summary>Nuvoletta, bocca e versetti. importanza: 0 spontanea, 1 rivolta al giocatore, 2 parla anche a gioco fermo. Con domanda l'ultima pagina resta finché ci sono le risposte.</summary>
+    public static void Di(VillageFigure chi, string testo, int importanza = 1, float portata = 0, bool domanda = false)
     {
         if (!io || !chi || string.IsNullOrEmpty(testo)) return;
         var occhio = Camera.main;
@@ -128,6 +128,7 @@ public sealed class Fumetto : MonoBehaviour
         if (scelto == null || peggiore >= importanza * 100 - lontano) return; // ce ne sono di più importanti o più vicine
         io.Attacca(scelto, chi, testo, importanza, false, importanza >= 2);
         scelto.portata = portata;
+        scelto.domanda = domanda;
     }
 
     /// <summary>Qualcuno sta parlando adesso: il mix fa posto alla voce.</summary>
@@ -182,6 +183,8 @@ public sealed class Fumetto : MonoBehaviour
         p.importanza = importanza;
         p.muto = muto;
         p.dialogo = dialogo;
+        p.domanda = false;
+        p.nata = Time.frameCount;
         string id = chi.Persona.Id;
         p.timbro = Voce.Di(id);
         if (!clip.TryGetValue(id, out p.versi) || !p.versi[0]) clip[id] = p.versi = Sintesi(id, p.timbro);
@@ -248,6 +251,8 @@ public sealed class Fumetto : MonoBehaviour
     {
         float dt = Mathf.Min(Time.unscaledDeltaTime, .1f);
         bool menu = UIKit.MenuOpen;
+        // con Usa si va avanti subito; in cucina il tasto serve ai passi della ricetta
+        if (Tasti.Giu(Azione.Usa) && !Tasti.InAscolto && !CucinaInsieme.InCorso) Prosegui();
         for (int i = 0; i < posti.Length; i++)
         {
             var p = posti[i];
@@ -265,16 +270,40 @@ public sealed class Fumetto : MonoBehaviour
         if (!menu && Time.timeScale > 0) Chiacchiere();
     }
 
+    // una nuvoletta sola per pressione: quella di chi si sta guardando
+    void Prosegui()
+    {
+        var occhio = Camera.main;
+        if (!occhio) return;
+        var guardato = UIKit.MenuOpen ? null : PlayerInteraction.Looking;
+        Posto scelto = null;
+        float migliore = float.MinValue;
+        for (int i = 0; i < Nuvolette; i++)
+        {
+            var p = posti[i];
+            if (!p.chi || p.nata == Time.frameCount || p.velo.alpha < .5f || !p.dialogo && Time.timeScale == 0) continue;
+            if (guardato && guardato.GetComponentInParent<VillageFigure>() != p.chi) continue; // il tasto serve a un'altra cosa
+            float davanti = Vector3.Dot(occhio.transform.forward, (p.chi.Testa.position - occhio.transform.position).normalized);
+            if (davanti < .5f || p.importanza * 10 + davanti <= migliore) continue;
+            migliore = p.importanza * 10 + davanti;
+            scelto = p;
+        }
+        if (scelto == null) return;
+        if (scelto.lettere < scelto.pagine[scelto.pagina].Length) scelto.t = Mathf.Max(scelto.t, scelto.durata); // prima tutta la pagina
+        else if (scelto.pagina < scelto.pagine.Count - 1) { scelto.pagina++; Pagina(scelto); }
+        else if (!scelto.domanda || !UIKit.MenuOpen) Libera(scelto);
+    }
+
     void Avanza(Posto p, float dt)
     {
         p.t += dt;
         // la domanda resta leggibile finché le risposte sono sullo schermo
-        if (p.dialogo && !p.muto && UIKit.MenuOpen && p.pagina == p.pagine.Count - 1) p.t = Mathf.Min(p.t, p.durata);
+        if (p.domanda && UIKit.MenuOpen && p.pagina == p.pagine.Count - 1) p.t = Mathf.Min(p.t, p.durata);
         string testo = p.pagine[p.pagina];
         int n = p.lettere;
         while (n < testo.Length && p.quando[n] <= p.t)
         {
-            if (p.sillaba[n])
+            if (p.sillaba[n] && p.t - p.quando[n] < .2f) // saltando avanti non suonano tutte insieme
             {
                 p.inizioVerso = p.t;
                 p.voce.transform.position = p.chi.Testa.position;
@@ -292,7 +321,7 @@ public sealed class Fumetto : MonoBehaviour
         float fase = p.inizioVerso < 0 ? 1 : (p.t - p.inizioVerso) / p.timbro.Verso;
         p.chi.Bocca(fase < 1 ? .35f + .65f * Mathf.Sin(fase * Mathf.PI) : 0);
 
-        float resta = p.muto ? 0 : (1.3f + .035f * testo.Length) / Opzioni.VelocitaTesto; // il tempo di leggere
+        float resta = p.muto ? 0 : Battute.Lettura(testo, Opzioni.VelocitaTesto);
         float fine = p.durata + resta;
         if (!p.muto)
         {

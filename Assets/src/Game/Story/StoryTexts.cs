@@ -259,7 +259,7 @@ public static class StoryTexts
         },
         new[] {
             "(Ultimo notiziario. La sigla parte storta, senza musica.)\n\nA reti unificate: la situazione nei comuni interni è «sotto controllo». Nessun cittadino segnalato come disperso. Le autorità ringraziano la popolazione per la collaborazione.\n\n(Il conduttore guarda un punto fuori inquadratura. Poi dritto in camera, a lungo.)",
-            "«Buon appetito.»\n\nIl segnale cade. Rimane la neve sullo schermo. Spegni la TV.",
+            "«Buon appetito.»\n\n(Il segnale cade. Rimane la neve sullo schermo.)",
         },
     };
 
@@ -276,6 +276,24 @@ public static class StoryTexts
         "TG 24: un parroco di un paese isolato ha suonato le campane per un'ora.",
         "TG 25: «sotto controllo», e il conduttore sembra guardare me. Dice: «buon appetito».",
     };
+
+    // televideo: le pagine di servizio
+    static readonly string[] meteo =
+    {
+        "Nuvole in aumento sulle montagne. Minima 1, massima 7.",
+        "Cielo coperto, nebbia nelle valli la mattina. Minima 0, massima 6.",
+        "Vento da nord. Pioggia nel pomeriggio. Minima 1, massima 5.",
+        "Pioggia mista a neve sopra i novecento metri. Minima 0, massima 4.",
+        "Neve sopra i mille metri. Strade interrotte. Minima -2, massima 2.",
+        "Schiarite, gelate di notte. Attenzione al ghiaccio. Minima -4, massima 3.",
+        "Di nuovo neve dalla sera. Minima -3, massima 2.",
+        "Neve debole tutto il giorno. Catene a bordo. Minima -3, massima 1.",
+        "Vigilia coperta, neve dopo il tramonto. Minima -4, massima 1.",
+        "Natale: neve. Nessun altro dato dalle stazioni della zona.",
+    };
+    public static string Meteo(int day) => meteo[System.Math.Max(1, System.Math.Min(day, meteo.Length)) - 1];
+
+    public const string NumeriUtili = "Carabinieri 112\nVigili del fuoco 115\nEmergenza sanitaria 118\nSoccorso stradale 116\n\nGuardia medica: la sera e nei festivi, al municipio.";
 
     public static string[] Tg(int day) => tg[System.Math.Max(1, System.Math.Min(day, tg.Length)) - 1];
     public static string TgNote(int day) => tgNotes[System.Math.Max(1, System.Math.Min(day, tgNotes.Length)) - 1];

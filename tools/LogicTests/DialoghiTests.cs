@@ -6,6 +6,19 @@ public static class DialoghiTests
 {
     static void Check(bool ok, string msg) { if (!ok) throw new Exception("Dialoghi: " + msg); }
 
+    // le pagine delle nuvolette e le frasi del telegiornale
+    static void Pagine()
+    {
+        var f = Battute.Frasi("(Sigla. Si tossisce.)\n\nBuongiorno. «Non guardare...» Cerca le parole.");
+        Check(string.Join("|", f.Select(x => (x.muto ? "*" : "") + x.testo)) == "*Sigla.|*Si tossisce.|Buongiorno.|«Non guardare...»|Cerca le parole.", "frasi: " + string.Join("|", f));
+        var lungo = string.Join(" ", Enumerable.Repeat("parola", 40));
+        var pagine = Battute.Spezza(lungo);
+        Check(pagine.Count > 1 && pagine.All(p => p.Split('\n').Length <= 3), "pagine lunghe");
+        Check(string.Join(" ", pagine).Replace('\n', ' ') == lungo, "nessuna parola persa");
+        Check(Battute.Lettura(lungo) > Battute.Lettura("Sì."), "più testo, più tempo");
+        Check(Battute.Lettura(lungo, 1.5f) < Battute.Lettura(lungo), "veloce = meno tempo");
+    }
+
     public static void Run()
     {
         Console.WriteLine("=== DialoghiTests ===");
@@ -13,6 +26,7 @@ public static class DialoghiTests
         Roster.Populate(stato);
         var chiParla = stato.Villagers.Select(v => v.Id).Append("figlia").Append(Battute.Cliente).ToList();
         var tuttiContesti = (Contesto[])Enum.GetValues(typeof(Contesto));
+        Pagine();
 
         // ognuno ha la sua battuta per ogni contesto, anche nei primi giorni (senza trama)
         foreach (var id in chiParla)

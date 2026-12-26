@@ -31,8 +31,9 @@ public sealed class BancoTaglio : MonoBehaviour
     void Start()
     {
         lama = CounterSpot.Add(Punto("Affettatrice", Lama), Vector3.zero, new Vector3(.74f, .62f, .36f),
-            () => cosa == null ? null : "Tieni premuto: affetta " + Nome(cosa), () => { affetta = true; prossima = 0; });
+            () => cosa == null ? null : "Affetta " + Nome(cosa), () => { affetta = true; prossima = 0; });
         lama.mossa = Gesto.Posa;
+        lama.Tieni = () => chiesto > 0 ? pesato / (float)chiesto : 0;
         CounterSpot.Add(Punto("Bilancia", Piatto), Vector3.zero, new Vector3(.74f, .5f, .3f),
             () => cosa == null || pesato == 0 ? null : $"Incarta e porgi   {pesato} g", Porgi).mossa = Gesto.Resto;
 

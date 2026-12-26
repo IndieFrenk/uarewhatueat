@@ -104,8 +104,13 @@ public class CucinaInsieme : MonoBehaviour
         else UIKit.Toast("Giulia: " + Passo.Lei, Passo.Secondi);
     }
 
+    void OnDestroy() => Suggerimento.Nascondi();
+
     void Update()
     {
+        if (!UIKit.MenuOpen && finito < 0 && Passo.Tipo == Giulia.Tipo.Tieni)
+            Suggerimento.Mostra("", Azione.Usa, true, daTenere / (Passo.Secondi * .6f));
+        else Suggerimento.Nascondi();
         if (UIKit.MenuOpen) return;
         if (finito >= 0) { if ((finito -= Time.deltaTime) < 0) Esci(); return; }
         if (banco) FPSController.InputBlocked = true;
@@ -140,7 +145,7 @@ public class CucinaInsieme : MonoBehaviour
             daTenere = 1 - Mathf.Clamp01(Mathf.Abs(t - p.Secondi * .66f) / (p.Secondi * .33f));
             Gesto_(Gesto.Lancia);
         }
-        if (t < p.Secondi) return;
+        if (t < p.Secondi || p.Tipo == Giulia.Tipo.Parla && lei && t < p.Secondi * 3 && Fumetto.Sta(lei)) return; // prima finisce di parlare
 
         punti += p.Tipo == Giulia.Tipo.Ritmo ? Mathf.Clamp01(daTenere / (p.Secondi / Battito * .7f))
             : p.Tipo == Giulia.Tipo.Tieni ? Mathf.Clamp01(daTenere / (p.Secondi * .6f))
@@ -197,7 +202,7 @@ public class CucinaInsieme : MonoBehaviour
         GUI.matrix = Matrix4x4.Scale(new Vector3(scala, scala, 1));
         GUI.skin.label.fontSize = GUI.skin.box.fontSize = 15;
         float w = 460, x = (Screen.width / scala - w) / 2, y = 800 - 140;
-        string tasto = p.Tipo == Giulia.Tipo.Ritmo ? $"Premi {Tasti.Nome(Azione.Usa)} a tempo" : p.Tipo == Giulia.Tipo.Tieni ? $"Tieni premuto {Tasti.Nome(Azione.Usa)}"
+        string tasto = p.Tipo == Giulia.Tipo.Ritmo ? $"Premi {Tasti.Nome(Azione.Usa)} a tempo" : p.Tipo == Giulia.Tipo.Tieni ? "" // lo dice il suggerimento, col cerchio
             : p.Tipo == Giulia.Tipo.Momento ? $"Premi {Tasti.Nome(Azione.Usa)} al segno" : "";
         GUI.Box(new Rect(x, y, w, 96), attivita.Nome);
         GUI.Label(new Rect(x + 16, y + 24, w - 32, 22), p.Cosa);
