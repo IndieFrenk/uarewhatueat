@@ -11,8 +11,31 @@ static class VillageTests
         if (!cond) throw new Exception($"Test fallito: {msg}");
     }
 
+    // i bambini: a scuola la mattina, a casa la sera, e mai fermi a fare niente
+    static void Bambini()
+    {
+        void Si(bool ok, string cosa) { if (!ok) throw new System.Exception("Village, bambini: " + cosa); }
+        Si(Giochi.Cosa(1, GamePhase.Morning, 0, 5) == Giochi.Gioco.Scuola, "la mattina a scuola");
+        Si(Giochi.Cosa(1, GamePhase.Evening, 0, 5) == Giochi.Gioco.Casa && Giochi.Cosa(9, GamePhase.Night, 0, 1) == Giochi.Gioco.Casa, "la sera a casa");
+        Si(Giochi.Cosa(1, GamePhase.ShopAfternoon, 0, 5) > Giochi.Gioco.Scuola && Giochi.Cosa(9, GamePhase.Morning, 0, 1) > Giochi.Gioco.Scuola, "si gioca");
+        foreach (Giochi.Gioco g in System.Enum.GetValues(typeof(Giochi.Gioco)))
+            for (int n = 1; n <= 6 && g > Giochi.Gioco.Scuola; n++)
+                for (int i = 0; i < n; i++)
+                    for (float t = 0; t < 120; t += .5f)
+                    {
+                        var ora = Giochi.Dove(g, i, n, t);
+                        var poi = Giochi.Dove(g, i, n, t + 3);
+                        Si(ora.Gesto != Gesture.Nessuno || System.Math.Abs(poi.X - ora.X) + System.Math.Abs(poi.Z - ora.Z) > .2f, $"fermo: {g} {i}/{n} a {t}");
+                        Si(ora.X * ora.X + ora.Z * ora.Z < 3.2f * 3.2f, "fuori dalla piazzetta");
+                    }
+        // i grandi: ogni posto in strada ha qualcosa da fare
+        foreach (var p in VillageRoutine.Spots.Values)
+            Si(p.Id.StartsWith("casa_") || p.Act != Gesture.Nessuno, "posto senza gesto: " + p.Id);
+    }
+
     public static void Run()
     {
+        Bambini();
         Orari();
         Percorsi();
         Precedenze();
