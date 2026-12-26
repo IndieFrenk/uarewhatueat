@@ -459,19 +459,7 @@ def bottega_arredo():
     # tinozza blu a sinistra della porta
     m.add('gomma', '#2b5ea8', *prisma(2.15, zf - 0.95, 0, 0.5, 0.22, 0.24, 10))
     m.add('liscio', '#e8e8ee', *prisma(2.15, zf - 0.95, 0.2, 0.3, 0.234, 0.235, 10))
-    # cartoni accanto all'ingresso (a destra): pila di scatole e cartoni piegati appoggiati
-    C = '#b89a6a'
-    m.add('cartone', C, *caja(3.8, 0, zf - 0.9, 4.45, 0.4, zf - 0.35))
-    m.add('cartone', '#a98c5e', *caja(3.82, 0.4, zf - 0.85, 4.35, 0.75, zf - 0.4))
-    m.add('cartone', '#c4a674', *caja(4.05, 0.75, zf - 0.8, 4.4, 1.0, zf - 0.45))
-    m.add('cartone', C, *obliquo(4.5, 0, zf - 0.2, 5.0, 1.3, zf - 0.06, 0, -0.1))
-    m.add('cartone', '#a98c5e', *obliquo(4.75, 0, zf - 0.28, 5.25, 1.15, zf - 0.1, 0, -0.1))
-    m.add('cartone', '#c4a674', *obliquo(3.6, 0, zf - 0.3, 3.8, 0.8, zf - 0.08, 0, -0.1))
-    m.add('legno', '#7a5a38', *caja(5.1, 0, zf - 0.9, 5.7, 0.14, zf - 0.3))              # bancale di legno
-    m.add('cartone', C, *caja(5.2, 0.14, zf - 0.8, 5.6, 0.55, zf - 0.4))
-    # cassette rosse e blu impilate
-    for k, c in enumerate(('#b02a2a', '#2f5fa8')):
-        m.add('liscio', c, *caja(3.7, 0.0 + k * 0.22, zf - 1.35, 4.2, 0.2 + k * 0.22, zf - 0.95))
+    # cassette e cartoni accanto all'ingresso: modelli di v5/cibo, posati da WorldBuilder.BuildShop
     return m
 
 

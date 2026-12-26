@@ -104,6 +104,12 @@ public static class WorldBuilder
         // Se mancano resta il ripiego di VillageDressing.
         Model("bottega_esterno", p, Vector3.zero);
         Model("bottega_arredo", p, Vector3.zero);
+        // cassette e cartoni fuori, accanto all'ingresso (dentro i collider di StreetFurniture)
+        Cibo.Metti("cartone_chiuso", p, new Vector3(4.12f, 0, -.8f), 4);
+        Cibo.Metti("cassetta_carote", p, new Vector3(4.12f, .342f, -.8f), -8);
+        Cibo.Metti("cassetta_arance", p, new Vector3(4.72f, 0, -.66f), 6);
+        Cibo.Metti("cassetta_cavoli", p, new Vector3(5.32f, 0, -.82f), -5);
+        Cibo.Metti("cassa_bottiglie", p, new Vector3(3.95f, 0, -1.55f), 3);
 
         // porta del magazzino a battente nel varco del muro divisorio (x 0.05..1.15, z 8)
         // cardine a ovest: aperta ruota di 90 gradi verso il corridoio e sta contro il muro, lasciando libero tutto il varco

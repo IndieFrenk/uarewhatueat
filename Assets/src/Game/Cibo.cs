@@ -9,7 +9,10 @@ using UnityEngine;
 ///  cucina e tavola: pentola_sugo, pagnotta, fetta_pane, tazza_latte, bicchiere_vino, bottiglia_vino, frutta, arancia
 ///  banco: salame, formaggio, fetta_prosciutto, fetta_mortadella, fetta_formaggio
 ///  prodotti (id di Catalog): pane_forno, uova_paese, mortadella, prosciutto, formaggio_malga, castagne, farina, latte, patatine,
-///   brodo_dadi, cracker, zucchero, lievito, merendine, biscotti, cacao, sigarette, sigari, carne_paese, ortaggi, erbe
+///   brodo_dadi, cracker, zucchero, lievito, merendine, biscotti, cacao, sigarette, sigari, carne_paese, ortaggi, erbe, lasagne, tortellini
+///  bosco: fungo_buono, fungo_cattivo, cestino_funghi
+///  cassette: cassetta_arance, cassetta_cavoli, cassetta_carote, cassa_bottiglie, cartone_chiuso
+///  mobili da bottega (senza collider: aggiungere un Box dove si posano): espositore_frutta, espositore_pane, frigo_bibite
 /// </summary>
 public static class Cibo
 {
@@ -25,7 +28,8 @@ public static class Cibo
         }
         var go = Object.Instantiate(prefab, pos, Quaternion.Euler(0, yaw, 0), padre);
         go.name = nome;
-        foreach (var c in go.GetComponentsInChildren<Collider>()) Object.Destroy(c);
+        foreach (var c in go.GetComponentsInChildren<Collider>()) // anche nella cottura del mondo, fuori dal Play
+            if (Application.isPlaying) Object.Destroy(c); else Object.DestroyImmediate(c);
         return go.transform;
     }
 }
