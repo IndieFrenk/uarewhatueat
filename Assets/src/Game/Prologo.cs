@@ -802,8 +802,7 @@ public sealed partial class Prologo : MonoBehaviour
         var fuoco = Casa(2.1f, .92f, 4.55f);
         var pentola = new GameObject("Pentola").transform;
         pentola.SetParent(scena, false); pentola.position = fuoco;
-        Pezzo(pentola, 0x3a3734, 0, .08f, 0, .3f, .16f, .3f, PrimitiveType.Cylinder);
-        Pezzo(pentola, 0x8e2c1c, 0, .158f, 0, .27f, .01f, .27f, PrimitiveType.Cylinder);
+        Cibo.Metti("pentola_sugo", pentola, fuoco);
         var mestolo = Pezzo(pentola, 0xb98a52, .06f, .27f, 0, .025f, .3f, .025f);
         Oggetto("Models/v5/prologo/flaconi_acqua", Casa(4.9f, Piano, 2.95f), t => Pezzo(t, 0xc86a3a, 0, .05f, 0, .05f, .1f, .05f, PrimitiveType.Cylinder));
         var quaderno = Quaderno(Casa(4.4f, Piano, 2.85f));
@@ -910,13 +909,8 @@ public sealed partial class Prologo : MonoBehaviour
         var bicchiere = PostoIo + new Vector3(.02f, 0, -.24f);
         Mano(Gesto.Posa, bicchiere);
         yield return Attendi(.25f);
-        Oggetto("Models/v5/prologo/bottiglia", bicchiere, t =>
-        {
-            Pezzo(t, 0x2c4a2a, 0, .13f, 0, .085f, .26f, .085f, PrimitiveType.Cylinder);
-            Pezzo(t, 0x2c4a2a, 0, .31f, 0, .03f, .1f, .03f, PrimitiveType.Cylinder);
-            Pezzo(t, 0xcfe0e4, .1f, .05f, 0, .06f, .1f, .06f, PrimitiveType.Cylinder);
-            Pezzo(t, 0x6e1420, .1f, .04f, 0, .062f, .07f, .062f, PrimitiveType.Cylinder);
-        });
+        Cibo.Metti("bottiglia_vino", scena, bicchiere);
+        Cibo.Metti("bicchiere_vino", scena, bicchiere + new Vector3(.12f, 0, .02f));
         yield return Dice(giulia, "La mamma il quaderno l'ha lasciato a te. Lo apri mai?");
         yield return Attendi(2);
         Suona(Var.DueNote);

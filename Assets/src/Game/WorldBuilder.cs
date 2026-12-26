@@ -223,6 +223,7 @@ public static class WorldBuilder
         Muro(107.2f, -.2f, 111.6f, 0); Muro(107.2f, 3.1f, 111.6f, 3.3f); Muro(111.4f, 0, 111.6f, 3.1f);
         Muro(110, 3.3f, 110.2f, 5.2f); Muro(107.2f, 5, 110.2f, 5.2f);
         Muro(107.2f, -.2f, 111.6f, 5.2f, -1.5f, 0); Muro(107.2f, -.2f, 111.6f, 5.2f, 2.6f, 2.8f); // pavimento e soffitto
+        Block("Pavimento del bagno", p, new Vector3(108.6f, -.04f, 4.15f), new Vector3(2.8f, .09f, 1.7f)); // il nome serve ai passi
         // specchio (quad con cornice) sopra il lavandino del bagno: qui il giocatore vede la propria fronte
         Box("CorniceSpecchio", p, new Vector3(108.2f, 1.6f, 4.97f), new Vector3(.95f, 1.15f, .04f), Wood);
         var m = GameObject.CreatePrimitive(PrimitiveType.Quad);

@@ -324,7 +324,7 @@ def sigarette(m):
         h = .11 + (i == 1) * .009
         Cil(m, 'liscio', '#f4f0e4', x, 0, .08, h - .018, .0062, 8)
         Cil(m, 'liscio', '#c8843c', x, 0, h - .018, h, .0064, 8)
-    scritta2(m, 'MS', .048, .014, .024, '#9a2a20')
+    scritta2(m, 'SOLE', .026, .014, .024, '#9a2a20')
 
 
 def sigari(m):
