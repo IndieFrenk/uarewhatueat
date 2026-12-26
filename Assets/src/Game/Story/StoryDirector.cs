@@ -26,7 +26,7 @@ public class StoryDirector : MonoBehaviour
     void Update()
     {
         if (!Input.GetKeyDown(KeyCode.Escape) && Tasti.Giu(Azione.Quaderno) &&
-            (!FPSController.InputBlocked || UIKit.MenuOpen)) Story.ToggleNotebook();
+            (UIKit.MenuOpen ? !(Tasti.Di(Azione.Quaderno) is KeyCode.Mouse0 or KeyCode.Return or KeyCode.Space) : !FPSController.InputBlocked)) Story.ToggleNotebook();
     }
 
     void OnDestroy()

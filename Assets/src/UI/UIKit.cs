@@ -48,7 +48,7 @@ public class UIKit : MonoBehaviour
         if(Tasti.InAscolto) return; // si sta scegliendo un tasto nuovo
         if(Input.GetKeyDown(KeyCode.Escape))
         {
-            if(!menu && !FPSController.InputBlocked && GameState.Current!=null) Pause();
+            if(!menu && (!FPSController.InputBlocked || Prologo.Pausabile) && GameState.Current!=null) Pause();
             else if(menu && Time.frameCount>menuFrame && escape!=null) { Suono.Ui("indietro"); escape(); }
             return;
         }
@@ -113,7 +113,7 @@ public class UIKit : MonoBehaviour
     // a gioco finito (non nell'editor, dove le prove girano senza fuoco) perdere la finestra mette in pausa
     void OnApplicationFocus(bool davanti)
     {
-        if(!davanti && !Application.isEditor && !menu && !FPSController.InputBlocked && GameState.Current!=null) Pause();
+        if(!davanti && !Application.isEditor && !menu && (!FPSController.InputBlocked || Prologo.Pausabile) && GameState.Current!=null) Pause();
     }
 
     /// <summary>Apre una schermata vuota a menu (tempo fermo, mouse libero): il contenuto lo mette chi chiama.</summary>
@@ -345,9 +345,13 @@ public class UIKit : MonoBehaviour
         t.horizontalOverflow=HorizontalWrapMode.Wrap;
     }
 
+    /// <summary>Il fotogramma in cui si è chiuso un menu: lo stesso tasto non deve valere anche nel gioco.</summary>
+    internal static int ChiusoAl { get; private set; } = -1;
+
     public static void CloseMenu()
     {
         if(!MenuOpen) return;
+        ChiusoAl=Time.frameCount;
         I.menu.SetActive(false);
         Destroy(I.menu);
         I.menu=null;

@@ -1,32 +1,22 @@
 # STATO DEI LAVORI
 
-Aggiornato il 25/12/2026. Serve a ripartire senza la conversazione. La storia sta in `TRAMA.md`, i testi in `DIALOGHI.md`, lo storico in `ROADMAP.md`.
+Aggiornato il 26/12/2026. Serve a ripartire senza la conversazione. La storia sta in `TRAMA.md`, i testi in `DIALOGHI.md`, lo storico in `ROADMAP.md`.
 
-## Dove siamo
+## Dove siamo (26/12/2026)
 
-- **GitHub `master` (`1e88c3ec`)**: versione stabile da 28 giorni. Paese percorribile, chiesa, negozi, setta, discorsi, specchio, braccia, vespina, apecar, quarantena. Provata in Unity.
-- **`master` locale**: come sopra, più la trama del Natale. L'integratore può portarci `integrazione` per provarla in Unity.
-- **`integrazione`** (worktree `.claude/worktrees/integrazione`): il Natale di dieci giorni, in corso di innesto e prova. NON pubblicare finché i quattro finali non funzionano in Unity.
+Tutto è in `master`. Le correzioni della prima prova di Francesco (`NOTE_PROVA_1.md`) sono fatte: tasti configurabili (`UI/Tasti.cs`), prologo riscritto in dieci quadri, persone con giunti morbidi e volti scolpiti (`Tessuto.cs`, `Viso.cs`), casa con bagno e camera, TV con due canali, primo giorno guidato dai pensieri (`Core/PrimoGiorno.cs`), giorno lungo il doppio, clienti in aumento, consegne chiare dal giorno 2, cibo dai kit (`Game/Cibo.cs`, `Docs/CIBO_ASSET.md`), archi di mattoni, passi secondo il terreno, urti dei mezzi.
 
-## Prova in Unity su `master` (25/12/2026 sera)
+**Testi:** `TESTI.md` li ha tutti. Francesco corregge lì; poi `python tools/Testi/testi.py applica` li rimette nel codice, si compila e si rilancia `estrai`. Non rigenerarlo mentre lui lo sta correggendo: perderebbe le modifiche.
 
-**BLOCCANTE:** la scena cotta ha 1099 renderer senza materiale (muri VIOLA in tutta la periferia e verso la scuola). Non è un lampo di reimportazione: `e63537d9` ha rinominato i materiali dei `.obj` e i riferimenti della scena sono rimasti ai vecchi nomi. Serve «uarewhatueat/Cuoci il mondo nella scena» (dopo l'unione delle texture), poi ricontrollare.
+**Provato in Unity** con azioni chiamate da codice: prologo intero, pausa e salto nel prologo, stanze di casa, TV, bottega, chiesa, primo cliente, vespa in curva e contro i muretti, menu. **Non provato:** mouse e tastiera veri, consegne fino alla porta, dieci giorni di fila coi tempi nuovi, ascolto dei passi.
 
-Provato: prologo (314 s con 3 s a gesto, poi attese ridotte, non rimisurato), giro a piedi scuola/bottega/chiesa, cartello, interruttore (dentro), Novena, cena, letto, conti, salvataggio e Continua, salvataggio vecchio, 10 giorni con bot (passivo e bevitore: La passeggiata; attento e ottimo: La tavola).
-
-Non provato: bar, ex cinema con e senza Giulia, mezzi e sedute, personaggi da vicino, specchio, interfaccia a 1280x720 e 21:9, testo grande, volantino, «Rivedi il prologo», salto, avvio da «Ricomincia», «La tavola lunga» (il bot non vende niente e restano 5 paesani su 12, ne servono 8).
-
-Da guardare: foto di Anna a tavola (sembra un uomo calvo, con una candela davanti al viso); intestazione dei conti «ALIMENTARI STILO» (l'insegna decisa è «DA ANNA»); vaso sul marciapiede fra casa e bottega a x 6; manca `Models/v5/prologo/serranda`. Prestazioni in editor, giorno 10 davanti a casa, 1920x1080: 24 ms a fotogramma, 8,3 ms di render, 4573 batch.
+Difetto minore noto: il giorno 2, se il prodotto chiesto per la consegna è finito, la consegna non si può chiudere e il pensiero la ricorda fino a sera.
 
 ## Prossimi passi
 
-**Prima di tutto: `NOTE_PROVA_1.md`, le correzioni della prima prova di Francesco.**
-
-I rami del Natale, dei personaggi, degli spostamenti e del fine settimana sono tutti in `master`.
-
-1. Francesco prova la partita a mano, con mouse e tastiera, e segnala i problemi.
+1. Francesco prova la build nuova e corregge `TESTI.md`.
 2. Francesco ascolta i suoni vecchi e decide se togliere `Assets/Resources/CanoloAudio`.
-3. Misurare le prestazioni nella build e controllare le licenze di `suburban` e `ResortTown`.
+3. Misurare le prestazioni nella build. `ResortTown` non ha un file di licenza: verificare da dove viene o toglierlo.
 
 ## Decisioni di Francesco
 

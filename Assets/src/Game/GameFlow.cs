@@ -214,7 +214,7 @@ public class GameFlow : MonoBehaviour
                 var indizio = s.Day > 1 ? Indizi.Mattina(s) : null;
                 bool natale = s.Day >= GameState.LastDay; // la mattina si cucina ancora, poi a tavola
                 string avviso = Natale.Avvertimento(s);
-                UIKit.Toast((s.Day == 1 ? "Lunedì 16 dicembre. Giulia è in cucina con la cartella pronta.\nLa TV è accesa sul TG."
+                UIKit.Toast((s.Day == 1 ? "Lunedì 16 dicembre. Giulia è in cucina con la cartella pronta.\nSe accendi la TV c'è il TG."
                     : $"{rollCall}\n{Calendario.Fatto(s.Day)}" + (Quarantena.Livello(s.Day) > 0 ? $"\nAltoparlante: «{Quarantena.Comunicato(s.Day)}»" : ""))
                     + (avviso == null ? "" : "\n" + avviso) + (indizio == null ? "" : "\n" + indizio.Testo)
                     + (natale ? "\nÈ Natale: la bottega resta chiusa. La tavola è di là, quando sei pronto." : ""), 14f);

@@ -252,7 +252,7 @@ public sealed class Fumetto : MonoBehaviour
         float dt = Mathf.Min(Time.unscaledDeltaTime, .1f);
         bool menu = UIKit.MenuOpen;
         // con Usa si va avanti subito; in cucina il tasto serve ai passi della ricetta
-        if (Tasti.Giu(Azione.Usa) && !Tasti.InAscolto && !CucinaInsieme.InCorso) Prosegui();
+        if (Tasti.Giu(Azione.Usa) && !Tasti.InAscolto && !CucinaInsieme.InCorso && usato != Time.frameCount) Prosegui();
         for (int i = 0; i < posti.Length; i++)
         {
             var p = posti[i];
@@ -271,10 +271,21 @@ public sealed class Fumetto : MonoBehaviour
     }
 
     // una nuvoletta sola per pressione: quella di chi si sta guardando
-    void Prosegui()
+    static int usato = -1; // il tasto di questo fotogramma è già servito
+    internal static void Usato() => usato = Time.frameCount;
+
+    /// <summary>Chi si sta guardando ha ancora da dire: il tasto manda avanti la nuvoletta, e non fa altro.</summary>
+    internal static bool Prosegue()
+    {
+        if (!io || CucinaInsieme.InCorso || !io.Prosegui()) return false;
+        Usato();
+        return true;
+    }
+
+    bool Prosegui()
     {
         var occhio = Camera.main;
-        if (!occhio) return;
+        if (!occhio) return false;
         var guardato = UIKit.MenuOpen ? null : PlayerInteraction.Looking;
         Posto scelto = null;
         float migliore = float.MinValue;
@@ -288,10 +299,11 @@ public sealed class Fumetto : MonoBehaviour
             migliore = p.importanza * 10 + davanti;
             scelto = p;
         }
-        if (scelto == null) return;
+        if (scelto == null) return false;
         if (scelto.lettere < scelto.pagine[scelto.pagina].Length) scelto.t = Mathf.Max(scelto.t, scelto.durata); // prima tutta la pagina
         else if (scelto.pagina < scelto.pagine.Count - 1) { scelto.pagina++; Pagina(scelto); }
         else if (!scelto.domanda || !UIKit.MenuOpen) Libera(scelto);
+        return true;
     }
 
     void Avanza(Posto p, float dt)

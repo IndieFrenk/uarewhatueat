@@ -33,7 +33,7 @@ public static class Tasti
     static void Azzera() { scelti = null; inAscolto = null; finito = -9; }
 
     public static KeyCode Di(Azione a) => Scelti[(int)a];
-    public static bool Giu(Azione a) => Input.GetKeyDown(Di(a));
+    public static bool Giu(Azione a) => Time.frameCount != UIKit.ChiusoAl && Input.GetKeyDown(Di(a));
     public static bool Tenuto(Azione a) => Input.GetKey(Di(a));
     /// <summary>-1, 0 o 1.</summary>
     public static float Asse(Azione meno, Azione piu) => (Tenuto(piu) ? 1 : 0) - (Tenuto(meno) ? 1 : 0);

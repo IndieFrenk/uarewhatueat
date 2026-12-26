@@ -25,7 +25,19 @@ public sealed partial class Prologo : MonoBehaviour
     public static void Avvia(Action fine) { if (!visto) Parti(1, fine); }
 
     /// <summary>Dalla pausa, o per provare un quadro (da lì in avanti).</summary>
-    public static void Vai(int quadro = 1) => Parti(quadro, null);
+    public static void Vai(int quadro = 1)
+    {
+        if (attivo) return;
+        var p = WorldAnchors.Player;
+        var mani = p ? p.GetComponent<PlayerInteraction>() : null;
+        if (!p || GameFlow.LuogoDi(p.position) != Luogo.Casa || Cose.Seduto || Mezzo.Guidato || NPCManager.Open || Door.Occupata
+            || CucinaInsieme.InCorso || PranzoScena.InCorso || NovenaScena.InCorso || PerMano.Tenuta || mani && mani.IsHoldingItem())
+            UIKit.Toast("Il prologo si rivede da casa, in piedi, a mani vuote e con la bottega chiusa.", 5);
+        else Parti(quadro, null);
+    }
+
+    /// <summary>Si può mettere in pausa (non a metà di un bacio).</summary>
+    public static bool Pausabile => attivo && attivo.pronto && !attivo.regia;
 
     static void Parti(int quadro, Action fine)
     {
@@ -79,11 +91,12 @@ public sealed partial class Prologo : MonoBehaviour
         ora = GlobalConfig.Instance.currentHour + GlobalConfig.Instance.currentMinute / 60f;
         pausa0 = TimeManager.Paused;
         foreach (var c in FindObjectsByType<Canvas>(FindObjectsSortMode.None))
-            if (c.enabled && c != UIKit.Ensure().Canvas) { c.enabled = false; spenti.Add(c); }
+            if (c.enabled && !c.GetComponentInParent<Fumetto>() && c != UIKit.Ensure().Canvas) { c.enabled = false; spenti.Add(c); }
         foreach (var l in FindObjectsByType<Light>(FindObjectsSortMode.None)) // la lampada di casa: la luce la decide il quadro
             if (l.enabled && (l.transform.position - Casa(3.5f, 2.3f, 2.5f)).sqrMagnitude < 25) { l.enabled = false; spenti.Add(l); }
         PlayerInteraction.Looking = null;
         UIKit.Toast("", 0);
+        VillageDay.Deserto = true; // i paesani del 1996 non c'entrano
         Regia.Inizia("prologo"); // comandi fermi, stato "in scena", la Giulia di casa sparisce
         UIKit.Toast("", 0); Regia.Didascalia(""); // il salto lo dice già la scritta in basso a destra
         foreach (var f in FindObjectsByType<VillageFigure>(FindObjectsSortMode.None)) // i paesani
@@ -154,7 +167,10 @@ public sealed partial class Prologo : MonoBehaviour
         Braccia.Reggi(0, null, default); Braccia.Reggi(1, null, default);
         foreach (var r in nascosti) if (r) r.forceRenderingOff = false;
         foreach (var b in spenti) if (b) b.enabled = true;
+        VillageDay.Deserto = false;
+        Comandi(false); // col controller acceso lo spostamento può non valere
         player.SetPositionAndRotation(posa0, giro0);
+        Physics.SyncTransforms();
         cam.transform.localPosition = camPosa0;
         cam.transform.localRotation = Quaternion.identity;
         Regia.Fine();
@@ -171,7 +187,7 @@ public sealed partial class Prologo : MonoBehaviour
     void Update()
     {
         if (!pronto) return;
-        saltare = Tasti.Tenuto(Azione.Salta) ? saltare + Time.unscaledDeltaTime : 0;
+        saltare = Tasti.Tenuto(Azione.Salta) && !UIKit.MenuOpen ? saltare + Time.unscaledDeltaTime : 0;
         salta.text = saltare > 0 ? "salto" + new string('.', 1 + (int)(saltare * 3)) : $"tieni premuto {Tasti.Nome(Azione.Salta)} per saltare";
         salta.color = new Color(1, 1, 1, saltare > 0 ? .8f : .28f);
         if (saltare >= 1.5f) Chiudi();
@@ -182,7 +198,9 @@ public sealed partial class Prologo : MonoBehaviour
         if (!pronto) return;
         TimeManager.Paused = true;
         TimeManager.SetClock(oraScena); // ogni quadro ha la sua luce
-        if (libero || regia || UIKit.MenuOpen) return;
+        if (libero || UIKit.MenuOpen) return;
+        FPSController.InputBlocked = true; // la pausa, chiudendosi, lo riapre
+        if (regia) return;
         // seduti ci si guarda intorno
         yaw = Mathf.Clamp(yaw + Input.GetAxis("Mouse X") * 1.6f * Opzioni.Sensibilita, -75, 75);
         pitch = Mathf.Clamp(pitch - Input.GetAxis("Mouse Y") * 1.6f * Opzioni.Sensibilita * Opzioni.VersoY, -40, 40);
@@ -583,7 +601,7 @@ public sealed partial class Prologo : MonoBehaviour
         for (float k = 0; k < 1;)
         {
             yield return null;
-            if (UIKit.MenuOpen) continue;
+            if (UIKit.MenuOpen) { Suggerimento.Nascondi(); continue; }
             Suggerimento.Mostra("Balla", Azione.Usa, true, k);
             if (!Auto && !Tasti.Tenuto(Azione.Usa)) continue;
             k += Time.deltaTime / 9;

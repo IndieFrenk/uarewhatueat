@@ -168,7 +168,9 @@ public class PlayerInteraction : MonoBehaviour
         // Grab
         if (Tasti.Giu(Azione.Usa))
         {
-            if ((heldItem != null || !TryGrabItem()) && Looking != null && Looking.CanInteract)
+            if (heldItem == null && TryGrabItem()) Fumetto.Usato();
+            else if (Looking != null && Looking.GetComponentInParent<VillageFigure>() && Fumetto.Prosegue()) { }
+            else if (Looking != null && Looking.CanInteract)
             {
                 Braccia.Fai(Looking.Gesto, lookPoint); // prima: Interact può scegliere un gesto più preciso
                 Looking.Interact();

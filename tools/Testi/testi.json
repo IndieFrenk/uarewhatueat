@@ -10032,10 +10032,10 @@
 },
 {
 "file": "Game/GameFlow.cs",
-"grezzo": "Lunedì 16 dicembre. Giulia è in cucina con la cartella pronta.\\nLa TV è accesa sul TG.",
+"grezzo": "Lunedì 16 dicembre. Giulia è in cucina con la cartella pronta.\\nSe accendi la TV c'è il TG.",
 "k": 0,
 "interp": false,
-"mostrato": "Lunedì 16 dicembre. Giulia è in cucina con la cartella pronta. ↵ La TV è accesa sul TG."
+"mostrato": "Lunedì 16 dicembre. Giulia è in cucina con la cartella pronta. ↵ Se accendi la TV c'è il TG."
 },
 {
 "file": "Game/GameFlow.cs",
@@ -11534,6 +11534,13 @@
 "k": 0,
 "interp": false,
 "mostrato": "CARAMELLE"
+},
+{
+"file": "Game/Prologo.cs",
+"grezzo": "Il prologo si rivede da casa, in piedi, a mani vuote e con la bottega chiusa.",
+"k": 0,
+"interp": false,
+"mostrato": "Il prologo si rivede da casa, in piedi, a mani vuote e con la bottega chiusa."
 },
 {
 "file": "Game/Prologo.cs",
@@ -14512,13 +14519,6 @@
 },
 {
 "file": "UI/Tasti.cs",
-"grezzo": "Ruota / rimetti in strada",
-"k": 0,
-"interp": false,
-"mostrato": "Ruota / rimetti in strada"
-},
-{
-"file": "UI/Tasti.cs",
 "grezzo": "Prezzatrice",
 "k": 0,
 "interp": false,
@@ -14645,17 +14645,17 @@
 },
 {
 "file": "UI/Tasti.cs",
-"grezzo": "Clic sinistro",
+"grezzo": "Clic sin.",
 "k": 0,
 "interp": false,
-"mostrato": "Clic sinistro"
+"mostrato": "Clic sin."
 },
 {
 "file": "UI/Tasti.cs",
-"grezzo": "Clic destro",
+"grezzo": "Clic des.",
 "k": 0,
 "interp": false,
-"mostrato": "Clic destro"
+"mostrato": "Clic des."
 },
 {
 "file": "UI/Tasti.cs",
