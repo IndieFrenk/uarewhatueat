@@ -934,7 +934,7 @@ public sealed partial class Prologo : MonoBehaviour
     // 10. La cena di adesso. Il bacio in fronte passa a lei. Allo specchio il segno c'è ancora. La data.
     IEnumerator Surgelati()
     {
-        Luce(0xb8bcc4, 1f, 0x7f8ea8, .9f, -50);
+        Luce(0xb8bcc4, 2f, 0x7f8ea8, 1.4f, -45);
         Arredo(9);
         var giulia = Giulia(Tavola.Giulia + Vector3.up * .13f, 180, 8);
         giulia.Seated = true; giulia.Umore = Umore.Stanco;
@@ -953,11 +953,7 @@ public sealed partial class Prologo : MonoBehaviour
         yield return Premi("Metti in tavola la vaschetta");
         Mano(Gesto.Posa, PostoIo);
         yield return Attendi(.25f);
-        Oggetto("Models/v5/prologo/lasagne_surgelate", PostoIo + Vector3.up * .01f, t =>
-        {
-            Pezzo(t, 0x2f5f9e, 0, .03f, 0, .17f, .06f, .24f);
-            Pezzo(t, 0xc86a3a, 0, .062f, 0, .11f, .004f, .17f);
-        });
+        NataleModelli.Prova("tavola/lasagne_vaschetta", scena, PostoIo, 90);
         effetti.PlayOneShot(tin, .4f);
         yield return Attendi(1);
         yield return Premi("Versati da bere");
@@ -979,6 +975,7 @@ public sealed partial class Prologo : MonoBehaviour
         {
             var s = specchio.transform.position;
             Braccia.Nascoste = true;
+            WorldBuilder.Lamp(scena, s + new Vector3(0, .75f, -.35f), new Color(1, .93f, .82f), 1.8f, 2.5f); // la lampadina sopra lo specchio: le fronti si devono leggere
             Inquadra(new Vector3(s.x + .14f, 0, s.z - GlobalConfig.Instance.specchioPosa), 1.62f, new Vector3(s.x, 1.5f, s.z));
             giulia.Seated = false;
             giulia.transform.SetPositionAndRotation(new Vector3(s.x - .2f, 0, s.z - .62f), Quaternion.identity);
