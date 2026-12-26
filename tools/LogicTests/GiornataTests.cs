@@ -69,6 +69,7 @@ static class GiornataTests
         SeraUnaVoltaPerLuogo();
         ChiNonFaNulla();
         CartelloEScuola();
+        PrimiGiorni();
         DieciGiorni();
         Console.WriteLine("Giornata: ok");
     }
@@ -113,6 +114,38 @@ static class GiornataTests
         Check(Giornata.Scadenza(GamePhase.Morning, GameState.LastDay, 23, Pranzo, Riapertura, Chiusura) == GamePhase.Morning, "il 25 si aspetta la tavola");
         Check(Giornata.Ritmo(GamePhase.Bar, 3, Giornata.FineOrologio, false) == 0, "il giorno cambia solo a letto");
         Check(Giornata.Ritmo(GamePhase.Morning, 3, 8, false) < Giornata.Ritmo(GamePhase.ShopMorning, 3, 8, true), "respiro lento");
+    }
+
+    static void PrimiGiorni()
+    {
+        // chiudere di buon mattino non è il pranzo: riaprendo non si salta alle 15:30
+        Check(Giornata.Cartello(GamePhase.ShopMorning, true, 1, 8.2f, 12.5f) == GamePhase.ShopMorning
+              && Giornata.Cartello(GamePhase.ShopMorning, true, 1, 12f, 12.5f) == GamePhase.Lunch, "chiusura di buon mattino");
+        Check(Giornata.Ritmo(GamePhase.ShopMorning, 3, 9, true) == Giornata.Passo && Giornata.Ritmo(GamePhase.Morning, 1, 7, false) < Giornata.Ritmo(GamePhase.Morning, 2, 7, false), "giornata lunga, prima mattina calma");
+
+        var s = new GameState(1, 1000);
+        Check(PrimoGiorno.Corrente(s) == PrimoGiorno.Passo.Sveglia && Giornata.Appunto(s, false) == "Alzarsi.", "si comincia dal letto");
+        s.SetPhase(GamePhase.ShopMorning);
+        PrimoGiorno.Segna(s, PrimoGiorno.Passo.Apri); // chi salta un passo non resta bloccato
+        Check(PrimoGiorno.Corrente(s) == PrimoGiorno.Passo.Prendi, "aperta la bottega si passa alla roba");
+        PrimoGiorno.Segna(s, PrimoGiorno.Passo.Cliente);
+        Check(PrimoGiorno.Fatto(s, PrimoGiorno.Passo.Prezzo) && PrimoGiorno.Corrente(s) == PrimoGiorno.Passo.Resto, "servito il cliente");
+        PrimoGiorno.Segna(s, PrimoGiorno.Passo.Resto);
+        PrimoGiorno.Segna(s, PrimoGiorno.Passo.Ordine);
+        Check(PrimoGiorno.Corrente(s) == null, "la chiusura aspetta il pomeriggio");
+        s.SetPhase(GamePhase.Evening);
+        Check(PrimoGiorno.Corrente(s) == PrimoGiorno.Passo.Campana, "la campana");
+        s.Day = 2; s.SetPhase(GamePhase.ShopMorning);
+        Check(PrimoGiorno.Corrente(s) == PrimoGiorno.Passo.Camion, "il camion");
+        for (var p = PrimoGiorno.Passo.Sveglia; p <= PrimoGiorno.Passo.Consegna; p++)
+            Check(!string.IsNullOrEmpty(PrimoGiorno.Pensiero(p)) && !string.IsNullOrEmpty(PrimoGiorno.Pensiero(p, true)), "testo " + p);
+
+        for (int g = 1; g < 4; g++)
+            Check(Clientela.Totale(g) < Clientela.Totale(g + 1) && Clientela.Pausa(g) > Clientela.Pausa(g + 1) && Clientela.Insieme(g, 9) <= Clientela.Insieme(g + 1, 9), "clienti in crescita " + g);
+        Check(Clientela.Insieme(1, 0) == 1 && Clientela.Insieme(1, 5) == 2, "mai più di due il primo giorno");
+
+        var vivi = new[] { "vecchia", "concetta", "salvatore" };
+        Check(Consegne.DelGiorno(1, 1, vivi).Count == 0 && Consegne.DelGiorno(1, 2, vivi).Count == 1, "prima consegna il secondo giorno");
     }
 
     static void CartelloEScuola()

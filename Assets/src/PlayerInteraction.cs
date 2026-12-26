@@ -83,6 +83,7 @@ public class PlayerInteraction : MonoBehaviour
         }
         else if (heldItem == null)
         {
+            if (!ReferenceEquals(heldItem, null)) CleanupAfterRelease(); // consegnata dalle mani: via anche l'anteprima
             CheckForGrabbableItems();
         }
     }

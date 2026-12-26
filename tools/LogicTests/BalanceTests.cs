@@ -62,15 +62,17 @@ static class BalanceTests
 
             float footfall = PriceRules.FootfallFactor(complaints, Cfg("gossipPerComplaint"), Cfg("gossipMaxPenalty"));
             complaints = 0;
+            int entrati = 0;
             for (int phase = 0; phase < (Giornata.BottegaAperta(s.Day, GamePhase.ShopAfternoon) ? 2 : Giornata.BottegaAperta(s.Day, GamePhase.ShopMorning) ? 1 : 0); phase++) // mattina e pomeriggio: 4,5 ore = 270 secondi l'una
             {
                 var seen = new HashSet<Villager>();
-                for (double t = 3; t < 270; t += (spawnMin + (spawnMax - spawnMin) * s.Rng.NextDouble()) / footfall)
+                for (double t = 3; t < 270 && entrati < Clientela.Totale(s.Day); t += (spawnMin + (spawnMax - spawnMin) * s.Rng.NextDouble()) * Clientela.Pausa(s.Day) / footfall)
                 {
                     var free = s.Villagers.Where(v => !v.Taken && !seen.Contains(v)).ToList();
                     if (free.Count == 0) continue;
                     var v = free[s.Rng.Next(free.Count)];
                     seen.Add(v);
+                    entrati++;
                     var basket = new List<Item>();
                     var refused = new HashSet<Product>();
                     float habits = v.Habits.Values.Sum();

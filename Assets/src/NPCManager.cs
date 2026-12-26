@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using Math = System.Math;
 using UnityEngine;
 
 /// <summary>
@@ -19,6 +20,7 @@ public class NPCManager : MonoBehaviour
     int trackedDay;
     internal int complaintsToday;
     int complaintsYesterday;
+    int entrati;          // clienti di oggi
     void Start() => complaintsToday = MorningSave.Loaded?.complaints ?? 0;
     public void RegisterComplaint() => complaintsToday++;
 
@@ -58,11 +60,13 @@ public class NPCManager : MonoBehaviour
         if (UIKit.MenuOpen) return;
         var cfg = GlobalConfig.Instance;
         int day = GameState.Current.Day;
-        if (day != trackedDay) { trackedDay = day; complaintsYesterday = complaintsToday; complaintsToday = 0; }
+        if (day != trackedDay) { trackedDay = day; complaintsYesterday = complaintsToday; complaintsToday = 0; entrati = 0; }
+        // il primo cliente arriva quando c'è qualcosa sugli scaffali e il prezzo è stato messo
+        if (day == 1 && entrati == 0 && (GameState.Current.Stock.Count == 0 || !PrimoGiorno.Fatto(GameState.Current, PrimoGiorno.Passo.Prezzo))) return;
         if (nextSpawn == 0) nextSpawn = Time.time + 3f;
         if (Time.time < nextSpawn) return;
         float footfall = PriceRules.FootfallFactor(complaintsYesterday, cfg.gossipPerComplaint, cfg.gossipMaxPenalty);
-        nextSpawn = Time.time + Mathf.Lerp(cfg.customerSpawnMin, cfg.customerSpawnMax, R()) / Mathf.Max(0.1f, footfall);
+        nextSpawn = Time.time + Mathf.Lerp(cfg.customerSpawnMin, cfg.customerSpawnMax, R()) * Clientela.Pausa(day) / Giornata.Passo / Mathf.Max(0.1f, footfall);
         TrySpawn(cfg);
     }
 
@@ -89,7 +93,8 @@ public class NPCManager : MonoBehaviour
     void TrySpawn(GlobalConfig cfg)
     {
         var s = GameState.Current;
-        if (WorldAnchors.ShopEntrance == null || Active.Count >= Quarantena.MaxClienti(s.Day, cfg.maxCustomersInShop)) return;
+        if (WorldAnchors.ShopEntrance == null || entrati >= Clientela.Totale(s.Day)
+            || Active.Count >= Math.Min(Quarantena.MaxClienti(s.Day, cfg.maxCustomersInShop), Clientela.Insieme(s.Day, entrati))) return;
         if (VillageDay.Seen(WorldAnchors.ShopEntrance.position)) return; // il cliente non compare sotto gli occhi
         VillageDay.Others(null, people);
         var door = WorldAnchors.ShopEntrance.position;
@@ -97,12 +102,15 @@ public class NPCManager : MonoBehaviour
         string key = s.Day + "/" + s.Phase;
         if (key != seenKey) { seenKey = key; seen.Clear(); }
 
-        var candidates = s.Villagers.FindAll(v => !v.Taken && !seen.Contains(v.Id) && !VillageDay.Watched(v.Id) && !Active.Exists(c => c.V == v)
+        var candidates = s.Villagers.FindAll(v => !v.Taken && !seen.Contains(v.Id) && !VillageDay.Watched(v.Id) && !Consegne.ACasaOggi(cfg.villageSeed, s, v.Id) && !Active.Exists(c => c.V == v)
             && !s.Botteghe.AlChiuso(s, v.Id, GlobalConfig.Instance.currentHour + GlobalConfig.Instance.currentMinute / 60f));
         if (candidates.Count == 0) return;
         var villager = candidates[RInt(0, candidates.Count)];
         seen.Add(villager.Id);
-        Active.Add(Customer.Create(villager, this));
+        var cliente = Customer.Create(villager, this);
+        cliente.Primo = s.Day == 1 && entrati == 0;
+        entrati++;
+        Active.Add(cliente);
         VillageSound.ShopBell();
     }
 }
@@ -112,6 +120,7 @@ public class Customer : Interactable
 {
     public Villager V;
     public bool Paid;
+    internal bool Primo;  // il primo del primo giorno: una cosa sola, e aspetta quanto serve
     public int Due
     {
         get { int sum=0; foreach(var item in basket) sum+=item.assignedPrice; foreach(var i in Incartati) sum+=i.lire; return sum; }
@@ -257,7 +266,7 @@ public class Customer : Interactable
         if (Random.value < .5f) Say(Contesto.Saluto); // non consuma i numeri della simulazione
         if (spots != null && spots.Length > 0)
         {
-            int visits = Mathf.Min(spots.Length, NPCManager.RInt(1, 4));
+            int visits = Primo ? 1 : Mathf.Min(spots.Length, NPCManager.RInt(1, 4));
             for (int i = 0; i < visits; i++)
             {
                 spot = FreeSpot(spots);
@@ -269,7 +278,9 @@ public class Customer : Interactable
             }
         }
 
-        if (NPCManager.R() < cfg.clientiAlTaglio) yield return AlTaglio(cfg);
+        if (Primo && SpesaVuota && ShopItem.All.Find(ShopStock.OnSale) is ShopItem uno) { uno.gameObject.SetActive(false); basket.Add(uno); ShopStock.Refresh(); }
+
+        if (GameState.Current.Day >= Clientela.GiornoBanco && NPCManager.R() < cfg.clientiAlTaglio) yield return AlTaglio(cfg);
 
         if (SpesaVuota && refusedForPrice)
         {
@@ -283,7 +294,7 @@ public class Customer : Interactable
 
         spot = null;
         mgr.Queue.Add(this);
-        ChiedeCredito = Servizio.ChiedeCredito(GameState.Current, V, Due, cfg.clientiACredito);
+        ChiedeCredito = GameState.Current.Day >= Clientela.GiornoCredito && Servizio.ChiedeCredito(GameState.Current, V, Due, cfg.clientiACredito);
         bool detto = !ChiedeCredito;
         float patience = cfg.maxWaitTimeInQueue * 60f / Mathf.Max(1f, cfg.timeScale); // minuti di gioco -> secondi reali
         float t0 = Time.time;
@@ -292,7 +303,7 @@ public class Customer : Interactable
             Step(QueuePos(mgr.Queue.IndexOf(this)));
             if (!detto && AtFront) { detto = true; Figure.Parla("Oggi non ce li ho. Me lo segni?"); }
             // chi è dietro aspetta finché alla cassa si conta; il primo ha il tempo di farsi servire
-            if (TillDrawer.Busy && !AtFront) t0 += Time.deltaTime;
+            if (Primo || TillDrawer.Busy && !AtFront) t0 += Time.deltaTime;
             if (Time.time - t0 > patience + (AtFront ? cfg.attesaAllaCassa : 0f))
             {
                 Say(Contesto.Attesa);
