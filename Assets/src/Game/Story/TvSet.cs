@@ -133,7 +133,7 @@ public class TvSet : Interactable
         foreach (var testo in edizione)
             foreach (var capoverso in testo.Split(new[] { "\n\n" }, System.StringSplitOptions.RemoveEmptyEntries))
             {
-                var detta = Battute.Frasi(capoverso).Find(f => !f.muto).testo;
+                var detta = Battute.Frasi(capoverso).Find(f => !f.muto && f.testo.Length > 22).testo; // «Buongiorno.» non è un titolo
                 if (detta == null) continue;
                 var titolo = Battute.Spezza(detta, 38, 100)[0].Split('\n');
                 if (righe.Count > 0 && righe.Count + titolo.Length > 9) { pagine.Add((numero++, "ULTIM'ORA", string.Join("\n", righe))); righe.Clear(); }

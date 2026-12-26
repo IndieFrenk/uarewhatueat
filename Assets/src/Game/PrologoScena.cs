@@ -13,6 +13,7 @@ public sealed partial class Prologo
     static Vector3 PostoGiulia => Tavola.Davanti(Tavola.Giulia);
 
     static readonly HashSet<string> mancanti = new HashSet<string>();
+    float segno; // il segno in fronte: arriva con gli anni della cucina di Anna, a tutti e tre
     Transform scena; // tutto ciò che il quadro crea: si distrugge al cambio
 
     /// <summary>Modello da Resources, altrimenti il ripiego (con un avviso, una volta sola).</summary>
@@ -59,7 +60,7 @@ public sealed partial class Prologo
     /// <summary>Anna (aspetto di VillageFigure). eta 0 giovane, 1 adulta, 2 stanca: colori spenti e scialle grande.</summary>
     VillageFigure Anna(Vector3 pos, float yaw, int eta = 0)
     {
-        var f = Regia.Figura(scena, Foto.Anna, pos, yaw);
+        var f = Regia.Figura(scena, new Villager { Id = "anna", Name = "Anna", Mark = segno }, pos, yaw);
         if (eta == 2)
         {
             Tinta(f.transform, 0x7d6660, "Cardigan", "Manica", "Avambraccio", "Gonna");
@@ -70,8 +71,7 @@ public sealed partial class Prologo
 
     VillageFigure Giulia(Vector3 pos, float yaw, int anni)
     {
-        // una persona a parte, senza segno: nei ricordi le fronti sono pulite
-        var f = Regia.Figura(scena, new Villager { Id = "figlia", Name = "Giulia" }, pos, yaw);
+        var f = Regia.Figura(scena, new Villager { Id = "figlia", Name = "Giulia", Mark = segno }, pos, yaw);
         f.transform.localScale = Vector3.one * (anni <= 4 ? .78f : anni <= 6 ? .9f : 1f);
         return f;
     }

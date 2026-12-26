@@ -222,7 +222,7 @@ public static class StoryTexts
     static readonly string[][] tg =
     {
         new[] {
-            "(Sigla. Il conduttore ha la giacca marrone, la scrivania è di legno finto.)\n\nBuongiorno. Il Governo conferma la manovra: ritoccate le accise, il pieno costerà in media quattromila lire in più. I sindacati minacciano lo sciopero. E c'è già polemica per il prezzo del pane, aumentato di cinquanta lire in alcune regioni.\n\nMancano nove giorni a Natale: è partita la corsa ai regali.",
+            "Buongiorno. Il Governo conferma la manovra: ritoccate le accise, il pieno costerà in media quattromila lire in più. I sindacati minacciano lo sciopero. E c'è già polemica per il prezzo del pane, aumentato di cinquanta lire in alcune regioni.\n\nMancano nove giorni a Natale: è partita la corsa ai regali.",
             "Dalle province. Grande distribuzione: per le feste arrivano nei piccoli centri delle zone interne le nuove confezioni famiglia, pasti pronti, panettoni e torroni a prezzi promozionali. «Un'occasione per le botteghe isolate», dice il portavoce.\n\n(L'immagine ondeggia, il suono si strappa.)\n\nPrevisioni: nuvolosità in aumento sui rilievi. Buona giornata.",
         },
         new[] {

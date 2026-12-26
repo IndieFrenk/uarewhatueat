@@ -489,6 +489,16 @@ def _(c): return somma((cigolio(c, .42, c.u(210, 260), c.u(180, 230), 13), 0, .6
 def _(c): return somma((soffio(c, .3, 300, 3000, [(0, 0), (.1, 1), (.3, 0)]), 0, .4), (corpo(c, .25, 180, 'scatola', 'plastica', 4), .3, .9), (grani(c, .4, 70, 1800, 9000), .35, .6), (rete(1.0, 51.91) * linea(1.0, [(0, 0), (.4, 1), (1, 0)]), .1, .12))
 
 
+@suono('persone/tosse', 4, -25, bassi=130)
+def _(c):  # un colpo di tosse di donna, trattenuto: scoppio di gola, coda di fiato
+    d = c.u(.3, .36); t = np.arange(n(d)) / (n(1.0))
+    f0 = c.u(230, 270) * np.exp(-t * 2.2)
+    gola = np.sign(np.sin(2 * np.pi * np.cumsum(f0) / n(1.0))) * .3 * np.exp(-t * 16)
+    q = c.bianco(d) * np.exp(-t * 11) + gola[:n(d)]
+    q = formanti(q, [(720, 260, 1), (1350, 420, .8), (2800, 900, .45)])
+    return q * np.minimum(1, t * 220)
+
+
 @suono('persone/affanno', 3, -27, bassi=180)
 def _(c):  # il fiato di chi corre: dentro stretto e chiaro, fuori largo e scuro, mai regolare
     y = np.zeros(n(4.2)); t0 = .01

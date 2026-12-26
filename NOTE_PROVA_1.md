@@ -14,7 +14,7 @@ Le sue note, divise in lavori. `[ ]` da fare, `[x]` fatto nel codice, `[v]` anch
 - [ ] Il bacio passa attraverso la testa: lo dà il giocatore, premendo il tasto, e si piega lui.
 - [ ] La scena dopo la serranda è brutta e ha poco senso.
 - [ ] Quando si tiene premuto E il braccio resta teso in fuori.
-- [ ] La bambina ha il simbolo in fronte anche nel prologo. Non deve.
+- [ ] Il segno in fronte nel prologo resta, ma ce l'ha anche la madre; si spiega che scoprono le scomparse e che poi lei si ammala (corretto da Francesco il 26/12).
 - [ ] La scena al tavolo non ha senso; i fiori si sovrappongono.
 - [ ] La passeggiata fuori è forzata e non si capisce: si cammina liberi, piano, insieme agli altri.
 - [ ] Si deve capire che la moglie scrive le ricette sul suo diario.

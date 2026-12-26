@@ -132,3 +132,4 @@ musica/anna_lenta;Malattia e passeggiata;fisarmonica sola;brano;quadro 9 e passe
 musica/anna_duenote;Ultime due note;carillon;brano;ultimo quadro;Game/Prologo.cs:785;vuoto;2;0;1;no;Musica;7;re-la, poi silenzio
 musica/finale_salvi;Finale salvi;fisarmonica e coro;brano;tavola lunga o mano stretta;Game/Natale/PasseggiataScena.cs:183;sollievo;2;0;1;no;Musica;40;tema intero finalmente risolto
 musica/finale_presi;Titolo e riepilogo;zampogna spezzata;brano;titolo dopo il finale;Game/Natale/FinaleScena.cs:61;gelo;2;0;1;no;Musica;20;bordone solo, entra dopo 2 s di nero muto
+persone/tosse;Anna;voce;medio;colpi di tosse nel quadro delle scomparse;Game/Prologo.cs;inquieto;2;6;4;no;Effetti;0.35;scoppio di gola e coda di fiato, donna

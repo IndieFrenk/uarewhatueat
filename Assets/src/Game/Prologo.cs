@@ -8,7 +8,7 @@ using UnityEngine.UI;
 using Var = PrologoMusica.Variazione;
 
 /// <summary>
-/// Il prologo «Anna»: nove quadri. Dove si sta in piedi si cammina liberi, piano; dove si è seduti ci si guarda intorno.
+/// Il prologo «Anna»: dieci quadri. Dove si sta in piedi si cammina liberi, piano; dove si è seduti ci si guarda intorno.
 /// Quello che Anna impara lo scrive nel suo quaderno, e la pagina si legge mentre la scrive. Il bacio lo dà il giocatore.
 /// Non tocca lo stato della partita; alla fine rimette tutto com'era. Si salta tenendo premuto il tasto del salto.
 /// Prova: menu "Prologo/Quadro N" (solo editor) o Prologo.Vai(n) in Play.
@@ -33,7 +33,7 @@ public sealed partial class Prologo : MonoBehaviour
         visto = true;
         attivo = new GameObject(nameof(Prologo)).AddComponent<Prologo>();
         attivo.allaFine = fine;
-        attivo.StartCoroutine(attivo.Racconto(Mathf.Clamp(quadro, 1, 9)));
+        attivo.StartCoroutine(attivo.Racconto(Mathf.Clamp(quadro, 1, 10)));
     }
 
 #if UNITY_EDITOR
@@ -46,6 +46,7 @@ public sealed partial class Prologo : MonoBehaviour
     [UnityEditor.MenuItem("Prologo/Quadro 7")] static void P7() => Vai(7);
     [UnityEditor.MenuItem("Prologo/Quadro 8")] static void P8() => Vai(8);
     [UnityEditor.MenuItem("Prologo/Quadro 9")] static void P9() => Vai(9);
+    [UnityEditor.MenuItem("Prologo/Quadro 10")] static void P10() => Vai(10);
 #endif
 
     Action allaFine;
@@ -442,7 +443,7 @@ public sealed partial class Prologo : MonoBehaviour
     {
         while (UIKit.MenuOpen) yield return null;
         Prepara();
-        var quadri = new Func<IEnumerator>[] { Serranda, PrimaCena, Ballo, Culla, Farina, PranzoFelice, Malattia, TerzoPiatto, Surgelati };
+        var quadri = new Func<IEnumerator>[] { Serranda, PrimaCena, Ballo, Culla, Farina, PranzoFelice, Scomparse, Malattia, TerzoPiatto, Surgelati };
         for (int i = primo - 1; i < quadri.Length; i++)
         {
             if (scena) Destroy(scena.gameObject);
@@ -450,7 +451,8 @@ public sealed partial class Prologo : MonoBehaviour
             scena.SetParent(transform, false);
             ViaPagina();
             NataleInPaese.Coperta = null;
-            oraScena = i == 0 ? 10 : i == 1 || i == 2 || i > 6 ? 19 : 11;
+            oraScena = i == 0 ? 10 : i == 1 || i == 2 || i == 6 || i > 7 ? 19 : 11;
+            segno = i >= 4 ? 1 : 0;
             Addobbi(i == 5);
             colori.postExposure.Override(0);
             Braccia.Nascoste = false;
@@ -658,9 +660,14 @@ public sealed partial class Prologo : MonoBehaviour
             if (Time.time - ultimo > .7f) { ultimo = Time.time; sbuffo.Emit(10); }
         });
         giulia.Gesto = Gesture.Nessuno;
+        giulia.Umore = Umore.Preoccupato;
+        giulia.Sguardo = anna.Testa; anna.Sguardo = giulia.Testa;
+        yield return Dice(giulia, "Mamma, hai la fronte sporca.");
+        yield return Dice(anna, "Non è sporco, non viene via. Ce l'hai pure tu, sai? E papà.");
         giulia.Umore = Umore.Ride;
+        yield return Dice(giulia, "Allora siamo una squadra!");
         Quaderno(Casa(4.75f, Piano, 2.85f));
-        yield return Scrive(anna, "PANE\n\nLa farina di Rosa, il suo lievito,\nacqua, sale. Tempo: tanto.\n\nImpasta lui, che ha le mani grandi.\nMetà pasta la mangia Giulia.");
+        yield return Scrive(anna, "PANE\n\nLa farina di Rosa, il suo lievito,\nacqua, sale. Tempo: tanto.\n\nImpasta lui, che ha le mani grandi.\nMetà pasta la mangia Giulia.\n\n(Il segno in fronte: chiesto al\ndottore. Dice che non è niente.)");
         yield return Bacia(giulia, "Dai un bacio a Giulia");
         yield return Attendi(.8f);
     }
@@ -780,7 +787,7 @@ public sealed partial class Prologo : MonoBehaviour
             else if (arrivata) { sosta = lontana ? 2.5f : UnityEngine.Random.Range(1.5f, 3); giulia.Sguardo = null; }
             else Segui(giulia, dove, lontana || tornata && s > fine * .6f ? 3.2f : 2.6f);
 
-            if (!ricorda && s > 7) { ricorda = true; anna.Parla("Mia madre qua mi portava con la slitta."); }
+            if (!ricorda && s > 7) { ricorda = true; anna.Parla("Lo vedi? La casa del postino. La luce è accesa da ottobre."); }
             if (!visto && s > fine * .45f) { visto = true; giulia.Parla("Guardate fin dove arrivo!", 20); }
             if (tornata && corsa > 0 && s > fine * .72f && giulia.Sguardo == null) { giulia.Sguardo = cam.transform; giulia.Parla("Non mi avete preso!"); }
         }
@@ -794,7 +801,52 @@ public sealed partial class Prologo : MonoBehaviour
         yield return Attendi(1);
     }
 
-    // 7. La malattia: lei siede e detta, tu cucini. Poi ti dà il quaderno.
+    // 7. Le scomparse: Anna ha tenuto il conto. E tossisce.
+    IEnumerator Scomparse()
+    {
+        Luce(0xffb878, 1.7f, 0x51627f, .7f, -8);
+        Arredo(6);
+        var quaderno = Quaderno(Casa(4.5f, Piano, 2.85f));
+        var anna = Anna(Tavola.Anna, 0, 1);
+        anna.Seated = true; anna.Umore = Umore.Preoccupato; anna.Sguardo = quaderno;
+        anna.Gesto = Gesture.Scrive;
+        Suona(Var.DueNote, .35f);
+        Libero(InCasa(3.1f, 1.2f), Tavola.Anna + Vector3.up);
+        yield return Anno("Marzo 1995");
+        yield return Attendi(1.5f);
+        anna.Sguardo = cam.transform;
+        yield return Dice(anna, "Giulia dorme? Vieni, guarda una cosa.");
+        yield return Premi("Guarda il quaderno", () => quaderno.position, 2.2f);
+        anna.Sguardo = quaderno;
+        yield return Scrive(anna, "CHI NON C'È PIÙ\n\nIl postino, a ottobre.\nI Sergi, marito e moglie, a gennaio.\nLa maestra, giovedì.\n\nPorte aperte, piatti in tavola,\ni cappotti ancora appesi.\n\nNessuno di loro aveva il segno.", 6);
+        yield return Pensa("Saranno partiti. Da qui partono tutti.");
+        anna.Sguardo = cam.transform;
+        yield return Dice(anna, "A gennaio, senza cappotto?");
+        yield return Dice(anna, "Noi il segno ce l'abbiamo. Non so che vuol dire, ma non voglio che ci va via.");
+        yield return Dice(anna, "Da domani in questa casa cucino solo io. Roba di qua, come sempre.");
+        anna.Sguardo = quaderno; anna.Umore = Umore.Stanco;
+        yield return Attendi(.6f);
+        for (int i = 0; i < 3; i++) // tossisce, piegata in avanti
+        {
+            Suono.Fai("persone/tosse", anna.Testa.position, 1, 6);
+            for (float k = 0; k < 1; k += Time.deltaTime / .35f) { anna.transform.rotation = Quaternion.Euler(9 * Mathf.Sin(k * Mathf.PI), 0, 0); yield return null; }
+        }
+        anna.transform.rotation = Quaternion.identity;
+        anna.Sguardo = cam.transform;
+        yield return Dice(anna, "Non fare quella faccia. È solo tosse.");
+        yield return Bacia(anna, "Dalle un bacio", 2.2f);
+        yield return Attendi(1);
+    }
+
+    /// <summary>Quello che dice o pensa lui: in basso.</summary>
+    static IEnumerator Pensa(string testo)
+    {
+        Regia.Didascalia(testo);
+        yield return Attendi(1.6f + testo.Length * .06f);
+        Regia.Didascalia("");
+    }
+
+    // 8. La malattia: lei siede e detta, tu cucini. Poi ti dà il quaderno.
     IEnumerator Malattia()
     {
         Luce(0xc9b8a4, 2.1f, 0x9aaabf, 1.4f, -28);
@@ -819,10 +871,12 @@ public sealed partial class Prologo : MonoBehaviour
         yield return Dice(anna, "Adesso il fuoco basso.");
         yield return Dice(anna, "Basso, ho detto.");
         yield return Tieni("Mescola", 5, Gesto.Mescola, () => fuoco + Vector3.up * .3f, k => Gira(mestolo, k), 2);
-        yield return Dice(giulia, "Ha lo stesso odore di quando lo fai tu.");
+        yield return Dice(giulia, "Ma la mamma il segno ce l'ha. Perché sta male lo stesso?");
+        yield return Pensa("Questa è un'altra cosa, Giulia. Questa è una malattia.");
+        yield return Dice(giulia, "Il sugo ha lo stesso odore di quando lo fa lei.");
         anna.Umore = Umore.Sorride;
         anna.Sguardo = quaderno;
-        yield return Scrive(anna, "PER VOI DUE\n\nIl resto è nelle pagine prima.\n\nLa farina da Rosa, la carne da\nRocco, l'olio da Salvatore.\nCose di qua, cose vere.\n\nFuoco basso. E mangiate insieme.", 5);
+        yield return Scrive(anna, "PER VOI DUE\n\nIl resto è nelle pagine prima.\n\nLa farina da Rosa, la carne da\nRocco, l'olio da Salvatore.\nCose di qua, cose vere.\n\nNon fatevi andare via il segno.\nFuoco basso. E mangiate insieme.", 5);
         anna.Sguardo = cam.transform;
         yield return Dice(anna, "Vieni qua. Questo lo tieni tu.");
         yield return Premi("Prendi il quaderno", () => quaderno.position, 2.2f);
@@ -841,7 +895,7 @@ public sealed partial class Prologo : MonoBehaviour
         mestolo.localRotation = Quaternion.Euler(12 * Mathf.Sin(a), 0, -12 * Mathf.Cos(a));
     }
 
-    // 8. Il terzo piatto: lo apparecchia l'abitudine, lo togli tu. Silenzio.
+    // 9. Il terzo piatto: lo apparecchia l'abitudine, lo togli tu. Silenzio.
     IEnumerator TerzoPiatto()
     {
         musica.Stop();
@@ -876,7 +930,7 @@ public sealed partial class Prologo : MonoBehaviour
         yield return Attendi(4);
     }
 
-    // 9. La cena di adesso. Il bacio in fronte passa a lei. La data.
+    // 10. La cena di adesso. Il bacio in fronte passa a lei. Allo specchio il segno c'è ancora. La data.
     IEnumerator Surgelati()
     {
         Luce(0xb8bcc4, 1f, 0x7f8ea8, .9f, -50);
@@ -915,8 +969,25 @@ public sealed partial class Prologo : MonoBehaviour
         yield return Attendi(2);
         Suona(Var.DueNote);
         yield return Bacia(giulia, "Dai un bacio a Giulia");
-        yield return Attendi(1.5f);
-        yield return Sfuma(1, 1.5f);
+        yield return Attendi(1);
+        yield return Sfuma(1, 1.2f);
+
+        // in bagno, tutti e due: il segno c'è ancora
+        var specchio = GameObject.Find("Specchio");
+        if (specchio)
+        {
+            var s = specchio.transform.position;
+            Braccia.Nascoste = true;
+            Inquadra(new Vector3(s.x + .14f, 0, s.z - GlobalConfig.Instance.specchioPosa), 1.62f, new Vector3(s.x, 1.5f, s.z));
+            giulia.Seated = false;
+            giulia.transform.SetPositionAndRotation(new Vector3(s.x - .2f, 0, s.z - .62f), Quaternion.identity);
+            giulia.Sguardo = specchio.transform;
+            yield return Sfuma(0, 1.4f);
+            yield return Attendi(1.2f);
+            yield return Dice(giulia, "Il mio è più chiaro di ieri.");
+            yield return Attendi(2.5f);
+            yield return Sfuma(1, 1.5f);
+        }
         data.text = "16 dicembre 1996";
         yield return Attendi(3);
         data.text = "";

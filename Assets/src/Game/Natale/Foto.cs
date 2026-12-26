@@ -7,7 +7,7 @@ using UnityEngine.Rendering.Universal;
 public static class Foto
 {
     /// <summary>Anna non è un paesano: serve solo per la sua fotografia.</summary>
-    public static readonly Villager Anna = new Villager { Id = "anna", Name = "Anna" };
+    public static readonly Villager Anna = new Villager { Id = "anna", Name = "Anna", Mark = 1 };
 
     static IEnumerator Scatta(Villager v, Renderer quad)
     {

@@ -44,17 +44,20 @@ La struttura del gioco: dieci giorni, sere, pranzo, prologo e finali.
 
 ### Prologo interattivo: «Anna»
 
-Quattro o cinque minuti, senza dialoghi, a quadri brevi. Quasi sempre lo stesso posto, la cucina, e **lo stesso gesto: apparecchiare la tavola**. Una melodia originale che torna ogni volta diversa. Anna saluta sempre con **un bacio in fronte, proprio dove poi c'è il simbolo**: nessuno lo spiega.
+Rifatto il 26/12/2026 dopo la prima prova di Francesco. Sei o sette minuti, dieci quadri con la data. Dove si sta in piedi si cammina liberi, piano. Poche frasi, brevi. Una melodia originale che torna ogni volta diversa. **Il bacio in fronte lo dà il giocatore**, chinandosi, proprio dove c'è il simbolo. Quello che Anna impara lo scrive nel quaderno, e la pagina si legge mentre la scrive.
 
-1. La bottega vuota: tu e Anna alzate la serranda insieme.
-2. La prima cena, bruciata: si ride. Anna scrive la prima pagina del quaderno. Due piatti.
-3. Il ballo tra gli scaffali, la sera della prima giornata buona.
-4. Nasce Giulia: una culla accanto al tavolo.
-5. Tre paia di mani nella farina. Tre piatti.
-6. Un Natale felice: le cinque ricette, poi la passeggiata nella neve. Giulia corre avanti, e torna.
-7. La malattia: Anna siede e tu cucini seguendo il suo dito sul quaderno. Lascia il piatto a metà. Poi ti dà il quaderno.
-8. Apparecchi, e il gesto ti fa mettere **tre piatti**. Uno lo devi togliere tu.
-9. La prima scatola di lasagne surgelate, il primo bicchiere, Giulia con una merendina. Allo specchio, il simbolo. **16 dicembre 1996.**
+1. **1984.** Davanti alla bottega. Anna alza la serranda e gira il cartello su APERTO.
+2. **La sera stessa.** Il sugo bruciato: si ride. Anna si scrive la prima ricetta: «Fuoco basso. BASSO.»
+3. **Il primo mese in attivo.** Il ballo tra gli scaffali.
+4. **1988.** Nasce Giulia. Si culla.
+5. **1992.** Il pane in tre. Giulia si accorge del segno: ce l'hanno Anna, lei e il padre. Il dottore dice che non è niente.
+6. **Natale 1994.** Le cinque ricette a tavola, poi la passeggiata libera nella neve. La casa del postino ha la luce accesa da ottobre. Ad Anna manca il fiato.
+7. **Marzo 1995, le scomparse** (deciso da Francesco il 26/12/2026). Anna ha tenuto il conto di chi non c'è più: porte aperte, cappotti appesi, nessuno di loro aveva il segno. Lui pensa che siano partiti. Lei decide che in casa si cucina solo roba del posto. Tossisce.
+8. **Autunno 1995, la malattia.** Il segno non protegge da questo. Anna detta, tu cucini. Poi ti dà il quaderno.
+9. **Un anno dopo.** Apparecchi per tre. Un piatto lo togli tu.
+10. **Dicembre 1996.** La vaschetta surgelata, il vino, la merendina. Il bacio passa a Giulia. Allo specchio il segno c'è ancora, il suo più chiaro. **16 dicembre 1996.**
+
+Il segno ce l'hanno tutti e tre dal quadro 5. Anna nota il legame con le scomparse ma non sa perché: cosa vuol dire la scritta lo scopre il giocatore.
 
 La passeggiata del quadro 6 è la stessa del finale.
 
