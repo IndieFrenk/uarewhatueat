@@ -151,7 +151,7 @@ def applica(scrivi=True):
         m = re.match(r'\[(\d+)\] (?:\*\([^)]*\)\* )?(.*?)\s*$', riga)
         if not m: continue
         v = voci[int(m[1]) - 1]
-        if m[2] == v['mostrato'].strip() or m[2] == re.sub(r'^\*\([^)]*\)\* ', '', v['mostrato']).strip(): continue
+        if m[2].strip() == v['mostrato'].strip(): continue
         if m[2] == 'TOGLI': togli.append(int(m[1])); continue
         cambi.setdefault((v['file'], v['grezzo']), []).append((int(m[1]), v, m[2]))
     fatti = 0
