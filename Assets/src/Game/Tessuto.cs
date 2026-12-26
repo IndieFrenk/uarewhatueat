@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 
-// Le parti morbide di una persona (busto, collo, braccia, gambe, gonne, stoffe appoggiate, bocca) e la loro
+// Le parti morbide di una persona (busto, collo, braccia, gambe, gonne, stoffe appoggiate) e la loro
 // deformazione, più le pose dei gesti e le espressioni. Niente UnityEngine: la usa anche tools/Anteprima.
 
 public enum Umore { Neutro, Sorride, Ride, Triste, Preoccupato, Stanco }
@@ -188,13 +188,13 @@ public static class Tessuto
 
     // ---------------- cucitura ----------------
 
-    sealed class Telo
+    internal sealed class Telo
     {
         public readonly List<Vector3> V = new List<Vector3>();
         public readonly List<int> T = new List<int>();
     }
 
-    struct Anello
+    internal struct Anello
     {
         public float Y, Rx, Davanti, Dietro, X, Z;
         public Anello(float y, float rx, float davanti, float dietro, float x = 0, float z = 0)
@@ -211,7 +211,7 @@ public static class Tessuto
     }
 
     // anelli dal basso in alto
-    static void Tubo(Telo t, IList<Anello> anelli, int n, bool fondo = true, bool cima = true, bool doppio = false)
+    internal static void Tubo(Telo t, IList<Anello> anelli, int n, bool fondo = true, bool cima = true, bool doppio = false)
     {
         int primo = t.V.Count;
         foreach (var r in anelli)
@@ -445,6 +445,17 @@ public static class Tessuto
             if (stivali) Tubo(T("Stivale", a.Scarpe, Zona.Gamba, i), Tratto(r[Anca + i], gamba, h + c * .55f, h + c + .03f, .02f), 10);
         }
 
+        // ---- mani, scarpe, capelli e occhi ----
+        var mano = pezzi.Find(p => p.Nome == "Mano"); var guanto = pezzi.Find(p => p.Giunto == "~guanto");
+        int palmo = guanto.Nome != null ? guanto.Colore : mano.Colore;
+        for (int i = 0; i < 2; i++)
+        {
+            Mano(T("Mano", palmo, Zona.Rigida, 0, "polso" + i), T("Dita", palmo, Zona.Rigida, 0, "dita" + i), i * 2 - 1, mano.W);
+            Scarpa(T("Scarpa", a.Scarpe, Zona.Rigida, 0, "caviglia" + i));
+            Viso.Occhio(a, (nome, colore) => T(nome, colore, Zona.Rigida, 0, "occhio" + i), T("Sclera", 0xe2d6c6, Zona.Rigida, 0, "testa"), i * 2 - 1);
+        }
+        Viso.Chioma(id, a, (nome, colore) => T(nome, colore, Zona.Rigida, 0, "testa"));
+
         // ---- stoffe e dettagli appoggiati alla superficie vera ----
         // profilo davanti/dietro a una data altezza: il più sporgente fra busto e gonne
         void Profilo(float y, out float rx, out float davanti, out float dietro)
@@ -562,7 +573,7 @@ public static class Tessuto
         foreach (var k in rigidi)
         {
             var (giunto, nome, colore) = k.Key;
-            if (k.Value.Count == 1 || nome == "Sopracciglio" || nome == "Palpebra" || nome == "Guancia" || nome == "Gota") { soli.AddRange(k.Value); continue; }
+            if (k.Value.Count == 1) { soli.AddRange(k.Value); continue; }
             var t = T(nome, colore, Zona.Rigida, 0, giunto);
             foreach (var p in k.Value)
             {
@@ -578,6 +589,12 @@ public static class Tessuto
         {
             var g = new Maglia { Nome = kv.Key.nome, Colore = kv.Key.colore, Zona = kv.Key.zona, Lato = kv.Key.lato, Giunto = kv.Key.giunto, V = kv.Value.V.ToArray(), Tri = kv.Value.T.ToArray() };
             g.N = Normali(g.V, g.Tri);
+            if (g.Zona == Zona.Rigida)
+            {
+                Vector3 min = g.V[0], max = min;
+                foreach (var x in g.V) { min = Vector3.Min(min, x); max = Vector3.Max(max, x); }
+                g.Centro = (min + max) * .5f; g.Misura = Vector3.Max(max - min, new Vector3(.005f));
+            }
             // la scatola del primo pezzo con quel nome: chi la riscala (lo scialle del prologo) ingrandisce la maglia
             var p = pezzi.Find(x => x.Nome == g.Nome && x.Giunto == "busto" && Appoggiato(x));
             if (p.Nome != null)
@@ -590,6 +607,50 @@ public static class Tessuto
         }
         cuciti[chiave] = maglie;
         singoli[chiave] = soli;
+    }
+
+    // La mano pende lungo il fianco col palmo verso la coscia: dita in fila da dietro (mignolo) a davanti (indice).
+    // Le dita nascono dentro il palmo: chiudendosi non si staccano.
+    static void Mano(Telo palmo, Telo dita, int lato, float k)
+    {
+        Tubo(palmo, new[]
+        {
+            new Anello(-.106f, .010f * k, .034f * k, .034f * k, 0, .006f), new Anello(-.096f, .0185f * k, .042f * k, .042f * k, 0, .006f), new Anello(-.07f, .0225f * k, .044f * k, .043f * k, 0, .006f),
+            new Anello(-.035f, .0245f * k, .042f * k, .040f * k, 0, .004f), new Anello(-.005f, .026f * k, .036f * k, .036f * k), new Anello(.014f, .028f * k, .034f * k, .034f * k)
+        }, 10);
+        float dentro = -lato * .006f;
+        Tubo(palmo, new[] // pollice
+        {
+            new Anello(-.088f, .005f * k, .005f * k, .005f * k, dentro * 2.6f, .066f * k), new Anello(-.08f, .0105f * k, .0105f * k, .0105f * k, dentro * 2.5f, .063f * k),
+            new Anello(-.055f, .012f * k, .0125f * k, .0125f * k, dentro * 2, .053f * k), new Anello(-.022f, .013f * k, .015f * k, .015f * k, dentro, .030f * k)
+        }, 6);
+        for (int d = 0; d < 4; d++)
+        {
+            float z = (d - 1.5f) * .0215f * k, lungo = d == 0 ? .046f : d == 2 ? .064f : .058f;
+            Tubo(dita, new[]
+            {
+                new Anello(-lungo, .0045f * k, .005f * k, .005f * k, dentro * .9f, z), new Anello(-lungo + .008f, .0095f * k, .0095f * k, .0095f * k, dentro * .7f, z),
+                new Anello(-.024f, .0108f * k, .0108f * k, .0108f * k, 0, z), new Anello(.004f, .0125f * k, .0118f * k, .0118f * k, 0, z), new Anello(.02f, .007f * k, .009f * k, .009f * k, 0, z)
+            }, 6);
+        }
+    }
+
+    // la scarpa: sezioni dal tacco alla punta, suola piatta e tomaia tonda
+    static void Scarpa(Telo t)
+    {
+        (float z, float largo, float alto)[] s =
+        { (-.092f, .034f, .040f), (-.080f, .050f, .072f), (-.045f, .058f, .098f), (.005f, .060f, .100f), (.055f, .066f, .078f), (.105f, .070f, .062f), (.150f, .061f, .050f), (.176f, .040f, .036f), (.186f, .018f, .022f) };
+        float[] x = { -.93f, -1, -.78f, -.36f, .36f, .78f, 1, .93f }, y = { 0, .3f, .76f, 1, 1, .76f, .3f, 0 };
+        int primo = t.V.Count, n = 8;
+        foreach (var q in s) for (int i = 0; i < n; i++) t.V.Add(new Vector3(x[i] * q.largo, -.095f + (q.z > .14f ? (q.z - .14f) * .12f : 0) + y[i] * q.alto, q.z));
+        for (int l = 0; l < s.Length - 1; l++)
+            for (int i = 0; i < n; i++)
+            {
+                int j = primo + l * n + i, k = primo + l * n + (i + 1) % n;
+                t.T.AddRange(new[] { j, j + n, k, k, j + n, k + n });
+            }
+        int fine = primo + (s.Length - 1) * n;
+        for (int i = 1; i < n - 1; i++) { t.T.AddRange(new[] { primo, primo + i, primo + i + 1 }); t.T.AddRange(new[] { fine, fine + i + 1, fine + i }); }
     }
 
     // ---------------- deformazione ----------------
@@ -670,47 +731,5 @@ public static class Tessuto
             v[k] = esce;
             n[k] = Vector3.Transform(m.N[k], giro);
         }
-    }
-
-    // ---------------- bocca ----------------
-
-    const int Colonne = 7;
-    public const int BoccaVertici = Colonne * 4, BoccaScuro = Colonne * 2, DentiVertici = Colonne * 2;
-
-    /// <summary>Le labbra (due nastri), l'interno scuro e i denti, nello spazio della testa.</summary>
-    public static void Bocca(Aspetto a, float sorriso, float aperta, Vector3[] labbra, Vector3[] dentro, Vector3[] denti)
-    {
-        float larga = a.BoccaW * (1 + .12f * Math.Max(0, sorriso)) * .5f;
-        float angoli = sorriso * .0095f + a.Sorriso * .005f;
-        for (int i = 0; i < Colonne; i++)
-        {
-            float u = i / (Colonne - 1f) * 2 - 1, x = u * larga;
-            float z = .1135f - .008f * u * u + Math.Max(0, .03f - Math.Abs(x)) * .05f;
-            float su = .0625f + angoli * (u * u - .35f);
-            float spessore = .0062f * (1 - .75f * u * u);
-            float giu = su - aperta * .027f * (1 - u * u);
-            labbra[i * 4] = new Vector3(x, su + spessore, z + .001f);
-            labbra[i * 4 + 1] = new Vector3(x, su - .0004f, z + .0035f);
-            labbra[i * 4 + 2] = new Vector3(x, giu + .0004f, z + .0035f);
-            labbra[i * 4 + 3] = new Vector3(x, giu - spessore * 1.15f, z + .001f);
-            dentro[i * 2] = new Vector3(x, su, z + .0012f);
-            dentro[i * 2 + 1] = new Vector3(x, giu, z + .0012f);
-            float dente = aperta > .12f ? Math.Min(.0065f, (su - giu) * .45f) * (Math.Abs(u) < .75f ? 1 : 0) : 0;
-            denti[i * 2] = new Vector3(x, su, z + .0022f);
-            denti[i * 2 + 1] = new Vector3(x, su - dente, z + .0022f);
-        }
-    }
-
-    /// <summary>Triangoli di un nastro della bocca (strisce = 2 per le labbra, 1 per interno e denti).</summary>
-    public static int[] Nastro(int strisce)
-    {
-        var t = new List<int>();
-        for (int s = 0; s < strisce; s++)
-            for (int i = 0; i < Colonne - 1; i++)
-            {
-                int passo = strisce * 2, alto = i * passo + s * 2, basso = alto + 1;
-                t.AddRange(new[] { alto, basso, alto + passo, alto + passo, basso, basso + passo });
-            }
-        return t.ToArray();
     }
 }

@@ -10,7 +10,7 @@ internal sealed class Corpo
     internal const int Maglia=0x56615c, Pelle=0xbf8a68;
 
     readonly Transform player, radice, figura, bacino, busto, testa, segno;
-    readonly Transform[] anche=new Transform[2], ginocchia=new Transform[2], caviglie=new Transform[2], occhi=new Transform[2];
+    readonly Transform[] anche=new Transform[2], ginocchia=new Transform[2], caviglie=new Transform[2];
     readonly VillageFigure.Vestito vestito;
     readonly Arto[] arti=new Arto[2];
     readonly Camera cam;
@@ -42,13 +42,14 @@ internal sealed class Corpo
         for(int i=0;i<2;i++)
         {
             int side=i*2-1;
-            occhi[i]=giunti["occhio"+i]=Joint(testa,"Occhio",side*a.Occhi,.14f,.116f);
+            giunti["occhio"+i]=Joint(testa,"Occhio",side*a.Occhi,Viso.OcchioY,Viso.OcchioZ(a));
             anche[i]=giunti["anca"+i]=Joint(bacino,"Anca",side*Sagoma.AncaX(a),.02f,0);
             ginocchia[i]=giunti["ginocchio"+i]=Joint(anche[i],"Ginocchio",0,-.415f,0);
             caviglie[i]=giunti["caviglia"+i]=Joint(ginocchia[i],"Caviglia",0,-.4f,0);
             arti[i]=new Arto(busto,side,Maglia,Pelle);
         }
         vestito=VillageFigure.Vesti(giunti,"protagonista",false); // stesse regole dei paesani
+        vestito.Espressione(Volto.Di(Umore.Stanco),0,0,true);
         segno=Joint(testa,"Marchio",0,.192f,.121f);
         InscriptionGlyphs.Forehead(segno);
         inchiostro=segno.GetComponentInChildren<MeshRenderer>().material; // copia: la trasparenza è solo del protagonista
@@ -64,7 +65,7 @@ internal sealed class Corpo
             ombra.transform.SetParent(r.transform,false);
             ombra.AddComponent<MeshFilter>().sharedMesh=r.GetComponent<MeshFilter>().sharedMesh;
             var o=ombra.AddComponent<MeshRenderer>();
-            o.sharedMaterial=r.sharedMaterial;
+            o.sharedMaterials=r.sharedMaterials;
             o.shadowCastingMode=ShadowCastingMode.ShadowsOnly;
         }
         foreach(var i in arti) i.Attrezzo(Gesto.Tocca,false);
@@ -109,8 +110,8 @@ internal sealed class Corpo
             anche[i].localRotation=Quaternion.Euler(24*swing-62*giu,0,0);
             ginocchia[i].localRotation=Quaternion.Euler(28*ampiezza*Mathf.Max(0,side*Mathf.Cos(passo))+108*giu,0,0);
             caviglie[i].localRotation=Quaternion.Euler(Mathf.Clamp(-24*swing+62*giu-28*ampiezza*Mathf.Max(0,side*Mathf.Cos(passo))-108*giu,-40,40),0,0); // piede piatto
-            occhi[i].localScale=new Vector3(1,batte<.14f?.1f:.75f,1); // palpebre pesanti
         }
+        vestito.Espressione(Volto.Di(Umore.Stanco),0,batte<.14f?1:0); // palpebre pesanti
 
         // marchio: pieno, sbiadito o assente
         float m=GameState.Current?.Protagonist?.Mark ?? 0;

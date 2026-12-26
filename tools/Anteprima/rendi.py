@@ -29,7 +29,10 @@ def figura(f, x, z, yaw):
         me.from_pydata(punti, [], [t[i:i + 3] for i in range(0, len(t), 3)])
         me.materials.append(mat(m['c']))
         for poly in me.polygons: poly.use_smooth = True
-        me.set_sharp_from_angle(angle=math.radians(50))
+        if m['n']:  # le normali del gioco, continue anche dove cambia il colore
+            n = m['n']
+            q = [giro @ Vector(n[i:i + 3]) for i in range(0, len(n), 3)]
+            me.normals_split_custom_set_from_vertices([(w.x, -w.z, w.y) for w in q])
         bpy.context.scene.collection.objects.link(bpy.data.objects.new('p', me))
 
 def scritta(s, x, z, dim):
@@ -39,6 +42,7 @@ def scritta(s, x, z, dim):
     bpy.context.scene.collection.objects.link(o)
 
 def scena(nome, righe, passo, alto, basso, px, yaw=0, soloTesta=False):
+    if solo not in nome: return
     bpy.ops.wm.read_factory_settings(use_empty=True)
     materiali.clear()
     largo = max(len(r) for r in righe) * passo
@@ -69,11 +73,15 @@ def scena(nome, righe, passo, alto, basso, px, yaw=0, soloTesta=False):
     bpy.ops.render.render(write_still=True)
 
 pose = scene['pose']
+solo = sys.argv[-1] if sys.argv[-1] != out else ''  # terzo argomento facoltativo: solo le tavole con questo nome
 scena('pose_fronte.png', pose, .8, 1.9, -.12, 2000)
 scena('pose_tre_quarti.png', pose, .8, 1.9, -.12, 2000, yaw=-45)
 scena('pose_lato.png', pose, .9, 1.9, -.12, 2000, yaw=-90)
 scena('pose_dietro.png', pose, .8, 1.9, -.12, 2000, yaw=160)
 scena('gesti.png', scene['gesti'], .85, 2.0, -.12, 2000, yaw=-30)
 scena('tutti.png', scene['tutti'], .72, 1.95, -.18, 2000, yaw=-20)
-scena('volti.png', scene['volti'], .42, .22, -.24, 1800, soloTesta=True)
-scena('volti_tre_quarti.png', scene['volti'], .42, .22, -.24, 1800, yaw=-35, soloTesta=True)
+for i, tavola in enumerate(scene['volti']):
+    scena(f'volti_{i + 1}.png', tavola, .36, .21, -.2, 2000, soloTesta=True)
+    scena(f'volti_tre_quarti_{i + 1}.png', tavola, .36, .21, -.2, 2000, yaw=-35, soloTesta=True)
+chi = {r[0]['id']: r for tavola in scene['volti'] for r in tavola}
+scena('primi_piani.png', [[chi[i][0] for i in ('protagonista', 'anna', 'figlia', 'oste')], [chi[i][2] for i in ('concetta', 'anna', 'figlia', 'macellaio')]], .36, .21, -.17, 2000, yaw=-22, soloTesta=True)

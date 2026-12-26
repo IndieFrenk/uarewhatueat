@@ -13,16 +13,29 @@ foreach (var id in Aspetto.Tutti)
     bool bambino = id == "figlia" || id.StartsWith("bimbo");
     var a = Aspetto.Per(id, bambino);
     Tessuto.Cuci(id, bambino, out var soli, out var maglie);
-    int tri = soli.Sum(p => Sagoma.Lati(p.W, p.H, p.D) * 8 - 4) + maglie.Sum(m => m.Tri.Length / 3);
-    Console.WriteLine($"{id,-13} {soli.Count,3} pezzi {maglie.Count,3} maglie {tri,5} triangoli {maglie.Where(m => m.Zona != Zona.Rigida).Sum(m => m.V.Length),5} vertici morbidi");
-    if (tri > 9000) { Console.WriteLine("  TROPPI triangoli"); errori++; }
+    var viso = Viso.Di(id, bambino);
+    int tri = soli.Sum(p => Sagoma.Lati(p.W, p.H, p.D) * 8 - 4) + maglie.Sum(m => m.Tri.Length / 3) + viso.Tri.Sum(t => t.Length / 3);
+    var capo = maglie.Where(m => m.Giunto == "testa" || m.Giunto.StartsWith("occhio")).ToArray();
+    int triTesta = viso.Tri.Sum(t => t.Length / 3) + capo.Sum(m => m.Tri.Length / 3) + soli.Where(p => p.Giunto == "testa").Sum(p => Sagoma.Lati(p.W, p.H, p.D) * 8 - 4);
+    Console.WriteLine($"{id,-13} {soli.Count,3} pezzi {maglie.Count,3} maglie {tri,5} triangoli, testa {triTesta,5} (viso {viso.Tri.Sum(t => t.Length / 3)}, vertici {viso.Vertici})");
+    if (tri > 9000 || triTesta > 1500) { Console.WriteLine("  TROPPI triangoli"); errori++; }
     var pezzi = Sagoma.Pezzi(id, bambino);
-    // il segno occupa x ±0,056, y 0,170-0,214 a z 0,121 (coordinate della testa)
-    foreach (var p in pezzi.Where(p => p.Giunto == "testa"
-        && p.Z + p.D / 2 > .1215f && Math.Abs(p.X) - p.W / 2 < .056f && p.Y + p.H / 2 > .171f && p.Y - p.H / 2 < .213f))
-    { Console.WriteLine($"  COPRE il segno: {p.Nome}"); errori++; }
+    // il segno occupa x ±0,056, y 0,170-0,214 a filo della fronte: niente davanti, e la pelle gli sta subito dietro
+    var vv = new Vector3[viso.Vertici];
+    foreach (var u in Enum.GetValues<Umore>())
+    {
+        viso.Posa(Volto.Di(u), 0, 0, vv, new Vector3[vv.Length]);
+        for (int i = 0; i <= 8; i++)
+            for (int k = 0; k <= 4; k++)
+            {
+                float x = -.056f + .014f * i, y = .170f + .011f * k, z = Viso.FronteZ(x, y);
+                float pelle = viso.Tri.Max(t => Davanti(vv, t, x, y)), altro = capo.Max(m => Davanti(m.V, m.Tri, x, y));
+                if (k > 0 && (pelle > z + .0018f || pelle < z - .004f)) { Console.WriteLine($"  segno staccato dalla pelle ({u}) in {x:0.000} {y:0.000}: {pelle - z:0.0000}"); errori++; }
+                if (altro > z) { Console.WriteLine($"  COPRE il segno in {x:0.000} {y:0.000}"); errori++; }
+            }
+    }
     // altezza disegnata, cappelli e capelli compresi: al massimo 1,82
-    float cima = pezzi.Where(p => p.Giunto == "testa").Max(p => p.Y + p.H / 2) * a.Lunga * (bambino ? 1.13f : 1);
+    float cima = capo.Where(m => m.Giunto == "testa").Max(m => m.V.Max(v => v.Y)) * a.Lunga * (bambino ? 1.13f : 1);
     float alto = a.Statura * (a.Bustoy + (.58f + a.Collo + cima) * MathF.Cos(a.Curva * MathF.PI / 180));
     if (alto > 1.821f) { Console.WriteLine($"  TROPPO alto {alto:0.00}: statura massima {a.Statura * 1.82f / alto:0.000}"); errori++; }
 }
@@ -35,12 +48,29 @@ var scene = new Dictionary<string, object>
     ["pose"] = pose.Select(p => chi.Select(id => Figura(id, p, default, false)).ToArray()).ToArray(),
     ["gesti"] = new[] { "Abbraccia", "Gioca", "Cucina", "Saluta", "Prega" }.Select(p => new[] { "anna", "figlia", "protagonista", "rosa", "macellaio", "bimbo2", "vittorio" }.Select(id => Figura(id, p, default, false)).ToArray()).ToArray(),
     ["tutti"] = Aspetto.Tutti.Chunk(8).Select(r => r.Select(id => Figura(id, "piedi", default, false)).ToArray()).ToArray(),
-    ["volti"] = new[] { "protagonista", "anna", "figlia", "oste", "vecchia", "predicatore1" }.Select(id => Enum.GetValues<Umore>().Select(u => Figura(id, "piedi", Volto.Di(u), true)).ToArray()).ToArray()
+    // tutti, otto per tavola: sei umori, poi mentre parla e a occhi chiusi
+    ["volti"] = Aspetto.Tutti.Chunk(6).Select(g => g.Select(id => Enum.GetValues<Umore>().Select(u => Figura(id, "piedi", Volto.Di(u), true))
+        .Append(Figura(id, "piedi", default, true, .7f)).Append(Figura(id, "piedi", default, true, 0, 1)).ToArray()).ToArray()).ToArray()
 };
 File.WriteAllText(args[0], JsonSerializer.Serialize(scene));
 return errori == 0 ? 0 : 1;
 
-static object Figura(string id, string posa, Volto volto, bool soloTesta)
+// quanto sporge una maglia in un punto visto di fronte
+static float Davanti(Vector3[] v, int[] tri, float x, float y)
+{
+    float meglio = -9;
+    for (int t = 0; t < tri.Length; t += 3)
+    {
+        Vector3 p = v[tri[t]], q = v[tri[t + 1]], r = v[tri[t + 2]];
+        float det = (q.X - p.X) * (r.Y - p.Y) - (r.X - p.X) * (q.Y - p.Y);
+        if (det <= 1e-9f) continue; // girato dall'altra parte
+        float u = ((x - p.X) * (r.Y - p.Y) - (r.X - p.X) * (y - p.Y)) / det, w = ((q.X - p.X) * (y - p.Y) - (x - p.X) * (q.Y - p.Y)) / det;
+        if (u >= 0 && w >= 0 && u + w <= 1) meglio = MathF.Max(meglio, p.Z + (q.Z - p.Z) * u + (r.Z - p.Z) * w);
+    }
+    return meglio;
+}
+
+static object Figura(string id, string posa, Volto volto, bool soloTesta, float aperta = 0, float chiuse = 0)
 {
     bool bambino = id == "figlia" || id.StartsWith("bimbo");
     var a = Aspetto.Per(id, bambino);
@@ -91,11 +121,11 @@ static object Figura(string id, string posa, Volto volto, bool soloTesta)
 
     var mesh = new List<object>();
     float cima = a.Statura * (r[Tessuto.Testa].Y + .15f) + radice.Y * a.Statura;
-    void Triangoli(int colore, IEnumerable<Vector3> v, int[] tri)
+    void Triangoli(int colore, IEnumerable<Vector3> v, int[] tri, IEnumerable<Vector3> n = null)
     {
         var w = v.Select(x => x * a.Statura).ToArray();
         if (soloTesta) tri = tri.Chunk(3).Where(f => f.All(i => w[i].Y > cima - .24f)).SelectMany(f => f).ToArray();
-        mesh.Add(new { c = colore, v = w.SelectMany(x => new[] { MathF.Round(x.X, 5), MathF.Round(x.Y, 5), MathF.Round(x.Z, 5) }), t = tri });
+        mesh.Add(new { c = colore, v = w.SelectMany(x => new[] { MathF.Round(x.X, 5), MathF.Round(x.Y, 5), MathF.Round(x.Z, 5) }), t = tri, n = n?.SelectMany(x => new[] { MathF.Round(x.X, 4), MathF.Round(x.Y, 4), MathF.Round(x.Z, 4) }) });
     }
     var scalaTesta = new Vector3(a.Larga, a.Lunga, 1) * (bambino ? 1.13f : 1);
     // dal nome di un giunto a un punto del suo spazio
@@ -105,7 +135,7 @@ static object Figura(string id, string posa, Volto volto, bool soloTesta)
         string nome = giunto.TrimEnd('0', '1');
         if (nome == "occhio")
         {
-            var q = new Vector3((lato * 2 - 1) * a.Occhi, .14f, .116f) + x * new Vector3(1, 1 - .25f * volto.Palpebra, 1);
+            var q = new Vector3((lato * 2 - 1) * a.Occhi, Viso.OcchioY, Viso.OcchioZ(a)) + x;
             return Mondo("testa", q);
         }
         if (nome == "dita") return ditaPos[lato] + Vector3.Transform(x, dita[lato]);
@@ -123,15 +153,7 @@ static object Figura(string id, string posa, Volto volto, bool soloTesta)
         Tessuto.Forma(z.Rastremazione, Sagoma.Lati(z.W, z.H, z.D), out var v, out var tri);
         var giro = E(z.Rx, z.Ry, z.Rz);
         var dove = new Vector3(z.X, z.Y, z.Z);
-        if (z.Nome == "Sopracciglio") { int l = Math.Sign(z.X); dove += new Vector3(-l * volto.Interno * .00018f, volto.Alza, 0); giro = E(0, 0, l * (a.AngSoprac - volto.Interno)); }
-        if (z.Nome == "Palpebra") dove.Y -= .007f * volto.Palpebra;
-        if (z.Nome == "Gota" || z.Nome == "Guancia") dove += new Vector3(0, .006f, z.Nome == "Gota" ? .013f : .004f) * volto.Guance;
         Triangoli(z.Colore, v.Select(x => Mondo(z.Giunto, dove + Vector3.Transform(x * new Vector3(z.W, z.H, z.D), giro))), tri);
-        if (z.Nome == "Iride")
-        {
-            Tessuto.Forma(0, 5, out var rv, out var rt);
-            Triangoli(0xe5d5ba, rv.Select(x => Mondo(z.Giunto, dove + (new Vector3(.15f, .18f, .5f) + x * new Vector3(.19f, .17f, .11f)) * new Vector3(z.W, z.H, z.D))), rt);
-        }
     }
     foreach (var m in maglie)
     {
@@ -140,18 +162,19 @@ static object Figura(string id, string posa, Volto volto, bool soloTesta)
         Tessuto.Piega(m, a, r, pos, rot, v, new Vector3[m.V.Length]);
         Triangoli(m.Colore, v, m.Tri);
     }
-    var labbra = new Vector3[Tessuto.BoccaVertici];
-    var dentro = new Vector3[Tessuto.BoccaScuro];
-    var denti = new Vector3[Tessuto.DentiVertici];
-    Tessuto.Bocca(a, volto.Sorriso, volto.Aperta, labbra, dentro, denti);
-    Triangoli(a.Labbra, labbra.Select(x => Mondo("testa", x)), Tessuto.Nastro(2));
-    if (volto.Aperta > .04f) Triangoli(0x1a0b0a, dentro.Select(x => Mondo("testa", x)), Tessuto.Nastro(1));
-    if (volto.Aperta > .14f) Triangoli(0xe6dccb, denti.Select(x => Mondo("testa", x)), Tessuto.Nastro(1));
-    // segno in fronte
+    var viso = Viso.Di(id, bambino);
+    var vv = new Vector3[viso.Vertici];
+    var vn = new Vector3[vv.Length];
+    viso.Posa(volto, MathF.Max(aperta, volto.Aperta), chiuse, vv, vn);
+    var visoNormali = vn.Select(x => Vector3.Transform(Vector3.Normalize(x / scalaTesta), rot[Tessuto.Testa])).ToArray();
+    var visoMondo = vv.Select(x => Mondo("testa", x)).ToArray();
+    for (int i = 0; i < viso.Colori.Length; i++) Triangoli(viso.Colori[i], visoMondo, viso.Tri[i], visoNormali);
+    // segno in fronte, a filo della pelle
     foreach (var k in new[] { -1, 0, 1 })
     {
-        Tessuto.Forma(0, 5, out var v, out var tri);
-        Triangoli(0x410d11, v.Select(x => Mondo("testa", new Vector3(k * .036f, .192f, .121f) + x * new Vector3(.024f, .036f, .003f))), tri);
+        var v = new List<Vector3>();
+        for (int i = 0; i < 4; i++) { float x = k * .036f + (i % 2 - .5f) * .022f, y = .192f + (i / 2 - .5f) * .034f; v.Add(Mondo("testa", new Vector3(x, y, Viso.FronteZ(x, y) + .002f))); }
+        Triangoli(0x410d11, v, new[] { 0, 1, 2, 1, 3, 2 });
     }
     return new { id, posa, testa = cima, mesh };
 }
