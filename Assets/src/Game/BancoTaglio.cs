@@ -44,7 +44,9 @@ public sealed class BancoTaglio : MonoBehaviour
         Scrivi();
     }
 
-    void OnDestroy() { if (io == this) io = null; }
+    bool tiene;
+
+    void OnDestroy() { if (tiene) Braccia.Lascia(); if (io == this) io = null; }
 
     Transform Punto(string nome, Vector3 pos)
     {
@@ -115,8 +117,13 @@ public sealed class BancoTaglio : MonoBehaviour
 
     void Update()
     {
+        if (affetta && (cosa == null || UIKit.MenuOpen || FPSController.InputBlocked || !Tasti.Tenuto(Azione.Usa) || PlayerInteraction.Looking != lama)) affetta = false;
+        if (affetta != tiene) // il braccio spinge il carrello avanti e indietro finché si tiene
+        {
+            tiene = affetta;
+            if (tiene) Braccia.Tieni(Gesto.Accarezza, () => Lama + Vector3.up * .08f); else Braccia.Lascia();
+        }
         if (!affetta) return;
-        if (cosa == null || UIKit.MenuOpen || FPSController.InputBlocked || !Tasti.Tenuto(Azione.Usa) || PlayerInteraction.Looking != lama) { affetta = false; return; }
         prossima -= Time.deltaTime;
         if (prossima > 0) return;
         prossima = OgniFetta;

@@ -1,34 +1,51 @@
 using UnityEngine;
 
-/// <summary>Un braccio a due ossa (manica, polsino, mano con le dita): lo stesso in prima persona e sul corpo nello specchio.</summary>
+/// <summary>Un braccio a due ossa (manica continua, polsino, mano con le dita): lo stesso in prima persona e sul corpo nello specchio.</summary>
 internal sealed class Arto
 {
     const float Su=.28f, Giu=.26f;
     internal readonly Transform radice;
-    readonly Transform braccio, avambraccio, mano, oggetto;
-    readonly Transform[] dita=new Transform[5];
+    readonly Transform avambraccio, mano, oggetto, manica;
+    readonly Transform[] dita=new Transform[5], punte=new Transform[5];
+    float chiusura=.3f;
+    // la manica è un tubo solo, ricalcolato a ogni posa: spalla, gomito arrotondato e polso senza stacchi
+    const int Giri=10, Anelli=19;
+    readonly Mesh tubo=new Mesh{name="Manica"};
+    readonly Vector3[] vertici=new Vector3[Anelli*Giri], assi=new Vector3[Anelli];
     readonly int lato; // -1 sinistro, 1 destro
 
     internal Arto(Transform padre,int lato,int stoffa,int pelle)
     {
         this.lato=lato;
         radice=VillageFigure.Joint(padre,lato<0?"Braccio sinistro":"Braccio destro",0,0,0);
-        braccio=VillageFigure.Joint(radice,"Omero",0,0,0);
-        VillageFigure.Part(braccio,"Manica",stoffa,0,-Su*.5f,0,.1f,Su+.05f,.11f,20);
+        manica=VillageFigure.Part(radice,"Manica",stoffa,0,0,0,1,1,1);
+        var lati=new int[(Anelli-1)*Giri*6];
+        for(int a=0,k=0;a<Anelli-1;a++)
+            for(int g=0;g<Giri;g++)
+            {
+                int p=a*Giri+g, q=a*Giri+(g+1)%Giri;
+                lati[k++]=p; lati[k++]=p+Giri; lati[k++]=q;
+                lati[k++]=q; lati[k++]=p+Giri; lati[k++]=q+Giri;
+            }
+        tubo.vertices=vertici; tubo.triangles=lati; tubo.MarkDynamic();
+        manica.GetComponent<MeshFilter>().sharedMesh=tubo;
         avambraccio=VillageFigure.Joint(radice,"Avambraccio",0,0,0);
-        VillageFigure.Part(avambraccio,"Manica",stoffa,0,-.115f,0,.08f,.24f,.09f,24);
         VillageFigure.Part(avambraccio,"Polsino",0xeee0bf,0,-.24f,0,.072f,.048f,.08f);
         mano=VillageFigure.Joint(radice,"Mano",0,0,0);
         VillageFigure.Part(mano,"Palmo",pelle,0,-.042f,0,.076f,.092f,.034f,12);
         for(int i=0;i<4;i++)
         {
-            dita[i]=VillageFigure.Joint(mano,"Dito",(i-1.5f)*.018f,-.08f,0);
             float lungo=i==1||i==2?.062f:.052f;
-            VillageFigure.Part(dita[i],"Falange",pelle,0,-lungo*.5f,0,.019f,lungo,.021f,16);
+            dita[i]=VillageFigure.Joint(mano,"Dito",(i-1.5f)*.018f,-.08f,0);
+            VillageFigure.Part(dita[i],"Falange",pelle,0,-lungo*.28f,0,.019f,lungo*.62f,.022f,8);
+            punte[i]=VillageFigure.Joint(dita[i],"Punta",0,-lungo*.55f,0);
+            VillageFigure.Part(punte[i],"Falange",pelle,0,-lungo*.23f,0,.018f,lungo*.52f,.02f,20);
         }
         // il pollice sta verso l'interno
         dita[4]=VillageFigure.Joint(mano,"Pollice",lato*.034f,-.025f,.008f);
-        VillageFigure.Part(dita[4],"Falange",pelle,0,-.03f,0,.024f,.064f,.025f,16);
+        VillageFigure.Part(dita[4],"Falange",pelle,0,-.018f,0,.025f,.042f,.026f,8);
+        punte[4]=VillageFigure.Joint(dita[4],"Punta",0,-.036f,0);
+        VillageFigure.Part(punte[4],"Falange",pelle,0,-.013f,0,.022f,.032f,.023f,20);
         oggetto=VillageFigure.Joint(mano,"In mano",0,-.085f,.035f);
     }
 
@@ -43,19 +60,65 @@ internal sealed class Arto
     internal void Posa(Vector3 spalla,Vector3 polso,Vector3 polo,Vector3 palmo,float presa)
     {
         var d=polso-spalla;
-        float lungo=Mathf.Clamp(d.magnitude,.05f,Su+Giu-.005f);
+        // mai a braccio teso: il gomito resta sempre un po' piegato
+        float lungo=Mathf.Clamp(d.magnitude,.05f,Su+Giu-.035f);
         var dir=d.sqrMagnitude<1e-6f?Vector3.down:d.normalized;
         float cos=Mathf.Clamp((Su*Su+lungo*lungo-Giu*Giu)/(2*Su*lungo),-1,1);
         var fuori=Vector3.ProjectOnPlane(polo,dir).normalized;
         var gomito=spalla+dir*(Su*cos)+fuori*(Su*Mathf.Sqrt(1-cos*cos));
         polso=spalla+dir*lungo;
+        var giu=(polso-gomito).normalized;
+        // il polso piega la mano verso il punto, senza spezzarsi
+        var versoMano=Vector3.RotateTowards(giu,dir,.7f,0);
+        avambraccio.SetPositionAndRotation(gomito,Verso(giu,palmo));
+        mano.SetPositionAndRotation(polso,Verso(versoMano,palmo));
+        Manica(spalla,gomito,polso);
+        chiusura=Mathf.MoveTowards(chiusura,presa,Time.unscaledDeltaTime*5);
+        for(int i=0;i<4;i++)
+        {
+            dita[i].localRotation=Quaternion.Euler(-Mathf.Lerp(8,55,chiusura),0,0);
+            punte[i].localRotation=Quaternion.Euler(-Mathf.Lerp(8,70,chiusura),0,0);
+        }
+        dita[4].localRotation=Quaternion.Euler(-25*chiusura,0,lato*Mathf.Lerp(42,12,chiusura));
+        punte[4].localRotation=Quaternion.Euler(-35*chiusura,0,-lato*25*chiusura);
+    }
+
+    /// <summary>La mano gira sul polso (il gas sulla manopola).</summary>
+    internal void Gira(Quaternion q) => mano.rotation=q*mano.rotation;
+
+    void Manica(Vector3 spalla,Vector3 gomito,Vector3 polso)
+    {
+        const float Curva=.085f;
         var su=(gomito-spalla).normalized;
         var giu=(polso-gomito).normalized;
-        braccio.SetPositionAndRotation(spalla,Verso(su,palmo));
-        avambraccio.SetPositionAndRotation(gomito,Verso(giu,palmo));
-        mano.SetPositionAndRotation(polso,Verso(giu,palmo));
-        for(int i=0;i<4;i++) dita[i].localRotation=Quaternion.Euler(-Mathf.Lerp(12,62,presa),0,0);
-        dita[4].localRotation=Quaternion.Euler(-25*presa,0,lato*Mathf.Lerp(42,12,presa));
+        Vector3 a=gomito-su*Curva, b=gomito+giu*Curva;
+        // 0 punta chiusa, 1-5 omero, 6-12 gomito (Bézier), 13-17 avambraccio, 18 punta chiusa
+        for(int i=0;i<Anelli;i++)
+        {
+            float t;
+            if(i<6) assi[i]=Vector3.Lerp(spalla,a,Mathf.Max(0,i-1)/5f);
+            else if(i<13) { t=(i-6)/6f; assi[i]=Vector3.Lerp(Vector3.Lerp(a,gomito,t),Vector3.Lerp(gomito,b,t),t); }
+            else assi[i]=Vector3.Lerp(b,polso+giu*.008f,Mathf.Min(1,(i-12)/5f));
+        }
+        var lato0=Vector3.Cross(su,giu);
+        if(lato0.sqrMagnitude<1e-4f) lato0=Vector3.Cross(su,Mathf.Abs(su.y)<.9f?Vector3.up:Vector3.right);
+        lato0.Normalize();
+        for(int i=0;i<Anelli;i++)
+        {
+            var asse=(assi[Mathf.Min(i+1,Anelli-1)]-assi[Mathf.Max(i-1,0)]).normalized;
+            var x=Vector3.ProjectOnPlane(lato0,asse).normalized;
+            var y=Vector3.Cross(asse,x);
+            float f=i/(Anelli-1f);
+            float raggio=i==0||i==Anelli-1?0:f<.5f?Mathf.Lerp(.063f,.047f,f*2):Mathf.Lerp(.047f,.032f,f*2-1);
+            for(int g=0;g<Giri;g++)
+            {
+                float ang=g*Mathf.PI*2/Giri;
+                vertici[i*Giri+g]=manica.InverseTransformPoint(assi[i]+(x*Mathf.Cos(ang)+y*Mathf.Sin(ang))*raggio);
+            }
+        }
+        tubo.vertices=vertici;
+        tubo.RecalculateNormals();
+        tubo.RecalculateBounds();
     }
 
     Transform tazza, matita;

@@ -126,8 +126,13 @@ public class CucinaInsieme : MonoBehaviour
         {
             daTenere += Time.deltaTime;
             if (attivita.Cucina && Time.time - ultimoGesto > .9f) Suono.Fai(p.Cosa.Contains("coltello") ? "cucina/coltello" : "cucina/acqua", banco ? banco.position : (Vector3?)null, 1, 3);
-            if (Time.time - ultimoGesto > .9f) Gesto_(Gesto.Prendi);
+            if (Time.time - ultimoGesto > .9f) ultimoGesto = Time.time;
+            var gesto = p.Cosa.Contains("impast") ? Gesto.Impasta : p.Cosa.StartsWith("Scrivi") ? Gesto.Scrivi
+                : p.Cosa.Contains("coltello") || p.Cosa.Contains("Cancella") || p.Cosa.Contains("sciarpa") ? Gesto.Accarezza
+                : attivita.Cucina ? Gesto.Mescola : Gesto.Tocca;
+            Braccia.Tieni(gesto, DoveLavora);
         }
+        else Braccia.Lascia();
         if (p.Tipo == Giulia.Tipo.Momento && !segnale && t >= p.Secondi * .33f)
         {
             segnale = true;
@@ -154,6 +159,14 @@ public class CucinaInsieme : MonoBehaviour
         else Chiudi(false);
     }
 
+    // il punto su cui si lavora: l'impasto sul banco, altrimenti davanti a sé
+    Vector3 DoveLavora()
+    {
+        if (banco) return Piano_ + new Vector3(-.3f, .08f, 0);
+        var cam = Camera.main;
+        return cam ? cam.transform.position + cam.transform.forward * .5f - cam.transform.up * .3f : Vector3.zero;
+    }
+
     void Gesto_(Gesto g)
     {
         ultimoGesto = Time.time;
@@ -161,8 +174,11 @@ public class CucinaInsieme : MonoBehaviour
         if (cam) Braccia.Fai(g, cam.transform.position + cam.transform.forward * .5f - cam.transform.up * .3f);
     }
 
+    void OnDestroy() => Braccia.Lascia();
+
     void Chiudi(bool saltata)
     {
+        Braccia.Lascia();
         int giocati = attivita.Passi.Count(x => x.Tipo != Giulia.Tipo.Parla);
         string commento = Giulia.Concludi(GameState.Current, attivita.Id, giocati == 0 ? 1 : punti / giocati, saltata);
         if (fuoco) Destroy(fuoco.gameObject);
