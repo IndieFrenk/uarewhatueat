@@ -12,7 +12,7 @@ static class MezziTests
         for (int giorno = 1; giorno <= 28; giorno++)
         {
             var oggi = Consegne.DelGiorno(1994, giorno, vivi);
-            Check(oggi.Count >= 2 && oggi.Count <= 3, "2-3 consegne al giorno");
+            Check(oggi.Count == (giorno == 1 || giorno == Giornata.Domenica ? 0 : giorno == 2 ? 1 : 2), "consegne: nessuna il primo giorno e la domenica, poi una, poi due");
             Check(oggi.Select(c => c.Chi).Distinct().Count() == oggi.Count, "una consegna a testa");
             foreach (var c in oggi)
                 Check(vivi.Contains(c.Chi) && c.Quantita <= Consegne.Cassone && c.Paga > c.Quantita * Catalog.Get(c.Prodotto).Cost, "paga sopra il costo");

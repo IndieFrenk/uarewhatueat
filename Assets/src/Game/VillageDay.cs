@@ -178,7 +178,7 @@ public sealed class VillageDay : MonoBehaviour
         var chiusi=s.Botteghe.Turni(s,cfg.currentHour+cfg.currentMinute/60f); // al banco, in chiesa o all'ex cinema
         foreach(var w in walks)
         {
-            if(w.person.Taken || bar && BarScene.Has(w.person) || chiusi.Exists(t=>t.Who==w.person.Id)){ Leave(w); continue; }
+            if(w.person.Taken || bar && BarScene.Has(w.person) || chiusi.Exists(t=>t.Who==w.person.Id) || Consegne.ACasaOggi(cfg.villageSeed,s,w.person.Id)){ Leave(w); continue; }
             available.Add(w.person.Id);
         }
         // la domenica mattina sul sagrato c'è solo chi va ancora da Don Mario

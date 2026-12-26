@@ -3,7 +3,7 @@ using System.Linq;
 using UnityEngine;
 
 /// <summary>
-/// Il lavoro dei mezzi: 2-3 consegne al giorno davanti alle porte di chi non puo' uscire e la cassa del fornitore
+/// Il lavoro dei mezzi: le consegne davanti alle porte di chi non puo' uscire e la cassa del fornitore
 /// al posto di blocco di ponente, da caricare sul cassone. Le regole stanno in Core/Consegne.cs.
 /// </summary>
 public sealed class Giro : MonoBehaviour
@@ -28,6 +28,9 @@ public sealed class Giro : MonoBehaviour
 
     /// <summary>Quel che resta da portare, per chi sale sull'apecar.</summary>
     public static string Promemoria() => io && io.oggi.Count > 0 ? "\nDa consegnare · " + string.Join(" · ", io.oggi.Select(Riga)) : "";
+
+    /// <summary>Per il quaderno: cosa, a chi, dove.</summary>
+    public static string Quaderno() => io ? string.Concat(io.oggi.Select(c => $"\nDa portare · {Riga(c)}, {c.Dove}.")) : "";
 
     void Start()
     {
@@ -65,14 +68,19 @@ public sealed class Giro : MonoBehaviour
                 var consegna = c;
                 GameObject cassa = null;
                 cassa = Cassa(new Vector3(x, Canolo.GroundAt(x, -.75f), -.72f),
-                    () => "Consegna a " + Riga(consegna), () => Consegna(consegna, cassa));
+                    () => "Bussa e lascia la spesa · " + Riga(consegna), () => Consegna(consegna, cassa));
+                cassa.GetComponentInChildren<CounterSpot>().ConOggetto = true; // si può bussare con la spesa in mano
+                var lume = new GameObject("Lume alla porta").AddComponent<Light>(); // la casa si riconosce
+                lume.transform.SetParent(cassa.transform, false);
+                lume.transform.position = new Vector3(casa.DoorX, Canolo.GroundAt(casa.DoorX, -.75f) + 2.3f, -1f);
+                lume.type = LightType.Point; lume.color = new Color(1, .7f, .35f); lume.range = 5; lume.intensity = 3;
                 casse.Add(cassa);
             }
         }
         if (!avvisato && s.Phase == GamePhase.ShopMorning && oggi.Count > 0)
         {
             avvisato = true;
-            UIKit.Toast("Consegne di oggi (con l'apecar) · " + string.Join(" · ", oggi.Select(Riga)), 8, true);
+            UIKit.Toast(string.Join("\n", oggi.Select(c => $"{c.Motivo} Vuole {c.Quantita} × {Catalog.Get(c.Prodotto).Name}.\nSta {c.Dove}. Alla porta c'è il lume acceso.")), 14, true);
         }
     }
 
@@ -80,12 +88,12 @@ public sealed class Giro : MonoBehaviour
     void Consegna(Consegne.Consegna c, GameObject cassa)
     {
         var porta = cassa.transform.position;
-        var merce = ShopItem.All.Where(i => i.productId == c.Prodotto && !i.isBeingHeld && i.Freschezza != Freschezza.Scaduto &&
-            (Mezzo.Carico(i) && (i.transform.position - porta).sqrMagnitude < RaggioMezzo * RaggioMezzo ||
+        var merce = ShopItem.All.Where(i => i.productId == c.Prodotto && i.Freschezza != Freschezza.Scaduto &&
+            (i.isBeingHeld || Mezzo.Carico(i) && (i.transform.position - porta).sqrMagnitude < RaggioMezzo * RaggioMezzo ||
              i.isPlaced && (i.transform.position - porta).sqrMagnitude < 4)).Take(c.Quantita).ToList();
-        if (merce.Count < c.Quantita)
+        if (merce.Count == 0)
         {
-            UIKit.Toast($"Servono {c.Quantita} × {Catalog.Get(c.Prodotto).Name} sul mezzo, fermo qui vicino. Ne vedo {merce.Count}.");
+            UIKit.Toast($"Servono {c.Quantita} × {Catalog.Get(c.Prodotto).Name}: in mano, o sul mezzo fermo qui vicino.");
             return;
         }
         var s = GameState.Current;
@@ -95,13 +103,18 @@ public sealed class Giro : MonoBehaviour
         {
             chi.EatenToday.Add(kind);
             if (kind == FoodKind.Natural) s.NaturalSoldTotal++; else s.IndustrialSoldTotal++;
+            item.isBeingHeld = false; // se era in mano, PlayerInteraction la lascia
             item.gameObject.SetActive(false);
             Destroy(item.gameObject);
         }
+        c.Quantita -= merce.Count;
+        ShopStock.Refresh();
+        if (c.Quantita > 0) { UIKit.Toast($"{chi.Name} prende. Ne mancano {c.Quantita}."); return; }
+        s.Clues.Add($"consegnata:{s.Day}:{c.Chi}");
+        PrimoGiorno.Segna(s, PrimoGiorno.Passo.Consegna);
         s.Money.Earn(c.Paga);
         oggi.Remove(c);
         Destroy(cassa);
-        ShopStock.Refresh();
         UIKit.Toast($"{chi.Name} ringrazia da dietro la porta.   + L. {HUD.Lire(c.Paga)}");
     }
 
