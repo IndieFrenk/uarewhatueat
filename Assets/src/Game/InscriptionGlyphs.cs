@@ -44,22 +44,26 @@ internal static class InscriptionGlyphs
     {
         if(!material) material=new Material(Shader.Find("Sprites/Default"))
             { mainTexture=Ink,color=BottegaUI.C(0x410d11) };
-        // Tre glifi centrali, sulla parte piatta della fronte.
-        var go=GameObject.CreatePrimitive(PrimitiveType.Quad);
-        Object.DestroyImmediate(go.GetComponent<Collider>());
-        go.transform.SetParent(parent,false);
-        go.transform.localRotation=Quaternion.Euler(0,180,0);
-        go.transform.localScale=new Vector3(.112f,.044f,1);
-        var renderer=go.GetComponent<MeshRenderer>();
-        renderer.sharedMaterial=material;
+        // Tre glifi centrali, su un velo che segue la curva della fronte (il giunto sta a y .192, z .121).
         if(!shortMesh)
         {
-            var mesh=go.GetComponent<MeshFilter>().sharedMesh;
-            shortMesh=Object.Instantiate(mesh);
-            var uv=mesh.uv;
-            for(int i=0;i<uv.Length;i++) uv[i].x*=3f/Code.Length;
-            shortMesh.uv=uv;
+            const int n=8, m=3;
+            var v=new Vector3[(n+1)*(m+1)]; var uv=new Vector2[v.Length]; var tri=new int[n*m*6];
+            for(int i=0,t=0;i<=n;i++) for(int k=0;k<=m;k++)
+            {
+                float x=(.5f-(float)i/n)*.112f, y=((float)k/m-.5f)*.044f;
+                int j=i*(m+1)+k;
+                v[j]=new Vector3(x,y,Viso.FronteZ(x,.192f+y)+.002f-.121f);
+                uv[j]=new Vector2(3f/Code.Length*i/n,(float)k/m);
+                if(i==n || k==m) continue;
+                foreach(int q in new[] { j,j+1,j+m+1,j+1,j+m+2,j+m+1 }) tri[t++]=q;
+            }
+            shortMesh=new Mesh { name="Segno in fronte",vertices=v,uv=uv,triangles=tri };
+            shortMesh.RecalculateNormals(); shortMesh.RecalculateBounds();
         }
+        var go=new GameObject("Segno",typeof(MeshFilter),typeof(MeshRenderer));
+        go.transform.SetParent(parent,false);
+        go.GetComponent<MeshRenderer>().sharedMaterial=material;
         go.GetComponent<MeshFilter>().sharedMesh=shortMesh;
     }
     static Mesh shortMesh;

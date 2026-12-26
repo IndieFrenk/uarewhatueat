@@ -6,5 +6,6 @@
     <Compile Include="..\..\Assets\src\Game\Aspetto.cs" />
     <Compile Include="..\..\Assets\src\Game\Sagoma.cs" />
     <Compile Include="..\..\Assets\src\Game\Tessuto.cs" />
+    <Compile Include="..\..\Assets\src\Game\Viso.cs" />
   </ItemGroup>
 </Project>

@@ -46,10 +46,10 @@ public sealed class VillageFigure : MonoBehaviour
             var t=Part(padre,p.Nome,p.Colore,p.X,p.Y,p.Z,p.W,p.H,p.D,p.Rastremazione);
             if(p.Rx!=0 || p.Ry!=0 || p.Rz!=0) t.localRotation=Quaternion.Euler(p.Rx,p.Ry,p.Rz);
         }
-        return new Vestito(giunti,Aspetto.Per(id,child),maglie);
+        return new Vestito(giunti,Aspetto.Per(id,child),maglie,Viso.Di(id,child));
     }
 
-    /// <summary>Le maglie di una persona: quelle morbide seguono i giunti, la bocca segue l'espressione.</summary>
+    /// <summary>Le maglie di una persona: quelle morbide seguono i giunti, il viso segue l'espressione.</summary>
     internal sealed class Vestito
     {
         static readonly Dictionary<Maglia,Mesh> unite=new Dictionary<Maglia,Mesh>();
@@ -63,13 +63,15 @@ public sealed class VillageFigure : MonoBehaviour
         readonly N.Quaternion[] rot=new N.Quaternion[Tessuto.Giunti];
         sealed class Morbida { public Maglia m; public Mesh mesh; public Vector3[] v,n; public N.Vector3[] piegati,normali; }
         readonly List<Morbida> morbide=new List<Morbida>();
-        readonly Mesh[] bocca=new Mesh[3];
-        readonly GameObject[] dentroBocca=new GameObject[2];
+        readonly Viso viso;
+        readonly Mesh faccia;
+        readonly N.Vector3[] visoV,visoN;
+        readonly Vector3[] uv,un;
         Renderer spia;
         bool posato;
-        float detto=float.NaN,aperto;
+        (int,int,int,int,int,int,int) detto; // l'ultima espressione disegnata
 
-        internal Vestito(Dictionary<string,Transform> giunti,Aspetto aspetto,List<Maglia> maglie)
+        internal Vestito(Dictionary<string,Transform> giunti,Aspetto aspetto,List<Maglia> maglie,Viso scolpito)
         {
             a=aspetto; riposo=Tessuto.Riposo(a); figura=giunti["figura"];
             for(int i=0;i<ossa.Length;i++) giunti.TryGetValue(nomiGiunti[i],out ossa[i]);
@@ -97,21 +99,24 @@ public sealed class VillageFigure : MonoBehaviour
                 r.sharedMaterial=WorldBuilder.Mat(BottegaUI.C(m.Colore));
                 if(m.Nome=="Cardigan") spia=r;
             }
-            var testa=giunti["testa"];
-            for(int i=0;i<3;i++)
-            {
-                var t=Joint(testa,i==0?"Labbra":i==1?"Bocca":"Denti",0,0,0);
-                var mesh=bocca[i]=new Mesh { name=t.name };
-                mesh.MarkDynamic();
-                mesh.vertices=new Vector3[i==0?Tessuto.BoccaVertici:Tessuto.BoccaScuro];
-                mesh.triangles=Tessuto.Nastro(i==0?2:1);
-                mesh.bounds=new Bounds(new Vector3(0,.06f,.11f),Vector3.one*.14f);
-                t.gameObject.AddComponent<MeshFilter>().sharedMesh=mesh;
-                t.gameObject.AddComponent<MeshRenderer>().sharedMaterial=WorldBuilder.Mat(BottegaUI.C(i==0?a.Labbra:i==1?0x1a0b0a:0xe6dccb));
-                if(i>0) dentroBocca[i-1]=t.gameObject;
-            }
-            Bocca(0,0);
+            // la testa: una maglia sola, una tinta per ogni colore
+            viso=scolpito;
+            visoV=new N.Vector3[viso.Vertici]; visoN=new N.Vector3[viso.Vertici]; uv=new Vector3[viso.Vertici]; un=new Vector3[viso.Vertici];
+            var capo=Joint(giunti["testa"],"Viso",0,ScatolaY,0);
+            capo.localScale=Scatola;
+            faccia=new Mesh { name="Viso" };
+            faccia.MarkDynamic();
+            faccia.vertices=uv;
+            faccia.subMeshCount=viso.Tri.Length;
+            for(int i=0;i<viso.Tri.Length;i++) faccia.SetTriangles(viso.Tri[i],i,false);
+            faccia.bounds=new Bounds(Vector3.zero,Vector3.one*1.5f);
+            capo.gameObject.AddComponent<MeshFilter>().sharedMesh=faccia;
+            capo.gameObject.AddComponent<MeshRenderer>().sharedMaterials=System.Array.ConvertAll(viso.Colori,c=>WorldBuilder.Mat(BottegaUI.C(c)));
+            Espressione(default,0,0,true);
         }
+
+        const float ScatolaY=.15f;
+        static readonly Vector3 Scatola=new Vector3(.27f,.3f,.26f); // misura della testa: chi legge la scala del pezzo la trova giusta
 
         static Vector3 Div(Vector3 v,Vector3 s)=>new Vector3(v.x/s.x,v.y/s.y,v.z/s.z);
 
@@ -125,24 +130,17 @@ public sealed class VillageFigure : MonoBehaviour
             return mesh;
         }
 
-        /// <summary>Angoli della bocca (-1 giù, 1 sorriso) e apertura (0-1).</summary>
-        internal void Bocca(float sorriso,float aperta)
+        /// <summary>Umore, bocca aperta (0-1) e palpebre chiuse (0-1): sposta i vertici del viso, solo se si vede e se qualcosa cambia.</summary>
+        internal void Espressione(Volto v,float aperta,float chiuse,bool sempre=false)
         {
-            float chiave=Mathf.Round(sorriso*40)*100+Mathf.Round(aperta*40);
-            if(chiave==detto) return;
-            detto=chiave; aperto=aperta;
-            var labbra=new N.Vector3[Tessuto.BoccaVertici];
-            var dentro=new N.Vector3[Tessuto.BoccaScuro];
-            var denti=new N.Vector3[Tessuto.DentiVertici];
-            Tessuto.Bocca(a,sorriso,aperta,labbra,dentro,denti);
-            var tutti=new[] { labbra,dentro,denti };
-            for(int i=0;i<3;i++)
-            {
-                bocca[i].vertices=System.Array.ConvertAll(tutti[i],U);
-                bocca[i].RecalculateNormals();
-            }
-            dentroBocca[0].SetActive(aperto>.04f);
-            dentroBocca[1].SetActive(aperto>.14f);
+            if(!sempre && spia && !spia.isVisible) return;
+            int R(float x,float passi)=>Mathf.RoundToInt(x*passi);
+            var chiave=(R(v.Sorriso,40),R(aperta,40),R(v.Alza,4000),R(v.Interno,4),R(v.Palpebra,40),R(v.Guance,40),R(chiuse,20));
+            if(!sempre && chiave.Equals(detto)) return;
+            detto=chiave;
+            viso.Posa(v,aperta,chiuse,visoV,visoN);
+            for(int i=0;i<uv.Length;i++) { uv[i]=Div(U(visoV[i])-Vector3.up*ScatolaY,Scatola); un[i]=Vector3.Scale(U(visoN[i]),Scatola); }
+            faccia.vertices=uv; faccia.normals=un;
         }
 
         /// <summary>Ripiega le maglie sui giunti, solo se si vedono e si sono mossi.</summary>
@@ -179,15 +177,14 @@ public sealed class VillageFigure : MonoBehaviour
         internal void Distruggi()
         {
             foreach(var s in morbide) Destroy(s.mesh);
-            foreach(var m in bocca) Destroy(m);
+            Destroy(faccia);
         }
     }
 
     readonly Transform[] legs=new Transform[2], arms=new Transform[2], knees=new Transform[2], elbows=new Transform[2],
         wrists=new Transform[2], fingers=new Transform[2], ankles=new Transform[2];
     Transform figure, pelvis, head, torso, sign;
-    readonly Transform[] eyes=new Transform[2], pupils=new Transform[2], brows=new Transform[2], lids=new Transform[2], cheeks=new Transform[2];
-    readonly Vector3[] browRest=new Vector3[2], lidRest=new Vector3[2], cheekRest=new Vector3[2];
+    readonly Transform[] eyes=new Transform[2];
     bool young;
     Aspetto aspetto;
     Vestito vestito;
@@ -215,7 +212,8 @@ public sealed class VillageFigure : MonoBehaviour
     public Transform Testa => head;
     /// <summary>I giunti del polso: per mettere in mano qualcosa.</summary>
     public Transform ManoDestra, ManoSinistra;
-    float voice; // quanto è aperta la bocca (0-1)
+    float voice, chiuse; // quanto è aperta la bocca e quanto sono chiuse le palpebre (0-1)
+    bool lontano;
     Volto volto;
 
     /// <summary>Dice una cosa: nuvoletta, bocca e versetti.</summary>
@@ -243,7 +241,7 @@ public sealed class VillageFigure : MonoBehaviour
     void Labbra()
     {
         float riso=Umore==Umore.Ride?.65f+.35f*Mathf.Sin(Time.time*11+offset):1;
-        vestito.Bocca(volto.Sorriso,Mathf.Clamp01(Mathf.Max(voice,volto.Aperta*riso)));
+        vestito.Espressione(volto,Mathf.Clamp01(Mathf.Max(voice,volto.Aperta*riso)),chiuse);
     }
 
     // Cosa fa da fermo (la borsa si porta anche camminando); chi lo muove li imposta, il modello resta indipendente.
@@ -289,7 +287,7 @@ public sealed class VillageFigure : MonoBehaviour
         for(int i=0;i<2;i++)
         {
             int side=i*2-1;
-            eyes[i]=giunti["occhio"+i]=Joint(head,"Occhio",side*a.Occhi,.14f,.116f);
+            eyes[i]=giunti["occhio"+i]=Joint(head,"Occhio",side*a.Occhi,Viso.OcchioY,Viso.OcchioZ(a));
             arms[i]=giunti["braccio"+i]=Joint(torso,"Spalla",side*Sagoma.SpallaX(a),.45f,0);
             elbows[i]=giunti["gomito"+i]=Joint(arms[i],"Gomito",0,-.27f,0);
             wrists[i]=giunti["polso"+i]=Joint(elbows[i],"Polso",0,-.225f,0);
@@ -300,21 +298,8 @@ public sealed class VillageFigure : MonoBehaviour
         }
         ManoSinistra=wrists[0]; ManoDestra=wrists[1];
         vestito=Vesti(giunti,id,child);
-        for(int i=0;i<2;i++)
-        {
-            pupils[i]=eyes[i].Find("Iride");
-            Part(pupils[i],"Riflesso",0xe5d5ba,.15f,.18f,.5f,.19f,.17f,.11f);
-        }
-        // a coppie, sinistra poi destra
-        int ciglia=0, palpebre=0, guance=0;
-        foreach(Transform t in head)
-        {
-            if(t.name=="Sopracciglio" && ciglia<2) { browRest[ciglia]=t.localPosition; brows[ciglia++]=t; }
-            else if(t.name=="Palpebra" && palpebre<2) { lidRest[palpebre]=t.localPosition; lids[palpebre++]=t; }
-            else if((t.name=="Guancia" || t.name=="Gota") && guance<2) { cheekRest[guance]=t.localPosition; cheeks[guance++]=t; }
-        }
         volto=Volto.Di(Umore);
-        Labbra();
+        vestito.Espressione(volto,volto.Aperta,0,true); // subito: può nascere a gioco fermo
         sign=Joint(head,"Marchio",0,.192f,.121f);
         InscriptionGlyphs.Forehead(sign);
         sign.gameObject.SetActive(person.HasVisibleMark); // subito: nato a gioco fermo LateUpdate non lo spegne
@@ -472,7 +457,7 @@ public sealed class VillageFigure : MonoBehaviour
         torso.localRotation=Quaternion.Euler(ora[Busto]+curva+sit*-3+2.5f*amount,ora[Torsione]+ora[CorpoY]-5*amount*passo,1.6f*weight);
         head.localRotation=Quaternion.Euler(2+breath+ora[Capo]+ora[TestaX]+volto.China+4*voice-curva*.75f-ora[Busto]*.3f,ora[TestaY],-1.2f*weight);
 
-        Viso(now,dt,primo,yaw-ora[TestaY]-ora[CorpoY],pitch-ora[TestaX]);
+        Espressione(now,dt,primo,yaw-ora[TestaY]-ora[CorpoY],pitch-ora[TestaX]);
         if(sign.gameObject.activeSelf!=person.HasVisibleMark) sign.gameObject.SetActive(person.HasVisibleMark);
         for(int i=0;i<2;i++)
         {
@@ -520,7 +505,7 @@ public sealed class VillageFigure : MonoBehaviour
     }
 
     // espressione, ciglia e pupille
-    void Viso(float now,float dt,bool primo,float occhioY,float occhioX)
+    void Espressione(float now,float dt,bool primo,float occhioY,float occhioX)
     {
         var meta=Volto.Di(Umore);
         float k=primo?1:1-Mathf.Exp(-5*dt);
@@ -528,20 +513,17 @@ public sealed class VillageFigure : MonoBehaviour
         volto.Alza=Mathf.Lerp(volto.Alza,meta.Alza,k); volto.Interno=Mathf.Lerp(volto.Interno,meta.Interno,k);
         volto.Palpebra=Mathf.Lerp(volto.Palpebra,meta.Palpebra,k); volto.Guance=Mathf.Lerp(volto.Guance,meta.Guance,k);
         volto.China=Mathf.Lerp(volto.China,meta.China,k);
-        Labbra();
 
         float blink=Mathf.Repeat(now+offset,3.8f+.17f*(offset%8));
-        float open=Mathf.Clamp(Mathf.Abs(blink-.079f)/.078f,.09f,1);
-        for(int i=0;i<2;i++)
-        {
-            int side=i*2-1;
-            eyes[i].localScale=new Vector3(1,open*(1-.25f*volto.Palpebra),1);
-            pupils[i].localPosition=new Vector3(Mathf.Clamp(occhioY,-32,32)*.00022f,Mathf.Clamp(-occhioX,-20,20)*.0001f,.007f);
-            lids[i].localPosition=lidRest[i]+Vector3.down*(.007f*volto.Palpebra+.012f*(1-open));
-            brows[i].localPosition=browRest[i]+new Vector3(-side*volto.Interno*.00018f,volto.Alza,0);
-            brows[i].localRotation=Quaternion.Euler(0,0,side*(aspetto.AngSoprac-volto.Interno));
-            // sorridendo le gote salgono ed escono
-            if(cheeks[i]) cheeks[i].localPosition=cheekRest[i]+new Vector3(0,.006f,cheeks[i].name=="Gota"?.013f:.004f)*volto.Guance;
-        }
+        chiuse=1-Mathf.Clamp01(Mathf.Abs(blink-.079f)/.078f);
+        // oltre quindici metri dalla camera (nelle scene non è il giocatore) il viso resta com'è, a occhi aperti
+        var occhio=Camera.main;
+        bool prima=lontano;
+        lontano=occhio && (occhio.transform.position-head.position).sqrMagnitude>225;
+        if(lontano) { if(prima) return; chiuse=0; }
+        Labbra();
+        // gli occhi girano nell'orbita, sotto le palpebre
+        var giro=Quaternion.Euler(Mathf.Clamp(occhioX,-20,20)*.45f,Mathf.Clamp(occhioY,-32,32)*.5f,0);
+        for(int i=0;i<2;i++) eyes[i].localRotation=giro;
     }
 }
