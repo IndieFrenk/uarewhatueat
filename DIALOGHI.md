@@ -454,11 +454,11 @@ Da `Assets/src/Core/DiscorsiDati.cs`. Tono: R rassicura, D dubbio, C chiesa, S s
 
 ## Nonna Caterina (vecchia)
 
-**vecchia_1** — Che guardi? Sono vecchia, ho l'orto e il rosario. Non mi serve niente delle tue scatole.
+**vecchia_1** — Buongiorno, figghiu. Da quando non c'è più Anna ti vedo poco. Io ho l'orto e le galline: le scatole tue non le compro, te lo dico subito.
 
-- [T] (Aspetti. Lei continua.) → Uno che sa aspettare. Mia madre diceva: la montagna chiede il conto a chi ha fretta.
-- [C] Dite il rosario anche per me. → Lo dico già, figghiu. Da quando tua moglie non c'è.
-- [D] Ma quella luce, voi l'avete vista? → Non si guarda. E chi dice che è il paradiso non l'ha mai sentita da vicino.
+- [T] (La lasci parlare.) → Bravo. Una volta i bottegai stavano a sentire.
+- [C] Dite un rosario per Anna. → Lo dico già, figghiu. Tutte le sere.
+- [D] Come stanno le galline? → Fanno l'uovo quando vogliono loro. Se ne avanzo, te lo dico.
 
 **vecchia_setta** — Quelli vestiti di bianco sono venuti con le paste in busta. Alla mia età, promettermi le gioie della carne! Li ho rincorsi con la scopa.
 
@@ -554,7 +554,7 @@ Da `Assets/src/Core/DiscorsiDati.cs`. Tono: R rassicura, D dubbio, C chiesa, S s
 
 ## Mimmo (paesano)
 
-**mimmo_1** — Oh, amico! Guidavo la corriera, io. Poi un bicchiere di troppo e addio patente. Adesso la corriera non passa più, quindi siamo pari.
+**mimmo_1** — Oh, amico! Guidavo la corriera, io. Poi un bicchiere di troppo e addio patente. Adesso la corriera passa quando vuole, quindi siamo pari.
 
 - [V] Stasera mangia, prima di bere. → Mangiare? Ci provo. Tu mettimi da parte due uova.
 - [R] Sei sempre l'autista migliore. → Lo dici tu solo. Mi basta.

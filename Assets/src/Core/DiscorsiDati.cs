@@ -77,10 +77,10 @@ public static partial class Discorsi
             "T|(Ti siedi senza dire niente.)|Ecco, bravo. Questo si fa: ci si siede." },
 
         // ---------------------------------------------------------------- Caterina, vecchia
-        new[] { "vecchia_1|vecchia||TC", "Che guardi? Sono vecchia, ho l'orto e il rosario. Non mi serve niente delle tue scatole.",
-            "T|(Aspetti. Lei continua.)|Uno che sa aspettare. Mia madre diceva: la montagna chiede il conto a chi ha fretta.",
-            "C|Dite il rosario anche per me.|Lo dico già, figghiu. Da quando tua moglie non c'è.",
-            "D|Ma quella luce, voi l'avete vista?|Non si guarda. E chi dice che è il paradiso non l'ha mai sentita da vicino." },
+        new[] { "vecchia_1|vecchia||TC", "Buongiorno, figghiu. Da quando non c'è più Anna ti vedo poco. Io ho l'orto e le galline: le scatole tue non le compro, te lo dico subito.",
+            "T|(La lasci parlare.)|Bravo. Una volta i bottegai stavano a sentire.",
+            "C|Dite un rosario per Anna.|Lo dico già, figghiu. Tutte le sere.",
+            "D|Come stanno le galline?|Fanno l'uovo quando vogliono loro. Se ne avanzo, te lo dico." },
         new[] { "vecchia_setta|vecchia|s2|CV", "Quelli vestiti di bianco sono venuti con le paste in busta. Alla mia età, promettermi le gioie della carne! Li ho rincorsi con la scopa.",
             "C|Don Mario ha bisogno di voi.|Quel ragazzo predica troppo lungo, ma è dei nostri. Ci porto le altre.",
             "V|Portate voi la verdura in giro.|La mia verdura vale più delle loro promesse. Passa con la cassetta.",
@@ -147,7 +147,7 @@ public static partial class Discorsi
             "C|Confessati, ti alleggerisce.|Da Don Mario? Poi lo sa pure il campanile. ...Ci penso." },
 
         // ---------------------------------------------------------------- Mimmo (mestiere e segreto [proposta])
-        new[] { "mimmo_1|mimmo||RV", "Oh, amico! Guidavo la corriera, io. Poi un bicchiere di troppo e addio patente. Adesso la corriera non passa più, quindi siamo pari.",
+        new[] { "mimmo_1|mimmo||RV", "Oh, amico! Guidavo la corriera, io. Poi un bicchiere di troppo e addio patente. Adesso la corriera passa quando vuole, quindi siamo pari.",
             "V|Stasera mangia, prima di bere.|Mangiare? Ci provo. Tu mettimi da parte due uova.",
             "R|Sei sempre l'autista migliore.|Lo dici tu solo. Mi basta.",
             "D|La corriera chi l'ha fermata?|Uno in divisa gentile. Non sapeva perché, poveraccio." },
