@@ -31,6 +31,16 @@ static class MezziTests
             Check(!Isolamento.Dentro(p.X + p.FuoriX * 4, p.Z + p.FuoriZ * 4), "oltre il blocco si e' fuori: " + p.Id);
         }
 
+        // urto: cordoli si', muretti no; la fascia che tocca copre 25, 60 e 120 cm
+        Check(!Urto.Scalino(0, .15f) && Urto.Scalino(0, .3f) && !Urto.Scalino(.3f, 0), "gradino dei mezzi");
+        Check(Urto.Basso <= .25f && Urto.Alto >= 1.2f, "altezze d'urto");
+        // muro in x = 1: di sbieco si striscia lungo il muro, di fronte ci si ferma
+        float mx = .95f, mz = 0;
+        bool Muro(float x, float z, float v) { if (x >= 1) return false; mx = x; mz = z; return true; }
+        for (int i = 0; i < 40; i++) Urto.Scivola(mx, mz, 45, .1f, Muro);
+        Check(mx < 1 && mz > 1, "si scivola lungo il muro");
+        Check(Urto.Scivola(.999f, 0, 90, .1f, Muro) == 0, "di fronte non si passa");
+
         // i mezzi parcheggiati non stanno sui passaggi dei paesani (mezza larghezza del mezzo + mezza persona)
         foreach (var (parcheggio, mezzaW, mezzaL) in new[] { (Consegne.ParcheggioApecar, .68f, 1.38f), (Consegne.ParcheggioVespina, .38f, .93f) })
             foreach (var (a, da, b, fino) in VillageRoutine.Edges())
