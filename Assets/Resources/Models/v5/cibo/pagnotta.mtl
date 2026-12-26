@@ -1,0 +1,18 @@
+newmtl crosta_987038
+Kd 0.596 0.439 0.220
+map_Kd texture/crosta.png
+newmtl crosta_a07840
+Kd 0.627 0.471 0.251
+map_Kd texture/crosta.png
+newmtl crosta_a07040
+Kd 0.627 0.439 0.251
+map_Kd texture/crosta.png
+newmtl crosta_a87840
+Kd 0.659 0.471 0.251
+map_Kd texture/crosta.png
+newmtl crosta_e0a058
+Kd 0.878 0.627 0.345
+map_Kd texture/crosta.png
+newmtl crosta_e0a858
+Kd 0.878 0.659 0.345
+map_Kd texture/crosta.png

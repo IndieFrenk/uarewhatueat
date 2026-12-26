@@ -1,0 +1,13 @@
+newmtl cartone_a8301e
+Kd 0.659 0.188 0.118
+map_Kd texture/cartone.png
+newmtl cartone_efe0b0
+Kd 0.937 0.878 0.690
+map_Kd texture/cartone.png
+newmtl liscio_3a2418
+Kd 0.227 0.141 0.094
+newmtl crosta_e0b262
+Kd 0.878 0.698 0.384
+map_Kd texture/crosta.png
+newmtl liscio_8a5a26
+Kd 0.541 0.353 0.149

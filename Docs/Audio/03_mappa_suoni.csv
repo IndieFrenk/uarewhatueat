@@ -10,13 +10,14 @@ ui/avviso;Riquadro avvisi;carta;piccolo;compare un Toast;UI/UIKit.cs:70;attenzio
 ui/indizio;Quaderno degli indizi;carta e matita;piccolo;indizio nuovo trascritto;Game/World/PuntoPaese.cs:29;inquietudine;2;0;2;no;Interfaccia;1.2;matita che scrive più una sola nota di carillon scordata
 ui/quaderno;Quaderno (J e ricette);carta spessa;medio;J o apertura del quaderno di Anna;Game/Story/Story.cs:74;raccoglimento;2;0;3;no;Interfaccia;0.4;copertina e pagina pesante
 ui/salvataggio;Registro di famiglia;carta;piccolo;Partita salvata al risveglio;Game/GameFlow.cs:350;sollievo;2;0;1;no;Interfaccia;0.8;penna e chiusura del libro
-passi/neve;Passi in strada;neve compatta;medio;cammina fuori su neve;Game/VillageSound.cs:117;freddo;1;0;6;no;Effetti;0.3;scricchiolio granulare 1-4 kHz più tonfo basso
-passi/selciato;Passi in strada;pietra e asfalto;medio;cammina fuori senza neve;Game/VillageSound.cs:117;quotidiano;1;0;6;no;Effetti;0.25;tacco su pietra, coda cortissima
-passi/terra;Passi sul sentiero;terra e ghiaia;medio;cammina sul sentiero o nel bosco;Game/VillageSound.cs:117;isolamento;2;0;5;no;Effetti;0.3;ghiaia rada, foglie secche
-passi/piastrelle;Passi in bottega;graniglia;medio;cammina in negozio o magazzino;Game/VillageSound.cs:117;familiare;1;0;6;no;Effetti;0.2;tacco secco con riflesso breve di stanza
-passi/legno;Passi in casa e bar;assi di legno;medio;cammina in casa o al bar;Game/VillageSound.cs:117;intimo;1;0;6;no;Effetti;0.25;tavola con lieve cigolio in 1 variante su 6
-passi/pietra;Passi in chiesa e cinema;marmo e cotto;medio;cammina in chiesa o ex cinema;Game/VillageSound.cs:117;rispetto;2;0;5;no;Effetti;0.35;tacco netto, il riverbero lo mette lo snapshot
-passi/altri;Passi di clienti e Giulia;scarpe;medio;figura che cammina entro 8 m;NPCManager.cs:177;presenza;2;8;6;no;Effetti;0.25;stessi materiali filtrati a 3 kHz, massimo 3 voci
+passi/neve;Passi sulla neve;neve;medio;cammina dove si vede la neve posata;Game/VillageSound.cs;freddo;1;0;6;no;Effetti;0.35;scricchiolio lungo, 1,5-7 kHz
+passi/selciato;Passi in piazza e marciapiede;selciato;medio;cammina su marciapiedi e piazzali lastricati;Game/VillageSound.cs;quotidiano;1;0;6;no;Effetti;0.15;secco e duro, senza coda
+passi/terra;Passi nei prati e nel bosco;terra e aghi;medio;cammina fuori strada senza neve;Game/VillageSound.cs;isolamento;2;0;5;no;Effetti;0.25;tonfo sordo, quasi solo bassi
+passi/piastrelle;Passi in bottega e in bagno;graniglia e piastrelle;medio;cammina in negozio, magazzino, botteghe o bagno;Game/VillageSound.cs;familiare;1;0;6;no;Effetti;0.3;tacco chiaro con la nota della piastrella
+passi/legno;Passi in casa e bar;assi di legno;medio;cammina in casa o al bar;Game/VillageSound.cs;intimo;1;0;6;no;Effetti;0.4;cavo, con cigolio in una variante su due
+passi/pietra;Passi in chiesa e cinema;marmo;medio;cammina in chiesa o ex cinema;Game/VillageSound.cs;rispetto;2;0;5;no;Effetti;1.6;colpo netto con coda lunga
+passi/asfalto;Passi in strada;asfalto;medio;cammina sulla carreggiata o sul piazzale del bar;Game/VillageSound.cs;quotidiano;1;0;6;no;Effetti;0.2;sordo e piatto, con un filo di sabbia
+passi/ghiaia;Passi sul sentiero;ghiaia;medio;cammina sul Sentiero della Neve;Game/VillageSound.cs;isolamento;2;0;6;no;Effetti;0.35;sassolini che rotolano
 persone/siediti;Sedia o panca (giocatore);legno;medio;ci si siede;Game/Natale/Cose.cs:118;riposo;1;0;4;no;Effetti;0.6;legno che scricchiola sotto peso e cappotto
 persone/alzati;Sedia o panca (giocatore);legno;medio;ci si rialza;Game/Natale/Cose.cs:128;ripresa;2;0;3;no;Effetti;0.5;gamba di sedia che striscia
 persone/mano_giulia;Mano di Giulia;lana;piccolo;prende o lascia la mano;Game/Natale/PerMano.cs:25;tenerezza;2;0;3;no;Effetti;0.3;guanto di lana, delicatissimo

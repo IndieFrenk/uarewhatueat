@@ -349,7 +349,7 @@ public sealed class VillageFigure : MonoBehaviour
         {
             if (Time.time < piede[i] && piede[i] - Time.time < 1) continue;
             piede[i] = Time.time + .25f;
-            Suono.Fai("passi/altri", transform.position, .8f, 8);
+            Suono.Fai(VillageSound.Passo(transform.position), transform.position, .5f, 8);
             return;
         }
     }

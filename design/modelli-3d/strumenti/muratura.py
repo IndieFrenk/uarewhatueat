@@ -275,3 +275,39 @@ def scritta_piatta(m, testo, cx, y0, z, h, tinta):
     px = h / 7
     piatta(m, testo, cx - (len(testo) * 6 * px - px) / 2, y0, z, px, tinta)
 
+
+MATTONI, MALTA = ('#a46a50', '#b0745a', '#945a44'), '#cfc4a8'
+
+
+def concio(m, F, q, d, sporge, tinta):
+    """Un mattone: il quadrilatero q (u, v) estruso da d a d + sporge."""
+    cu, cv = sum(p[0] for p in q) / 4, sum(p[1] for p in q) / 4
+    poli(m, 'cemento', tinta, [F(u, v, d + sporge) for u, v in q], F.n)
+    for a, b in zip(q, q[1:] + q[:1]):
+        du, dv = (a[0] + b[0]) / 2 - cu, (a[1] + b[1]) / 2 - cv
+        poli(m, 'cemento', tinta, [F(*a, d), F(*b, d), F(*b, d + sporge), F(*a, d + sporge)], (F.u[0] * du, dv, F.u[2] * du))
+
+
+def arco_mattoni(m, F, o, largo, sporge, d=0.0, piedritti=None):
+    """Arco di mattoni a raggiera sopra l'apertura o (Arco), largo 'largo', coi giunti di malta.
+    piedritti = quota da cui salgono anche gli stipiti, a corsi sfalsati (None = solo la curva)."""
+    r, h = o.r, o.h
+    pt = lambda g, k: (o.uc + (r + k) * math.cos(g), o.vi + (h + k) * math.sin(g))
+    ghiera(m, 'intonaco', MALTA, F, Arco(o.uc, o.vi, o.vi, r, h, n=24), largo, sporge * 0.6, d, base=False)
+    n = max(7, round(math.pi * ((r + h + largo) / 2) / 0.085))
+    giunto = 0.006 / (r + largo / 2)
+    for i in range(n):
+        g0, g1 = math.pi * i / n + giunto, math.pi * (i + 1) / n - giunto
+        concio(m, F, [pt(g0, 0.003), pt(g1, 0.003), pt(g1, largo - 0.003), pt(g0, largo - 0.003)], d, sporge, MATTONI[(i * 5) % 3])
+    if piedritti is None:
+        return
+    corsi = max(1, round((o.vi - piedritti) / 0.087))
+    alto = (o.vi - piedritti) / corsi
+    rett = lambda u0, v0, u1, v1: [(u0, v0), (u1, v0), (u1, v1), (u0, v1)]
+    for lato in (-1, 1):
+        a, b = sorted((o.uc + lato * r, o.uc + lato * (r + largo)))
+        concio(m, F, rett(a, piedritti, b, o.vi), d, sporge * 0.6, MALTA)
+        for k in range(corsi):
+            v = piedritti + k * alto
+            for n_, (u0, u1) in enumerate([(a, b)] if k % 2 else [(a, (a + b) / 2), ((a + b) / 2, b)]):
+                concio(m, F, rett(u0 + 0.004, v + 0.006, u1 - 0.004, v + alto - 0.006), d, sporge, MATTONI[(k * 2 + n_) % 3])

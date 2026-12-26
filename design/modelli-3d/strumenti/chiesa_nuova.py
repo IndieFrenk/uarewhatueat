@@ -9,7 +9,7 @@ import random
 
 from geo import Mod, caja, esfera, prisma, tubo
 from laghetto_nuova import asta
-from muratura import (Arco, Tondo, colatura, crepa, faccia, falda_coppi, fascia, ghiera, giro, lastra_ap, poli, scatola, scritta_piatta,
+from muratura import (Arco, Tondo, arco_mattoni, colatura, crepa, faccia, falda_coppi, fascia, ghiera, giro, lastra_ap, poli, scatola, scritta_piatta,
                       strombo,
                       telaio)
 
@@ -93,7 +93,7 @@ def chiesa_locale(loc, G, nome='ch_locale'):
         while v < o.vi + 0.05:
             scatola(m, 'metallo', FERRO, F, o.uc - r, o.uc + r, v, v + 0.022, d - 0.002, d + 0.004)
             v += 0.3
-        ghiera(m, 'intonaco', INTO, F, o, 0.17, 0.08, base=False, conci=True, tinta2=INTO2)
+        arco_mattoni(m, F, o, 0.17, 0.08, piedritti=o.v0)
         scatola(m, 'cemento', CONCIO, F, o.uc - o.r - 0.26, o.uc + o.r + 0.26, o.v0 - 0.11, o.v0, -0.02, 0.2)
         scatola(m, 'cemento', CONCIO, F, o.uc - 0.09, o.uc + 0.09, o.vi + o.r + 0.02, o.vi + o.r + 0.27, 0.0, 0.12)
         for s in (-1, 1):
@@ -147,7 +147,7 @@ def chiesa_locale(loc, G, nome='ch_locale'):
 
     # ---------------- portone
     dentro = strombo(m, 'pietra_muro', CONCIO, F0, porta, 0.38, 0.1, base=False)
-    ghiera(m, 'cemento', CONCIO, F0, porta, 0.24, 0.12, base=False, conci=True, tinta2='#ada48f')
+    arco_mattoni(m, F0, porta, 0.24, 0.12, piedritti=Y + 0.45)
     scatola(m, 'cemento', '#c8c0ac', F0, XC - 0.13, XC + 0.13, Y + 4.28, Y + 4.72, 0.0, 0.2)        # chiave d'arco
     for s in (-1, 1):
         u = XC + s * 1.17
@@ -188,7 +188,7 @@ def chiesa_locale(loc, G, nome='ch_locale'):
     # ---------------- nicchia della Madonna con lampada votiva
     dentro = strombo(m, 'intonaco', '#8fa0b0', F0, nic, 0.26, 0.04, base=True)
     lastra_ap(m, 'liscio', '#3c5874', F0, dentro, -0.26)
-    ghiera(m, 'intonaco', INTO, F0, nic, 0.13, 0.11, base=False)
+    arco_mattoni(m, F0, nic, 0.13, 0.11, piedritti=nic.v0)
     scatola(m, 'cemento', CONCIO, F0, XC + 3.4, XC + 4.6, Y + 1.99, Y + 2.1, -0.02, 0.2)
     xs, zs = XC + 4.0, ZF - 0.12
     giro(m, 'intonaco', '#e4e0d2', xs, zs, [(Y + 2.14, 0.17), (Y + 2.45, 0.12), (Y + 2.75, 0.085), (Y + 2.88, 0.1), (Y + 2.95, 0.05)], 10)
@@ -243,13 +243,13 @@ def chiesa_locale(loc, G, nome='ch_locale'):
         al = Arco(ZF + 1.33, None, HS, 1.1, n=10)
         faccia(m, 'intonaco', INTO, FL, ZF, ZF + 2.55, HS, Y + 4.55, [al], spess=0.42)
         intradosso(m, FL, al, 0.42)
-        ghiera(m, 'intonaco', INTO2, FL, Arco(al.uc, HS, HS, 1.1, n=10), 0.14, 0.04, base=False)
+        arco_mattoni(m, FL, Arco(al.uc, HS, HS, 1.1), 0.14, 0.04)
     FA = telaio((0, 0, ZF + 2.97), (1, 0, 0), (0, 0, 1))
     arc = Arco(XC, None, HS, 2.39, n=20)
     timp = lambda x: Y + 4.55 + (2.81 - abs(x - XC)) * (1.0 / 2.81)
     faccia(m, 'intonaco', INTO, FA, XC - 2.81, XC + 2.81, HS, timp, [arc], spess=0.42, extra=[XC])
     intradosso(m, FA, arc, 0.42)
-    ghiera(m, 'intonaco', INTO2, FA, Arco(XC, HS, HS, 2.39, n=20), 0.2, 0.07, base=False, tinta2='#bdb4a0')
+    arco_mattoni(m, FA, Arco(XC, HS, HS, 2.39), 0.2, 0.07)
     scatola(m, 'cemento', CONCIO, FA, XC - 0.14, XC + 0.14, HS + 2.33, HS + 2.74, 0.0, 0.15)
     for s in (-1, 1):       # timpano: cornice inclinata
         x0 = XC + s * 2.81
@@ -271,7 +271,7 @@ def chiesa_locale(loc, G, nome='ch_locale'):
         aw = Arco((ia + ib) / 2, None, Y + 2.25, (ib - ia) / 2 - 0.04, h=0.48, n=12)
         faccia(m, 'intonaco', INTO, FW, a, b, Y + 2.25, Y + 2.95, [aw], spess=0.36)
         intradosso(m, FW, aw, 0.36)
-        ghiera(m, 'intonaco', INTO2, FW, Arco(aw.uc, Y + 2.25, Y + 2.25, aw.r, h=0.48, n=12), 0.1, 0.04, base=False)
+        arco_mattoni(m, FW, Arco(aw.uc, Y + 2.25, Y + 2.25, aw.r, h=0.48), 0.1, 0.04)
         m.add('intonaco', INTO, *caja(xp - 0.16, Y + 2.57, ZF, xp + 0.16, Y + 2.94, ZF + 2.02))      # trave di testa
         xe = xo + s * 0.14
         falda_coppi(m, (xi + s * 0.01, Y + 3.08, ZF + 2.7), (xe, Y + 3.08, ZF + 2.7), (xi + s * 0.01, Y + 3.78, ZF + 0.02), (xe, Y + 3.78, ZF + 0.02), COPPI, seme=23 + s)
@@ -440,7 +440,7 @@ def campanile(m, G, x0, x1, z0, z1, Y, rng, zoccolo, terra):
         a, b = (u0, u1) if k < 2 else (u0 + 0.3, u1 - 0.3)
         faccia(m, 'intonaco', INTO, F, a, b, HF + 0.22, HC, [cella], spess=0.3)
         strombo(m, 'intonaco', INTO2, F, cella, 0.3, 0.0)
-        ghiera(m, 'intonaco', INTO2, F, cella, 0.13, 0.05, base=False, tinta2='#bdb4a0')
+        arco_mattoni(m, F, cella, 0.13, 0.05)
         scatola(m, 'cemento', CONCIO, F, uc - 0.85, uc + 0.85, Y + 11.05, Y + 11.157, 0, 0.12)
         for i in range(7):                          # ringhiera
             u = uc - 0.6 + 0.2 * i

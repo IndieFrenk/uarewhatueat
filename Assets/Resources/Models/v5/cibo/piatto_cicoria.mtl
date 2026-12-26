@@ -1,0 +1,27 @@
+newmtl liscio_a85830
+Kd 0.659 0.345 0.188
+newmtl liscio_a05830
+Kd 0.627 0.345 0.188
+newmtl liscio_b06030
+Kd 0.690 0.376 0.188
+newmtl liscio_b86038
+Kd 0.722 0.376 0.220
+newmtl liscio_b05830
+Kd 0.690 0.345 0.188
+newmtl liscio_b86030
+Kd 0.722 0.376 0.188
+newmtl liscio_a88a48
+Kd 0.659 0.541 0.282
+newmtl erba_2a421a
+Kd 0.165 0.259 0.102
+map_Kd texture/erba.png
+newmtl erba_33521e
+Kd 0.200 0.322 0.118
+map_Kd texture/erba.png
+newmtl erba_43662a
+Kd 0.263 0.400 0.165
+map_Kd texture/erba.png
+newmtl liscio_c89868
+Kd 0.784 0.596 0.408
+newmtl liscio_ead9b4
+Kd 0.918 0.851 0.706

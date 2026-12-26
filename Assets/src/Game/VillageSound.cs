@@ -90,19 +90,34 @@ public sealed class VillageSound : MonoBehaviour
         current.church.Play();
     }
 
-    // il terreno sotto i piedi: stanza, strada, e la neve che si è posata
-    Understory strade; // le vie salvate nella scena cotta
+    // il terreno sotto i piedi: stanza, neve che si vede posata, sentiero, strada
+    static Understory strade; // le vie salvate nella scena cotta
 
-    string Superficie(Vector3 pos, bool shop)
+    /// <summary>Il suono del passo in quel punto ("passi/..."): per il giocatore, i paesani e Giulia.</summary>
+    public static string Passo(Vector3 pos) => "passi/" + Terreno(pos);
+
+    static string Terreno(Vector3 pos)
     {
         var luogo=GameFlow.LuogoDi(pos);
+        // quello che c'è sotto, per nome: il bagno piastrellato dentro casa, marciapiedi e piazzale della chiesa fuori
+        string sotto="";
+        if(Physics.Raycast(pos+Vector3.up*.2f,Vector3.down,out var h,2,~0,QueryTriggerInteraction.Ignore))
+        {
+            var r=h.collider.GetComponent<Renderer>();
+            sotto=(h.collider.name+" "+(r && r.sharedMaterial ? r.sharedMaterial.name : "")).ToLowerInvariant();
+        }
+        if(sotto.Contains("piastrell") || sotto.Contains("bagno")) return "piastrelle";
         if(luogo==Luogo.Casa || luogo==Luogo.Bar) return "legno";
         if(luogo==Luogo.Chiesa || luogo==Luogo.ExCinema) return "pietra";
-        if(shop || pos.x>3000) return "piastrelle";
-        float neve=NataleInPaese.Coperta ?? Mathf.Clamp01((GameState.Current?.Day ?? 1)/(float)Natale.UltimoGiorno);
+        if(pos.x>3000 || pos.x>0 && pos.x<WorldBuilder.ShopW && pos.z>0 && pos.z<WorldBuilder.ShopD) return "piastrelle";
+        if(NataleInPaese.SullaNeve(pos.x,pos.z)) return "neve";
+        if(Sentiero.Near(new Vector2(pos.x,pos.z),1.3f)) return "ghiaia";
+        if(sotto.Contains("marciapied") || sotto.Contains("piazzale_chiesa")) return "selciato";
+        if(pos.x>9.8f && pos.x<46.2f && pos.z>-15.3f && pos.z<-8.8f) return "asfalto"; // piazzale del bar (canolo_nuova.json)
         if(!strade) strade=FindAnyObjectByType<Understory>();
-        if(strade && strade.SuVia(pos.x,pos.z)) return neve>.7f ? "neve" : "selciato";
-        return neve>.2f ? "neve" : "terra";
+        // il raggio salvato è mezza carreggiata più 2 m di banchina
+        if(strade && strade.SuVia(pos.x,pos.z,2)) return "asfalto";
+        return strade && strade.SuVia(pos.x,pos.z) ? "selciato" : "terra";
     }
     
     void LateUpdate()
@@ -130,10 +145,12 @@ public sealed class VillageSound : MonoBehaviour
             return;
         }
         distance+=moved;
-        if(distance<.84f) return;
-        distance%=.84f;
-        string terreno="passi/"+Superficie(pos,shop);
-        if(Suono.Ha(terreno)) Suono.Fai(terreno,null,inside?.82f:1);
+        bool corre=moved>1.9f*Time.deltaTime; // si cammina a 1,5 m/s, si corre a 2,4
+        float falcata=corre?.82f:.74f;
+        if(distance<falcata) return;
+        distance%=falcata;
+        string terreno=Passo(pos);
+        if(Suono.Ha(terreno)) Suono.Fai(terreno,null,(corre?1:.65f)*(inside?.82f:1));
         else
         {
             feet.pitch=(inside?1.06f:.92f)+.04f*Mathf.Sin(step*2.39f);

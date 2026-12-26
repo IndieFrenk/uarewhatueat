@@ -39,6 +39,7 @@ import macello
 from genera import _orienta
 from geo import Mod, cross, sub, tutte_le_parti
 from interni_v5 import B, Cil, Qd, Sf, Tu
+from muratura import MALTA, MATTONI, Arco, arco_mattoni, telaio
 
 USCITA, UNITY = iv.USCITA, iv.UNITY
 STANZE = []
@@ -1098,7 +1099,7 @@ def registro():
 
 
 def angolo_scomparsi():
-    """Tavolo con tovaglia scura e lumini; sopra, la bacheca coi biglietti (niente volti: la lista con le foto sta solo nel finale). Fronte +z, retro a z=0; largo 1,2."""
+    """Il tavolo scuro dei lumini per chi e' stato chiamato (i lumini li accende ChiesaScena, uno a testa). Fronte +z, retro a z=0; largo 1,2."""
     m, rng = Mod('ch_scomparsi'), random.Random(67)
     for x in (-.52, .52):
         for z in (.05, .37):
@@ -1106,26 +1107,7 @@ def angolo_scomparsi():
     B(m, 'legno', '#5a3a22', -.6, .78, .0, .6, .81, .42)
     B(m, 'tessuto', '#2a1c2a', -.6, .81, .0, .6, .818, .42)
     B(m, 'tessuto', '#2a1c2a', -.6, .62, .42, .6, .815, .428)
-    B(m, 'legno', '#3a2414', -.62, 1.02, 0, .62, 2.12, .025)
-    B(m, 'cartone', '#8a7452', -.57, 1.07, .025, .57, 2.07, .032)
-    k = 0
-    for j in range(3):
-        for i in range(5):
-            if (i, j) in ((4, 0), (2, 2)):
-                continue
-            x, y = -.46 + i * .23 + rng.uniform(-.015, .015), 1.12 + j * .32 + rng.uniform(-.015, .015)
-            z = .032
-            B(m, 'liscio', '#e4dcc4', x - .085, y, z, x + .085, y + .24, z + .006)
-            B(m, 'liscio', '#4a4038', x - .05, y + .018, z + .006, x + .02 + (k % 3) * .012, y + .028, z + .008)
-            Sf(m, 'metallo', ORO, x, y + .232, z + .012, .009, .009, .008, 5, 3)
-            k += 1
-    trave(m, 'tessuto', '#101010', (.42, 1.98, .045), (.6, 2.12, .045), .045, .008)
-    for i in range(11):
-        x, z = -.5 + i * .1 + rng.uniform(-.015, .015), .1 + (i % 3) * .1 + rng.uniform(-.01, .02)
-        Cil(m, 'vetro', '#7a2a24', x, z, .818, .89, .032, 10)
-        if i not in (3, 8):
-            Cil(m, 'liscio', '#ffb040', x, z, .89, .915, .009, 6, r1=.001, e=2)
-    vaso(m, .48, .818, .09, .05, rng, 'fiori', '#c9c2ae')
+    vaso(m, .52, .818, .09, .05, rng, 'fiori', '#c9c2ae')
     return m
 
 
@@ -1189,10 +1171,8 @@ def vetrata(m, asse, c, s, h, a0, a1, y0, imposta, rng):
         Qd(m, 'vetro', VETRI[i], q(g0, .08), q(g0, w), q(g1, w), q(g1, .08), P(asse, c, ac, imposta, -s), 1)
     # davanzale e cornice
     iv.bx(m, 'pietra', '#b8b09c', asse, c, a0 - .08, y0 - .09, -s * .09, a1 + .08, y0 - .001, 0)
-    for i in range(9):
-        g = math.pi * (i + .5) / 9
-        trave(m, 'mattone', MATT if i % 2 else '#b0745a', P(asse, c, ac + (r + .01) * math.cos(g), imposta + (r + .01) * math.sin(g), -s * .02),
-              P(asse, c, ac + (r + .14) * math.cos(g), imposta + (r + .14) * math.sin(g), -s * .02), r * math.pi / 9 * .92, .036)
+    F = telaio((c, 0, 0), (0, 0, 1), (-s, 0, 0))                                  # le finestre stanno sui muri x = c
+    arco_mattoni(m, F, Arco(ac, None, imposta, r + .005), .15, .04)
 
 
 def chiesa():
@@ -1272,13 +1252,19 @@ def chiesa():
         q = lambda g, rr: (4.5 + rr * math.cos(g), 2.7 + rr * .92 * math.sin(g), -.24)
         Qd(m, 'vetro', VETRI[i], q(g0, .18), q(g0, .82), q(g1, .82), q(g1, .18), (4.5, 2.6, 5), 1)
     Sf(m, 'metallo', ORO, 4.5, 2.71, -.2, .12, .12, .03, 12, 5)
-    for i in range(13):                                                        # ghiera dell'arco
-        g = math.pi * (i + .5) / 13
-        trave(m, 'pietra', '#c4bca6' if i % 2 else '#a89c80', (4.5 + .92 * math.cos(g), 2.6 + .92 * math.sin(g), .035),
-              (4.5 + 1.14 * math.cos(g), 2.6 + 1.14 * math.sin(g), .035), .2, .07)
-    for x in (3.37, 5.41):
-        B(m, 'pietra', '#c4bca6', x, 1.401, 0, x + .22, 2.6, .07)
-        B(m, 'pietra', '#c4bca6', x, 0, 0, x + .22, 1.299, .07)
+    Fs, Fn = telaio((0, 0, 0), (1, 0, 0), (0, 0, 1)), telaio((0, 0, D), (1, 0, 0), (0, 0, -1))
+    # l'arco del portone: mattoni a raggiera, stipiti a corsi (spezzati dalla cimasa dello zoccolo), imposte di pietra
+    arco_mattoni(m, Fs, Arco(4.5, None, 2.6, .91), .23, .06)
+    for y0, y1 in ((0, 1.299), (1.401, 2.54)):
+        for x in (3.36, 5.41):
+            corsi = round((y1 - y0) / .087)
+            B(m, 'intonaco', MALTA, x, y0, 0, x + .23, y1, .04)
+            for k in range(corsi):
+                v = y0 + k * (y1 - y0) / corsi
+                for n, (u0, u1) in enumerate(((0, .23),) if k % 2 else ((0, .115), (.115, .23))):
+                    B(m, 'cemento', MATTONI[(k * 2 + n) % 3], x + u0 + .004, v + .006, 0, x + u1 - .004, v + (y1 - y0) / corsi - .006, .06)
+    for x in (3.33, 5.39):
+        B(m, 'pietra', '#c4bca6', x, 2.54, 0, x + .28, 2.6, .085)
     # ---- rosone visto da dentro (gli stessi spicchi dell'esterno)
     spalle(m, 'intonaco', '#c9bc9a', 'z', 0, -1, rosone, .26)
     riempi(m, 'metallo', '#1b1a18', 'z', 0, -1, rosone, .26)
@@ -1300,9 +1286,7 @@ def chiesa():
     spalle(m, 'intonaco', '#b8c4cc', 'z', D, 1, nicchia, .42)
     riempi(m, 'intonaco', '#3a5070', 'z', D, 1, nicchia, .42)
     B(m, 'pietra', '#d8d2c0', 6.5, 1.14, D - .16, 7.8, 1.249, D)
-    for i in range(11):
-        g = math.pi * (i + .5) / 11
-        trave(m, 'pietra', '#c4bca6', (7.15 + .57 * math.cos(g), 2.75 + .57 * math.sin(g), D - .03), (7.15 + .72 * math.cos(g), 2.75 + .72 * math.sin(g), D - .03), .15, .056)
+    arco_mattoni(m, Fn, Arco(7.15, None, 2.75, .56), .17, .056, piedritti=1.25)
     st.ins(statua_madonna(), 7.15, D + .16, 180, y=1.251)
     nc = Mod('ch_nicchia_ceri')
     for x in (-.42, .42):
@@ -1348,11 +1332,6 @@ def chiesa():
     st.ins(confessionale(), .61, 2.75, 90, coll='confessionale')
     st.ins(fonte(), 7.45, 2.9, coll='fonte')
     st.ins(angolo_scomparsi(), W - .06, .85, 270, coll='scomparsi')
-    # bacheca avvisi vicino al portone
-    B(m, 'legno', '#3a2414', 1.0, 1.5, 0, 1.9, 2.2, .025)
-    B(m, 'cartone', '#8a7452', 1.04, 1.54, .025, 1.86, 2.16, .03)
-    for x0, y0, x1, y1 in ((1.1, 1.8, 1.34, 2.1), (1.4, 1.62, 1.62, 1.94), (1.66, 1.86, 1.8, 2.08), (1.12, 1.6, 1.3, 1.74)):
-        B(m, 'liscio', '#e4dcc4', x0, y0, .03, x1, y1, .034)
     # ---- portacandele votivo e offerte
     pc, posti = portacandele()
     st.ins(pc, 7.3, 12.72, 180, coll='portacandele')

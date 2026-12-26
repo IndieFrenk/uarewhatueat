@@ -150,12 +150,9 @@ public sealed class BancoTaglio : MonoBehaviour
         aperti[cosa.Id] = (a.grammi - peso, a.arrivo);
         pesato += peso;
         Suono.Fai("bottega/affetta", Lama, 1, 7);
-        var colore = cosa.Id == "formaggio_malga" ? new Color(.93f, .82f, .5f) : cosa.Id == "prosciutto" ? new Color(.72f, .28f, .26f) : new Color(.9f, .62f, .6f);
         if (fette < 24)
-        {
-            var f = CounterTools.Part(mucchio, "Fetta", new Vector3(Random.Range(-.02f, .02f), .004f + fette * .0045f, Random.Range(-.02f, .02f)), new Vector3(.13f, .004f, .1f), colore);
-            f.localRotation = Quaternion.Euler(0, Random.Range(-25f, 25f), 0);
-        }
+            Cibo.Metti(cosa.Id == "formaggio_malga" ? "fetta_formaggio" : cosa.Id == "prosciutto" ? "fetta_prosciutto" : "fetta_mortadella",
+                mucchio, mucchio.position + new Vector3(Random.Range(-.02f, .02f), fette * .0045f, Random.Range(-.02f, .02f)), Random.Range(-25f, 25f));
         fette++;
         Scrivi();
         return true;

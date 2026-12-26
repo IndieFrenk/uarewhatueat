@@ -1,0 +1,38 @@
+newmtl cartone_2f5f94
+Kd 0.184 0.373 0.580
+map_Kd texture/cartone.png
+newmtl cartone_efe6cc
+Kd 0.937 0.902 0.800
+map_Kd texture/cartone.png
+newmtl liscio_3a2418
+Kd 0.227 0.141 0.094
+newmtl liscio_e0a050
+Kd 0.878 0.627 0.314
+newmtl liscio_c08848
+Kd 0.753 0.533 0.282
+newmtl liscio_b88040
+Kd 0.722 0.502 0.251
+newmtl liscio_d09848
+Kd 0.816 0.596 0.282
+newmtl liscio_d89850
+Kd 0.847 0.596 0.314
+newmtl liscio_b08040
+Kd 0.690 0.502 0.251
+newmtl liscio_987038
+Kd 0.596 0.439 0.220
+newmtl liscio_e8b060
+Kd 0.910 0.690 0.376
+newmtl liscio_c89850
+Kd 0.784 0.596 0.314
+newmtl liscio_c09050
+Kd 0.753 0.565 0.314
+newmtl liscio_d8a058
+Kd 0.847 0.627 0.345
+newmtl liscio_e0a858
+Kd 0.878 0.659 0.345
+newmtl liscio_b88848
+Kd 0.722 0.533 0.282
+newmtl liscio_987840
+Kd 0.596 0.471 0.251
+newmtl liscio_a07840
+Kd 0.627 0.471 0.251

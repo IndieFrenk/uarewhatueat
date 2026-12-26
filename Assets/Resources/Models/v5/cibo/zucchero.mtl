@@ -1,0 +1,10 @@
+newmtl cartone_31528a
+Kd 0.192 0.322 0.541
+map_Kd texture/cartone.png
+newmtl cartone_efe6cc
+Kd 0.937 0.902 0.800
+map_Kd texture/cartone.png
+newmtl liscio_3a2418
+Kd 0.227 0.141 0.094
+newmtl liscio_f4f2ea
+Kd 0.957 0.949 0.918

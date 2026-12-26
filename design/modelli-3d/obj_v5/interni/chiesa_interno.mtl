@@ -54,9 +54,18 @@ newmtl vetro_2a6a48_e
 Kd 0.165 0.416 0.282
 map_Kd texture/vetro.png
 Ke 0.165 0.416 0.282
-newmtl mattone_b0745a
+newmtl intonaco_cfc4a8
+Kd 0.812 0.769 0.659
+map_Kd texture/intonaco.png
+newmtl cemento_a46a50
+Kd 0.643 0.416 0.314
+map_Kd texture/cemento.png
+newmtl cemento_945a44
+Kd 0.580 0.353 0.267
+map_Kd texture/cemento.png
+newmtl cemento_b0745a
 Kd 0.690 0.455 0.353
-map_Kd texture/mattone.png
+map_Kd texture/cemento.png
 newmtl pietra_liscia_a89c80
 Kd 0.659 0.612 0.502
 map_Kd texture/pietra_liscia.png
@@ -118,11 +127,9 @@ map_Kd texture/intonaco.png
 newmtl intonaco_3a5070
 Kd 0.227 0.314 0.439
 map_Kd texture/intonaco.png
-newmtl cartone_8a7452
-Kd 0.541 0.455 0.322
-map_Kd texture/cartone.png
-newmtl liscio_e4dcc4
-Kd 0.894 0.863 0.769
+newmtl cemento_cfc4a8
+Kd 0.812 0.769 0.659
+map_Kd texture/cemento.png
 newmtl pietra_liscia_c9c2ae
 Kd 0.788 0.761 0.682
 map_Kd texture/pietra_liscia.png
@@ -247,41 +254,8 @@ map_Kd texture/metallo.png
 newmtl tessuto_2a1c2a
 Kd 0.165 0.110 0.165
 map_Kd texture/tessuto.png
-newmtl liscio_787068
-Kd 0.471 0.439 0.408
-newmtl liscio_c0a084
-Kd 0.753 0.627 0.518
-newmtl liscio_3a2a1c
-Kd 0.227 0.165 0.110
-newmtl liscio_3a4a3a
-Kd 0.227 0.290 0.227
-newmtl liscio_4a4038
-Kd 0.290 0.251 0.220
-newmtl liscio_b0a080
-Kd 0.690 0.627 0.502
-newmtl liscio_2a1c14
-Kd 0.165 0.110 0.078
-newmtl liscio_2a2a32
-Kd 0.165 0.165 0.196
-newmtl liscio_8a8a80
-Kd 0.541 0.541 0.502
-newmtl liscio_4a3228
-Kd 0.290 0.196 0.157
-newmtl liscio_6a2a2a
-Kd 0.416 0.165 0.165
-newmtl liscio_9a9490
-Kd 0.604 0.580 0.565
-newmtl liscio_a89878
-Kd 0.659 0.596 0.471
-newmtl tessuto_101010
-Kd 0.063 0.063 0.063
-map_Kd texture/tessuto.png
-newmtl vetro_7a2a24
-Kd 0.478 0.165 0.141
-map_Kd texture/vetro.png
-newmtl liscio_ffb040_e
-Kd 1.000 0.702 0.280
-Ke 1.000 0.690 0.251
+newmtl liscio_b8404a
+Kd 0.722 0.251 0.290
 newmtl metallo_3a3430
 Kd 0.227 0.204 0.188
 map_Kd texture/metallo.png

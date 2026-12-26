@@ -1,0 +1,7 @@
+newmtl cartone_a8281c
+Kd 0.659 0.157 0.110
+map_Kd texture/cartone.png
+newmtl liscio_efe6cc
+Kd 0.937 0.902 0.800
+newmtl liscio_8a1c14
+Kd 0.541 0.110 0.078
