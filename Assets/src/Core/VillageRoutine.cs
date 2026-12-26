@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 
 /// <summary>Cosa fa un paesano quando è arrivato: il modello che lo anima decide come.</summary>
-public enum Gesture { Nessuno, Parla, Siede, Beve, Fuma, Borsa, Spazza, Prega, Fissa, Serve, Lavora }
+public enum Gesture { Nessuno, Parla, Siede, Beve, Fuma, Borsa, Spazza, Prega, Fissa, Serve, Lavora, Scrive, Abbraccia, Gioca, Cucina, Saluta }
 
 /// <summary>Un punto del paese dove qualcuno si ferma. Face = verso in gradi (0 = +Z).</summary>
 public sealed class Spot

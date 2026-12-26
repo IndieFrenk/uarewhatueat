@@ -1,8 +1,10 @@
-<!-- Vedi rendi.py per l'anteprima: questo esporta le figure in JSON. -->
+<!-- Vedi rendi.py per l'anteprima: questo mette in posa le figure e le esporta in JSON. -->
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework><Nullable>disable</Nullable></PropertyGroup>
   <ItemGroup>
+    <Compile Include="..\..\Assets\src\Core\**\*.cs" />
     <Compile Include="..\..\Assets\src\Game\Aspetto.cs" />
     <Compile Include="..\..\Assets\src\Game\Sagoma.cs" />
+    <Compile Include="..\..\Assets\src\Game\Tessuto.cs" />
   </ItemGroup>
 </Project>

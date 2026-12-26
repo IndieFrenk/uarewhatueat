@@ -2,7 +2,8 @@ using System;
 using System.Collections.Generic;
 
 // Dai dati di Aspetto ai pezzi di una figura. Niente UnityEngine: la usa anche tools/Anteprima.
-// Giunti: busto, testa, occhio0/1, braccio0/1, gomito0/1, anca0/1, ginocchio0/1 (0 = sinistra).
+// Giunti: busto, testa, occhio0/1, braccio0/1, gomito0/1, polso0/1, dita0/1, anca0/1, ginocchio0/1, caviglia0/1
+// (0 = sinistra). Quelli con la ~ li legge Tessuto, che cuce busto, collo, braccia, gambe e gonne.
 public readonly struct Pezzo
 {
     public readonly string Giunto, Nome;
@@ -49,30 +50,26 @@ public static class Sagoma
 
     static void Corpo(Aspetto a, Metti P)
     {
-        float s = a.Spalle;
-        P("busto", "Cardigan", a.Cappotto, 0, .34f, 0, .432f * s, .43f, .26f, 24);
-        P("busto", "Cardigan", a.Cappotto, 0, .07f, 0, .34f * a.Bacino, .24f, .24f, -6);
-        if (a.Pancia > 0)
-            P("busto", "Cardigan", a.Cappotto, 0, .13f, .03f + .045f * a.Pancia, .3f + .22f * a.Pancia, .26f + .08f * a.Pancia, .2f + .09f * a.Pancia);
-        if (a.Petto > 3) P("busto", "Cardigan", a.Cappotto, 0, .37f, .045f, .33f * s, .2f, .19f);
-        if (a.Curva > 10) P("busto", "Cardigan", a.Cappotto, 0, .39f, -.07f, .33f, .27f, .2f);
-        P("busto", "Collo", a.Pelle, 0, .57f + a.Collo * .5f, 0, a.ColloW, .158f + a.Collo, a.ColloW);
         for (int i = 0; i < 2; i++)
         {
             int lato = i * 2 - 1;
-            float grosso = .5f + .5f * s;
-            P("braccio" + i, "Manica", a.Cappotto, 0, -.135f, 0, .132f * grosso * s, .34f, .164f * grosso, 20);
-            string g = "gomito" + i;
-            P(g, "Avambraccio", a.Cappotto, 0, -.105f, 0, .12f * grosso, .25f, .146f * grosso, 20);
-            P(g, "Polsino", a.Sotto, 0, -.206f, 0, .117f * grosso, .045f, .13f * grosso);
-            P(g, "Mano", a.Pelle, 0, -.284f, .013f, .094f * grosso, .142f, .111f, 22);
-            P(g, "Pollice", a.Pelle, -lato * .048f * grosso, -.262f, .04f, .03f, .07f, .034f, 0, -20);
-            float k0 = a.Gambe;
-            P("anca" + i, "Pantaloni", a.Pantaloni, 0, -.2f * k0, 0, .19f * (.4f + .6f * a.Bacino), .496f * k0, .209f, 20);
-            string k = "ginocchio" + i;
-            P(k, "Gamba", a.Pantaloni, 0, -.19f * k0, 0, .147f * grosso, .43f * k0, .154f, 24);
-            P(k, "Scarpa", a.Scarpe, 0, -.43f * k0, .045f, .155f, .13f, .277f);
+            float grosso = .5f + .5f * a.Spalle;
+            string m = "polso" + i, d = "dita" + i;
+            P(m, "Mano", a.Pelle, 0, -.048f, .012f, .088f * grosso, .094f, .066f, 10);
+            P(m, "Pollice", a.Pelle, -lato * .046f * grosso, -.04f, .034f, .03f, .068f, .034f, 0, -20, 0, -lato * 12);
+            for (int k = 0; k < 4; k++)
+                P(d, "Dita", a.Pelle, (k - 1.5f) * .021f * grosso, -.027f + (k == 0 || k == 3 ? .005f : 0), 0, .022f * grosso, .064f, .03f, 12);
+            P("caviglia" + i, "Scarpa", a.Scarpe, 0, -.03f, .045f, .155f, .13f, .277f);
         }
+    }
+
+    // davanti al viso (vedi "Viso"): i segni sottili ci si appoggiano invece di stare in aria
+    static float VisoZ(float x, float y)
+    {
+        float u = (y - .155f) / .272f;
+        float r = (1 + u * .14f) * (Math.Abs(u) <= .34f ? 1 : 1 - .32f * (Math.Abs(u) - .34f) / .16f);
+        float k = x / (.125f * r);
+        return .1155f * r * (float)Math.Sqrt(Math.Max(0, 1 - k * k));
     }
 
     static void Viso(Aspetto a, Metti P)
@@ -86,25 +83,29 @@ public static class Sagoma
         for (int i = 0; i < 2; i++)
         {
             int lato = i * 2 - 1;
-            if (a.Zigomi > 0) P("testa", "Zigomo", a.Pelle, lato * .092f, .108f, .036f, .046f + .016f * a.Zigomi, .034f, .08f);
-            if (a.Guance > 0) P("testa", "Guancia", a.Rosso > 0 ? Misto(a.Pelle, 0xb8453c, .22f) : a.Pelle, lato * .062f, .083f, .056f, .09f + .02f * a.Guance, .08f, .085f + .012f * a.Guance);
-            else if (a.Rosso > 0) P("testa", "Rossore", Misto(a.Pelle, 0xb8453c, .3f), lato * .075f, .095f, .112f, .045f, .03f, .01f);
+            if (a.Zigomi > 0) P("testa", "Zigomo", a.Pelle, lato * .092f, .108f, .036f, .046f + .016f * a.Zigomi, .08f, .036f, 0, 90);
+            if (a.Guance > 0) P("testa", "Guancia", a.Rosso > 0 ? Misto(a.Pelle, 0xb8453c, .22f) : a.Pelle, lato * .062f, .083f, .056f, .09f + .02f * a.Guance, .085f + .012f * a.Guance, .08f, 0, 90);
+            else
+            {
+                // gote nascoste appena sotto la pelle: escono quando sorride
+                P("testa", "Gota", a.Pelle, lato * .056f, .09f, .068f, .048f, .046f, .038f, 0, 90);
+                if (a.Rosso > 0) P("testa", "Rossore", Misto(a.Pelle, 0xb8453c, .3f), lato * .072f, .097f, VisoZ(.072f, .097f) - .002f, .042f, .028f, .01f);
+            }
 
             float ox = lato * a.Occhi, g = a.OcchioG;
             P("occhio" + i, "Sclera", 0xd6c4ae, 0, 0, 0, .037f * g, .018f * g, .013f);
             P("occhio" + i, "Iride", 0x251d1b, 0, 0, .007f, .017f * g, .018f * g, .008f);
-            if (a.Palpebra > 0) P("testa", "Palpebra", Scuro(a.Pelle, .9f), ox, .142f + .012f * g - .006f * a.Palpebra, .115f, .046f * g, .009f + .006f * a.Palpebra, .012f);
+            P("testa", "Palpebra", Scuro(a.Pelle, .91f), ox, .1535f + .009f * (g - 1) - .006f * a.Palpebra, .119f, .044f * g, .009f + .006f * a.Palpebra, .019f);
             P("testa", "Sopracciglio", a.Chioma, ox, .166f, .115f, .052f, a.Soprac, .012f, 0, 0, 0, lato * a.AngSoprac);
-            if (a.Occhiaie > 0) P("testa", "Occhiaia", Scuro(a.Pelle, .7f), ox, .122f, .114f, .04f, .007f, .006f);
-            if (a.Rughe > 0) P("testa", "Piega", ombra, lato * .046f, .075f, .113f, .006f, .05f, .008f, 0, 0, 0, lato * 22);
+            if (a.Occhiaie > 0) P("testa", "Occhiaia", Scuro(a.Pelle, .7f), ox, .122f, VisoZ(a.Occhi, .122f) - .001f, .04f, .007f, .006f);
+            if (a.Rughe > 0) P("testa", "Piega", ombra, lato * .046f, .075f, VisoZ(.046f, .075f) - .001f, .006f, .05f, .008f, 0, 0, 0, lato * 22);
             if (a.Rughe > 1)
             {
-                P("testa", "Piega", ombra, lato * .092f, .138f, .112f, .026f, .004f, .006f, 0, 0, 0, lato * 20);
-                P("testa", "Piega", ombra, lato * .09f, .126f, .112f, .024f, .004f, .006f, 0, 0, 0, -lato * 14);
+                P("testa", "Piega", ombra, lato * .085f, .138f, VisoZ(.085f, .138f) - .001f, .026f, .004f, .006f, 0, 0, 0, lato * 20);
+                P("testa", "Piega", ombra, lato * .083f, .126f, VisoZ(.083f, .126f) - .001f, .024f, .004f, .006f, 0, 0, 0, -lato * 14);
                 P("testa", "Piega", ombra, lato * .045f, .245f, .115f, .06f, .004f, .006f);
             }
             P("testa", "Orecchio", a.Pelle, lato * (.122f + a.Sventola), .125f, -.005f, .034f * a.Orecchie, .069f * a.Orecchie, .05f * a.Orecchie, 14, 0, lato * a.Sventola * 1500);
-            if (a.Sorriso > 0) P("testa", "Angolo", a.Labbra, lato * (a.BoccaW * .5f), .061f + .006f * a.Sorriso, .111f, .022f, .008f, .012f, 0, 0, 0, lato * 35 * a.Sorriso);
         }
         float n = a.NasoG;
         switch (a.Naso)
@@ -132,7 +133,6 @@ public static class Sagoma
                 P("testa", "Naso", ombra, 0, .09f, .14f, .028f * n, .04f * n, .03f * n, 0, 25);
                 break;
         }
-        P("testa", "Labbra", a.Labbra, 0, .061f, .109f, a.BoccaW, .01f, .012f);
         int pelo = a.Chioma;
         switch (a.Barba)
         {
@@ -274,18 +274,12 @@ public static class Sagoma
             B("Sciarpa", c, 0, .535f + a.Collo * .5f, .005f, a.ColloW + .1f, .075f, a.ColloW + .11f);
             B("Sciarpa", c, .065f, .37f, .138f, .082f, .29f, .03f, 0, 0, 0, 5);
         }
-        void Gonna(float giu, float largo, int c) => B("Gonna", c, 0, .09f - giu * .5f, (.09f - giu * .5f) * -(float)Math.Sin(a.Curva * .01745f), largo * a.Bacino, giu, .33f, -34, -a.Curva); // la gonna pende dritta anche se la schiena è curva
-        // lembi sulle gambe fino a "orlo" sotto il ginocchio: piegano con anche e ginocchia
-        void Lunga(string n, int c, float orlo)
-        {
-            for (int i = 0; i < 2; i++)
-            {
-                float x = -(i * 2 - 1) * .05f; // i due lembi si sovrappongono: davanti è un telo solo
-                P("anca" + i, n, c, x, -.21f, 0, .225f * a.Bacino, .49f, .27f, -4);
-                P("ginocchio" + i, n, c, x, .04f - orlo * .5f, 0, .24f * a.Bacino, orlo + .08f, .255f, -8);
-            }
-        }
-        void Falde(int c, float giu = .24f) => B("Falda", c, 0, .02f - giu * .4f, -.005f, .38f * a.Bacino, giu, .29f, -20);
+        // gonne, falde e tonache: cima (Y), lunghezza, larghezza e profondità dell'orlo
+        void Telo(string n, int c, float cima, float lungo, float largo, float fondo) => P("~gonna", n, c, 0, cima, 0, largo, lungo, fondo);
+        void Gonna(float giu, float largo, int c) => Telo("Gonna", c, .09f, giu, largo * a.Bacino, .33f);
+        // fino a "orlo" sotto il ginocchio
+        void Lunga(string n, int c, float orlo) => Telo(n, c, .09f, .07f + .415f * a.Gambe + orlo, .41f * a.Bacino, .32f);
+        void Falde(int c, float giu = .24f) => Telo("Falda", c, .08f, .06f + giu * .9f, .39f * a.Bacino, .29f);
         void Grembiule(int c, float y = .02f, float h = .66f)
         {
             float z = a.Pancia > .7f ? .262f : .118f + .07f * a.Pancia;
@@ -303,10 +297,10 @@ public static class Sagoma
             }
             T("Ponte", c, 0, .148f, .135f, .036f, .007f, .006f);
         }
-        void Polso(int gomito, int c) => P("gomito" + gomito, "Orologio", c, 0, -.2f, 0, .132f * (.5f + .5f * s), .022f, .146f * (.5f + .5f * s));
-        void Fede() => P("gomito0", "Fede", oro, 0, -.318f, .03f, .1f * (.5f + .5f * s), .012f, .09f);
-        void Maniche() { for (int i = 0; i < 2; i++) { P("gomito" + i, "Pelle nuda", a.Pelle, 0, -.155f, 0, .122f * (.5f + .5f * s), .17f, .15f * (.5f + .5f * s), 14); P("gomito" + i, "Risvolto", a.Cappotto, 0, -.07f, 0, .15f, .055f, .17f); } }
-        void Stivali() { for (int i = 0; i < 2; i++) P("ginocchio" + i, "Stivale", a.Scarpe, 0, -.36f, .005f, .17f, .17f, .18f, -8); }
+        void Polso(int lato, int c) => P("polso" + lato, "Orologio", c, 0, .022f, 0, .102f * (.5f + .5f * s), .022f, .118f * (.5f + .5f * s));
+        void Fede() => P("polso0", "Fede", oro, 0, -.09f, .008f, .056f * (.5f + .5f * s), .01f, .088f);
+        void Maniche() => P("~maniche", "Pelle nuda", a.Pelle, 0, 0, 0, .1f, .1f, .1f);
+        void Stivali() => P("~stivali", "Stivale", a.Scarpe, 0, 0, 0, .1f, .1f, .1f);
         void Coste(int c) { for (int i = -2; i <= 2; i++) B("Costa", c, i * .058f * s, .34f, .132f, .016f, .34f, .014f); }
 
         switch (id)
@@ -325,12 +319,22 @@ public static class Sagoma
                 break;
             case "anna":
                 Colletto(lana); Gonna(.52f, .5f, a.Cappotto); Fede();
-                for (int i = 0; i < 12; i++) B("Fiore", i % 2 == 0 ? 0xf3e3b0 : 0xe89aa0, -.13f + .087f * (i % 4), -.3f + .17f * (i / 4) + .05f * (i % 2), .175f - .012f * (i / 4), .028f, .028f, .012f);
+                // fiori sparsi sulla stoffa, mai in fila e mai uno sull'altro
+                float[] fx = { -.135f, .03f, .15f, -.055f, .095f, -.16f, -.01f, .13f, -.095f, .06f, -.1f, .08f };
+                float[] fy = { -.36f, -.31f, -.38f, -.22f, -.185f, -.13f, -.07f, -.055f, .04f, .115f, .27f, .33f };
+                for (int i = 0; i < 12; i++)
+                {
+                    int petali = i % 3 == 1 ? 0xe89aa0 : 0xf3e3b0;
+                    float g = .034f + .006f * (i % 3 == 0 ? 1 : 0);
+                    B("Fiore", petali, fx[i], fy[i], .17f, g, g, .012f, 0, 0, 0, 23 * i);
+                    B("Cuore", i % 3 == 1 ? 0xf3e3b0 : 0xb5563f, fx[i], fy[i], .175f, g * .34f, g * .34f, .012f);
+                    if (i < 8) B("Fiore", i % 2 == 0 ? 0xf3e3b0 : 0xe89aa0, fx[i] * .8f - .02f, fy[i] + .03f, -.17f, g, g, .012f, 0, 0, 0, 40 * i);
+                }
                 B("Scialle", 0xd79a3c, 0, .42f, -.015f, .47f, .13f, .31f, -30); B("Scialle", 0xd79a3c, 0, .3f, -.15f, .28f, .3f, .05f, 60);
                 T("Orecchino", oro, -.128f, .075f, 0, .018f, .028f, .018f); T("Orecchino", oro, .128f, .075f, 0, .018f, .028f, .018f);
                 break;
             case "parroco":
-                B("Tonaca", a.Cappotto, 0, -.04f, 0, .37f, .26f, .295f, -8); Lunga("Tonaca", a.Cappotto, .39f);
+                Lunga("Tonaca", a.Cappotto, .39f);
                 B("Colletto", a.Cappotto, 0, .535f, 0, .2f, .07f, .19f); B("Collarino", 0xf4f1e8, 0, .545f, .088f, .06f, .034f, .02f);
                 for (int i = 0; i < 9; i++) B("Bottone", 0x55555e, 0, -.35f + .1f * i, i < 4 ? .17f : fronte, .016f, .022f, .012f);
                 B("Fascia", 0x101014, 0, .06f, 0, .37f + .1f * a.Pancia, .06f, .31f);
@@ -367,7 +371,7 @@ public static class Sagoma
                 B("Macchia", 0x7a2a30, -.07f, -.06f, .305f, .09f, .11f, .012f); B("Macchia", 0x8a6a2a, .09f, -.17f, .31f, .06f, .05f, .012f);
                 break;
             case "vecchia":
-                B("Gonna", a.Cappotto, 0, -.04f, -.02f, .39f * a.Bacino, .26f, .3f, -10); Lunga("Gonna", a.Cappotto, .22f); Fede();
+                Lunga("Gonna", a.Cappotto, .22f); Fede();
                 B("Scialle", 0x17151a, 0, .43f, -.01f, .46f, .17f, .32f, -34); B("Scialle", 0x17151a, 0, .28f, -.15f, .28f, .3f, .08f, 60);
                 B("Nodo", 0x17151a, 0, .39f, .14f, .055f, .05f, .03f);
                 for (int i = 0; i < 6; i++) B("Rosario", 0xb69765, (i < 3 ? -1 : 1) * (.07f - .02f * (i % 3)), .33f - .045f * (i % 3), .155f, .018f, .018f, .018f);
@@ -401,7 +405,7 @@ public static class Sagoma
                 for (int i = -1; i <= 1; i += 2) B("Gilet", 0x6a5236, i * .09f, .3f, .022f, .15f, .42f, .25f, 14);
                 B("Camicia", a.Sotto, 0, .36f, .126f, .06f, .26f, .02f, 40); Bottoni(0x2a1d10, .04f);
                 // mani grandi, scure di terra e di vigna
-                for (int i = 0; i < 2; i++) P("gomito" + i, "Nocche", 0x7a4a34, 0, -.305f, .018f, .114f, .11f, .125f, 16);
+                for (int i = 0; i < 2; i++) P("polso" + i, "Nocche", 0x7a4a34, 0, -.062f, .012f, .06f, .07f, .094f, 12);
                 // coppola spinta indietro, la fronte resta scoperta
                 T("Coppola", 0x4a4438, 0, .316f, -.04f, .3f, .075f, .29f, -30, -10); T("Visiera", 0x3a352c, 0, .295f, .095f, .2f, .026f, .09f, 0, -14);
                 break;
@@ -431,7 +435,7 @@ public static class Sagoma
                     B("Metro", 0xe8c33a, i * .075f, .36f, .15f, .024f, .36f, .012f);
                     for (int k = 0; k < 4; k++) B("Tacca", ferro, i * .075f, .22f + .08f * k, .158f, .024f, .006f, .006f);
                 }
-                for (int i = 0; i < 2; i++) { P("gomito" + i, "Farina", 0xf2ede2, 0, -.315f, .02f, .1f, .08f, .115f, 16); P("gomito" + i, "Farina", 0xf2ede2, .012f, -.15f, .066f, .05f, .05f, .02f); }
+                for (int i = 0; i < 2; i++) { P("polso" + i, "Farina", 0xf2ede2, 0, -.075f, .012f, .056f, .045f, .09f, 12); P("gomito" + i, "Farina", 0xf2ede2, .012f, -.15f, .066f, .05f, .05f, .02f); }
                 B("Farina", 0xf2ede2, .07f, .02f, .166f, .06f, .045f, .01f);
                 break;
             case "predicatore0":
@@ -446,7 +450,7 @@ public static class Sagoma
                 B("Collo pelliccia", 0xfaf6ec, 0, .525f, -.01f, .3f, .09f, .26f);
                 for (int i = -4; i <= 4; i++) B("Collana", 0xfffaf0, i * .022f, .45f + .007f * Math.Abs(i), .147f, .022f, .022f, .022f);
                 B("Spilla", oro, .11f, .4f, .137f, .045f, .045f, .016f);
-                for (int i = 0; i < 2; i++) P("gomito" + i, "Guanto", 0xe8dcc4, 0, -.29f, .014f, .098f, .14f, .115f, 22);
+                for (int i = 0; i < 2; i++) P("polso" + i, "Guanto", 0xe8dcc4, 0, -.058f, .012f, .062f, .112f, .094f, 10);
                 T("Orecchino", 0xfffaf0, -.13f, .075f, 0, .028f, .028f, .028f); T("Orecchino", 0xfffaf0, .13f, .075f, 0, .028f, .028f, .028f);
                 break;
             case "agente1":
