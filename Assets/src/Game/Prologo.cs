@@ -85,6 +85,7 @@ public sealed partial class Prologo : MonoBehaviour
         PlayerInteraction.Looking = null;
         UIKit.Toast("", 0);
         Regia.Inizia("prologo"); // comandi fermi, stato "in scena", la Giulia di casa sparisce
+        UIKit.Toast("", 0); Regia.Didascalia(""); // il salto lo dice già la scritta in basso a destra
         foreach (var f in FindObjectsByType<VillageFigure>(FindObjectsSortMode.None)) // i paesani
             foreach (var r in f.GetComponentsInChildren<Renderer>())
                 if (!r.forceRenderingOff) { r.forceRenderingOff = true; nascosti.Add(r); }
